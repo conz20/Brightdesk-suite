@@ -86,6 +86,9 @@ test('creates an exact 11-project and 33-build matrix from pinned source commits
   assert.equal(result.builds.filter(item => item.platform === 'win').length, 11);
   assert.equal(result.builds.filter(item => item.platform === 'mac').length, 11);
   assert.equal(result.builds.filter(item => item.platform === 'linux').length, 11);
+  assert.ok(result.builds.filter(item => item.platform === 'win').every(item => item.runner === 'windows-latest'));
+  assert.ok(result.builds.filter(item => item.platform === 'mac').every(item => item.runner === 'macos-latest'));
+  assert.ok(result.builds.filter(item => item.platform === 'linux').every(item => item.runner === 'ubuntu-latest'));
 });
 
 test('selects each repository’s declared installer and verification scripts', () => {
