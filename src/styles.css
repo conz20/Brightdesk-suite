@@ -460,7 +460,7 @@ input:disabled, select:disabled, textarea:disabled, button:disabled { cursor: no
 
 /* Production shell proportions from the approved 1600 × 900 Home artwork. */
 .sidebar {
-  width: 190px;
+  width: 238px;
   padding: 27px 15px;
 }
 .brand {
@@ -732,7 +732,7 @@ body.suite-home .app-manager.home-view .manager-hero .eyebrow { display: none; }
 
 
 /* Compact production sidebar: useful navigation without letting it dominate the workspace. */
-.sidebar { width: 190px; flex: 0 0 190px; padding: 22px 10px 16px; }
+.sidebar { width: 238px; flex: 0 0 238px; padding: 22px 10px 16px; }
 .sidebar .section-label { padding: 0 8px 12px; }
 .sidebar > .nav { min-height: 42px; margin: 1px 0; padding: 6px 8px; gap: 9px; }
 .sidebar > .nav b { font-size: 13px; }
