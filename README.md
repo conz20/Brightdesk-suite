@@ -101,3 +101,11 @@ The included GitHub Actions usage is the only approved compute budget. Do not en
 ## Canonical product repository and download links
 
 The ten embedded product workspaces keep their repository references aligned with the separately maintained Brightdesk product repositories. Product documentation, repository seed templates, test fixtures and standalone download URL generation use the current canonical `conz20` GitHub owner. Standalone product download links resolve to the matching asset path in the Brightdesk Suite release repository; a link does not mean an installer has been published or passed release verification. Keep each embedded copy and its independent product repository in sync when changing release URLs or product metadata.
+
+## Renderer service isolation
+
+The Suite loads its browser renderer files as classic scripts in a defined order. Database, Forms, Planner and Workspace service modules use private function scopes so their internal declarations cannot collide with other renderer scripts. Each module attaches only its named `Brightdesk…Service` API to the renderer window and retains its CommonJS export for tests and tooling.
+
+The renderer integration regression test evaluates the real script order in one browser realm and exercises the fictional screenshot-data setup for the complete ten-product Suite. Keep this test current whenever a renderer script is added, moved or renamed.
+
+The regression must remain part of the normal Node test suite; do not convert the renderer services back to unscoped classic-script declarations.
