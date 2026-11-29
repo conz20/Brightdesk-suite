@@ -121,7 +121,7 @@ jobs:
         shell: bash
         run: |
           if [[ -z "$APP_ID" || -z "$APP_PRIVATE_KEY" ]]; then
-            echo "::error::Configure BRIGHTDESK_APP_ID and BRIGHTDESK_APP_PRIVATE_KEY in Brightdesk-suite Actions settings. The App must have Contents: read access to the ten approved product repositories. Do not add a personal-device or self-hosted fallback."
+            echo "::error::Configure BRIGHTDESK_APP_ID and BRIGHTDESK_APP_PRIVATE_KEY in Brightdesk-suite Actions settings. The App must have Contents: read access to the ten approved product repositories. Do not add a personal-device fallback."
             exit 1
           fi
 
