@@ -88,7 +88,7 @@ test('release publication is manual, owner-approved, disabled by default and mai
 test('Linux release jobs have no platform signing credential path', () => {
   const workflow = read('.github/workflows/build-release.yml');
   const matrix = read('src/release/build-matrix.js');
-  assert.match(matrix, /platform === 'linux'\s*\?\s*'ubuntu-latest'/);
+  assert.ok(matrix.includes("runner: platform === 'win' ? 'windows-latest' : platform === 'mac' ? 'macos-latest' : 'ubuntu-latest'"));
   assert.doesNotMatch(workflow, /CSC_LINK|CSC_KEY_PASSWORD|APPLE_APP_SPECIFIC_PASSWORD|WIN_CSC_LINK|MAC_INSTALLER_CSC_LINK/);
   assert.match(workflow, /runs-on: \x24\{\{ matrix\.runner \}\}/);
 });
@@ -97,6 +97,7 @@ test('platform artifacts are isolated and the final release carries manifest and
   const workflow = read('.github/workflows/build-release.yml');
   const collector = read('scripts/create-release-manifest.js');
   const verifier = read('scripts/verify-public-release.js');
+  const manifestSchema = read('src/product-release-manifest.js');
   assert.match(workflow, /name: \x24\{\{ matrix\.artifactName \}\}/);
   assert.match(workflow, /retention-days: 14/);
   assert.match(workflow, /Download all 33 platform build artifacts/);
@@ -105,7 +106,7 @@ test('platform artifacts are isolated and the final release carries manifest and
   assert.ok(workflow.includes('brightdesk-release-manifest.json'));
   assert.ok(workflow.includes('SHA256SUMS.txt'));
   assert.match(collector, /exactly 33 unique build entries/);
-  assert.match(collector, /exactly 66 packages/);
+  assert.match(manifestSchema, /exactly 66 packages/);
   assert.match(collector, /sourceCommit/);
   assert.match(collector, /sha256/);
   assert.match(verifier, /verifyChecksumSidecar/);
@@ -162,7 +163,7 @@ test('installer matrix maps every OS to GitHub-hosted runners', () => {
   assert.match(matrix, /'windows-latest'/);
   assert.match(matrix, /'macos-latest'/);
   assert.match(matrix, /'ubuntu-latest'/);
-  assert.match(matrix, /build\.runner !== expectedRunner/);
+  assert.match(collector, /build\\.runner !== expectedRunner/);
   assert.doesNotMatch(workflow, /self-hosted/i);
   assert.doesNotMatch(matrix, /self-hosted/i);
 });
