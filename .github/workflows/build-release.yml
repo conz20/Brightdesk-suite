@@ -80,6 +80,7 @@ jobs:
           BUILD_INSTALLERS: ${{ inputs.build_installers }}
           PUBLISH_RELEASE: ${{ inputs.publish_release }}
           REF_NAME: ${{ github.ref }}
+          ACTOR: ${{ github.actor }}
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -89,6 +90,10 @@ jobs:
           fi
           if [[ "$PUBLISH_RELEASE" == "true" && "$REF_NAME" != "refs/heads/main" ]]; then
             echo "::error::Release publication is available only from the protected main branch."
+            exit 1
+          fi
+          if [[ "$PUBLISH_RELEASE" == "true" && "$ACTOR" != "conz20" ]]; then
+            echo "::error::Only the Brightdesk repository owner may approve release publication."
             exit 1
           fi
 
@@ -431,7 +436,7 @@ jobs:
 
   publish-release:
     name: Publish the manually approved Brightdesk release
-    if: github.event_name == 'workflow_dispatch' && inputs.build_installers == true && inputs.publish_release == true && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.build_installers == true && inputs.publish_release == true && github.ref == 'refs/heads/main' && github.actor == 'conz20'
     needs: [collect]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -490,7 +495,7 @@ jobs:
 
   verify-public-release:
     name: Verify the published release is publicly downloadable
-    if: github.event_name == 'workflow_dispatch' && inputs.build_installers == true && inputs.publish_release == true && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.build_installers == true && inputs.publish_release == true && github.ref == 'refs/heads/main' && github.actor == 'conz20'
     needs: [publish-release, collect]
     runs-on: ubuntu-latest
     timeout-minutes: 30
