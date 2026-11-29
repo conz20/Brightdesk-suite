@@ -103,3 +103,5 @@ The included GitHub Actions usage is the only approved compute budget. Do not en
 The Suite loads its browser renderer files as classic scripts in a defined order. Database, Forms, Planner and Workspace service modules use private function scopes so their internal declarations cannot collide with other renderer scripts. Each module attaches only its named `Brightdesk…Service` API to the renderer window and retains its CommonJS export for tests and tooling.
 
 The renderer integration regression test evaluates the real script order in one browser realm and exercises the fictional screenshot-data setup for the complete ten-product Suite. Keep this test current whenever a renderer script is added, moved or renamed.
+
+The browser-realm regression test in `tests/renderer-service-script-scope.test.js` follows the real renderer script order, confirms the service APIs attach to the window, and runs the fictional screenshot-data setup to catch cross-script declaration collisions.
