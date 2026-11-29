@@ -73,5 +73,9 @@ test('release publication is gated behind the complete 66-package collector', ()
   assert.match(workflow, /SHA256SUMS\.txt/);
   assert.match(workflow, /needs:\s*\[[^\]]*collect/);
   assert.match(workflow, /softprops\/action-gh-release/);
+  assert.ok(workflow.includes('target_commitish: ' + '
+  assert.match(workflow, /retention-days:\s*30/);
+});
+ + '{{ github.sha }}'));
   assert.match(workflow, /retention-days:\s*30/);
 });
