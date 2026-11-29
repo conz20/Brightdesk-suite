@@ -207,7 +207,7 @@ test('requires a valid source commit and a workflow run URL from the release coo
   );
   assert.throws(
     () => validateProductReleaseManifest(manifest(packageRecord({
-      buildWorkflowRunUrl: 'https://github.com/conz20/Brightdesk-suite/actions/runs/123456'
+      buildWorkflowRunUrl: 'https://github.com/conz20/Brightdesk-Pages/actions/runs/123456'
     }))),
     /does not match the release coordinator/
   );
@@ -234,6 +234,7 @@ test('rejects incomplete, mixed-version or mixed-source-commit releases', () => 
 
   const mixedVersions = completeReleaseManifest();
   mixedVersions.packages[0].version = '0.2.0';
+  mixedVersions.packages[0].downloadUrl = mixedVersions.packages[0].downloadUrl.replace('/v0.1.0/', '/v0.2.0/');
   assert.throws(() => validateCompleteBrightdeskReleaseManifest(mixedVersions), /matching release version/);
 
   const mixedSourceCommits = completeReleaseManifest();
