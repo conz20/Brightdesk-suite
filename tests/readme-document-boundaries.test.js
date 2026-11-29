@@ -14,7 +14,9 @@ test('Brightdesk Suite README stays focused on branding and the approved product
   assert.match(readme, /Brightdesk Suite experience/);
   assert.match(readme, /Brightdesk Pages/);
   assert.match(readme, /Brightdesk Workspace/);
-  assert.doesNotMatch(readme, /^MIT License\s*$/mi);\n  assert.doesNotMatch(readme, /^# Brightdesk Security Policy\s*$/mi);\n  assert.doesNotMatch(readme, /^## Reporting a vulnerability\s*$/mi);
+  assert.doesNotMatch(readme, /^MIT License\s*$/mi);
+  assert.doesNotMatch(readme, /^# Brightdesk Security Policy\s*$/mi);
+  assert.doesNotMatch(readme, /^## Reporting a vulnerability\s*$/mi);
 });
 
 test('the operative licence and security policy remain separate root documents', () => {
