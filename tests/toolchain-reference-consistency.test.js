@@ -29,7 +29,7 @@ test('root and embedded developer bootstrap fallbacks use the current Node.js LT
     const source = read(file);
     assert.match(source, /expectedNode \|\| '24\.22\.3'/, file + ' must use Node.js 24.22.3 as the fallback');
     assert.doesNotMatch(source, /24\.22\.2/, file + ' must not retain the superseded Node.js pin');
-    assert.match(source, /npm ci/, file + ' must keep the locked dependency installation');
+    assert.match(source, /run\('npm', \['ci',/, file + ' must keep the locked dependency installation');
   }
 });
 
