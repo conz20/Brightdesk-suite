@@ -115,3 +115,8 @@ The regression must remain part of the normal Node test suite; do not convert th
 
 The Suite and its embedded product workspaces use the exact Node.js **24.22.3 LTS** runtime for development, CI and release preparation. Rust projects use the exact Rust **1.100.1** toolchain. These versions are pinned across package manifests, lockfiles, local runtime selectors, developer containers, contributor instructions and hosted workflows. Cargo dependencies are now included in the weekly Dependabot review alongside npm and GitHub Actions. Changing a version requires updating every corresponding embedded copy and its regression tests together.
 
+## Standalone installer release status
+
+Brightdesk Suite and the ten standalone products are being prepared for a single verified 0.1.0 release. Each product must be built from its own source repository on GitHub-hosted Windows, macOS and Linux runners; the Suite is built from its own pinned source commit. The intended public release contains 66 installer packages: six for each of the ten products and six for the Suite (Windows NSIS EXE; macOS DMG, PKG and ZIP; Linux AppImage and DEB).
+
+No complete, verified public 0.1.0 installer release is available yet. Installation and update actions must remain unavailable until all 66 packages, the source-provenance manifest, SHA-256 checksums and public download checks pass. Release publication is manual and requires explicit approval; a build or verification run does not publish automatically.

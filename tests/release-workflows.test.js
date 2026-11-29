@@ -40,75 +40,77 @@ test('one consolidated quality gate uses GitHub-hosted macOS and verifies the co
   }
 });
 
-test('release workflow builds and verifies all three desktop platforms', () => {
+test('release workflow prepares all eleven projects for three native platform builds', () => {
   const workflow = read('.github/workflows/build-release.yml');
-  for (const platform of ['Linux', 'Windows', 'macOS']) {
-    assert.match(workflow, new RegExp(`platform: ${platform}`));
-  }
-  for (const command of ['dist:linux', 'dist:win', 'dist:mac', 'dist:apps:linux', 'dist:apps:win', 'dist:apps:mac', 'release:verify:linux', 'release:verify:win', 'release:verify:mac', 'release:verify:products:linux', 'release:verify:products:win', 'release:verify:products:mac']) {
-    assert.ok(workflow.includes(command), `workflow includes ${command}`);
-  }
-  assert.match(workflow, /node-version: 24\.22\.3/);
-  assert.match(workflow, /\non:\s*\n\s*workflow_dispatch:/);
-  assert.doesNotMatch(workflow, /^\s+push:/m, 'installer builds must be manual, not automatic on push');
-  assert.doesNotMatch(workflow, /npm run lock:prepare/, 'release builds must not regenerate the committed lock');
-  assert.match(workflow, /npm run lock:verify/);
-  assert.doesNotMatch(workflow, /brightdesk-dependency-lock/, 'the committed lock is read directly from the checked-out source');
-  assert.match(workflow, /npm run release:preflight/);
-  assert.match(workflow, /npm test/);
-  assert.match(workflow, /npm audit --audit-level=high/);
-});
-
-test('signing and notarisation secrets are limited to main and the matching platform', () => {
-  const workflow = read('.github/workflows/build-release.yml');
-  const buildStep = workflow.split('- name: Build Suite and all ten standalone product installers')[1];
-  assert.ok(buildStep, 'build installer step exists');
-  for (const secret of ['CSC_LINK', 'CSC_KEY_PASSWORD', 'CSC_INSTALLER_LINK', 'CSC_INSTALLER_KEY_PASSWORD', 'APPLE_ID', 'APPLE_APP_SPECIFIC_PASSWORD', 'APPLE_TEAM_ID']) {
-    const line = buildStep.split('\n').find((item) => item.trimStart().startsWith(`${secret}:`));
-    assert.ok(line, `${secret} is configured for the build step`);
-    assert.match(line, /github\.ref == 'refs\/heads\/main'/, `${secret} is available only on main`);
-    assert.doesNotMatch(line, /github\.event_name != 'pull_request'/);
-  }
-  const installerCert = buildStep.split('\n').find((item) => item.trimStart().startsWith('CSC_INSTALLER_LINK:'));
-  const appleId = buildStep.split('\n').find((item) => item.trimStart().startsWith('APPLE_ID:'));
-  assert.match(installerCert, /matrix\.platform == 'macOS'/, 'macOS installer certificate is macOS-only');
-  assert.match(appleId, /matrix\.platform == 'macOS'/, 'Apple notarisation identity is macOS-only');
-});
-
-test('release publishing is manual, disabled by default, and main-only', () => {
-  const workflow = read('.github/workflows/build-release.yml');
-  assert.match(workflow, /publish_release:\s*[\s\S]*?default: false/);
-  assert.ok(workflow.includes("if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true && github.ref == 'refs/heads/main'"));
-});
-
-test('Linux builds do not receive Windows or macOS signing credentials', () => {
-  const workflow = read('.github/workflows/build-release.yml');
-  const buildStep = workflow.split('- name: Build Suite and all ten standalone product installers')[1];
-  for (const key of ['CSC_LINK', 'CSC_KEY_PASSWORD']) {
-    const line = buildStep.split('\n').find((item) => item.trimStart().startsWith(`${key}:`));
-    assert.match(line, /matrix\.platform == 'Windows'/);
-    assert.match(line, /matrix\.platform == 'macOS'/);
-    assert.match(line, /\|\| ''/);
+  const matrix = read('src/release/build-matrix.js');
+  const manifest = read('src/product-release-manifest.js');
+  const packageJson = JSON.parse(read('package.json'));
+  assert.match(workflow, /matrix:\s*\n\s*include:\s*\x24\{\{ fromJSON\(needs\.resolve-sources\.outputs\.builds\) \}\}/);
+  assert.match(workflow, /runs-on: \x24\{\{ matrix\.runner \}\}/);
+  assert.match(matrix, /'windows-latest'/);
+  assert.match(matrix, /'macos-latest'/);
+  assert.match(matrix, /'ubuntu-latest'/);
+  assert.match(matrix, /createReleaseBuildMatrices/);
+  assert.match(matrix, /dist:product:/);
+  assert.match(matrix, /dist:desktop:/);
+  assert.match(manifest, /Brightdesk-To-Do/);
+  assert.match(manifest, /Brightdesk-Workspace/);
+  assert.equal(Object.keys(require('../src/product-release-manifest').PRODUCT_REPOSITORIES).length, 10);
+  for (const platform of ['win', 'mac', 'linux']) {
+    assert.equal(typeof packageJson.scripts['dist:' + platform], 'string');
+    assert.equal(typeof packageJson.scripts['release:verify:' + platform], 'string');
   }
 });
 
-test('platform release artifacts remain in separate folders and release lock metadata is retained', () => {
+test('installer pipeline does not require code-signing or notarisation secrets', () => {
   const workflow = read('.github/workflows/build-release.yml');
-  for (const [platform, folder] of [['Linux', 'release/Linux'], ['Windows', 'release/Windows'], ['macOS', 'release/macOS']]) {
-    assert.match(workflow, new RegExp(`name: Download verified ${platform} build`));
-    assert.ok(workflow.includes(`path: ${folder}`), `${platform} is downloaded into its own folder`);
-  }
-  assert.ok(workflow.includes('name: Check out the exact release source'));
-  assert.ok(workflow.includes('ref: ${{ github.sha }}'));
-  assert.ok(workflow.includes('node-version: 24.22.3'));
-  assert.ok(workflow.includes('name: Preserve the committed dependency lock in release metadata'));
-  assert.ok(workflow.includes('cp package-lock.json release/build-metadata/package-lock.json'));
-  assert.match(workflow, /files: release\/\*\*\/\*/);
-  assert.doesNotMatch(workflow, /merge-multiple: true/);
-  const prepare = read('scripts/prepare-release-assets.js');
-  assert.match(prepare, /Brightdesk-\$\{label\}-LICENSE\.txt/);
-  const verifier = read('scripts/verify-release-artifacts.js');
-  assert.match(verifier, /Brightdesk-SHA256SUMS-\$\{platform\.toUpperCase\(\)\}/);
+  assert.doesNotMatch(workflow, /CSC_LINK|CSC_KEY_PASSWORD|CSC_INSTALLER_LINK|APPLE_ID|APPLE_APP_SPECIFIC_PASSWORD|APPLE_TEAM_ID|WIN_CSC_LINK|MAC_INSTALLER_CSC_LINK/);
+  assert.match(workflow, /BRIGHTDESK_APP_ID/);
+  assert.match(workflow, /BRIGHTDESK_APP_PRIVATE_KEY/);
+  assert.match(workflow, /permission-contents: read/);
+  assert.doesNotMatch(workflow, /permission-contents: write/);
+});
+
+test('release publication is manual, owner-approved, disabled by default and main-only', () => {
+  const workflow = read('.github/workflows/build-release.yml');
+  assert.match(workflow, /build_installers:[\s\S]*?default: false/);
+  assert.match(workflow, /publish_release:[\s\S]*?default: false/);
+  assert.match(workflow, /inputs\.build_installers == true/);
+  assert.match(workflow, /inputs\.publish_release == true/);
+  assert.match(workflow, /github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /github\.actor == 'conz20'/);
+  assert.match(workflow, /releases\/tags/);
+  assert.match(workflow, /git\/ref\/tags/);
+  assert.match(workflow, /softprops\/action-gh-release/);
+  assert.doesNotMatch(workflow, /^\s+push:/m);
+});
+
+test('Linux release jobs have no platform signing credential path', () => {
+  const workflow = read('.github/workflows/build-release.yml');
+  const matrix = read('src/release/build-matrix.js');
+  assert.ok(matrix.includes("runner: platform === 'win' ? 'windows-latest' : platform === 'mac' ? 'macos-latest' : 'ubuntu-latest'"));
+  assert.doesNotMatch(workflow, /CSC_LINK|CSC_KEY_PASSWORD|APPLE_APP_SPECIFIC_PASSWORD|WIN_CSC_LINK|MAC_INSTALLER_CSC_LINK/);
+  assert.match(workflow, /runs-on: \x24\{\{ matrix\.runner \}\}/);
+});
+
+test('platform artifacts are isolated and the final release carries manifest and checksum metadata', () => {
+  const workflow = read('.github/workflows/build-release.yml');
+  const collector = read('scripts/create-release-manifest.js');
+  const verifier = read('scripts/verify-public-release.js');
+  const manifestSchema = read('src/product-release-manifest.js');
+  assert.match(workflow, /name: \x24\{\{ matrix\.artifactName \}\}/);
+  assert.match(workflow, /retention-days: 14/);
+  assert.match(workflow, /Download all 33 platform build artifacts/);
+  assert.match(workflow, /merge-multiple: false/);
+  assert.match(workflow, /retention-days: 30/);
+  assert.ok(workflow.includes('brightdesk-release-manifest.json'));
+  assert.ok(workflow.includes('SHA256SUMS.txt'));
+  assert.match(collector, /exactly 33 unique build entries/);
+  assert.match(manifestSchema, /exactly 66 packages/);
+  assert.match(collector, /sourceCommit/);
+  assert.match(collector, /sha256/);
+  assert.match(verifier, /verifyChecksumSidecar/);
+  assert.match(verifier, /verifyPublicDownloads/);
 });
 
 test('Node.js runtime is pinned consistently to the current 24 LTS patch', () => {
@@ -154,13 +156,17 @@ test('dependency-maintenance workflows use GitHub-hosted Linux', () => {
 });
 
 
-test('installer pipeline uses GitHub-hosted runners for all three operating systems', () => {
+test('installer matrix maps every OS to GitHub-hosted runners', () => {
   const workflow = read('.github/workflows/build-release.yml');
-  assert.match(workflow, /runner: ubuntu-latest/);
-  assert.match(workflow, /runner: windows-latest/);
-  assert.match(workflow, /runner: macos-latest/);
-  assert.match(workflow, /runs-on: \$\{\{ matrix\.runner \}\}/);
-  assert.doesNotMatch(workflow, /runs-on: self-hosted/);
+  const matrix = read('src/release/build-matrix.js');
+  const collector = read('scripts/create-release-manifest.js');
+  assert.match(workflow, /runs-on: \x24\{\{ matrix\.runner \}\}/);
+  assert.match(matrix, /'windows-latest'/);
+  assert.match(matrix, /'macos-latest'/);
+  assert.match(matrix, /'ubuntu-latest'/);
+  assert.ok(collector.includes('build.runner !== expectedRunner'));
+  assert.doesNotMatch(workflow, /self-hosted/i);
+  assert.doesNotMatch(matrix, /self-hosted/i);
 });
 
 test('README freshness check uses a lightweight GitHub-hosted runner', () => {
@@ -291,11 +297,14 @@ test('Windows runner setup explicitly supports Windows 10 and Windows 11', () =>
   assert.match(releaseGuide, /The release workflow already targets/);
 });
 
-test('release workflow uses ephemeral hosted runners without self-hosted cleanup hooks', () => {
+test('release jobs use ephemeral hosted runners without caches or cleanup hooks', () => {
   const workflow = read('.github/workflows/build-release.yml');
-  assert.equal(workflow.split('uses: conz20/Brightdesk-suite/.github/actions/runner-workspace-cleanup@').length - 1, 0);
-  assert.ok(!workflow.includes('run: node scripts/cleanup-runner-workspace.js'));
-  assert.equal((workflow.match(/persist-credentials: false/g) || []).length, 3);
+  const checkoutCount = (workflow.match(/uses: actions\/checkout@/g) || []).length;
+  const noCredentialPersistence = (workflow.match(/persist-credentials: false/g) || []).length;
+  assert.ok(checkoutCount > 0);
+  assert.equal(checkoutCount, noCredentialPersistence);
+  assert.doesNotMatch(workflow, /runner-workspace-cleanup/);
+  assert.doesNotMatch(workflow, /cleanup-runner-workspace/);
   assert.doesNotMatch(workflow, /cache: npm/);
   assert.ok(workflow.includes('node-version: 24.22.3'));
 });
@@ -321,14 +330,18 @@ test('Linux CI builds and tests the native engine on GitHub-hosted Ubuntu', () =
   assert.doesNotMatch(job, /self-hosted/);
 });
 
-test('release collector checkout uses one valid with block and preserves the exact commit checkout', () => {
+test('release collector uses one checkout of the exact Suite workflow commit', () => {
   const workflow = read('.github/workflows/build-release.yml');
-  const start = workflow.indexOf('- name: Check out the exact release source');
-  const end = workflow.indexOf('- name: Set up required Node.js version', start);
-  assert.ok(start >= 0 && end > start, 'release collector checkout exists');
-  const checkout = workflow.slice(start, end);
+  const collectStart = workflow.indexOf('  collect:');
+  const publishStart = workflow.indexOf('  publish-release:', collectStart);
+  assert.ok(collectStart >= 0 && publishStart > collectStart);
+  const collect = workflow.slice(collectStart, publishStart);
+  const checkoutStart = collect.indexOf('- name: Check out the exact Suite workflow commit');
+  const setupStart = collect.indexOf('- name: Set up the Suite-pinned Node.js version', checkoutStart);
+  assert.ok(checkoutStart >= 0 && setupStart > checkoutStart, 'collector checkout exists');
+  const checkout = collect.slice(checkoutStart, setupStart);
   assert.ok(checkout.includes('persist-credentials: false'));
-  assert.ok(checkout.includes('ref: ${{ github.sha }}'));
+  assert.ok(checkout.includes('ref: ' + '$' + '{{ github.sha }}'));
   assert.equal(checkout.split('        with:').length - 1, 1);
 });
 
@@ -344,15 +357,17 @@ test('all active Suite workflows use GitHub-hosted runners', () => {
     ['.github/workflows/generate-third-party-notices.yml', 'ubuntu-latest']
   ];
   for (const [file, runner] of hosted) {
-    const workflow = read(file);
-    assert.ok(workflow.includes('runs-on: ' + runner), file + ' uses ' + runner);
-    assert.doesNotMatch(workflow, /runs-on: self-hosted/, file);
+    const active = read(file);
+    assert.ok(active.includes('runs-on: ' + runner), file + ' uses ' + runner);
+    assert.doesNotMatch(active, /runs-on: self-hosted/, file);
   }
   const release = read('.github/workflows/build-release.yml');
-  assert.match(release, /runner: ubuntu-latest/);
-  assert.match(release, /runner: windows-latest/);
-  assert.match(release, /runner: macos-latest/);
-  assert.doesNotMatch(release, /runs-on: self-hosted/);
+  const matrix = read('src/release/build-matrix.js');
+  assert.match(release, /runs-on: \x24\{\{ matrix\.runner \}\}/);
+  for (const runner of ['windows-latest', 'macos-latest', 'ubuntu-latest']) {
+    assert.ok(matrix.includes(runner), runner + ' must be mapped by the release matrix');
+  }
+  assert.doesNotMatch(release, /self-hosted/);
 });
 
 
