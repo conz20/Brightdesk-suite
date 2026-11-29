@@ -121,4 +121,4 @@ The automated screenshot capture and screenshot-evidence helpers remain in `src/
 
 ### Rust Node-API dependency pins
 
-The native Rust engine pins `napi` 3.16.2, `napi-derive` 3.7.2 and `napi-build` 2.7.0 in `rust/crates/brightdesk-engine/Cargo.toml`. Their exact resolved versions and checksums are recorded in `rust/Cargo.lock`. Keep the direct crate pins and committed lockfile in sync; validate changes with Rust formatting, lint, workspace tests and the Node-API build and smoke tests.
+The native Rust engine pins `napi` 3.16.2, `napi-derive` 3.7.2 and `napi-build` 2.7.0 in `rust/crates/brightdesk-engine/Cargo.toml`. Their exact resolved versions and checksums are listed in the checked-in `rust/Cargo.lock`. Keep the direct crate pins and lockfile in sync; validate changes with Rust formatting, lint, workspace tests and the Node-API build and smoke tests.
