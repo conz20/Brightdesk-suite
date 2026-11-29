@@ -95,7 +95,7 @@ test('validates the complete SHA-256 checksum sidecar content', () => {
     .slice()
     .sort((left, right) => left.fileName.localeCompare(right.fileName))
     .map(item => item.sha256 + '  ' + item.fileName)
-    .join('\\n') + '\\n';
+    .join('\n') + '\n';
 
   assert.equal(verifyChecksumSidecar(fixture.manifest, checksum), true);
   assert.throws(
