@@ -159,6 +159,7 @@ test('dependency-maintenance workflows use GitHub-hosted Linux', () => {
 test('installer matrix maps every OS to GitHub-hosted runners', () => {
   const workflow = read('.github/workflows/build-release.yml');
   const matrix = read('src/release/build-matrix.js');
+  const collector = read('scripts/create-release-manifest.js');
   assert.match(workflow, /runs-on: \x24\{\{ matrix\.runner \}\}/);
   assert.match(matrix, /'windows-latest'/);
   assert.match(matrix, /'macos-latest'/);
