@@ -34,6 +34,8 @@ function createPublishedFixture() {
     return {
       ...product,
       version: VERSION,
+      sourceCommit: (index + 1).toString(16).padStart(40, '0'),
+      buildWorkflowRunUrl: 'https://github.com/' + RELEASE_ASSET_REPOSITORY + '/actions/runs/123456',
       ...format,
       fileName,
       downloadUrl: 'https://github.com/' + RELEASE_ASSET_REPOSITORY + '/releases/download/v'
