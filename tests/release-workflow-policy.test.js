@@ -6,7 +6,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const workflowPath = path.join(__dirname, '..', '.github', 'workflows', 'build-release.yml');
+const matrixPath = path.join(__dirname, '..', 'src', 'release', 'build-matrix.js');
 const workflow = fs.readFileSync(workflowPath, 'utf8');
+const buildMatrix = fs.readFileSync(matrixPath, 'utf8');
 
 const REQUIRED_REPOSITORIES = [
   'Brightdesk-Pages',
@@ -23,9 +25,12 @@ const REQUIRED_REPOSITORIES = [
 
 test('release workflow uses only GitHub-hosted runners', () => {
   assert.doesNotMatch(workflow, /self-hosted/i);
-  assert.match(workflow, /windows-latest/);
-  assert.match(workflow, /macos-latest/);
+  assert.doesNotMatch(buildMatrix, /self-hosted/i);
+  assert.match(workflow, /runs-on:\s*\$\{\{\s*matrix\.runner\s*\}\}/);
   assert.match(workflow, /ubuntu-latest/);
+  assert.match(buildMatrix, /'windows-latest'/);
+  assert.match(buildMatrix, /'macos-latest'/);
+  assert.match(buildMatrix, /'ubuntu-latest'/);
 });
 
 test('private product source access is read-only and limited to the ten approved repositories', () => {
