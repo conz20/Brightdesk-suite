@@ -2,8 +2,10 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 
+const root = path.resolve(__dirname, '..');
 const rootManifest = require('../package.json');
 const approvedProducts = [
   'pages',
@@ -18,18 +20,35 @@ const approvedProducts = [
   'loop'
 ];
 
-// Keep the packaged application small and intentional. These are runtime files,
-// the generated root native engine, and the legal documents required by installers.
-// Tests, docs, embedded product snapshots, reports, source archives and build output
-// must not be added through broad packaging globs.
+// These two files power the GitHub-only screenshot evidence workflow. Keep them
+// in source control and tests, but do not ship them in customer installers.
+const excludedDevelopmentFiles = [
+  '!src/screenshot-capture.js',
+  '!src/screenshot-evidence.js'
+];
+
+// The installed app needs runtime source, the generated native engine, and its
+// required legal documents. Keep all development material out of the package.
 const expectedFiles = [
   'src/**/*',
+  ...excludedDevelopmentFiles,
   'native/brightdesk_engine.node',
   'package.json',
   'LICENSE',
   'THIRD_PARTY_NOTICES.md',
   'TERMS_AND_CONDITIONS.txt'
 ];
+
+test('screenshot capture tooling remains in the repository but outside the installer', () => {
+  for (const name of ['screenshot-capture.js', 'screenshot-evidence.js']) {
+    assert.equal(fs.existsSync(path.join(root, 'src', name)), true, name + ' must remain in source control');
+  }
+  const source = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
+  assert.match(
+    source,
+    /const runScreenshotCaptureTest = process\.env\.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1'\s*\?\s*require\('\.\/screenshot-capture'\)\.runScreenshotCaptureTest\s*:\s*null;/
+  );
+});
 
 test('Suite installer includes only its approved runtime and legal files', () => {
   assert.deepEqual(rootManifest.build.files, expectedFiles);
