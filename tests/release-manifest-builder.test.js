@@ -31,6 +31,7 @@ function buildFixtures() {
     ...product,
     version: RELEASE_VERSION,
     platform,
+    runner: platform === 'win' ? 'windows-latest' : platform === 'mac' ? 'macos-latest' : 'ubuntu-latest',
     artifactName: 'Brightdesk-' + product.productId + '-' + platform
   })));
 }
@@ -135,7 +136,7 @@ test('rejects missing or duplicated build matrix entries', async t => {
   );
 });
 
-test('rejects unapproved source repositories and versions that differ from the Suite', async t => {
+test('rejects unapproved source repositories, runners and mismatched versions', async t => {
   const builds = buildFixtures();
   const { artifactRoot, outputDirectory } = createArtifactTree(t, builds);
   const badSource = builds.find(item => item.productId === 'notes');
@@ -143,6 +144,14 @@ test('rejects unapproved source repositories and versions that differ from the S
   await assert.rejects(
     createReleaseManifest({ artifactRoot, outputDirectory, builds, version: RELEASE_VERSION, runId: RUN_ID, owner: 'conz20' }),
     /approved source repository/
+  );
+
+  const wrongRunnerBuilds = buildFixtures();
+  const wrongRunner = createArtifactTree(t, wrongRunnerBuilds);
+  wrongRunnerBuilds.find(item => item.productId === 'pages' && item.platform === 'win').runner = 'self-hosted';
+  await assert.rejects(
+    createReleaseManifest({ ...wrongRunner, builds: wrongRunnerBuilds, version: RELEASE_VERSION, runId: RUN_ID, owner: 'conz20' }),
+    /must use GitHub-hosted runner windows-latest/
   );
 
   const freshBuilds = buildFixtures();
