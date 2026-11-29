@@ -103,7 +103,7 @@ test('all ten approved products can have separately traceable package records', 
       productId,
       sourceRepository,
       fileName,
-      buildWorkflowRunUrl: `https://github.com/${sourceRepository}/actions/runs/123456`,
+      buildWorkflowRunUrl: `https://github.com/conz20/Brightdesk-suite/actions/runs/123456`,
       downloadUrl: `https://github.com/conz20/Brightdesk-suite/releases/download/v0.1.0/${fileName}`
     });
   });
@@ -193,21 +193,21 @@ function completeReleaseManifest() {
           sizeBytes: 4096,
           sha256: digest,
           sourceCommit,
-          buildWorkflowRunUrl: 'https://github.com/' + sourceRepository + '/actions/runs/' + runId
+          buildWorkflowRunUrl: 'https://github.com/conz20/Brightdesk-suite/actions/runs/' + runId
         };
       });
     })
   };
 }
 
-test('requires a valid source commit and a workflow run URL from that same source repository', () => {
+test('requires a valid source commit and a workflow run URL from the release coordinator', () => {
   assert.throws(
     () => validateProductReleaseManifest(manifest(packageRecord({ sourceCommit: 'not-a-commit' }))),
     /invalid source commit SHA/
   );
   assert.throws(
     () => validateProductReleaseManifest(manifest(packageRecord({
-      buildWorkflowRunUrl: 'https://github.com/conz20/Brightdesk-Pages/actions/runs/123456'
+      buildWorkflowRunUrl: 'https://github.com/conz20/Brightdesk-suite/actions/runs/123456'
     }))),
     /does not match the release coordinator/
   );
