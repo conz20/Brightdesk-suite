@@ -66,12 +66,12 @@ test('hosted release workflow does not register persistent-runner cleanup hooks'
   assert.match(workflow, /runs-on: \$\{\{ matrix\.runner \}\}/);
 });
 
-test('release checkouts do not persist a GitHub token or use a cache post-job hook', () => {
+test('release checkouts do not persist GitHub credentials or use cache post-job hooks', () => {
   const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build-release.yml'), 'utf8');
   const checkoutCount = (workflow.match(/uses: actions\/checkout@/g) || []).length;
   const noCredentialPersistence = (workflow.match(/persist-credentials: false/g) || []).length;
-  assert.equal(checkoutCount, 3);
-  assert.equal(noCredentialPersistence, 3);
+  assert.ok(checkoutCount > 0);
+  assert.equal(checkoutCount, noCredentialPersistence);
   assert.doesNotMatch(workflow, /cache: npm/);
   assert.ok(workflow.includes('node-version: 24.22.3'));
 });
