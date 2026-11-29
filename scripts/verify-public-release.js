@@ -32,7 +32,9 @@ function validatePublishedReleaseMetadata({
   manifest,
   release,
   manifestFileSize,
-  checksumFileSize
+  checksumFileSize,
+  manifestFileSha256,
+  checksumFileSha256
 }) {
   const validated = validateCompleteBrightdeskReleaseManifest(manifest);
   const version = validated.packages[0].version;
@@ -80,13 +82,19 @@ function validatePublishedReleaseMetadata({
   }
 
   const sidecars = [
-    { name: MANIFEST_NAME, size: manifestFileSize },
-    { name: CHECKSUM_NAME, size: checksumFileSize }
+    { name: MANIFEST_NAME, size: manifestFileSize, sha256: manifestFileSha256 },
+    { name: CHECKSUM_NAME, size: checksumFileSize, sha256: checksumFileSha256 }
   ];
   for (const sidecar of sidecars) {
     const asset = assetsByName.get(sidecar.name);
     if (asset.size !== sidecar.size) {
       fail(sidecar.name + ' asset size does not match the local verified sidecar.');
+    }
+    if (typeof sidecar.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(sidecar.sha256)) {
+      fail(sidecar.name + ' local SHA-256 digest is missing or invalid.');
+    }
+    if (typeof asset.digest !== 'string' || asset.digest !== 'sha256:' + sidecar.sha256.toLowerCase()) {
+      fail(sidecar.name + ' public asset digest does not match the local verified sidecar.');
     }
     if (asset.browser_download_url !== expectedSidecarUrl(version, sidecar.name)) {
       fail(sidecar.name + ' public download URL does not match the approved Suite release location.');
@@ -141,11 +149,15 @@ async function main() {
 
   const version = manifest.packages?.[0]?.version;
   const release = await fetchReleaseMetadata(version, process.env.GITHUB_TOKEN);
+  const manifestFileSha256 = require('node:crypto').createHash('sha256').update(manifestContent).digest('hex');
+  const checksumFileSha256 = require('node:crypto').createHash('sha256').update(checksumContent).digest('hex');
   const result = validatePublishedReleaseMetadata({
     manifest,
     release,
     manifestFileSize: Buffer.byteLength(manifestContent),
-    checksumFileSize: Buffer.byteLength(checksumContent)
+    checksumFileSize: Buffer.byteLength(checksumContent),
+    manifestFileSha256,
+    checksumFileSha256
   });
   await verifyPublicDownloads(release);
 
