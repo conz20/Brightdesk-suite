@@ -140,12 +140,16 @@ test('preserves the exact Node and Rust toolchain versions declared by each sour
 
   assert.equal(lists.nodeVersion, '24.22.2');
   assert.equal(lists.rustVersion, '1.99.1');
-  assert.equal(lists.requiresRust, true);
+  assert.equal(lists.hasNativeEngine, true);
+  assert.equal(lists.requiresRustForBuild, true);
+  assert.equal(lists.runNativeBuildSeparately, true);
   assert.equal(pages.nodeVersion, '24.22.3');
   assert.equal(pages.rustVersion, null);
-  assert.equal(pages.requiresRust, false);
+  assert.equal(pages.hasNativeEngine, false);
+  assert.equal(pages.requiresRustForBuild, false);
   assert.equal(suite.rustVersion, '1.100.1');
-  assert.equal(suite.requiresRust, true);
+  assert.equal(suite.hasNativeEngine, true);
+  assert.equal(suite.requiresRustForBuild, true);
 });
 
 test('rejects a missing product repository or duplicate product source', () => {
