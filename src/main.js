@@ -2,7 +2,9 @@ const { app, BrowserWindow, Menu, ipcMain, dialog, Notification } = require('ele
 const packageConfig = require('../package.json');
 const nativeEngine = require('./rust-engine');
 const { assertPackagedVersion, assertMainWindowReady } = require('./startup-smoke');
-const { runScreenshotCaptureTest } = require('./screenshot-capture');
+const runScreenshotCaptureTest = process.env.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1'
+  ? require('./screenshot-capture').runScreenshotCaptureTest
+  : null;
 const path = require('node:path');
 const crypto = require('node:crypto');
 const fsNative = require('node:fs');

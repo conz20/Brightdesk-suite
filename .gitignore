@@ -5,5 +5,9 @@
 # Rust build caches inside nested product source snapshots
 **/target/
 
+# Generated native Node-API modules inside nested product snapshots
+**/native/*.node
+**/native/**/*.node
+
 dist/
 node_modules/

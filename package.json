@@ -109,6 +109,8 @@
     "asar": true,
     "files": [
       "src/**/*",
+      "!src/screenshot-capture.js",
+      "!src/screenshot-evidence.js",
       "native/brightdesk_engine.node",
       "package.json",
       "LICENSE",
