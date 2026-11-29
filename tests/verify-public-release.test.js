@@ -48,6 +48,8 @@ function createPublishedFixture() {
   const manifest = { schemaVersion: 1, packages };
   const manifestFileSize = 12000;
   const checksumFileSize = 7000;
+  const manifestFileSha256 = 'b'.repeat(64);
+  const checksumFileSha256 = 'c'.repeat(64);
   const assets = packages.map(item => ({
     name: item.fileName,
     size: item.sizeBytes,
@@ -57,12 +59,14 @@ function createPublishedFixture() {
   assets.push({
     name: 'brightdesk-release-manifest.json',
     size: manifestFileSize,
-    browser_download_url: 'https://github.com/' + RELEASE_ASSET_REPOSITORY + '/releases/download/v' + VERSION + '/brightdesk-release-manifest.json'
+    browser_download_url: 'https://github.com/' + RELEASE_ASSET_REPOSITORY + '/releases/download/v' + VERSION + '/brightdesk-release-manifest.json',
+    digest: 'sha256:' + manifestFileSha256
   });
   assets.push({
     name: 'SHA256SUMS.txt',
     size: checksumFileSize,
-    browser_download_url: 'https://github.com/' + RELEASE_ASSET_REPOSITORY + '/releases/download/v' + VERSION + '/SHA256SUMS.txt'
+    browser_download_url: 'https://github.com/' + RELEASE_ASSET_REPOSITORY + '/releases/download/v' + VERSION + '/SHA256SUMS.txt',
+    digest: 'sha256:' + checksumFileSha256
   });
 
   const release = {
@@ -72,7 +76,7 @@ function createPublishedFixture() {
     assets
   };
 
-  return { manifest, release, manifestFileSize, checksumFileSize };
+  return { manifest, release, manifestFileSize, checksumFileSize, manifestFileSha256, checksumFileSha256 };
 }
 
 test('accepts a public release with all 66 packages and both integrity sidecars', () => {
