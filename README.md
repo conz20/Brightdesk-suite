@@ -109,3 +109,9 @@ The Suite loads its browser renderer files as classic scripts in a defined order
 The renderer integration regression test evaluates the real script order in one browser realm and exercises the fictional screenshot-data setup for the complete ten-product Suite. Keep this test current whenever a renderer script is added, moved or renamed.
 
 The regression must remain part of the normal Node test suite; do not convert the renderer services back to unscoped classic-script declarations.
+
+
+## Build toolchains
+
+The Suite and its embedded product workspaces use the exact Node.js **24.22.3 LTS** runtime for development, CI and release preparation. Rust projects use the exact Rust **1.100.1** toolchain. These versions are pinned across package manifests, lockfiles, local runtime selectors, developer containers, contributor instructions and hosted workflows. Cargo dependencies are now included in the weekly Dependabot review alongside npm and GitHub Actions. Changing a version requires updating every corresponding embedded copy and its regression tests together.
+
