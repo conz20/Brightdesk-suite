@@ -115,7 +115,7 @@ function validatePackage(record, index) {
       || parsedRunUrl.hash
       || !/^[1-9]\d*$/.test(runId)
       || parsedRunUrl.href !== runPrefix + runId) {
-      invalid('packages[' + index + '] build workflow URL does not match its source repository.');
+      invalid('packages[' + index + '] build workflow URL does not match the release coordinator.');
     }
   }
 
