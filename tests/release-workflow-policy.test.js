@@ -69,13 +69,12 @@ test('product source commits are resolved centrally and checked out by exact SHA
 });
 
 test('release publication is gated behind the complete 66-package collector', () => {
+  const workflow = fs.readFileSync(workflowPath, 'utf8');
   assert.match(workflow, /brightdesk-release-manifest\.json/);
   assert.match(workflow, /SHA256SUMS\.txt/);
   assert.match(workflow, /needs:\s*\[[^\]]*collect/);
   assert.match(workflow, /softprops\/action-gh-release/);
-  assert.ok(workflow.includes('target_commitish: ' + '
-  assert.match(workflow, /retention-days:\s*30/);
-});
- + '{{ github.sha }}'));
+  const githubShaExpression = String.fromCharCode(36) + '{{ github.sha }}';
+  assert.ok(workflow.includes('target_commitish: ' + githubShaExpression));
   assert.match(workflow, /retention-days:\s*30/);
 });
