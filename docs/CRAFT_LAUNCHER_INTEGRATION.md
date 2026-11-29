@@ -118,16 +118,18 @@ The repository audit found:
 - Brightdesk Notes and Brightdesk Lists are private; the other eight product repositories are public.
 - None of the ten product repositories currently has a published GitHub Release containing installable product packages.
 - Brightdesk Pages already has a GitHub-hosted controller that checks out the product repositories and builds/verifies Windows, macOS and Linux packages. It does not publish those packages.
-- Brightdesk Suite's current release workflow still builds the standalone product variants from the Suite checkout. It does not yet build each product from a pinned commit of its own repository.
-- Several product-repository workflows still contain self-hosted runner references. Those paths must not be used for production builds, release publishing or updates.
+- The current `main` release workflow still builds product variants from the Suite checkout. The proposed workflow replacement in this draft PR resolves each product repository's default-branch commit once, checks out that exact SHA on all three platform builds, and keeps Suite packages pinned to the Suite workflow commit. This replacement is not active on `main` until the PR is approved, merged and verified.
+- Some product-repository maintenance workflows still contain self-hosted runner references. The proposed central release workflow does not call those workflows; it uses GitHub-hosted `windows-latest`, `macos-latest` and `ubuntu-latest` runners directly. Existing runner-migration PRs remain separate work and are not treated as release proof.
 
-Required release path before enabling customer Install or Update actions:
+Required release path before enabling customer Install or Update actions. The draft implementation in PR #143 must first pass its own exact-head tests and workflow validation; it does not itself publish packages or enable customer installation:
 
-1. Check out the exact approved commit from each product repository using a short-lived, read-only GitHub App token. Record the repository and commit SHA used for each product build.
-2. Build each standalone product on GitHub-hosted Windows, macOS and Linux runners. No self-hosted runner or personal MacBook may be required.
-3. Verify all ten products' six package formats, plus the six Suite packages, before release publication.
-4. Publish the verified packages and the signed-off manifest to the public Brightdesk Suite release location. This allows Notes and Lists to remain private source repositories while their approved customer installers are publicly downloadable.
-5. Keep release publication behind the existing explicit owner approval gate. Building and verifying packages must never publish them automatically.
+1. Configure `BRIGHTDESK_APP_ID` and `BRIGHTDESK_APP_PRIVATE_KEY` in the Brightdesk Suite repository's Actions settings. The GitHub App must have Contents: read access to exactly the ten product repositories. Never place the key value in source code, workflow output or chat.
+2. Resolve the exact source commit for each product once, then reuse that commit for its Windows, macOS and Linux build jobs. Build each product from its own repository and build the Suite from the exact Suite workflow commit.
+3. Run source tests, licence checks and release preflight on GitHub-hosted Linux. Build and verify each native package set on GitHub-hosted Windows, macOS and Linux runners. No self-hosted runner or personal device is permitted.
+4. Collect 33 platform artifacts and require exactly 66 unique installer packages: Windows NSIS EXE; macOS DMG, PKG and ZIP; Linux AppImage and DEB for each of the ten products and the Suite. Record one common version, each repository's exact source commit, the Suite workflow run, non-zero byte sizes and SHA-256 digests.
+5. Publish only the complete bundle plus `brightdesk-release-manifest.json` and `SHA256SUMS.txt` to the public Brightdesk Suite release. This allows Notes and Lists to remain private source repositories while their approved installers are publicly downloadable.
+6. Require an explicit manual workflow dispatch with both build and publish approvals enabled, from `main`, before publication. The workflow defaults both inputs to false and verifies all 68 public assets after publication. A build-only run never publishes.
+7. Keep Install and Update unavailable until a complete release has passed the full public-download verification and the lifecycle installation/uninstallation acceptance tests.
 
 Until this path produces a complete, verified release manifest, the Suite must show that standalone installation is unavailable rather than inventing an installed state or offering a broken download.
 
