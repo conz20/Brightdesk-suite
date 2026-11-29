@@ -61,7 +61,20 @@ function productFixtures() {
       sourceCommit: (index + 1).toString(16).padStart(40, '0'),
       packageJson: {
         version: '0.1.0',
-        engines: { node: index % 2 === 0 ? '24.22.3' : '24.22.2' },
+        engines: {
+          node: ({
+            pages: '24.22.3',
+            sheets: '24.22.3',
+            slides: '24.22.3',
+            notes: '24.22.2',
+            database: '24.22.3',
+            forms: '24.22.3',
+            lists: '24.22.2',
+            planner: '24.22.2',
+            todo: '24.22.2',
+            loop: '24.22.3'
+          })[productId]
+        },
         scripts
       },
       rustVersion: hasNativeEngine ? '1.99.1' : null
