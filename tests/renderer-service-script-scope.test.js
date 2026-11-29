@@ -31,7 +31,7 @@ const expectedServices = [
 
 test('classic renderer service scripts load together and seed fictional screenshot data', () => {
   const html = fs.readFileSync(path.join(root, 'src', 'index.html'), 'utf8');
-  const scriptPaths = [...html.matchAll(/<script\\s+src=["']([^"']+)["']/g)]
+  const scriptPaths = [...html.matchAll(/<script\s+src=["']([^"']+)["']/g)]
     .map(match => match[1])
     .filter(scriptPath => serviceScripts.has(path.basename(scriptPath)));
 
