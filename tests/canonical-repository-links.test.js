@@ -36,6 +36,9 @@ test('all embedded product copies use the canonical Brightdesk GitHub owner', ()
           relativePath === 'tests/standalone-downloads.test.js') {
         assert.ok(content.includes(`github.com/${canonicalOwner}/Brightdesk-suite/releases/latest/download`),
           `${file} must target the canonical Suite release location`);
+      } else if (relativePath === 'tests/cleanup-actions-artifacts.test.js') {
+        assert.ok(content.includes(`${canonicalOwner}/Brightdesk-suite`),
+          `${file} must target the canonical Suite repository`);
       } else {
         assert.ok(content.includes(`github.com/${canonicalOwner}/Brightdesk-suite`),
           `${file} must link to the canonical Suite repository`);
