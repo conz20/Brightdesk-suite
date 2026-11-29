@@ -481,7 +481,7 @@ jobs:
             await requireMissing(api + '/releases/tags/' + tag, 'release');
             await requireMissing(api + '/git/ref/tags/' + tag, 'tag');
           })().catch(error => {
-            process.stderr.write('::error::' + error.message + '\\n');
+            process.stderr.write('::error::' + error.message + String.fromCharCode(10));
             process.exitCode = 1;
           });
           NODE
