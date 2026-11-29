@@ -6,7 +6,10 @@ const {
   PRODUCT_REPOSITORIES,
   RELEASE_ASSET_REPOSITORY
 } = require('../src/product-release-manifest');
-const { validatePublishedReleaseMetadata } = require('../scripts/verify-public-release');
+const {
+  validatePublishedReleaseMetadata,
+  verifyChecksumSidecar
+} = require('../scripts/verify-public-release');
 
 const VERSION = '0.1.0';
 const DIGEST = 'a'.repeat(64);
@@ -84,6 +87,21 @@ test('accepts a public release with all 66 packages and both integrity sidecars'
   const result = validatePublishedReleaseMetadata(fixture);
   assert.equal(result.packageCount, 66);
   assert.equal(result.assetCount, 68);
+});
+
+test('validates the complete SHA-256 checksum sidecar content', () => {
+  const fixture = createPublishedFixture();
+  const checksum = fixture.manifest.packages
+    .slice()
+    .sort((left, right) => left.fileName.localeCompare(right.fileName))
+    .map(item => item.sha256 + '  ' + item.fileName)
+    .join('\\n') + '\\n';
+
+  assert.equal(verifyChecksumSidecar(fixture.manifest, checksum), true);
+  assert.throws(
+    () => verifyChecksumSidecar(fixture.manifest, checksum.replace(fixture.manifest.packages[0].sha256, 'f'.repeat(64))),
+    /does not match the 66 package records/
+  );
 });
 
 test('rejects a missing, duplicated or unexpected public release asset', () => {
