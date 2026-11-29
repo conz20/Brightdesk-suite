@@ -25,7 +25,7 @@ Repository status was checked against GitHub on 3 November 2026. Brightdesk-Page
 
 ## Prepare the product folders
 
-From a checkout of Brightdesk-suite using Node.js 24.22.2, run:
+From a checkout of Brightdesk-suite using Node.js 24.22.3, run:
 
     npm ci
     npm run repositories:prepare
