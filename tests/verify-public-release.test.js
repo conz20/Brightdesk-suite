@@ -108,6 +108,10 @@ test('rejects an asset with the wrong URL, size or digest', () => {
   const wrongDigest = createPublishedFixture();
   wrongDigest.release.assets[0].digest = 'sha256:' + 'f'.repeat(64);
   assert.throws(() => validatePublishedReleaseMetadata(wrongDigest), /digest does not match/);
+
+  const wrongManifestDigest = createPublishedFixture();
+  wrongManifestDigest.release.assets.find(asset => asset.name === 'brightdesk-release-manifest.json').digest = 'sha256:' + 'f'.repeat(64);
+  assert.throws(() => validatePublishedReleaseMetadata(wrongManifestDigest), /public asset digest does not match the local verified sidecar/);
 });
 
 test('rejects draft, prerelease and mismatched tag states', () => {
