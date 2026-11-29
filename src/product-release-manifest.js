@@ -102,9 +102,9 @@ function validatePackage(record, index) {
     } catch {
       invalid('packages[' + index + '] has a malformed build workflow URL.');
     }
-    const runPrefix = 'https://github.com/' + sourceRepository + '/actions/runs/';
-    const runId = parsedRunUrl.pathname.startsWith('/' + sourceRepository + '/actions/runs/')
-      ? parsedRunUrl.pathname.slice(('/' + sourceRepository + '/actions/runs/').length)
+    const runPrefix = 'https://github.com/' + RELEASE_ASSET_REPOSITORY + '/actions/runs/';
+    const runId = parsedRunUrl.pathname.startsWith('/' + RELEASE_ASSET_REPOSITORY + '/actions/runs/')
+      ? parsedRunUrl.pathname.slice(('/' + RELEASE_ASSET_REPOSITORY + '/actions/runs/').length)
       : '';
     if (parsedRunUrl.protocol !== 'https:'
       || parsedRunUrl.hostname !== 'github.com'
