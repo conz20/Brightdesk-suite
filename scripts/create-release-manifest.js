@@ -70,6 +70,14 @@ function validateBuildMatrix({ builds, version, runId, owner }) {
     if (build.version !== version) {
       fail(build.productId + ' build version must match the Suite release version.');
     }
+    const expectedRunner = build.platform === 'win'
+      ? 'windows-latest'
+      : build.platform === 'mac'
+        ? 'macos-latest'
+        : 'ubuntu-latest';
+    if (build.runner !== expectedRunner) {
+      fail(build.productId + ' ' + build.platform + ' must use GitHub-hosted runner ' + expectedRunner + '.');
+    }
     if (typeof build.sourceCommit !== 'string' || !/^[a-f0-9]{40}$/i.test(build.sourceCommit)) {
       fail(build.productId + ' build must identify its exact source commit.');
     }
