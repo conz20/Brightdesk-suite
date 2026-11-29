@@ -22,7 +22,7 @@ The latest desktop installers are published from this repository’s verified re
 | macOS | Universal installer (.dmg), package (.pkg) and archive (.zip) |
 | Linux | x64 AppImage and Debian package (.deb) |
 
-The complete ten-product desktop suite remains available from [Brightdesk-suite](https://github.com/connormolloy12/Brightdesk-suite).
+The complete ten-product desktop suite remains available from [Brightdesk-suite](https://github.com/conz20/Brightdesk-suite).
 
 ## Quality and security
 
@@ -53,7 +53,7 @@ Use win on Windows or linux on Linux instead of mac.
 
 ## Related project
 
-[Brightdesk Office Suite](https://github.com/connormolloy12/Brightdesk-suite) brings all ten approved Brightdesk products together in one desktop installer.
+[Brightdesk Office Suite](https://github.com/conz20/Brightdesk-suite) brings all ten approved Brightdesk products together in one desktop installer.
 
 ## Identity and licence
 

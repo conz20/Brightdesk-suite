@@ -32,7 +32,7 @@ test('artifact cleanup deletes only matching artifacts in the current repository
     };
   };
   const result = await cleanupArtifacts({
-    repository: 'connormolloy12/Brightdesk-suite',
+    repository: 'conz20/Brightdesk-suite',
     token: 'test-token',
     fetchImpl,
     log: () => {}

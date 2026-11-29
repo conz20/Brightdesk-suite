@@ -14,16 +14,16 @@ Both public projects identify themselves as clean-room implementations, publish 
 
 | Brightdesk product | Repository | Reference-informed direction |
 |---|---|---|
-| Pages | [Brightdesk-Pages](https://github.com/connormolloy12/Brightdesk-Pages) | Wordcraft-informed document model, formatting, pagination, review and file compatibility. See its [reference roadmap](https://github.com/connormolloy12/Brightdesk-Pages/blob/main/docs/WORDCRAFT_REFERENCE_AND_PAGES_ROADMAP.md). |
-| Sheets | [Brightdesk-Sheets](https://github.com/connormolloy12/Brightdesk-Sheets) | GridCraft-informed workbook model, formulas, calculation, data features, charts and XLSX compatibility. See its [reference roadmap](https://github.com/connormolloy12/Brightdesk-Sheets/blob/main/docs/GRIDCRAFT_REFERENCE_AND_SHEETS_ROADMAP.md). |
-| Decks | [Brightdesk-Decks](https://github.com/connormolloy12/Brightdesk-Decks) | Presentation structure, slide layouts, themes, objects, notes, transitions, presenter workflow and PPTX compatibility. |
-| Notes | [Brightdesk-Notes](https://github.com/connormolloy12/Brightdesk-Notes) | Fast local capture, notebooks/sections, rich text or Markdown, tags, search, backlinks, attachments and export. |
-| Database | [Brightdesk-Database](https://github.com/connormolloy12/Brightdesk-Database) | Typed tables, relationships, views, filters, forms, validation, import/export and local data integrity. |
-| Forms | [Brightdesk-Forms](https://github.com/connormolloy12/Brightdesk-Forms) | Form builder, question types, branching, validation, preview, local response collection and export. |
-| Lists | [Brightdesk-Lists](https://github.com/connormolloy12/Brightdesk-Lists) | Custom columns, record types, sorting, filtering, grouping, status and reusable list views. |
-| Planner | [Brightdesk-Planner](https://github.com/connormolloy12/Brightdesk-Planner) | Boards, buckets, tasks, dates, assignments, progress, dependencies and timeline/calendar views. |
-| To Do | [Brightdesk-To-Do](https://github.com/connormolloy12/Brightdesk-To-Do) | Personal tasks, due dates, recurrence, priorities, reminders and daily/weekly views. |
-| Workspace | [Brightdesk-Workspace](https://github.com/connormolloy12/Brightdesk-Workspace) | Connected project pages, notes, lists, resources, links and cross-product navigation. |
+| Pages | [Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) | Wordcraft-informed document model, formatting, pagination, review and file compatibility. See its [reference roadmap](https://github.com/conz20/Brightdesk-Pages/blob/main/docs/WORDCRAFT_REFERENCE_AND_PAGES_ROADMAP.md). |
+| Sheets | [Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) | GridCraft-informed workbook model, formulas, calculation, data features, charts and XLSX compatibility. See its [reference roadmap](https://github.com/conz20/Brightdesk-Sheets/blob/main/docs/GRIDCRAFT_REFERENCE_AND_SHEETS_ROADMAP.md). |
+| Decks | [Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) | Presentation structure, slide layouts, themes, objects, notes, transitions, presenter workflow and PPTX compatibility. |
+| Notes | [Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) | Fast local capture, notebooks/sections, rich text or Markdown, tags, search, backlinks, attachments and export. |
+| Database | [Brightdesk-Database](https://github.com/conz20/Brightdesk-Database) | Typed tables, relationships, views, filters, forms, validation, import/export and local data integrity. |
+| Forms | [Brightdesk-Forms](https://github.com/conz20/Brightdesk-Forms) | Form builder, question types, branching, validation, preview, local response collection and export. |
+| Lists | [Brightdesk-Lists](https://github.com/conz20/Brightdesk-Lists) | Custom columns, record types, sorting, filtering, grouping, status and reusable list views. |
+| Planner | [Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) | Boards, buckets, tasks, dates, assignments, progress, dependencies and timeline/calendar views. |
+| To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | Personal tasks, due dates, recurrence, priorities, reminders and daily/weekly views. |
+| Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | Connected project pages, notes, lists, resources, links and cross-product navigation. |
 
 The directions for Decks through Workspace are capability areas to audit against each repository's actual source and README. They are not statements that every capability is already implemented.
 

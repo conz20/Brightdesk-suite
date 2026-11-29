@@ -11,23 +11,23 @@ Each of the ten products has its own source-of-truth repository:
 
 | Product | Repository |
 |---|---|
-| Pages | [Brightdesk-Pages](https://github.com/connormolloy12/Brightdesk-Pages) |
-| Sheets | [Brightdesk-Sheets](https://github.com/connormolloy12/Brightdesk-Sheets) |
-| Decks | [Brightdesk-Decks](https://github.com/connormolloy12/Brightdesk-Decks) |
-| Notes | [Brightdesk-Notes](https://github.com/connormolloy12/Brightdesk-Notes) |
-| Database | [Brightdesk-Database](https://github.com/connormolloy12/Brightdesk-Database) |
-| Forms | [Brightdesk-Forms](https://github.com/connormolloy12/Brightdesk-Forms) |
-| Lists | [Brightdesk-Lists](https://github.com/connormolloy12/Brightdesk-Lists) |
-| Planner | [Brightdesk-Planner](https://github.com/connormolloy12/Brightdesk-Planner) |
-| To Do | [Brightdesk-To-Do](https://github.com/connormolloy12/Brightdesk-To-Do) |
-| Workspace | [Brightdesk-Workspace](https://github.com/connormolloy12/Brightdesk-Workspace) |
+| Pages | [Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) |
+| Sheets | [Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) |
+| Decks | [Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) |
+| Notes | [Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) |
+| Database | [Brightdesk-Database](https://github.com/conz20/Brightdesk-Database) |
+| Forms | [Brightdesk-Forms](https://github.com/conz20/Brightdesk-Forms) |
+| Lists | [Brightdesk-Lists](https://github.com/conz20/Brightdesk-Lists) |
+| Planner | [Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) |
+| To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) |
+| Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) |
 
 The ten repositories remain independently buildable and maintain their own product code, tests, documentation and release evidence.
 
 ## 2. Suite and AI responsibilities
 
-- [Brightdesk-suite](https://github.com/connormolloy12/Brightdesk-suite) owns the customer desktop shell, product catalogue, navigation, first-run experience, integrated product packaging, and customer-facing launch, update and removal surfaces. It coordinates the ten products without replacing their source repositories.
-- [Brightdesk-AI](https://github.com/connormolloy12/Brightdesk-AI) is the private engineering control plane for repository inventory, AI-assisted analysis, planning, evaluations and approved development automation. It is not shipped to customers and is not required for ordinary product use.
+- [Brightdesk-suite](https://github.com/conz20/Brightdesk-suite) owns the customer desktop shell, product catalogue, navigation, first-run experience, integrated product packaging, and customer-facing launch, update and removal surfaces. It coordinates the ten products without replacing their source repositories.
+- [Brightdesk-AI](https://github.com/conz20/Brightdesk-AI) is the private engineering control plane for repository inventory, AI-assisted analysis, planning, evaluations and approved development automation. It is not shipped to customers and is not required for ordinary product use.
 
 AI implementation, prompts, model/provider adapters, agent workflows, AI-specific tests and AI credentials belong in Brightdesk-AI. Product repositories may expose a small documented integration boundary only where a product feature explicitly requires it. Customer software must continue working if Brightdesk-AI is unavailable.
 
@@ -37,16 +37,16 @@ The following ten private repositories have been confirmed to exist. Their names
 
 | Repository | Intended ownership |
 |---|---|
-| [Brightdesk-Design-System](https://github.com/connormolloy12/Brightdesk-Design-System) | Shared design tokens, original components, themes, icon rules and accessibility primitives |
-| [Brightdesk-Fonts](https://github.com/connormolloy12/Brightdesk-Fonts) | Font catalogue, metadata, licence records, previews and typography integration |
-| [Brightdesk-Localization](https://github.com/connormolloy12/Brightdesk-Localization) | Translation catalogues, locale rules, regional formats and language resources |
-| [Brightdesk-Engine](https://github.com/connormolloy12/Brightdesk-Engine) | Shared native/core capabilities, Rust implementation and stable Node-API boundary |
-| [Brightdesk-Common-Libs](https://github.com/connormolloy12/Brightdesk-Common-Libs) | Reusable language-specific contracts, validation, configuration, logging, IPC schemas and utilities |
-| [Brightdesk-Common-Actions](https://github.com/connormolloy12/Brightdesk-Common-Actions) | Reusable non-AI CI workflows and GitHub Actions |
-| [Brightdesk-Developer-Tools](https://github.com/connormolloy12/Brightdesk-Developer-Tools) | SDKs, command-line tools, templates and developer utilities |
-| [Brightdesk-Extensions](https://github.com/connormolloy12/Brightdesk-Extensions) | Extension manifests, permissions, lifecycle contracts, SDK and compatibility tests |
-| [Brightdesk-Wiki](https://github.com/connormolloy12/Brightdesk-Wiki) | Central technical documentation, developer guides, architecture and product knowledge |
-| [Brightdesk-Release-Tools](https://github.com/connormolloy12/Brightdesk-Release-Tools) | Release manifests, version consistency, platform artifact validation, checksums and release evidence |
+| [Brightdesk-Design-System](https://github.com/conz20/Brightdesk-Design-System) | Shared design tokens, original components, themes, icon rules and accessibility primitives |
+| [Brightdesk-Fonts](https://github.com/conz20/Brightdesk-Fonts) | Font catalogue, metadata, licence records, previews and typography integration |
+| [Brightdesk-Localization](https://github.com/conz20/Brightdesk-Localization) | Translation catalogues, locale rules, regional formats and language resources |
+| [Brightdesk-Engine](https://github.com/conz20/Brightdesk-Engine) | Shared native/core capabilities, Rust implementation and stable Node-API boundary |
+| [Brightdesk-Common-Libs](https://github.com/conz20/Brightdesk-Common-Libs) | Reusable language-specific contracts, validation, configuration, logging, IPC schemas and utilities |
+| [Brightdesk-Common-Actions](https://github.com/conz20/Brightdesk-Common-Actions) | Reusable non-AI CI workflows and GitHub Actions |
+| [Brightdesk-Developer-Tools](https://github.com/conz20/Brightdesk-Developer-Tools) | SDKs, command-line tools, templates and developer utilities |
+| [Brightdesk-Extensions](https://github.com/conz20/Brightdesk-Extensions) | Extension manifests, permissions, lifecycle contracts, SDK and compatibility tests |
+| [Brightdesk-Wiki](https://github.com/conz20/Brightdesk-Wiki) | Central technical documentation, developer guides, architecture and product knowledge |
+| [Brightdesk-Release-Tools](https://github.com/conz20/Brightdesk-Release-Tools) | Release manifests, version consistency, platform artifact validation, checksums and release evidence |
 
 **Implementation status:** the nine previously audited shared repositories were README-only bootstraps. Brightdesk-Release-Tools has now been created and its initial README committed, but its planned release scripts, schemas, tests and workflow integrations are not yet implemented or verified. Repository existence and documentation must not be reported as operational implementation.
 
