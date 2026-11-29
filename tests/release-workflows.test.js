@@ -140,17 +140,17 @@ test('approved Node.js, Electron, electron-builder and Rust versions stay pinned
   assert.equal(manifest.devDependencies['electron-builder'], '26.18.0');
   assert.equal(read('.nvmrc').trim(), '24.22.2');
   assert.equal(read('.node-version').trim(), '24.22.2');
-  assert.match(read('rust-toolchain.toml'), /^\\[toolchain\\]\\nchannel = "1\\.99\\.1"/);
+  assert.match(read('rust-toolchain.toml'), /^\[toolchain\]\nchannel = "1\.99\.1"/);
   for (const workflowFile of [
     '.github/workflows/ci.yml',
     '.github/workflows/quality.yml',
     '.github/workflows/build-release.yml',
     '.github/workflows/rust-engine.yml'
   ]) {
-    assert.match(read(workflowFile), /node-version:\\s*["']?24\\.22\\.2["']?/,
+    assert.match(read(workflowFile), /node-version:\s*["']?24\.22\.2["']?/,
       workflowFile + ' must use the approved Node.js patch');
   }
-  assert.match(read('.github/workflows/rust-engine.yml'), /toolchain:\\s*1\\.99\\.1/);
+  assert.match(read('.github/workflows/rust-engine.yml'), /toolchain:\s*1\.99\.1/);
 });
 
 test('individual app installer builds explicitly disable implicit publishing', () => {
