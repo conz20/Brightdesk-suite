@@ -92,3 +92,10 @@ Product names must remain exactly: **Pages, Sheets, Decks, Notes, Database, Form
 Brightdesk is written as one word with a capital **B** in normal text. Keep the four-panel Suite mark, wordmark, colour palette, product names and original product icons consistent wherever Brightdesk is presented.
 
 Do not add products, alter approved product names, introduce unrelated visual marks, or place Suite branding inside the Home artwork. The Suite identity and the ten product identities work together as one original Brightdesk family.
+
+
+## Standalone installer release status
+
+Brightdesk Suite and the ten standalone products are being prepared for a single verified 0.1.0 release. Each product must be built from its own source repository on GitHub-hosted Windows, macOS and Linux runners; the Suite is built from its own pinned source commit. The intended public release contains 66 installer packages: six for each of the ten products and six for the Suite (Windows NSIS EXE; macOS DMG, PKG and ZIP; Linux AppImage and DEB).
+
+No complete, verified public 0.1.0 installer release is available yet. Installation and update actions must remain unavailable until all 66 packages, the source-provenance manifest, SHA-256 checksums and public download checks pass. Release publication is manual and requires explicit approval; a build or verification run does not publish automatically.
