@@ -45,6 +45,9 @@ test('installer builds require explicit manual dispatch approval and never auto-
   assert.match(workflow, /inputs\.build_installers\s*==\s*true/);
   assert.match(workflow, /inputs\.publish_release\s*==\s*true/);
   assert.match(workflow, /github\.ref\s*==\s*'refs\/heads\/main'/);
+  assert.match(workflow, /github\.actor\s*==\s*'conz20'/);
+  assert.match(workflow, /releases\/tags/);
+  assert.match(workflow, /git\/ref\/tags/);
   assert.match(workflow, /permissions:[\s\S]*contents:\s*write/);
 });
 
