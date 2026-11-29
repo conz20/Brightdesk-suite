@@ -48,28 +48,26 @@ test('Windows installer displays the Brightdesk licence and offers a normal setu
   assert.equal(pkg.build.nsis.createStartMenuShortcut, true);
 });
 
-test('release workflow has working install and release permissions', () => {
+test('release workflow has working source, build and publish permission boundaries', () => {
   const workflow = read('.github/workflows/build-release.yml');
+  const matrix = read('src/release/build-matrix.js');
+  const packageJson = JSON.parse(read('package.json'));
   assert.match(workflow, /node-version: 24\.22\.3/);
-  assert.match(workflow, /run: npm ci/);
+  assert.match(workflow, /run: npm ci --no-audit --no-fund/);
   assert.match(workflow, /npm run verify:licenses/);
   assert.match(workflow, /npm run release:preflight/);
-  assert.match(workflow, /npm run release:verify:win/);
-  assert.match(workflow, /npm run release:verify:mac/);
-  assert.match(workflow, /WIN_CSC_LINK/);
-  assert.match(workflow, /MAC_INSTALLER_CSC_LINK/);
-  assert.match(workflow, /APPLE_APP_SPECIFIC_PASSWORD/);
-  assert.match(workflow, /npm run release:verify:linux/);
-  assert.ok(workflow.includes('dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8'));
-  assert.ok(workflow.includes('toolchain: 1.100.1'));
-  assert.ok(workflow.includes('cargo fmt --manifest-path rust/Cargo.toml'));
-  assert.ok(workflow.includes('cargo clippy --manifest-path rust/Cargo.toml'));
-  assert.ok(workflow.includes('cargo test --manifest-path rust/Cargo.toml'));
-  assert.match(workflow, /npm run dist:apps:win/);
-  assert.match(workflow, /npm run dist:apps:mac/);
-  assert.match(workflow, /npm run dist:apps:linux/);
-  assert.match(workflow, /npm run release:verify:products:win/);
-  assert.match(workflow, /npm run release:verify:products:mac/);
-  assert.match(workflow, /npm run release:verify:products:linux/);
-  assert.match(workflow, /publish-release:[\s\S]*?permissions:\s*contents: write/);
+  assert.match(workflow, /BRIGHTDESK_APP_PRIVATE_KEY/);
+  assert.match(workflow, /permission-contents: read/);
+  assert.match(workflow, /BRIGHTDESK_BUILD_SCRIPT/);
+  assert.match(workflow, /npm run "\$BRIGHTDESK_VERIFY_SCRIPT"/);
+  assert.match(matrix, /dist:product:/);
+  assert.match(matrix, /dist:desktop:/);
+  for (const key of ['release:verify:win', 'release:verify:mac', 'release:verify:linux']) {
+    assert.equal(typeof packageJson.scripts[key], 'string');
+  }
+  const publish = workflow.slice(workflow.indexOf('  publish-release:'), workflow.indexOf('  verify-public-release:'));
+  assert.match(publish, /actions: read/);
+  assert.match(publish, /contents: write/);
+  assert.match(workflow, /github.actor == 'conz20'/);
+  assert.doesNotMatch(workflow, /CSC_LINK|APPLE_APP_SPECIFIC_PASSWORD|WIN_CSC_LINK/);
 });
