@@ -155,6 +155,9 @@ test('README displays the current Home reference and documents the exact compact
   assert.match(readme, /no descriptive captions appear beneath the labels/);
   assert.match(readme, /all ten products marked \*\*In your Suite\*\*/);
   assert.match(readme, /17 real Electron screenshots at 1600 × 900/);
+  assert.match(readme, /2026-11-28 artifact is not accepted as verified evidence/);
+  assert.match(readme, /recorded the PR merge commit rather than the source PR head/);
+  assert.match(readme, /BRIGHTDESK_SOURCE_COMMIT/);
   assert.match(readme, /pending primary-workflow and sensitive-data review/);
   assert.doesNotMatch(readme, /46 px Suite mark|25 px wordmark/);
   assert.equal((home.match(/>Home<\/text>/g) || []).length, 1);
