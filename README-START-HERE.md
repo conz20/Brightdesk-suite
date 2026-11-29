@@ -1,21 +1,21 @@
 # Brightdesk repository guide
 
-Brightdesk Office Suite is maintained in the main [Brightdesk-suite repository](https://github.com/connormolloy12/Brightdesk-suite). Its approved lineup contains exactly ten desktop applications.
+Brightdesk Office Suite is maintained in the main [Brightdesk-suite repository](https://github.com/conz20/Brightdesk-suite). Its approved lineup contains exactly ten desktop applications.
 
 ## The ten application repositories
 
 All ten standalone repositories have been created and are available:
 
-- [Brightdesk Pages](https://github.com/connormolloy12/Brightdesk-Pages) — documents and writing.
-- [Brightdesk Sheets](https://github.com/connormolloy12/Brightdesk-Sheets) — spreadsheets, formulas and data.
-- [Brightdesk Decks](https://github.com/connormolloy12/Brightdesk-Decks) — slide presentations.
-- [Brightdesk Notes](https://github.com/connormolloy12/Brightdesk-Notes) — notes, notebooks and ideas.
-- [Brightdesk Database](https://github.com/connormolloy12/Brightdesk-Database) — structured tables and records.
-- [Brightdesk Forms](https://github.com/connormolloy12/Brightdesk-Forms) — forms, surveys and responses.
-- [Brightdesk Lists](https://github.com/connormolloy12/Brightdesk-Lists) — structured lists and tracking.
-- [Brightdesk Planner](https://github.com/connormolloy12/Brightdesk-Planner) — project plans and progress.
-- [Brightdesk To Do](https://github.com/connormolloy12/Brightdesk-To-Do) — daily tasks and priorities.
-- [Brightdesk Workspace](https://github.com/connormolloy12/Brightdesk-Workspace) — connected project workspaces.
+- [Brightdesk Pages](https://github.com/conz20/Brightdesk-Pages) — documents and writing.
+- [Brightdesk Sheets](https://github.com/conz20/Brightdesk-Sheets) — spreadsheets, formulas and data.
+- [Brightdesk Decks](https://github.com/conz20/Brightdesk-Decks) — slide presentations.
+- [Brightdesk Notes](https://github.com/conz20/Brightdesk-Notes) — notes, notebooks and ideas.
+- [Brightdesk Database](https://github.com/conz20/Brightdesk-Database) — structured tables and records.
+- [Brightdesk Forms](https://github.com/conz20/Brightdesk-Forms) — forms, surveys and responses.
+- [Brightdesk Lists](https://github.com/conz20/Brightdesk-Lists) — structured lists and tracking.
+- [Brightdesk Planner](https://github.com/conz20/Brightdesk-Planner) — project plans and progress.
+- [Brightdesk To Do](https://github.com/conz20/Brightdesk-To-Do) — daily tasks and priorities.
+- [Brightdesk Workspace](https://github.com/conz20/Brightdesk-Workspace) — connected project workspaces.
 
 ## Which repository should be used?
 
