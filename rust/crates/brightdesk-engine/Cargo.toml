@@ -17,4 +17,4 @@ napi = { version = "=3.16.1", default-features = false, features = ["napi8", "dy
 napi-derive = "=3.7.0"
 
 [build-dependencies]
-napi-build = "=2.6.0"
+napi-build = "=2.7.0"
