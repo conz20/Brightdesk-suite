@@ -63,6 +63,7 @@ function validateSource({ owner, productId, sourceRepository, sourceCommit, defa
   return {
     productId,
     sourceRepository,
+    repositoryName: sourceRepository.split('/')[1],
     sourceCommit: sourceCommit.toLowerCase(),
     defaultBranch,
     version: packageJson.version,
@@ -133,6 +134,7 @@ function createReleaseBuildMatrices({
   const suiteProject = {
     productId: 'suite',
     sourceRepository: owner + '/Brightdesk-suite',
+    repositoryName: 'Brightdesk-suite',
     sourceCommit: suiteCommit.toLowerCase(),
     defaultBranch: 'workflow-ref',
     version,
@@ -197,6 +199,7 @@ function createReleaseBuildMatrices({
         buildScript,
         verifyScript,
         artifactName: 'Brightdesk-' + project.productId + '-' + platform,
+        runner: platform === 'win' ? 'windows-latest' : platform === 'mac' ? 'macos-latest' : 'ubuntu-latest',
         runNativeBuildSeparately: project.hasNativeEngine && !buildRequiresNative
       });
     }
