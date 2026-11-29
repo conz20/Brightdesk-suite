@@ -417,6 +417,8 @@ jobs:
           GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
         run: |
           node scripts/create-release-manifest.js release/incoming release/output
+          test -s release/output/brightdesk-release-manifest.json
+          test -s release/output/SHA256SUMS.txt
           echo "version=${{ needs.resolve-sources.outputs.version }}" >> "$GITHUB_OUTPUT"
 
       - name: Upload the complete verified release bundle
