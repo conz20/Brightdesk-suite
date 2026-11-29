@@ -77,6 +77,8 @@ test('Home status labels and card copy meet WCAG AA contrast and match live UI t
 test('visual standard documents the integrated Suite window and separate product-package models accurately', () => {
   const standard = read('docs/BRIGHTDESK_VISUAL_STANDARD.md');
   const main = read('src/main.js');
+  assert.match(standard, /238 px at the 1600 × 900 desktop reference size/);
+  assert.doesNotMatch(standard, /190 px at the 1600 × 900 desktop reference size/);
   assert.match(standard, /Suite process/);
   assert.match(standard, /not a separate operating-system process/i);
   assert.match(standard, /separately packaged product/);
@@ -97,7 +99,7 @@ test('Home artwork shows the workspace eyebrow once, above Your apps', () => {
 
 test('Home matches the approved 1600 by 900 grid proportions and responsive fallback', () => {
   const styles = read('src/styles.css');
-  assert.match(styles, /\.sidebar\s*\{\s*width:\s*190px;\s*flex:\s*0 0 190px;/);
+  assert.match(styles, /\.sidebar\s*\{\s*width:\s*238px;\s*flex:\s*0 0 238px;/);
   assert.match(styles, /body\.suite-home \.main\s*\{\s*padding:\s*56px 4\.125vw 20px 2vw;/);
   assert.match(styles, /\.app-manager\.home-view \.manager-grid\s*\{\s*grid-template-columns:\s*repeat\(auto-fit, minmax\(min\(100%, 240px\), 1fr\)\);\s*gap:\s*16px;/);
   assert.match(styles, /body\.suite-home \.app-manager\.home-view \.manager-grid\s*\{[\s\S]*?column-gap:\s*16px;\s*row-gap:\s*18px;/);
@@ -105,9 +107,14 @@ test('Home matches the approved 1600 by 900 grid proportions and responsive fall
   assert.match(styles, /\.app-manager\.home-view\s*\{\s*width:\s*100%;\s*align-self:\s*stretch;/);
   assert.match(styles, /\.app-manager\.home-view \.app-card\s*\{\s*min-height:\s*240px;/);
   assert.match(styles, /@media \(max-width: 700px\)\s*\{\s*\.app-manager\.home-view \.manager-grid \{ grid-template-columns: 1fr;/);
-  const availableWidth = 1600 - 190 - (1600 * 0.02) - (1600 * 0.04125);
+  const availableWidth = 1600 - 238 - (1600 * 0.02) - (1600 * 0.04125);
   const fiveCardRowWidth = (5 * 240) + (4 * 16);
-  assert.ok(availableWidth >= fiveCardRowWidth, 'five 240px cards and four 16px gaps must fit the 1600px reference width');
+  assert.equal(availableWidth, fiveCardRowWidth, 'five 240px cards and four 16px gaps must fill the 1600px reference content width exactly');
+  const home = read('assets/product-experience/brightdesk-home.svg');
+  assert.ok(home.includes('<rect width="238" height="900" fill="url(#side)"/>'));
+  assert.ok(home.includes('<rect x="15" y="64" width="208" height="48"'));
+  assert.ok(home.includes('<g id="main-content">'), 'Home artwork must use the approved 238px sidebar coordinate system without a resizing transform');
+  assert.doesNotMatch(home, /<g id="main-content" transform=/);
 });
 
 test('Home controls retain visible keyboard focus, reduced motion and accessible touch sizes', () => {
@@ -142,6 +149,8 @@ test('README displays the current Home reference and documents the exact compact
   const readme = read('README.md');
   const home = read('assets/product-experience/brightdesk-home.svg');
   assert.match(readme, /src="assets\/product-experience\/brightdesk-home\.svg"/);
+  assert.match(readme, /238 px deep-navy sidebar/);
+  assert.doesNotMatch(readme, /190 px deep-navy sidebar/);
   assert.match(readme, /20 px SVG icon beside its label/);
   assert.match(readme, /no descriptive captions appear beneath the labels/);
   assert.match(readme, /all ten products marked \*\*In your Suite\*\*/);
