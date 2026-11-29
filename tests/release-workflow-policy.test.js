@@ -9,6 +9,8 @@ const workflowPath = path.join(__dirname, '..', '.github', 'workflows', 'build-r
 const matrixPath = path.join(__dirname, '..', 'src', 'release', 'build-matrix.js');
 const workflow = fs.readFileSync(workflowPath, 'utf8');
 const buildMatrix = fs.readFileSync(matrixPath, 'utf8');
+const publishJob = workflow.slice(workflow.indexOf('  publish-release:'), workflow.indexOf('  verify-public-release:'));
+const verifyJob = workflow.slice(workflow.indexOf('  verify-public-release:'));
 
 const REQUIRED_REPOSITORIES = [
   'Brightdesk-Pages',
@@ -54,6 +56,8 @@ test('installer builds require explicit manual dispatch approval and never auto-
   assert.match(workflow, /releases\/tags/);
   assert.match(workflow, /git\/ref\/tags/);
   assert.match(workflow, /permissions:[\s\S]*contents:\s*write/);
+  assert.match(publishJob, /permissions:\s*\n\s*actions:\s*read\s*\n\s*contents:\s*write/);
+  assert.match(verifyJob, /permissions:\s*\n\s*actions:\s*read\s*\n\s*contents:\s*read/);
 });
 
 test('product source commits are resolved centrally and checked out by exact SHA', () => {
