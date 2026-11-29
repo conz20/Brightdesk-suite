@@ -164,7 +164,7 @@ test('installer matrix maps every OS to GitHub-hosted runners', () => {
   assert.match(matrix, /'windows-latest'/);
   assert.match(matrix, /'macos-latest'/);
   assert.match(matrix, /'ubuntu-latest'/);
-  assert.match(collector, /build\\.runner !== expectedRunner/);
+  assert.ok(collector.includes('build.runner !== expectedRunner'));
   assert.doesNotMatch(workflow, /self-hosted/i);
   assert.doesNotMatch(matrix, /self-hosted/i);
 });
