@@ -24,7 +24,7 @@ function packageRecord(overrides = {}) {
     sizeBytes: 1024,
     sha256: digest,
     sourceCommit: 'b'.repeat(40),
-    buildWorkflowRunUrl: 'https://github.com/conz20/Brightdesk-Pages/actions/runs/123456'
+    buildWorkflowRunUrl: 'https://github.com/conz20/Brightdesk-suite/actions/runs/123456'
   };
   return { ...record, ...overrides };
 }
@@ -145,7 +145,7 @@ test('rejects malformed versions, filenames, package sizes and SHA-256 digests',
 test('rejects duplicate package identities and duplicate download URLs', () => {
   const first = packageRecord();
   assert.throws(() => validateProductReleaseManifest(manifest(first, { ...first, sizeBytes: 2048 })), /duplicate package entry/);
-  assert.throws(() => validateProductReleaseManifest(manifest(first, packageRecord({ productId: 'sheets', sourceRepository: 'conz20/Brightdesk-Sheets', buildWorkflowRunUrl: 'https://github.com/conz20/Brightdesk-Sheets/actions/runs/123456' }))), /duplicate package download URL/);
+  assert.throws(() => validateProductReleaseManifest(manifest(first, packageRecord({ productId: 'sheets', sourceRepository: 'conz20/Brightdesk-Sheets', buildWorkflowRunUrl: 'https://github.com/conz20/Brightdesk-suite/actions/runs/123456' }))), /duplicate package download URL/);
 });
 
 test('rejects malformed or unsupported manifest roots', () => {
@@ -207,15 +207,15 @@ test('requires a valid source commit and a workflow run URL from that same sourc
   );
   assert.throws(
     () => validateProductReleaseManifest(manifest(packageRecord({
-      buildWorkflowRunUrl: 'https://github.com/conz20/Brightdesk-suite/actions/runs/123456'
+      buildWorkflowRunUrl: 'https://github.com/conz20/Brightdesk-Pages/actions/runs/123456'
     }))),
-    /does not match its source repository/
+    /does not match the release coordinator/
   );
   assert.throws(
     () => validateProductReleaseManifest(manifest(packageRecord({
       buildWorkflowRunUrl: 'https://example.com/conz20/Brightdesk-Pages/actions/runs/123456'
     }))),
-    /does not match its source repository/
+    /does not match the release coordinator/
   );
 });
 
