@@ -28,7 +28,7 @@ test('root and embedded developer bootstrap fallbacks use the current Node.js LT
   for (const file of files) {
     const source = read(file);
     assert.match(source, /expectedNode \|\| '24\.22\.2'/, file + ' must use Node.js 24.22.2 as the fallback');
-    assert.doesNotMatch(source, /24\.22\.[23]/, file + ' must not retain the superseded Node.js pin');
+    assert.doesNotMatch(source, /24\.22\.3/, file + ' must not retain the superseded Node.js pin');
     assert.match(source, /run\('npm', \['ci',/, file + ' must keep the locked dependency installation');
   }
 });
@@ -54,5 +54,5 @@ test('the remaining embedded development containers use the current Node.js LTS 
 test('the Rust integration guide names the current pinned Rust toolchain', () => {
   const source = read('docs/RUST_ENGINE_INTEGRATION.md');
   assert.match(source, /Rust toolchain is pinned to 1\.99\.1/);
-  assert.doesNotMatch(source, /1\.99\.1/);
+  assert.doesNotMatch(source, /1\.100\.1/);
 });
