@@ -23,7 +23,7 @@ test('one consolidated quality gate uses GitHub-hosted macOS and verifies the co
   assert.match(workflow, /pull_request:\s*\n\s*branches: \[main\]/);
   assert.match(workflow, /cron:/);
   assert.match(workflow, /runs-on: macos-latest/);
-  assert.match(workflow, /node-version: 26\.14\.0/);
+  assert.match(workflow, /node-version: 24\.22\.2/);
   for (const command of [
     'npm run check:node',
     'npm run lock:verify',
@@ -48,7 +48,7 @@ test('release workflow builds and verifies all three desktop platforms', () => {
   for (const command of ['dist:linux', 'dist:win', 'dist:mac', 'dist:apps:linux', 'dist:apps:win', 'dist:apps:mac', 'release:verify:linux', 'release:verify:win', 'release:verify:mac', 'release:verify:products:linux', 'release:verify:products:win', 'release:verify:products:mac']) {
     assert.ok(workflow.includes(command), `workflow includes ${command}`);
   }
-  assert.match(workflow, /node-version: 26\.14\.0/);
+  assert.match(workflow, /node-version: 24\.22\.2/);
   assert.match(workflow, /\non:\s*\n\s*workflow_dispatch:/);
   assert.doesNotMatch(workflow, /^\s+push:/m, 'installer builds must be manual, not automatic on push');
   assert.doesNotMatch(workflow, /npm run lock:prepare/, 'release builds must not regenerate the committed lock');
@@ -116,9 +116,9 @@ test('Node.js runtime is pinned consistently to the current 24 LTS patch', () =>
   assert.equal(manifest.engines.node, '24.22.2');
   assert.equal(read('.nvmrc').trim(), '24.22.2');
   assert.equal(read('.node-version').trim(), '24.22.2');
-  assert.match(read('.devcontainer/Dockerfile'), /^FROM node:26\.14\.0-bookworm/m);
-  assert.match(read('.github/workflows/build-release.yml'), /node-version: 26\.14\.0/);
-  assert.match(read('.github/workflows/quality.yml'), /node-version: 26\.14\.0/);
+  assert.match(read('.devcontainer/Dockerfile'), /^FROM node:24\.22\.2-bookworm/m);
+  assert.match(read('.github/workflows/build-release.yml'), /node-version: 24\.22\.2/);
+  assert.match(read('.github/workflows/quality.yml'), /node-version: 24\.22\.2/);
 });
 
 test('individual app installer builds explicitly disable implicit publishing', () => {
@@ -313,8 +313,8 @@ test('Linux CI builds and tests the native engine on GitHub-hosted Ubuntu', () =
   const workflow = read('.github/workflows/ci.yml');
   const job = workflow.split('  linux-native:')[1] ?? '';
   assert.match(job, /runs-on: ubuntu-latest/);
-  assert.match(job, /node-version: 26\.14\.0/);
-  assert.match(job, /toolchain: 1\.100\.1/);
+  assert.match(job, /node-version: 24\.22\.2/);
+  assert.match(job, /toolchain: 1\.99\.1/);
   assert.match(job, /npm run native:build/);
   assert.match(job, /BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"/);
   assert.match(job, /run: npm test/);
