@@ -91,7 +91,7 @@
   "author": "Brightdesk",
   "license": "MIT",
   "engines": {
-    "node": "26.14.0"
+    "node": "24.22.2"
   },
   "dependencies": {
     "docx": "9.15.1",
