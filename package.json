@@ -97,7 +97,7 @@
     "docx": "9.15.1",
     "electron-updater": "6.8.11",
     "exceljs": "4.4.0",
-    "fast-xml-parser": "5.11.2",
+    "fast-xml-parser": "5.12.1",
     "jszip": "3.10.2",
     "mammoth": "1.12.2",
     "nspell": "2.1.5",
@@ -177,7 +177,7 @@
       "image-size": "2.0.4"
     },
     "app-builder-lib": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.8"
     },
     "exceljs": {
       "uuid": "^11.1.1"
@@ -185,7 +185,7 @@
     "archiver@5.3.2": {
       "readdir-glob@^1.1.2": {
         ".": "^3.0.0",
-        "minimatch": "^11.0.1"
+        "minimatch": "^11.0.8"
       }
     },
     "@electron/asar": {
