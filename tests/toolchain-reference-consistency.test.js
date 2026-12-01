@@ -27,7 +27,7 @@ test('root and embedded developer bootstrap fallbacks use the current Node.js LT
   ];
   for (const file of files) {
     const source = read(file);
-    assert.match(source, /expectedNode \|\| '24\.22\.3'/, file + ' must use Node.js 24.22.3 as the fallback');
+    assert.match(source, /expectedNode \|\| '26\.14\.0'/, file + ' must use Node.js 26.14.0 as the fallback');
     assert.doesNotMatch(source, /24\.22\.2/, file + ' must not retain the superseded Node.js pin');
     assert.match(source, /run\('npm', \['ci',/, file + ' must keep the locked dependency installation');
   }
@@ -37,7 +37,7 @@ test('all ten embedded product repository guides use the current Node.js LTS pat
   for (const product of products) {
     const file = product + '/docs/PRODUCT-REPOSITORIES.md';
     const source = read(file);
-    assert.match(source, /Node\.js 24\.22\.3/, file + ' must name the current Node.js version');
+    assert.match(source, /Node\.js 26\.14\.0/, file + ' must name the current Node.js version');
     assert.doesNotMatch(source, /Node\.js 24\.22\.2/, file + ' must not teach the superseded version');
   }
 });
@@ -47,7 +47,7 @@ test('the remaining embedded development containers use the current Node.js LTS 
     'Brightdesk-Database/.devcontainer/Dockerfile',
     'Brightdesk-Workspace/.devcontainer/Dockerfile'
   ]) {
-    assert.match(read(file), /^FROM node:24\.22\.3-bookworm/m, file + ' must pin the current Node.js image');
+    assert.match(read(file), /^FROM node:26\.14\.0-bookworm/m, file + ' must pin the current Node.js image');
   }
 });
 
