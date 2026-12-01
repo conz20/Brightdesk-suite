@@ -14,21 +14,21 @@ test('Node.js 26.14.0 remains the single exact Brightdesk runtime', () => {
   assert.equal(read('.nvmrc').trim(), '26.14.0');
   assert.equal(read('.node-version').trim(), '26.14.0');
   assert.match(read('.npmrc'), /engine-strict=true/);
-  assert.match(read('.devcontainer/Dockerfile'), /^FROM node:24\.22\.3-bookworm/m);
+  assert.match(read('.devcontainer/Dockerfile'), /^FROM node:26\.14\.0-bookworm/m);
   assert.match(read('.devcontainer/devcontainer.json'), /npm run setup:dev/);
   const workflowDir = path.join(root, '.github', 'workflows');
   const workflowFiles = fs.readdirSync(workflowDir).filter(file => /\.ya?ml$/i.test(file));
   const nodeWorkflows = workflowFiles.map(file => ({ file, source: fs.readFileSync(path.join(workflowDir, file), 'utf8') })).filter(item => /uses:\s*actions\/setup-node/.test(item.source));
   assert.ok(nodeWorkflows.length > 0, 'at least one workflow must configure Node.js');
   for (const workflow of nodeWorkflows) {
-    const usesExactVersion = /node-version:\s*['"]?24\.22\.3/.test(workflow.source);
+    const usesExactVersion = /node-version:\s*['"]?26\.14\.0/.test(workflow.source);
     const readsCanonicalVersion = /node-version-file:\s*\.node-version/.test(workflow.source);
     assert.ok(usesExactVersion || readsCanonicalVersion, workflow.file + ' must use the exact repository-pinned Node.js 24 runtime');
   }
   for (const file of ['generate-lockfile.yml', 'generate-third-party-notices.yml']) {
     assert.match(read('.github/workflows/' + file), /node-version-file:\s*\.node-version/);
   }
-  assert.match(read('AGENTS.md'), /exactly Node\.js \*\*24\.22\.3 LTS\*\*/);
+  assert.match(read('AGENTS.md'), /exactly Node\.js \*\*26\.14\.0 LTS\*\*/);
   assert.match(read('PROJECT_MEMORY.md'), /standing project requirement/);
 });
 
@@ -51,7 +51,7 @@ test('Windows runtime installer verifies the official archive hash and activates
   assert.match(script, /checksum mismatch/i);
   assert.match(script, /Expand-Archive/);
   assert.match(script, /\$env:Path/);
-  assert.match(script, /24\.22\.3/);
+  assert.match(script, /26\.14\.0/);
 });
 
 test('developer bootstrap creates a real lock only when needed, verifies it, then uses npm ci', () => {
