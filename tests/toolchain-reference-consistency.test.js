@@ -28,7 +28,7 @@ test('root and embedded developer bootstrap fallbacks use the current Node.js LT
   for (const file of files) {
     const source = read(file);
     assert.match(source, /expectedNode \|\| '26\.14\.0'/, file + ' must use Node.js 26.14.0 as the fallback');
-    assert.doesNotMatch(source, /26\.14\.0/, file + ' must not retain the superseded Node.js pin');
+    assert.doesNotMatch(source, /24\.22\.[23]/, file + ' must not retain the superseded Node.js pin');
     assert.match(source, /run\('npm', \['ci',/, file + ' must keep the locked dependency installation');
   }
 });
@@ -38,7 +38,7 @@ test('all ten embedded product repository guides use the current Node.js LTS pat
     const file = product + '/docs/PRODUCT-REPOSITORIES.md';
     const source = read(file);
     assert.match(source, /Node\.js 26\.14\.0/, file + ' must name the current Node.js version');
-    assert.doesNotMatch(source, /Node\.js 26\.14\.0/, file + ' must not teach the superseded version');
+    assert.doesNotMatch(source, /Node\.js 24\.22\.[23]/, file + ' must not teach the superseded version');
   }
 });
 
