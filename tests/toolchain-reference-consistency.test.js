@@ -38,7 +38,7 @@ test('all ten embedded product repository guides use the current Node.js LTS pat
     const file = product + '/docs/PRODUCT-REPOSITORIES.md';
     const source = read(file);
     assert.match(source, /Node\.js 24\.22\.2/, file + ' must name the current Node.js version');
-    assert.doesNotMatch(source, /Node\.js 24\.22\.[23]/, file + ' must not teach the superseded version');
+    assert.doesNotMatch(source, /Node\.js 24\.22\.3/, file + ' must not teach the superseded version');
   }
 });
 
