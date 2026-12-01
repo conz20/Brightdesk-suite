@@ -4,6 +4,10 @@
 
 Brightdesk is an independent, local-first desktop productivity suite. It uses original product names, code, interface design and artwork. It is not affiliated with Microsoft, Adobe or ArtCraft.
 
+## Current development toolchain
+
+Brightdesk Suite development, validation and release workflows use **Node.js 26.14.0 LTS** and **Rust 1.100.1**. The Suite pins these versions in its root manifest, lock metadata, runtime files, development container and GitHub Actions. The same Node.js LTS version is used by the ten bundled product folders and the standalone product repositories.
+
 ## Brightdesk identity
 
 Brightdesk has its own original visual identity: a geometric four-panel mark, a distinctive wordmark, a deep-navy foundation and a cyan-to-violet accent gradient. The identity is recognisable across the Suite and all ten products.
@@ -113,7 +117,7 @@ The regression must remain part of the normal Node test suite; do not convert th
 
 ## Build toolchains
 
-The Suite and its embedded product workspaces use the exact Node.js **24.22.3 LTS** runtime for development, CI and release preparation. Rust projects use the exact Rust **1.100.1** toolchain. These versions are pinned across package manifests, lockfiles, local runtime selectors, developer containers, contributor instructions and hosted workflows. The ten embedded product repositories also use these same versions in their developer bootstrap scripts and repository-generation instructions. Cargo dependencies are now included in the weekly Dependabot review alongside npm and GitHub Actions. Changing a version requires updating every corresponding embedded copy and its regression tests together.
+The Suite and its embedded product workspaces use the exact Node.js **26.14.0 LTS** runtime for development, CI and release preparation. Rust projects use the exact Rust **1.100.1** toolchain. These versions are pinned across package manifests, lockfiles, local runtime selectors, developer containers, contributor instructions and hosted workflows. The ten embedded product repositories also use these same versions in their developer bootstrap scripts and repository-generation instructions. Cargo dependencies are now included in the weekly Dependabot review alongside npm and GitHub Actions. Changing a version requires updating every corresponding embedded copy and its regression tests together.
 
 The Suite's Node-API module is generated from the root `rust/` workspace by `scripts/build-native.js` and written to `native/brightdesk_engine.node`. For macOS, the build combines the ARM64 and x64 Rust outputs into the universal module used by the Suite installer. Architecture-labelled `.node` copies inside the ten embedded product snapshots are generated outputs, not product source or Suite installer inputs. Keep the Rust source, Cargo manifests and lockfiles in version control, and regenerate native modules on the GitHub-hosted build runner rather than storing nested binary outputs in Git.
 
