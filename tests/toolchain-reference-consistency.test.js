@@ -63,17 +63,19 @@ test('all Suite and embedded product locks use the patched dependency versions',
 });
 
 test('the stable Node.js and Rust versions are present in CI and setup documentation', () => {
-  const rootSources = [
+  const nodeFiles = [
     'scripts/setup/bootstrap-dev.js',
-    'docs/RUST_ENGINE_INTEGRATION.md',
     ...products.map((product) => product + '/scripts/setup/bootstrap-dev.js'),
     ...products.map((product) => product + '/docs/PRODUCT-REPOSITORIES.md')
   ];
-  for (const file of rootSources) {
+  for (const file of nodeFiles) {
     const source = read(file);
     assert.match(source, /26\.14\.0/, file + ' must refer to Node.js 26.14.0');
     assert.doesNotMatch(source, /24\.22\./, file + ' must not retain the previous Node.js 24.x pin');
   }
+  const rustGuide = read('docs/RUST_ENGINE_INTEGRATION.md');
+  assert.match(rustGuide, /Rust toolchain is pinned to 1\.100\.1/);
+  assert.doesNotMatch(rustGuide, /1\.99\.1/);
   const workflowFiles = fs.readdirSync(path.join(root, '.github', 'workflows'))
     .filter(file => /\.ya?ml$/i.test(file))
     .map(file => read('.github/workflows/' + file));
