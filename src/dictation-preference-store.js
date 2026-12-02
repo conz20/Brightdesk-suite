@@ -47,15 +47,23 @@ function createDictationPreferenceStore({ appDataPath, fs = fsDefault } = {}) {
     await fs.mkdir(directory, { recursive: true, mode: 0o700 });
     await fs.chmod(directory, 0o700).catch(() => {});
 
+    const temporaryPath = path.join(directory, '.dictation-default-' + randomUUID() + '.tmp');
     const contents = JSON.stringify({ schemaVersion: 1, language: normalized }, null, 2) + '\n';
     try {
-      await fs.writeFile(filePath, contents, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
-      return { schemaVersion: 1, language: normalized, created: true };
-    } catch (error) {
-      if (error.code !== 'EEXIST') throw error;
-      const existing = await read();
-      if (!existing) throw new Error('The shared dictation preference could not be read after initialisation.');
-      return { ...existing, created: false };
+      // Publish a fully written file with an atomic no-replace hard link. A
+      // competing product can never observe a partially written JSON file.
+      await fs.writeFile(temporaryPath, contents, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+      try {
+        await fs.link(temporaryPath, filePath);
+        return { schemaVersion: 1, language: normalized, created: true };
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+        const existing = await read();
+        if (!existing) throw new Error('The shared dictation preference could not be read after initialisation.');
+        return { ...existing, created: false };
+      }
+    } finally {
+      await fs.unlink(temporaryPath).catch(() => {});
     }
   }
 
