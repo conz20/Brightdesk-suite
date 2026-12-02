@@ -161,6 +161,19 @@
     "language.allInstalled": "Tous les packs linguistiques de ce catalogue sont installés.",
     "common.words": "mots",
     "common.zoomIn": "Agrandir",
-    "common.zoomOut": "Réduire"
+    "common.zoomOut": "Réduire",
+    "dictation.title": "Langue de dictée",
+    "dictation.description": "Choisissez la langue dans laquelle vous parlez. Ce choix est distinct de la langue des menus Brightdesk et des dictionnaires orthographiques.",
+    "dictation.detecting": "Détection des langues préférées de cet ordinateur…",
+    "dictation.detected": "Langues détectées sur cet ordinateur",
+    "dictation.noneDetected": "Brightdesk n’a pas pu détecter de langue système préférée. Vous pourrez en choisir une lorsque les packs de dictée seront disponibles.",
+    "dictation.choose": "Langue parlée préférée",
+    "dictation.select": "Choisir une langue",
+    "dictation.noPacks": "Aucun pack de dictée hors ligne approuvé n’est disponible pour le moment. Votre préférence peut être enregistrée sur cet appareil ; la dictée sera disponible lorsqu’un pack vérifié compatible sera publié.",
+    "dictation.systemHelp": "Brightdesk utilise la liste des langues préférées de votre système comme suggestion. Il n’écoute pas votre microphone et n’inspecte pas vos documents.",
+    "dictation.save": "Enregistrer la préférence",
+    "dictation.saved": "Votre préférence de langue de dictée a été enregistrée sur cet appareil.",
+    "dictation.saveError": "Impossible d’enregistrer votre préférence de langue de dictée.",
+    "dictation.savedPreference": "Préférence enregistrée"
   }
 }
