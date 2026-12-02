@@ -161,6 +161,19 @@
     "language.allInstalled": "Todos los paquetes de idioma de este catálogo están instalados.",
     "common.words": "palabras",
     "common.zoomIn": "Ampliar",
-    "common.zoomOut": "Reducir"
+    "common.zoomOut": "Reducir",
+    "dictation.title": "Idioma de dictado",
+    "dictation.description": "Elige el idioma en el que hablas. Es independiente del idioma de los menús de Brightdesk y de los diccionarios ortográficos.",
+    "dictation.detecting": "Comprobando los idiomas preferidos de este equipo…",
+    "dictation.detected": "Detectado en este equipo",
+    "dictation.noneDetected": "Brightdesk no ha podido detectar un idioma preferido del sistema. Podrás elegir uno cuando estén disponibles los paquetes de dictado.",
+    "dictation.choose": "Idioma hablado preferido",
+    "dictation.select": "Elige un idioma",
+    "dictation.noPacks": "Todavía no hay ningún paquete de dictado sin conexión aprobado. Puedes guardar tu preferencia en este dispositivo; el dictado estará disponible cuando se publique un paquete compatible y verificado.",
+    "dictation.systemHelp": "Brightdesk utiliza la lista de idiomas preferidos de tu sistema operativo como sugerencia. No escucha el micrófono ni revisa tus documentos.",
+    "dictation.save": "Guardar preferencia",
+    "dictation.saved": "Tu preferencia de idioma de dictado se ha guardado en este dispositivo.",
+    "dictation.saveError": "No se ha podido guardar la preferencia de idioma de dictado.",
+    "dictation.savedPreference": "Preferencia guardada"
   }
 }
