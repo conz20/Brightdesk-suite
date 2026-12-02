@@ -1,0 +1,61 @@
+name: Temporary Brightdesk lockfile refresh
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "Brightdesk-*/package.json"
+      - "Brightdesk-*/package-lock.json"
+      - ".github/workflows/temporary-lockfile-refresh.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  refresh-lockfiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the exact pull request revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up latest stable Node.js LTS
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.14.0
+      - name: Refresh the Suite lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Refresh each embedded product lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          for directory in Brightdesk-Pages Brightdesk-Sheets Brightdesk-Decks Brightdesk-Notes Brightdesk-Database Brightdesk-Forms Brightdesk-Lists Brightdesk-Planner Brightdesk-To-Do Brightdesk-Workspace; do
+            (cd "$directory" && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
+          done
+      - name: Verify generated lockfile root pins
+        shell: bash
+        run: |
+          node -e "const p=require('./package-lock.json');if(p.packages[''].engines.node!=='26.14.0'||p.packages[''].devDependencies.electron!=='45.5.0'||p.packages[''].devDependencies['electron-builder']!=='26.18.1')process.exit(1)"
+          for directory in Brightdesk-Pages Brightdesk-Sheets Brightdesk-Decks Brightdesk-Notes Brightdesk-Database Brightdesk-Forms Brightdesk-Lists Brightdesk-Planner Brightdesk-To-Do Brightdesk-Workspace; do
+            (cd "$directory" && node -e "const p=require('./package-lock.json');if(p.packages[''].engines.node!=='26.14.0'||p.packages[''].devDependencies.electron!=='45.5.0'||p.packages[''].devDependencies['electron-builder']!=='26.18.1')process.exit(1)")
+          done
+      - name: Collect generated lockfiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/brightdesk-lockfiles
+          cp package-lock.json /tmp/brightdesk-lockfiles/suite-package-lock.json
+          for directory in Brightdesk-Pages Brightdesk-Sheets Brightdesk-Decks Brightdesk-Notes Brightdesk-Database Brightdesk-Forms Brightdesk-Lists Brightdesk-Planner Brightdesk-To-Do Brightdesk-Workspace; do
+            cp "$directory/package-lock.json" "/tmp/brightdesk-lockfiles/$directory-package-lock.json"
+          done
+          tar -czf brightdesk-lockfiles.tar.gz -C /tmp/brightdesk-lockfiles .
+      - name: Upload refreshed lockfiles for review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: brightdesk-latest-stable-lockfiles
+          path: brightdesk-lockfiles.tar.gz
+          if-no-files-found: error
+          retention-days: 2
