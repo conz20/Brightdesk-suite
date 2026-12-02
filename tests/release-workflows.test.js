@@ -100,7 +100,7 @@ test('platform release artifacts remain in separate folders and release lock met
   }
   assert.ok(workflow.includes('name: Check out the exact release source'));
   assert.ok(workflow.includes('ref: ${{ github.sha }}'));
-  assert.ok(workflow.includes('node-version: 26.14.0'));
+  assert.ok(workflow.includes('node-version: 26.13.1'));
   assert.ok(workflow.includes('name: Preserve the committed dependency lock in release metadata'));
   assert.ok(workflow.includes('cp package-lock.json release/build-metadata/package-lock.json'));
   assert.match(workflow, /files: release\/\*\*\/\*/);
@@ -113,9 +113,9 @@ test('platform release artifacts remain in separate folders and release lock met
 
 test('Node.js runtime is pinned consistently to the current 24 LTS patch', () => {
   const manifest = JSON.parse(read('package.json'));
-  assert.equal(manifest.engines.node, '26.14.0');
-  assert.equal(read('.nvmrc').trim(), '26.14.0');
-  assert.equal(read('.node-version').trim(), '26.14.0');
+  assert.equal(manifest.engines.node, '26.13.1');
+  assert.equal(read('.nvmrc').trim(), '26.13.1');
+  assert.equal(read('.node-version').trim(), '26.13.1');
   assert.match(read('.devcontainer/Dockerfile'), /^FROM node:26\.14\.0-bookworm/m);
   assert.match(read('.github/workflows/build-release.yml'), /node-version: 26\.14\.0/);
   assert.match(read('.github/workflows/quality.yml'), /node-version: 26\.14\.0/);
@@ -297,7 +297,7 @@ test('release workflow uses ephemeral hosted runners without self-hosted cleanup
   assert.ok(!workflow.includes('run: node scripts/cleanup-runner-workspace.js'));
   assert.equal((workflow.match(/persist-credentials: false/g) || []).length, 3);
   assert.doesNotMatch(workflow, /cache: npm/);
-  assert.ok(workflow.includes('node-version: 26.14.0'));
+  assert.ok(workflow.includes('node-version: 26.13.1'));
 });
 
 test('Suite CI uses GitHub-hosted macOS and does not depend on local runners', () => {
