@@ -22,9 +22,18 @@ function packageAt(entryFile) {
 
 test('Vitest and Vite use supported security-maintained versions without vulnerable tinypool', () => {
   const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.packages['node_modules/vitest'].version, '5.1.0');
-  assert.equal(lock.packages['node_modules/vite'].version, '6.4.5');
+  assert.equal(lock.packages['node_modules/vitest'].version, '5.1.2');
+  assert.equal(lock.packages['node_modules/vite'].version, '8.4.1');
   assert.equal(lock.packages['node_modules/tinypool'], undefined);
+});
+
+test('Dependabot monitors root and all embedded npm and Rust workspaces with grouped cross-directory updates', () => {
+  const config = fs.readFileSync(path.join(__dirname, '..', '.github', 'dependabot.yml'), 'utf8');
+  assert.match(config, /package-ecosystem: npm[\s\S]*?directories:\s*\n\s*- \/\s*\n\s*- \/Brightdesk-\*/);
+  assert.match(config, /package-ecosystem: cargo[\s\S]*?directories:\s*\n\s*- \/rust\s*\n\s*- \/Brightdesk-\*\/rust/);
+  assert.equal((config.match(/group-by: dependency-name/g) || []).length, 2);
+  assert.equal((config.match(/interval: weekly/g) || []).length, 3);
+  assert.match(config, /package-ecosystem: github-actions[\s\S]*?directory: \/[\s\S]*?interval: weekly/);
 });
 
 test('pptxgenjs resolves the patched image-size release', () => {
@@ -120,10 +129,10 @@ test('Archiver resolves patched readdir-glob and minimatch with a working Common
 test('root overrides stay scoped to their compatible dependency parents', () => {
   const manifest = require('../package.json');
   assert.equal(manifest.overrides.pptxgenjs['image-size'], '2.0.4');
-  assert.equal(manifest.overrides.exceljs.uuid, '^11.1.1');
-  assert.equal(manifest.overrides['app-builder-lib'].minimatch, '^11.0.8');
+  assert.equal(manifest.overrides.exceljs.uuid, '11.1.1');
+  assert.equal(manifest.overrides['app-builder-lib'].minimatch, '11.0.10');
   assert.equal(manifest.overrides['@electron/asar'].minimatch, '^3.1.5');
-  assert.equal(manifest.overrides['archiver@5.3.2']['readdir-glob@^1.1.2'].minimatch, '^11.0.8');
+  assert.equal(manifest.overrides['archiver@5.3.2']['readdir-glob@^1.1.2'].minimatch, '11.0.10');
   assert.equal(manifest.overrides['archiver@5.3.2']['readdir-glob@^1.1.2']['.'], '^3.0.0');
 });
 

@@ -108,7 +108,12 @@ test('product repository generation creates ten locked product folders with orig
       assert.ok(fs.statSync(path.join(destination, 'assets', 'brightdesk-product.svg')).size > 0);
       assert.ok(fs.statSync(path.join(destination, 'assets', 'social-preview.svg')).size > 0);
       assert.ok(readme.includes('assets/social-preview.svg'));
-      assert.match(workflow, /node-version: 24\.22\.2/);
+      assert.match(workflow, /node-version: 26\.14\.0/);
+      assert.match(workflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
+      assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
+      assert.match(workflow, /actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/);
+      assert.match(workflow, /actions\/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333/);
+      assert.match(workflow, /softprops\/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60/);
       assert.match(workflow, /name: Build Brightdesk .* desktop installers/);
       assert.match(dependabot, /package-ecosystem: npm/);
       assert.match(dependabot, /package-ecosystem: github-actions/);

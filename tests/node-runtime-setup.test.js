@@ -8,28 +8,30 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 
-test('Node.js 24.22.2 remains the single exact Brightdesk runtime', () => {
+test('Node.js 26.14.0 remains the single exact Brightdesk runtime', () => {
   const manifest = JSON.parse(read('package.json'));
-  assert.equal(manifest.engines.node, '24.22.2');
-  assert.equal(read('.nvmrc').trim(), '24.22.2');
-  assert.equal(read('.node-version').trim(), '24.22.2');
+  assert.equal(manifest.engines.node, '26.14.0');
+  assert.equal(read('.nvmrc').trim(), '26.14.0');
+  assert.equal(read('.node-version').trim(), '26.14.0');
   assert.match(read('.npmrc'), /engine-strict=true/);
-  assert.match(read('.devcontainer/Dockerfile'), /^FROM node:24\.22\.2-bookworm/m);
+  assert.match(read('.devcontainer/Dockerfile'), /^FROM node:26\.14\.0-bookworm/m);
   assert.match(read('.devcontainer/devcontainer.json'), /npm run setup:dev/);
   const workflowDir = path.join(root, '.github', 'workflows');
   const workflowFiles = fs.readdirSync(workflowDir).filter(file => /\.ya?ml$/i.test(file));
   const nodeWorkflows = workflowFiles.map(file => ({ file, source: fs.readFileSync(path.join(workflowDir, file), 'utf8') })).filter(item => /uses:\s*actions\/setup-node/.test(item.source));
   assert.ok(nodeWorkflows.length > 0, 'at least one workflow must configure Node.js');
   for (const workflow of nodeWorkflows) {
-    const usesExactVersion = /node-version:\s*['"]?24\.22\.2/.test(workflow.source);
+    const usesExactVersion = /node-version:\s*['"]?26\.14\.0/.test(workflow.source);
     const readsCanonicalVersion = /node-version-file:\s*\.node-version/.test(workflow.source);
-    assert.ok(usesExactVersion || readsCanonicalVersion, workflow.file + ' must use the exact repository-pinned Node.js 24 runtime');
+    assert.ok(usesExactVersion || readsCanonicalVersion, workflow.file + ' must use the exact repository-pinned Node.js 26 runtime');
   }
   for (const file of ['generate-lockfile.yml', 'generate-third-party-notices.yml']) {
     assert.match(read('.github/workflows/' + file), /node-version-file:\s*\.node-version/);
   }
-  assert.match(read('AGENTS.md'), /exactly Node\.js \*\*24\.22\.2 LTS\*\*/);
-  assert.match(read('PROJECT_MEMORY.md'), /standing project requirement/);
+  assert.match(read('AGENTS.md'), /exactly Node\.js \*\*26\.14\.0 LTS\*\*/);
+  const projectMemory = read('PROJECT_MEMORY.md');
+  assert.match(projectMemory, /current stable baseline is Node\.js 26\.14\.0 LTS, Rust 1\.100\.1 stable, Electron 45\.6\.0 stable \(bundled Node\.js 24\.23\.0\) and electron-builder 26\.18\.1 stable/);
+  assert.match(projectMemory, /standing permission to move Brightdesk to newer official stable, non-prerelease versions across the portfolio/);
 });
 
 test('macOS and Linux runtime installer downloads official archives and verifies SHA-256 before extraction', () => {
@@ -51,7 +53,7 @@ test('Windows runtime installer verifies the official archive hash and activates
   assert.match(script, /checksum mismatch/i);
   assert.match(script, /Expand-Archive/);
   assert.match(script, /\$env:Path/);
-  assert.match(script, /24\.22\.2/);
+  assert.match(script, /26\.14\.0/);
 });
 
 test('developer bootstrap creates a real lock only when needed, verifies it, then uses npm ci', () => {

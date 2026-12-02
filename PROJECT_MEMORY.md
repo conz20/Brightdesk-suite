@@ -1,6 +1,6 @@
 # Brightdesk project memory
 
-The standing project requirement is to use exactly Node.js 24.22.2 LTS for development, testing and release builds.
+The current stable baseline is Node.js 26.14.0 LTS, Rust 1.100.1 stable, Electron 45.6.0 stable (bundled Node.js 24.23.0) and electron-builder 26.18.1 stable. The owner has granted standing permission to move Brightdesk to newer official stable, non-prerelease versions across the portfolio without version-by-version approval. Verify official release sources, then align manifests, lockfiles, runtime selectors, bootstrap scripts, CI, tests and documentation together.
 
 The approved product scope is fixed at ten apps:
 - Pages
@@ -23,7 +23,7 @@ Brightdesk is an independent desktop product with original branding and implemen
 Read README.md before each development stage and update it as work progresses. Do not claim tests or builds passed unless they were actually run successfully.
 ## Permanent README, licence and security separation — portfolio-wide
 
-This is a standing rule for **all 28 Brightdesk repositories**. Keep the three root documents separate:
+This is a standing rule for **all 29 Brightdesk repositories**. Keep the three root documents separate:
 
 - `README.md`: Brightdesk/project/product identity, approved branding, purpose, scope, features, setup and verified status only. Never put licence grants, legal restrictions, licensing explanations, security policy, vulnerability-reporting instructions or security procedures in it.
 - `LICENSE`: the complete operative software licence for only the material it actually covers. Keep third-party notices and item-level font/asset licences separate.

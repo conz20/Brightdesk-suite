@@ -32,7 +32,7 @@ Installer builds are started manually. Publishing a GitHub Release is a separate
 
 ## Run from source
 
-Use Node.js **24.22.2**.
+Use Node.js **26.14.0 LTS** for development and CI. The desktop application uses Electron **45.6.0** and electron-builder **26.18.1**. Electron bundles Node.js **24.23.0** internally; that embedded runtime is separate from the development runtime.
 
     npm ci
     npm start

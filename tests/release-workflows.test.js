@@ -23,7 +23,7 @@ test('one consolidated quality gate uses GitHub-hosted macOS and verifies the co
   assert.match(workflow, /pull_request:\s*\n\s*branches: \[main\]/);
   assert.match(workflow, /cron:/);
   assert.match(workflow, /runs-on: macos-latest/);
-  assert.match(workflow, /node-version: 24\.22\.2/);
+  assert.match(workflow, /node-version: 26\.14\.0/);
   for (const command of [
     'npm run check:node',
     'npm run lock:verify',
@@ -48,7 +48,7 @@ test('release workflow builds and verifies all three desktop platforms', () => {
   for (const command of ['dist:linux', 'dist:win', 'dist:mac', 'dist:apps:linux', 'dist:apps:win', 'dist:apps:mac', 'release:verify:linux', 'release:verify:win', 'release:verify:mac', 'release:verify:products:linux', 'release:verify:products:win', 'release:verify:products:mac']) {
     assert.ok(workflow.includes(command), `workflow includes ${command}`);
   }
-  assert.match(workflow, /node-version: 24\.22\.2/);
+  assert.match(workflow, /node-version: 26\.14\.0/);
   assert.match(workflow, /\non:\s*\n\s*workflow_dispatch:/);
   assert.doesNotMatch(workflow, /^\s+push:/m, 'installer builds must be manual, not automatic on push');
   assert.doesNotMatch(workflow, /npm run lock:prepare/, 'release builds must not regenerate the committed lock');
@@ -57,6 +57,20 @@ test('release workflow builds and verifies all three desktop platforms', () => {
   assert.match(workflow, /npm run release:preflight/);
   assert.match(workflow, /npm test/);
   assert.match(workflow, /npm audit --audit-level=high/);
+});
+
+test('Rust integration documentation accurately describes GitHub-hosted release builds and manual publishing', () => {
+  const guide = read('docs/RUST_ENGINE_INTEGRATION.md');
+  const workflow = read('.github/workflows/build-release.yml');
+
+  assert.match(workflow, /runner: ubuntu-latest/);
+  assert.match(workflow, /runner: windows-latest/);
+  assert.match(workflow, /runner: macos-latest/);
+  assert.ok(workflow.includes('runs-on: ${{ matrix.runner }}'));
+  assert.match(guide, /manual release workflow uses GitHub-hosted Linux/);
+  assert.match(guide, /GitHub-hosted `ubuntu-latest`, `windows-latest` and `macos-latest` runners/);
+  assert.match(guide, /defaults to no publishing/);
+  assert.doesNotMatch(guide, /self-hosted Linux x64, Windows x64 and macOS ARM64 build jobs/);
 });
 
 test('signing and notarisation secrets are limited to main and the matching platform', () => {
@@ -100,7 +114,7 @@ test('platform release artifacts remain in separate folders and release lock met
   }
   assert.ok(workflow.includes('name: Check out the exact release source'));
   assert.ok(workflow.includes('ref: ${{ github.sha }}'));
-  assert.ok(workflow.includes('node-version: 24.22.2'));
+  assert.ok(workflow.includes('node-version: 26.14.0'));
   assert.ok(workflow.includes('name: Preserve the committed dependency lock in release metadata'));
   assert.ok(workflow.includes('cp package-lock.json release/build-metadata/package-lock.json'));
   assert.match(workflow, /files: release\/\*\*\/\*/);
@@ -111,14 +125,14 @@ test('platform release artifacts remain in separate folders and release lock met
   assert.match(verifier, /Brightdesk-SHA256SUMS-\$\{platform\.toUpperCase\(\)\}/);
 });
 
-test('Node.js runtime is pinned consistently to the current 24 LTS patch', () => {
+test('Node.js runtime is pinned consistently to the current 26 LTS patch', () => {
   const manifest = JSON.parse(read('package.json'));
-  assert.equal(manifest.engines.node, '24.22.2');
-  assert.equal(read('.nvmrc').trim(), '24.22.2');
-  assert.equal(read('.node-version').trim(), '24.22.2');
-  assert.match(read('.devcontainer/Dockerfile'), /^FROM node:24\.22\.2-bookworm/m);
-  assert.match(read('.github/workflows/build-release.yml'), /node-version: 24\.22\.2/);
-  assert.match(read('.github/workflows/quality.yml'), /node-version: 24\.22\.2/);
+  assert.equal(manifest.engines.node, '26.14.0');
+  assert.equal(read('.nvmrc').trim(), '26.14.0');
+  assert.equal(read('.node-version').trim(), '26.14.0');
+  assert.match(read('.devcontainer/Dockerfile'), /^FROM node:26\.14\.0-bookworm/m);
+  assert.match(read('.github/workflows/build-release.yml'), /node-version: 26\.14\.0/);
+  assert.match(read('.github/workflows/quality.yml'), /node-version: 26\.14\.0/);
 });
 
 test('individual app installer builds explicitly disable implicit publishing', () => {
@@ -297,7 +311,7 @@ test('release workflow uses ephemeral hosted runners without self-hosted cleanup
   assert.ok(!workflow.includes('run: node scripts/cleanup-runner-workspace.js'));
   assert.equal((workflow.match(/persist-credentials: false/g) || []).length, 3);
   assert.doesNotMatch(workflow, /cache: npm/);
-  assert.ok(workflow.includes('node-version: 24.22.2'));
+  assert.ok(workflow.includes('node-version: 26.14.0'));
 });
 
 test('Suite CI uses GitHub-hosted macOS and does not depend on local runners', () => {
@@ -313,8 +327,8 @@ test('Linux CI builds and tests the native engine on GitHub-hosted Ubuntu', () =
   const workflow = read('.github/workflows/ci.yml');
   const job = workflow.split('  linux-native:')[1] ?? '';
   assert.match(job, /runs-on: ubuntu-latest/);
-  assert.match(job, /node-version: 24\.22\.2/);
-  assert.match(job, /toolchain: 1\.99\.1/);
+  assert.match(job, /node-version: 26\.14\.0/);
+  assert.match(job, /toolchain: 1\.100\.1/);
   assert.match(job, /npm run native:build/);
   assert.match(job, /BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"/);
   assert.match(job, /run: npm test/);
