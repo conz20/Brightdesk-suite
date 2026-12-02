@@ -66,7 +66,7 @@ test('Rust integration documentation accurately describes GitHub-hosted release 
   assert.match(workflow, /runner: ubuntu-latest/);
   assert.match(workflow, /runner: windows-latest/);
   assert.match(workflow, /runner: macos-latest/);
-  assert.match(workflow, /runs-on: \\${\\{\\s*matrix\\.runner\\s*\\}\\}/);
+  assert.ok(workflow.includes('runs-on: ${{ matrix.runner }}'));
   assert.match(guide, /manual release workflow uses GitHub-hosted Linux/);
   assert.match(guide, /GitHub-hosted `ubuntu-latest`, `windows-latest` and `macos-latest` runners/);
   assert.match(guide, /defaults to no publishing/);
