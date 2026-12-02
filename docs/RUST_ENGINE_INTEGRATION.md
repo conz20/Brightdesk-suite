@@ -44,7 +44,7 @@ Brightdesk-AI remains a private control plane and is not bundled into customer a
 
 The fallback preserves the same host-facing source-analysis and vector-operation contract. It does not replace native verification: a platform is not verified until its native Node-API module loads with `native: true` and passes the native-required tests.
 - Windows and Linux build the native addon for the runner architecture. macOS builds both `aarch64-apple-darwin` and `x86_64-apple-darwin` libraries and combines them into a universal module for the universal desktop installer.
-- The manual release workflow has separate self-hosted Linux x64, Windows x64 and macOS ARM64 build jobs. Each job now runs the Rust engine and provider-bridge tests with `BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1` after building its platform addon. Those checks are evidence only after the corresponding runner actually executes them successfully.
+- The manual release workflow uses GitHub-hosted Linux, Windows and macOS build jobs. Each platform job builds its native addon and runs the Rust engine and provider-bridge tests with `BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1`. No personal computer or self-hosted runner is required. These checks are evidence only after each corresponding GitHub-hosted job actually executes successfully.
 - The release-artifact verifier checks expected installer files, non-zero sizes and SHA-256 hashes. It does not itself install or launch the packaged product.
 
 The Rust toolchain is pinned to 1.100.1. The dedicated Suite Rust engine workflow and the release matrix check the Suite engine; the product repositories have their own staged adoption checks, and none should be treated as three-platform verified until their matching native builds and tests pass.
