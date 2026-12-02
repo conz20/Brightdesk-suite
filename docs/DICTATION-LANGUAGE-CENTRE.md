@@ -14,10 +14,11 @@ Display translations and spelling dictionaries are not speech-recognition models
 
 ## First-use suggestion
 
-When the Language Centre opens, the Suite asks its protected Electron main process for the operating system's ordered preferred-language list. It then reads any saved Brightdesk Dictation preference.
+On first launch after installation, each product asks its protected Electron main process for the operating system's ordered preferred-language list. If no shared Brightdesk preference exists, the first valid system preference is saved once as the initial default. The store uses an atomic create-only operation, so two product processes starting together cannot overwrite a choice that has already been saved. Later, the Language Centre reads the shared preference and lets the person change it.
 
 - If a person already selected a dictation language, that choice is retained.
-- Otherwise, the first valid system preference is preselected.
+- Otherwise, the first valid system preference is saved as the initial default and preselected.
+- A previously saved or manually selected language is never replaced by a later operating-system language change.
 - The list remains visible so the person can choose another language.
 - An unavailable or invalid OS language does not cause Brightdesk to assume English.
 - The user confirms the choice by selecting **Save preference**.
@@ -37,6 +38,8 @@ Electron's OS app-data directory is obtained using \`app.getPath('appData')\`. T
 The file contains only:
 - schema version;
 - selected language tag.
+
+First-launch initialisation uses an exclusive file create. If two Brightdesk products open at the same time, only one can establish the default; the other reads that saved value. A later user-selected change uses a separate atomic replace operation.
 
 It does not contain audio, transcripts, document text, user account details, machine identifiers or usage history. The folder is created with owner-only permissions where supported; the file is written with restricted permissions and atomic replacement. Existing malformed or unexpected files are rejected instead of silently overwritten.
 
