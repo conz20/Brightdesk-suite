@@ -52,3 +52,27 @@ Public 0.1.0 builds, installers, uninstallers, downloads and updates must be Git
 The ten standalone product main branches are internally consistent across package.json, package-lock.json root engine metadata, .nvmrc, .node-version and their dev-container Node base image: eight use Node.js 24.22.3 (Pages, Sheets, Decks, Database, Forms, Planner, To Do and Workspace); Notes and Lists use 24.22.2. All ten lockfiles currently resolve Electron 45.2.1, electron-builder 26.18.0, electron-updater 6.8.11 and builder-util-runtime 9.7.0. This is observed main-branch drift, not a new portfolio approval. Lists has Rust 1.99.1; Planner, To Do and Workspace have Rust 1.100.1; six products have no root rust-toolchain.toml.
 
 Latest exact-head workflow snapshot is recorded in docs/VERSION_COMPATIBILITY.md. Planner #39, To Do #37 and Workspace #35 restore the approved Node 24.22.2 / Rust 1.99.1 pins and their quality/README checks pass. The separate Node 26.14 / Rust 1.100.1 candidate branches for Planner #38, To Do #36 and Workspace #34 also pass their quality/README checks; Database #55 and Forms #55 Node 26.14 trials pass. Notes #47 hosted-runner checks pass but it remains a draft with version, asset-bundling and product-shell review items; Notes #51 and Lists #28/#34 are unverified because their latest jobs failed before executing steps. None of these runs verifies installer artifacts or a release. Keep all current candidates separate from the approved Suite baseline.
+
+
+## Latest live main-branch toolchain and dependency security recheck — 2 December 2026
+
+This section supersedes the earlier standalone product pin snapshot above for Pages, Sheets and Decks. Their current main branches have since moved to Node.js 26.14.0.
+
+| Product | Node.js | electron-builder | Locked tar |
+|---|---:|---:|---:|
+| Pages | 26.14.0 | 26.18.1 | 8.0.4 |
+| Sheets | 26.14.0 | 26.18.1 | 8.0.4 |
+| Decks | 26.14.0 | 26.18.1 | 8.0.4 |
+| Notes | 24.22.2 | 26.18.0 | 7.5.22 |
+| Database | 24.22.3 | 26.18.0 | 7.5.22 |
+| Forms | 24.22.3 | 26.18.0 | 7.5.22 |
+| Lists | 24.22.2 | 26.18.0 | 7.5.22 |
+| Planner | 24.22.3 | 26.18.0 | 7.5.22 |
+| To Do | 24.22.3 | 26.18.0 | 7.5.22 |
+| Workspace | 24.22.3 | 26.18.0 | 7.5.22 |
+
+All ten repositories have package manifest/lockfile root runtime metadata, .nvmrc, .node-version and dev-container Node images aligned within their own current main branches. This is a snapshot of standalone main, not an approval to change the Suite release baseline. Pages, Sheets and Decks use a manifest override for tar 8.0.4. The other seven still resolve tar 7.5.22. Suite main remains on Node.js 24.22.2, Electron 45.2.1, electron-builder 26.18.0 and Rust 1.99.1; Suite root lock resolves tar 7.5.21.
+
+Pages, Sheets and Decks exact-head runs passed their product test/install and high-severity audit workflows and README freshness. Pages' lock verification also passed. Their platform installer matrix and publication jobs were skipped, so no installer outputs were verified. The Pages main commit also records the upgrade directly; its old open PR #141 is still an outdated Node 26.13.1 follow-on and is not a merge path for the already-updated main branch.
+
+The current Suite audit gate fails on 7 high-severity tar advisories. The npm-suggested forced fix would downgrade electron-builder to 23.0.6; do not use it. Do not silence the gate or weaken tests. A tar 8.x override has passed product tests and npm audit in Pages, Sheets and Decks, but crosses the upstream app-builder-lib declared tar ^7.5.7 range and has not had installer matrix validation. Evaluate a supported upstream packaging release or a separate, isolated tar 8.x compatibility trial before promotion. tar 8.0.5 was published 2 December 2026 and is a candidate only; it has not yet been tested in Brightdesk. See docs/VERSION_COMPATIBILITY.md for the exact dependency details and next checks.
