@@ -2,7 +2,7 @@
 
 ## Runtime
 
-Use exactly Node.js **26.14.0 LTS**. Do not change the pinned runtime in package.json, .nvmrc, .node-version, .npmrc, the dev container or GitHub Actions without explicit project-owner approval.
+Use the latest official stable, non-prerelease toolchain releases. The current verified baseline on 2 December 2026 is Node.js **26.14.0 LTS**, Rust **1.100.1 stable**, Electron **45.6.0 stable** (bundled Node.js **24.23.0**) and electron-builder **26.18.1 stable**. The project owner has explicitly authorized portfolio-wide stable-version updates without per-version approval. Recheck official release sources before making changes and align package manifests, lockfiles, runtime selectors, bootstrap scripts, CI, regression tests and documentation together. Do not downgrade or weaken compatibility tests. Merging, release publication and paid-service use remain separate approval gates.
 
 ## Product scope
 
