@@ -106,3 +106,32 @@ test('two product processes racing to initialise a preference keep the first ato
     assert.equal(results.every(result => result.language === saved.language), true);
   });
 });
+
+
+test('keeps the shared preference directory private on POSIX systems', async () => {
+  if (process.platform === 'win32') return;
+  await withStore(async ({ store }) => {
+    await store.write('en-AU');
+    const directory = path.dirname(store.filePath);
+    const rootMode = (await fs.stat(path.dirname(directory))).mode & 0o777;
+    const voiceMode = (await fs.stat(directory)).mode & 0o777;
+    const fileMode = (await fs.stat(store.filePath)).mode & 0o777;
+    assert.equal(rootMode, 0o700);
+    assert.equal(voiceMode, 0o700);
+    assert.equal(fileMode, 0o600);
+  });
+});
+
+test('rejects a symlinked shared Brightdesk directory on POSIX systems', async () => {
+  if (process.platform === 'win32') return;
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-dictation-symlink-'));
+  try {
+    const external = path.join(root, 'external');
+    await fs.mkdir(external);
+    await fs.symlink(external, path.join(root, 'Brightdesk'));
+    const store = createDictationPreferenceStore({ appDataPath: root });
+    await assert.rejects(store.read(), /not a regular directory/);
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
