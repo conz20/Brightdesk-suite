@@ -7,10 +7,13 @@ on:
     paths:
       - 'rust/**/Cargo.toml'
       - 'Brightdesk-*/rust/**/Cargo.toml'
-      - '.github/workflows/refresh-stable-rust-lockfiles.yml'
 
 permissions:
   contents: write
+
+concurrency:
+  group: brightdesk-rust-lock-refresh-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   refresh-rust-lockfiles:
