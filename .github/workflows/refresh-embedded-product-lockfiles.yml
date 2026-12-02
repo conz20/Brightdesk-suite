@@ -1,0 +1,73 @@
+name: Verify embedded product lockfiles
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "Brightdesk-*/package.json"
+      - "Brightdesk-*/package-lock.json"
+      - ".github/workflows/refresh-embedded-product-lockfiles.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Brightdesk-*/package.json"
+      - "Brightdesk-*/package-lock.json"
+      - ".github/workflows/refresh-embedded-product-lockfiles.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-embedded-lockfiles-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify embedded product dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Verify exact checked-out commit
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+
+      - name: Set up Node.js 26.13.1
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.13.1"
+          cache: npm
+          cache-dependency-path: |
+            Brightdesk-Database/package-lock.json
+            Brightdesk-Decks/package-lock.json
+            Brightdesk-Forms/package-lock.json
+            Brightdesk-Lists/package-lock.json
+            Brightdesk-Notes/package-lock.json
+            Brightdesk-Pages/package-lock.json
+            Brightdesk-Planner/package-lock.json
+            Brightdesk-Sheets/package-lock.json
+            Brightdesk-To-Do/package-lock.json
+            Brightdesk-Workspace/package-lock.json
+
+      - name: Verify and install each locked product dependency set
+        shell: bash
+        run: |
+          set -euo pipefail
+          for product in Brightdesk-Database Brightdesk-Decks Brightdesk-Forms Brightdesk-Lists Brightdesk-Notes Brightdesk-Pages Brightdesk-Planner Brightdesk-Sheets Brightdesk-To-Do Brightdesk-Workspace; do
+            echo "::group::${product}"
+            (
+              cd "$product"
+              npm run lock:verify
+              npm ci --ignore-scripts --no-audit --no-fund
+              npm audit --audit-level=high
+              npm run lock:verify
+            )
+            echo "::endgroup::"
+          done
