@@ -6,6 +6,8 @@ Before changing a repository, read its README and the applicable Brightdesk stan
 
 ## Runtime and dependency updates
 
+The currently approved Suite release baseline is exactly Node.js **24.22.2 LTS**. Do not change the Suite's pinned version until the coordinated promotion process in docs/VERSION_COMPATIBILITY.md is complete. Standalone repositories may have separately recorded candidate pins; observed drift is not automatic approval.
+
 Before every planned runtime, framework, toolchain or dependency update, check the official upstream source for the newest stable release, current security advisories and support status. Prefer the newest stable version that passes the required Brightdesk compatibility checks. Keep exact tested pins and documented exceptions in [docs/VERSION_COMPATIBILITY.md](docs/VERSION_COMPATIBILITY.md); do not duplicate stale fixed version numbers here.
 
 A newer major runtime is a separate compatibility candidate. Keep manifests, lockfiles, runtime selector files, development containers, build scripts, installer configuration and CI aligned with the selected version. Do not add technologies that a repository does not use.
