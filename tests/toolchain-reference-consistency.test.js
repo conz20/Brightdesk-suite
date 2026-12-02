@@ -27,7 +27,10 @@ test('root and embedded developer bootstrap fallbacks use the current Node.js LT
   ];
   for (const file of files) {
     const source = read(file);
-    assert.match(source, /expectedNode \|\| '26\.13\.1'/, file + ' must use Node.js 26.13.1 as the fallback');
+    const productManifest = JSON.parse(read(file.startsWith('Brightdesk-') ? file.split('/')[0] + '/package.json' : 'package.json'));
+    assert.equal(productManifest.engines.node, '26.13.1', file + ' package manifest must use the current Node.js LTS patch');
+    assert.match(source, /const expectedNode = manifest\\.engines && manifest\\.engines\\.node;/, file + ' must read the exact Node.js version from its package manifest');
+    assert.match(source, /process\\.versions\\.node !== expectedNode/, file + ' must enforce the package manifest Node.js version');
     assert.doesNotMatch(source, /24\.22\.2/, file + ' must not retain the superseded Node.js pin');
     assert.match(source, /run\('npm', \['ci',/, file + ' must keep the locked dependency installation');
   }
