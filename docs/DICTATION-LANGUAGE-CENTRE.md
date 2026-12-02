@@ -41,7 +41,7 @@ The file contains only:
 
 First-launch initialisation uses an exclusive file create. If two Brightdesk products open at the same time, only one can establish the default; the other reads that saved value. A later user-selected change uses a separate atomic replace operation.
 
-It does not contain audio, transcripts, document text, user account details, machine identifiers or usage history. The folder is created with owner-only permissions where supported; the file is written with restricted permissions and atomic replacement. Existing malformed or unexpected files are rejected instead of silently overwritten.
+It does not contain audio, transcripts, document text, user account details, machine identifiers or usage history. The Brightdesk and Voice directories are checked as real directories (symbolic-link redirection is rejected) and use owner-only permissions on POSIX systems; the preference file is written with restricted permissions. First-launch creation publishes a fully written temporary file using an atomic no-replace hard link, while later user changes use an atomic replacement. Existing malformed or unexpected files are rejected instead of silently overwritten.
 
 The renderer has two narrow, authorised IPC operations: read the selected language and save a selected language. It cannot choose a file path, read arbitrary app-data files or access the operating system directly.
 
