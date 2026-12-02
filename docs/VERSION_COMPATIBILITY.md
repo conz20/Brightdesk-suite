@@ -157,3 +157,58 @@ Official sources checked on 2 December 2026: [Node.js 24.23.0 release](https://n
 ### Security priority
 
 Node.js 24.22.3 was a security release on 11 November 2026, but Node.js 24.23.0 was released on 30 November and is now the newer 24.x LTS candidate. Test 24.23.0 as the same-major update against the approved baseline. Electron 45.5.0 embeds Node.js 24.22.3, so the Electron upgrade and the Brightdesk development/build Node.js update must be validated as separate components. Node.js 26.14.0 is a separate major-LTS trial and must not be silently substituted for the current Node.js 24 baseline.
+
+
+## Extended standalone product and workflow audit — 2 December 2026
+
+A second read-only pass checked all ten standalone product main branches more deeply. For each product, the root package.json engine, root package-lock.json engine metadata, .nvmrc, .node-version and .devcontainer/Dockerfile Node image were compared.
+
+| Product | Node.js on main |
+|---|---:|
+| Pages | **24.22.3** |
+| Sheets | **24.22.3** |
+| Decks | **24.22.3** |
+| Notes | **24.22.2** |
+| Database | **24.22.3** |
+| Forms | **24.22.3** |
+| Lists | **24.22.2** |
+| Planner | **24.22.3** |
+| To Do | **24.22.3** |
+| Workspace | **24.22.3** |
+
+For all ten, those five Node declarations agree within each repository. This confirms that the observed 24.22.3 values are internally consistent on those standalone main branches; they are still different from the approved Suite baseline of 24.22.2 and are not automatically approved. Node.js 24.23.0 is the current same-major LTS candidate and has not yet been proven across all ten standalone products.
+
+All ten standalone manifests and lockfiles also resolve Electron **45.2.1**, electron-builder **26.18.0**, and electron-updater **6.8.11**. In the ten current lockfiles, electron-updater's builder-util-runtime dependency and the hoisted package both resolve to **9.7.0**. No mismatch was found in these ten current lockfiles. This does not resolve the historical 26.18.1 candidate-branch lockfile issue recorded above.
+
+### Rust and workflow observations
+
+- Lists has a root Rust toolchain pin of **1.99.1**.
+- Planner, To Do and Workspace have root Rust toolchain pins of **1.100.1**.
+- Pages, Sheets, Decks, Notes, Database and Forms have no root rust-toolchain.toml in the checked main branch. Treat that as “no root pin found”, not proof that no nested Rust code or workflow exists.
+- Notes main still has self-hosted Mac runner labels on its product-test job and README-freshness job. Notes PR **#47** replaces these with GitHub-hosted runners and SHA-pinned Actions. Its current exact head passed both the product quality workflow and README freshness workflow. Its installer-build and release-publish jobs were skipped. PR #47 remains a draft; its Node.js 24.22.3 changes still need to be restored to the approved 24.22.2 baseline, and its separate asset-bundling and product-shell review items remain open.
+- Lists main still uses mutable Action references (actions/checkout@v4, actions/setup-node@v4, dtolnay/rust-toolchain@stable, and Swatinem/rust-cache@v2) in its quality workflow. The open candidate/toolchain branches update some of those references, but the current main workflow remains a pinning follow-up.
+- The selected Pages, Sheets, Decks, Database and Forms product-installer workflows inspected in this pass use GitHub-hosted runners. Planner, To Do and Workspace quality workflows inspected in this pass also use GitHub-hosted runners.
+
+### Exact-head PR validation snapshot
+
+The following are observations from the latest PR heads checked on 2 December 2026. “Passed” means the named GitHub Actions workflows completed successfully on that exact head; it does not mean installer or release verification passed.
+
+| Repository / PR | Branch purpose | Exact-head workflow result |
+|---|---|---|
+| Notes #47 | Hosted-runner and broader Notes work | Product quality and README freshness **passed**; installer and publish jobs skipped. Draft; unresolved owner review items remain. |
+| Notes #51 | Node.js 26.14.0 trial | Product workflow and README freshness **failed before any job steps executed**. Current head is unverified. |
+| Lists #34 | Node.js 26.14.0 / Rust 1.100.1 candidate | Quality and README workflows **failed before any job steps executed**. Current head is unverified. Its PR description says 26.13.1 while its current diff specifies 26.14.0; correct the description before relying on it. |
+| Lists #28 | Earlier Node/Rust candidate | Quality and README workflows **failed before any job steps executed** on the checked head. Current head is unverified. |
+| Planner #39 | Restore Node.js 24.22.2 / Rust 1.99.1 | Quality and README freshness **passed**. |
+| Planner #38 | Node.js 26.14.0 / Rust 1.100.1 / Electron 45.5.0 trial | Quality and README freshness **passed**. |
+| To Do #37 | Restore Node.js 24.22.2 / Rust 1.99.1 | Quality and README freshness **passed**. |
+| To Do #36 | Node.js 26.14.0 / Rust 1.100.1 / Electron 45.5.0 trial | Quality and README freshness **passed**. |
+| Workspace #35 | Restore Node.js 24.22.2 / Rust 1.99.1 | Quality and README freshness **passed**. |
+| Workspace #34 | Node.js 26.14.0 / Rust 1.100.1 / Electron 45.5.0 trial | Quality and README freshness **passed**. |
+| Database #55 | Node.js 26.14.0 trial | Product quality and README freshness **passed**. |
+| Forms #55 | Node.js 26.14.0 trial | Product quality and README freshness **passed**. |
+| Pages #141 | Stacked Node 26 runtime manifest/CI correction | README freshness **passed**; no product quality result was returned for this head. The branch is stacked and is not independently mergeable. |
+
+The candidate PR descriptions in Planner #38, To Do #36 and Workspace #34 say Node.js 26.13.1, but their checked current diffs set Node.js **26.14.0**. Treat the checked diff and exact-head workflow result as the observed branch state; refresh stale titles and descriptions before any review or merge decision.
+
+These PR outcomes are not a portfolio-wide promotion decision. All candidate branches remain separate trials. Keep the approved Suite pins at Node.js 24.22.2, Rust 1.99.1, Electron 45.2.1 and electron-builder 26.18.0 until the owner-approved coordinated promotion standard is met. None of the workflow results above is proof that all 66 platform installer artifacts have been built, installed, launched, upgraded, uninstalled and verified.
