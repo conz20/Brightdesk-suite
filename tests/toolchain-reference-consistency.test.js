@@ -29,7 +29,11 @@ test('root and embedded developer bootstrap fallbacks use the current Node.js LT
     const source = read(file);
     const productManifest = JSON.parse(read(file.startsWith('Brightdesk-') ? file.split('/')[0] + '/package.json' : 'package.json'));
     assert.equal(productManifest.engines.node, '26.13.1', file + ' package manifest must use the current Node.js LTS patch');
-    assert.match(source, /const expectedNode = manifest\\.engines && manifest\\.engines\\.node;/, file + ' must read the exact Node.js version from its package manifest');
+    const manifestPath = file.startsWith('Brightdesk-') ? file.split('/')[0] + '/package.json' : 'package.json';
+    const manifest = JSON.parse(read(manifestPath));
+    assert.equal(manifest.engines.node, '26.13.1', file + ' package manifest must use current Node.js LTS');
+    assert.match(source, /const expectedNode = manifest\\.engines && manifest\\.engines\\.node;/, file + ' must read Node.js from the manifest');
+    assert.match(source, /process\\.versions\\.node !== expectedNode/, file + ' must enforce the manifest runtime');
     assert.match(source, /process\\.versions\\.node !== expectedNode/, file + ' must enforce the package manifest Node.js version');
     assert.doesNotMatch(source, /24\.22\.2/, file + ' must not retain the superseded Node.js pin');
     assert.match(source, /run\('npm', \['ci',/, file + ' must keep the locked dependency installation');
