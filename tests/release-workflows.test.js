@@ -59,6 +59,20 @@ test('release workflow builds and verifies all three desktop platforms', () => {
   assert.match(workflow, /npm audit --audit-level=high/);
 });
 
+test('Rust integration documentation accurately describes GitHub-hosted release builds and manual publishing', () => {
+  const guide = read('docs/RUST_ENGINE_INTEGRATION.md');
+  const workflow = read('.github/workflows/build-release.yml');
+
+  assert.match(workflow, /runner: ubuntu-latest/);
+  assert.match(workflow, /runner: windows-latest/);
+  assert.match(workflow, /runner: macos-latest/);
+  assert.match(workflow, /runs-on: \\${\\{ matrix\\.runner \\}\\}/);
+  assert.match(guide, /manual release workflow uses GitHub-hosted Linux/);
+  assert.match(guide, /GitHub-hosted `ubuntu-latest`, `windows-latest` and `macos-latest` runners/);
+  assert.match(guide, /defaults to no publishing/);
+  assert.doesNotMatch(guide, /self-hosted Linux x64, Windows x64 and macOS ARM64 build jobs/);
+});
+
 test('signing and notarisation secrets are limited to main and the matching platform', () => {
   const workflow = read('.github/workflows/build-release.yml');
   const buildStep = workflow.split('- name: Build Suite and all ten standalone product installers')[1];
