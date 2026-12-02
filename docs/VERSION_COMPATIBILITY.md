@@ -1,0 +1,159 @@
+# Brightdesk version compatibility standard
+
+**Status:** Current approved Suite release baseline plus a read-only record of observed repository drift. Check this file before adding, upgrading, migrating or reusing code that depends on a runtime, framework, SDK, build tool or external API.
+
+## Approved toolchain baseline
+
+| Toolchain | Approved Suite baseline | Where it applies |
+|---|---:|---|
+| Node.js | **24.22.2** | Suite root and all ten embedded product workspaces |
+| Electron | **45.2.1** | Suite and product workspaces that package Electron |
+| electron-builder | **26.18.0** | Suite and product workspaces that build installers |
+| Rust | **1.99.1** | Suite root Rust workspace and its verified native-addon build |
+
+The table records the **approved Suite release baseline**, not a claim that every repository already matches it. Suite `main` and all ten embedded product package manifests match these values as checked on 2 December 2026. Standalone product repositories and supporting repositories have observed differences listed below. Those differences are unresolved drift, not approved exceptions. Do not silently promote or downgrade a repository merely to make the portfolio look uniform.
+
+## Required consistency
+
+- In the Suite root and its ten embedded product workspaces, keep `package.json` `engines.node`, `.node-version`, `.nvmrc`, dev-container settings, setup scripts, container image tags and GitHub Actions `setup-node` configuration aligned to the approved Node.js baseline above.
+- In standalone product and supporting repositories, record the exact selected runtime for that repository and align its manifests, lockfiles, runtime selectors, setup scripts, containers and CI. Do not treat a difference observed on `main` as an approval; reconcile it deliberately under the rolling update policy.
+- Desktop application manifests and lockfiles must pin Electron and electron-builder consistently to the selected, tested versions. The approved Suite baseline remains the values in the table until a coordinated promotion is proven.
+- Pin each Rust repository to its selected compiler in `rust-toolchain.toml` (or the repository's approved equivalent) and align Rust CI actions. The Suite baseline is Rust 1.99.1; observed standalone/supporting Rust pins that differ are unresolved drift, not automatic approvals. Run Cargo formatting, Clippy, tests and builds with the selected compiler.
+- Use the repository's current lockfile and package manager. Do not generate a lockfile with a different runtime/package-manager version and commit it without verifying the exact resulting install.
+- When a repository does not use Electron, electron-builder or Rust, do not add those tools merely to make its manifest look like another repository. Apply only the relevant parts of this policy.
+
+## Working with older code and documentation
+
+- Do not copy an older implementation into a newer Brightdesk project and assume it is compatible.
+- Before reusing code, a sample, a command or API guidance, check which major/minor version it was written for and compare it with the approved baseline and the actual dependency lock.
+- When useful work exists only in an older version, **port it forward** to the currently approved API and implementation. Update imports, method signatures, configuration, build scripts, tests and docs together.
+- Prefer documentation and examples for the exact package/runtime version in use. Treat older docs and old examples as migration references only.
+- Do not mix old and new major-version APIs in the same application or silently fall back to an older runtime to get a test passing.
+- Preserve existing user data and file formats during migrations. Add tests for migration, compatibility and regression behaviour.
+- A deliberate `rust-version` value in Cargo metadata expresses a minimum compiler compatibility floor; it is not the selected compiler. The selected compiler is pinned by `rust-toolchain.toml` and CI. Do not confuse the two or lower the selected toolchain to satisfy an old metadata value.
+
+## Updating selected version pins
+
+Routine compatible runtime, framework, toolchain and dependency updates follow the owner-approved latest-stable-first policy below and do not require a separate approval for every patch release. Do not promote a candidate until the required compatibility evidence exists.
+
+A candidate PR may update a working branch for testing, but it must not be described as the approved release baseline while validation is incomplete. Keep existing pin-enforcement tests intact during evaluation. Change their expected version only as part of a coordinated baseline-promotion change after the relevant exact-head checks pass; never edit or weaken a pin test merely to make an unapproved candidate green.
+
+Before updating selected pins:
+
+1. Verify the newest stable candidate and supported APIs against authoritative upstream release documentation and current security advisories.
+2. Check compatibility across the Suite, all ten products, shared Rust/native components and relevant engineering repositories.
+3. Update every applicable manifest, lockfile, runtime selector, dev container, CI workflow, build script, installer configuration and version-sensitive documentation consistently.
+4. Port old code to the new APIs; do not leave mixed implementations or stale examples.
+5. Run focused and full tests, type checks, builds, native-addon checks and applicable platform installer/smoke tests on the exact candidate and commit.
+6. If one component fails, retain or restore only its previous stable compatible version, record the failure evidence and retry condition, and continue unrelated updates.
+
+A major runtime migration must be treated as a separate compatibility trial. Do not silently replace a working major version merely because a newer major release exists.
+
+## Enforcement
+
+Use Brightdesk Developer Tools:
+
+```sh
+node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /path/to/repository
+node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /path/to/repository --json
+```
+
+The doctor is read-only. It verifies relevant exact pins and reports mismatches; it does not install, upgrade or rewrite project files. A passing doctor report does not replace the repository's tests, native build, installer verification or real application checks.
+
+
+## Rolling latest-stable update policy — owner-approved 28 November 2026
+
+The exact pins above describe the currently recorded baseline; they are not a permanent ceiling and must not be treated as proof that a version is still current. Before every planned update, check the upstream project's official release source for the newest stable release and compare it with the version actually installed in the manifest, lockfile, runtime selector, CI and build environment.
+
+- Prefer the newest **stable** version that is compatible with Brightdesk's supported operating systems, Electron runtime, native modules, APIs and release targets. Do not adopt alpha, beta, nightly or release-candidate builds as production defaults.
+- Check current security advisories and upstream support status as part of the version review. A package being present in a lockfile does not mean it is current or supported.
+- Upgrade in small, attributable groups. Keep manifests, lockfiles, runtime selectors, CI, build scripts, installer configuration and version-sensitive documentation consistent.
+- Prove compatibility with the repository's focused tests, full tests, type checks, builds, native-addon checks and relevant platform installer/smoke tests. Record the exact candidate version and exact tested commit.
+- If a candidate is incompatible or causes a regression, revert **only the affected component** to its previous stable compatible version. Keep unrelated successful upgrades and continue the rest of the maintenance work; do not roll back the whole toolchain or freeze the portfolio because one component failed.
+- Record each exception: candidate version, previous stable version retained, reproducible failure/evidence, affected repositories/platforms and the condition for trying again. Recheck the candidate on later maintenance cycles.
+- Once a candidate passes in the Suite, roll the same approved version through every applicable product and supporting repository, with repository-specific tests. Do not assume one repository's pass proves every other repository is compatible.
+- Keep older versions in archive history and explicit compatibility exceptions when required. Do not silently make an old version the new standard just because it is familiar.
+- Continue maintenance after 0.1.0. Post-release defects are expected to be corrected in subsequent stable updates; release does not end development.
+
+This rolling policy supersedes the earlier instruction that the listed exact pins could change only after a separate approval. The owner has explicitly authorised this latest-stable-first maintenance approach. The current exact pins remain in force until their replacements have passed the required checks; candidate availability alone does not promote a version.
+
+
+## Toolchain candidate review — 2 December 2026
+
+This review replaces the 28 November toolchain snapshot. It records current upstream candidates only; it does **not** promote or approve a new Brightdesk release pin. The approved baseline above remains in force until compatible exact-head evidence is complete across all affected repositories.
+
+| Component | Current approved Suite baseline | Stable candidate checked on 2 December | Required next step |
+|---|---:|---:|---|
+| Node.js 24 LTS line | 24.22.2 | **24.23.0 LTS** (30 November 2026) | Same-major LTS candidate. Test the exact runtime, npm lockfiles, scripts, native modules and CI across the Suite and all ten standalone products. Node.js 24.22.3 was an earlier security release, but 24.23.0 is now the newer 24.x LTS release. |
+| Node.js 26 LTS line | Not approved for the Suite baseline | **26.14.0 LTS** (30 November 2026) | Separate major-runtime migration trial. It must not be silently substituted for the current Node.js 24 baseline. |
+| Rust | 1.99.1 | **1.100.1 stable** (27 November 2026) | New stable point-release candidate. Verify every active Rust repository, native addon, CI workflow and supported platform before changing the central pin. |
+| Electron | 45.2.1 | **45.5.0 Stable** (24 November 2026) | Candidate on the current Electron 45 line. Electron 45.5.0 embeds Node.js 24.22.3; that embedded Electron runtime is separate from Brightdesk's Node.js development/build pin. Do not move to prerelease Electron 46. |
+| electron-builder | 26.18.0 | **26.18.1** (26 October 2026) | Candidate on the current 26.x line. Its release updates builder components to `builder-util-runtime` 9.7.1. The current `electron-updater` 6.8.11 dependency still requires 9.7.0; An earlier exact-head CI run during Suite PR #171 failed because the lockfile did not retain the required 9.7.0 nested resolution. Regenerate and verify the lockfile with the pinned npm toolchain before considering this candidate compatible. |
+
+The Node.js 24.23.0 and 26.14.0 releases were both published on 30 November 2026. The 24.23.0 candidate is the next same-major LTS update; 26.14.0 is a separate major-LTS migration. Electron 45.5.0 was released on 24 November and reports Node.js 24.22.3 as its embedded runtime. Rust 1.100.1 was released on 27 November. The electron-builder 26.18.1 release notes document the 9.7.1 builder-runtime update.
+
+## Observed main-branch toolchain drift — 2 December 2026
+
+This is a read-only comparison of the Suite `main` branch, its ten embedded product manifests, the ten standalone product `main` manifests, and the 17 supporting working repositories' root manifests and Rust toolchain files. The Brightdesk portfolio contains 29 repositories in total: these 28 working repositories plus Brightdesk-Archives, which is excluded from this snapshot. It records what is present; it does not grant approval to keep or promote a deviation.
+
+### Suite and embedded product copies
+
+- Suite `main` and all ten embedded product `package.json` files use Node.js **24.22.2**, Electron **45.2.1** and electron-builder **26.18.0**.
+- Suite `rust-toolchain.toml` uses Rust **1.99.1**.
+
+These are the current Suite release baseline and the values that the embedded product snapshots must match.
+
+### Ten standalone product repositories
+
+| Observed `main` value | Repositories |
+|---|---|
+| Node.js **24.22.3** | Pages, Sheets, Decks, Database, Forms, Planner, To Do, Workspace |
+| Node.js **24.22.2** | Notes, Lists |
+| Electron **45.2.1** and electron-builder **26.18.0** | All ten standalone product repositories |
+| Rust **1.100.1** | Planner, To Do, Workspace |
+| Rust **1.99.1** | Lists |
+| No root `rust-toolchain.toml` found | Pages, Sheets, Decks, Notes, Database, Forms |
+
+The missing root Rust toolchain file is not proof that a repository contains no Rust source or has no Rust workflow; it means this audit did not find a root toolchain pin in that repository.
+
+### Selected supporting repositories
+
+The following values are the root `package.json` Node.js engine declarations observed on `main`, where a package manifest exists:
+
+| Observed Node.js version | Supporting repositories |
+|---|---|
+| **24.22.2** | Printing, Voice, Brightdesk-AI, Developer Tools |
+| **26.13.1** | Localization, Common Actions, Release Tools, Type Preview |
+| **26.14.0** | Assets, Fonts, Common Libraries, Design System, Extensions, Services, Wiki |
+| No root `package.json` found | Engine, Resource Delivery |
+
+Root Rust toolchain files observed in supporting repositories: Engine uses **1.100.1**; Voice and Brightdesk-AI use **1.99.1**. Brightdesk-Archives is the 29th repository and is excluded from this working-repository snapshot.
+
+### Reconciliation rules
+
+1. Do not mass-upgrade or mass-downgrade repositories simply to make the version table look consistent.
+2. Keep the approved Suite baseline unchanged until the candidate review and cross-repository compatibility work is complete.
+3. Treat every observed standalone or supporting-repository mismatch above as an unresolved drift item, not as an approved exception.
+4. Reconcile each affected repository on a dedicated current-main branch. Align its package manifest, lockfile, runtime selectors, setup/bootstrap scripts, development containers, CI workflows, Rust toolchain and documentation as applicable.
+5. Run the repository's focused and full tests, native build and relevant installer checks on the exact resulting commit. A pass in one repository does not prove another repository compatible.
+6. Update the central approved baseline and pin-enforcement tests only when the coordinated promotion is supported by exact-head evidence. Do not weaken existing tests to accommodate an unapproved candidate.
+
+**Audit limitation:** This inventory checked root package manifests and root Rust toolchain declarations. It did not verify every lockfile, `.nvmrc`, `.node-version`, Dockerfile, workflow, setup script, other branch, open pull-request branch or release build. Those are required follow-up checks before declaring the 29-repository portfolio reconciled.
+
+## Previous JavaScript dependency candidates — 28 November 2026
+
+These rows are preserved from the earlier dependency review. They were not refreshed as part of the 2 December runtime/toolchain check and must be re-verified against current upstream releases before action.
+
+| Component | Previously checked lock | Candidate recorded on 28 November | Historical next step |
+|---|---:|---:|---|
+| Vite | 6.4.5 | 8.4.0 | Recheck the current stable release, then test as a separate major upgrade. The prior PR #100 was stale and its tests still expected 6.4.5; that failure did not prove incompatibility. |
+| Vitest | 5.1.0 | 5.1.2 | Recheck the current stable patch and Vite peer compatibility. |
+| TypeScript | 5.9.3 | 7.0.2 | Recheck the current stable release and treat the major upgrade as a separate compatibility trial. |
+
+**Historical npm distribution-tag note:** the 28 November review recorded electron-builder 26.18.1 under the `v26` dist-tag while `latest` pointed to 26.18.0. Recheck the current tag before using any generic `@latest` install command.
+
+Official sources checked on 2 December 2026: [Node.js 24.23.0 release](https://nodejs.org/en/blog/release/v24.23.0), [Node.js 26.14.0 release](https://nodejs.org/en/blog/release/v26.14.0), [Electron 45.5.0 stable release](https://releases.electronjs.org/release/v45.5.0), [Electron stable channel](https://releases.electronjs.org/?channel=stable), [Rust 1.100.1 release](https://blog.rust-lang.org/2026/11/27/Rust-1.100.1/) and [electron-builder releases](https://github.com/electron-userland/electron-builder/releases).
+
+### Security priority
+
+Node.js 24.22.3 was a security release on 11 November 2026, but Node.js 24.23.0 was released on 30 November and is now the newer 24.x LTS candidate. Test 24.23.0 as the same-major update against the approved baseline. Electron 45.5.0 embeds Node.js 24.22.3, so the Electron upgrade and the Brightdesk development/build Node.js update must be validated as separate components. Node.js 26.14.0 is a separate major-LTS trial and must not be silently substituted for the current Node.js 24 baseline.

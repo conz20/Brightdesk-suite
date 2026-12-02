@@ -1,8 +1,8 @@
 # Brightdesk project memory
 
-The standing project requirement is to use exactly Node.js 24.22.2 LTS for development, testing and release builds.
+The standing maintenance policy is latest-stable-first: before each runtime, framework, toolchain or dependency update, check official upstream releases, security advisories and support status. Prefer the newest stable version that passes Brightdesk compatibility checks, but do not promote a candidate until the relevant exact-head tests and builds pass. The current approved Suite release baseline remains Node.js 24.22.2, Electron 45.2.1, electron-builder 26.18.0 and Rust 1.99.1; candidates and repository drift are recorded in docs/VERSION_COMPATIBILITY.md.
 
-The approved product scope is fixed at ten apps:
+The approved customer-product scope is exactly ten products:
 - Pages
 - Sheets
 - Decks
@@ -23,7 +23,7 @@ Brightdesk is an independent desktop product with original branding and implemen
 Read README.md before each development stage and update it as work progresses. Do not claim tests or builds passed unless they were actually run successfully.
 ## Permanent README, licence and security separation — portfolio-wide
 
-This is a standing rule for **all 28 Brightdesk repositories**. Keep the three root documents separate:
+This is a standing rule for **all 29 Brightdesk repositories**. Keep the three root documents separate:
 
 - `README.md`: Brightdesk/project/product identity, approved branding, purpose, scope, features, setup and verified status only. Never put licence grants, legal restrictions, licensing explanations, security policy, vulnerability-reporting instructions or security procedures in it.
 - `LICENSE`: the complete operative software licence for only the material it actually covers. Keep third-party notices and item-level font/asset licences separate.
@@ -36,3 +36,12 @@ Do not use a copyright mark as a substitute for the original Brightdesk Suite id
 The owner has directed a **non-MIT Brightdesk Freeware Licence** as the future target for eligible Brightdesk-owned customer software: free of charge, personal and internal-business use, no subscriptions/trials/accounts/activation, and no resale, sublicensing, redistribution or modified proprietary copies without permission. This direction supersedes the previous recommendation to retain MIT as the future target.
 
 This does **not** remove or narrow any existing MIT grants. The current Suite and ten customer-product repositories still contain MIT notices/package declarations, and third-party rights remain separate. Do not replace existing LICENSE files or claim the new licence is active until contributor/rights-holder clearance, written permissions where needed, file-level third-party review, clear version/file boundaries and qualified legal review are complete. The detailed decision and non-operative draft are held in the private Brightdesk-Archives repository.
+
+
+## Toolchain and repository audit — 2 December 2026
+
+Suite `main` and all ten embedded product workspaces match the approved Suite baseline: Node.js 24.22.2, Electron 45.2.1, electron-builder 26.18.0 and Rust 1.99.1. The ten standalone products and supporting repositories have observed Node.js/Rust differences; they are unresolved drift, not new approvals. The current candidate review is Node.js 24.23.0 (same-major LTS), Node.js 26.14.0 (separate major-LTS trial), Rust 1.100.1, Electron 45.5.0 and electron-builder 26.18.1. Keep candidates separate from approved pins until coordinated exact-head checks pass.
+
+The portfolio contains 29 repositories: 28 working repositories plus Brightdesk-Archives. The 2 December read-only inventory covers Suite, all ten standalone products and 17 supporting repositories, but checks only root package manifests and root Rust toolchain files. It does not prove lockfile, selector, workflow, script, container, branch or release-build consistency. See docs/VERSION_COMPATIBILITY.md.
+
+Public 0.1.0 builds, installers, uninstallers, downloads and updates must be GitHub/Cloudflare-hosted and must not depend on the owner's MacBook or other personal hardware. Use only included no-cost hosted capacity; do not enable paid runners or services. See docs/ENGINEERING_AND_RELEASE_STANDARD.md.
