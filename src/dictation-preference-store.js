@@ -30,6 +30,7 @@ function createDictationPreferenceStore({ appDataPath, fs = fsDefault } = {}) {
   }
 
   async function read() {
+    await ensurePrivateDirectories();
     let info;
     try {
       info = await fs.lstat(filePath);
