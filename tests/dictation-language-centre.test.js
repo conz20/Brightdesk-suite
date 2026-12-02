@@ -48,6 +48,8 @@ test('the language helper loads before the application script', () => {
 test('the Language Centre requests OS preferences and saves only an explicit language choice', () => {
   assert.match(app, /getSystemLanguagePreferences\?\.\(\)/);
   assert.match(app, /getDictationLanguagePreference\?\.\(\)/);
+  assert.match(app, /initialiseDictationLanguagePreference\?\.\(normalized\.preferences\[0\]\)/);
+  assert.match(app, /refreshDictationLanguagePreferences\(\{ initialiseDefault: true \}\)/);
   assert.match(app, /setDictationLanguagePreference\?\.\(value\)/);
   assert.doesNotMatch(app, /localStorage\.setItem\('brightdesk-dictation-language-v1'/);
   assert.match(app, /addEventListener\('click', saveDictationLanguagePreference\)/);
