@@ -15,7 +15,7 @@ The latest verified coordinated target is:
 | Python | **3.15.2 stable** | Required only where Python source/audit tooling is present |
 | Ruby | **4.0.10 stable** | Required only where Ruby is used |
 | Swift | **6.4.3 stable** | Required only where Swift is used |
-| PowerShell | **7.6.6 LTS** | Required only where PowerShell is used |
+| PowerShell | **7.7.0 stable** | Newest stable release; not the LTS servicing line |
 | CMake | **4.5.1 stable** | Native source builds must record runner evidence |
 | TypeScript | **7.0.2 stable** | As used by the Suite/tooling |
 | Vite | **8.4.1 stable** | Suite branch manifest and lock have been aligned |
