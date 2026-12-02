@@ -1,5 +1,48 @@
 # Brightdesk version compatibility standard
 
+## Controlling owner decision and latest stable upgrade target — 2 December 2026
+
+The owner has explicitly authorised updating every Brightdesk toolchain and dependency to the newest official stable, non-prerelease release where applicable. This overrides earlier fixed approved-version holds and candidate-only restrictions. Do not seek separate approval for routine version selection. Do not use prerelease versions, downgrade dependencies, weaken tests or bypass compatibility checks. Keep each upgrade on a reviewable branch, align every affected manifest/lock/runtime selector/script/container/workflow/test/audit/document, and require evidence from the exact current commit before marking it verified.
+
+The latest verified coordinated target is:
+
+| Component | Latest stable target | Notes |
+|---|---:|---|
+| Node.js | **26.14.0 LTS** | Brightdesk development/build runtime |
+| Rust | **1.100.1 stable** | Pinned compiler; individual crates may declare a lower MSRV floor |
+| Electron | **45.6.0 stable** | Embeds Node.js **24.23.0**, distinct from the development runtime |
+| electron-builder | **26.18.1 stable** | Use only in Electron packaging repositories |
+| Python | **3.15.2 stable** | Required only where Python source/audit tooling is present |
+| Ruby | **4.0.10 stable** | Required only where Ruby is used |
+| Swift | **6.4.3 stable** | Required only where Swift is used |
+| PowerShell | **7.6.6 LTS** | Required only where PowerShell is used |
+| CMake | **4.5.1 stable** | Native source builds must record runner evidence |
+| TypeScript | **7.0.2 stable** | As used by the Suite/tooling |
+| Vite | **8.4.1 stable** | Suite branch manifest and lock have been aligned |
+| Vitest | **5.1.2 stable** | As used by the Suite/tooling |
+| jsdom | **31.0.1 stable** | As used by the Suite/tooling |
+| docx | **9.16.2 stable** | As used by document export packages |
+| electron-updater | **6.8.12 stable** | As used by Electron packages; verify its compatible major before updating |
+
+Official source records for the compiler/runtime baselines are maintained in the canonical toolchain standards file in Brightdesk-Developer-Tools and the affected repository PRs. This target is under coordinated review; a target version is not evidence that every repository has merged it.
+
+### Current exact-head implementation evidence
+
+- Suite PR #171 uses Node.js 26.14.0, Rust 1.100.1, Electron 45.6.0, electron-builder 26.18.1, Vite 8.4.1, TypeScript 7.0.2, jsdom 31.0.1 and Vitest 5.1.2. The Vite manifest and committed lock metadata were aligned in this branch. Its current exact-head README, quality gate, Linux native/build/test and Linux build/typecheck/test workflows have passed; its Rust Node-API build and macOS universal installer workflow were still running at the last check. No release has been published.
+- Pages PR #154, Sheets PR #64 and Decks PR #64 align Node.js 26.14.0, Electron 45.6.0, electron-builder 26.18.1 and electron-updater 6.8.12 with their committed lockfiles. Their current test/lock/quality results passed where recorded. Installer matrix and publishing jobs were skipped, so those results are not proof of installer artifacts.
+- Workspace #34, To Do #36 and Planner #38 have current exact-head quality and README checks passing on the same Node.js/Rust/Electron stable target. Forms #55 and Database #55 have successful current package-quality/installer workflow results. Lists #34 and Notes #51 remain unverified because their latest jobs failed before steps/logs were available. Printing, Release Tools, Type Preview, Engine, Localization and Brightdesk-AI each have an open upgrade branch with exact-head verification still incomplete or unavailable.
+- Developer Tools PR #19 carries the latest canonical toolchain standards. Its newest quality workflow was reported failed with no steps or retrievable logs. This is a runner/startup verification gap, not evidence that source tests failed.
+
+Older audit tables and status reports below are dated historical snapshots. Where they describe Node.js 24.22.2, Electron 45.2.1, electron-builder 26.18.0 or Rust 1.99.1 as the approved current target, that status is superseded by this owner decision. Preserve those details only as historical evidence of what was tested at the time; do not use them to block the latest-stable upgrade.
+
+### Security compatibility exception — tar / Electron native rebuild
+
+The official npm package page currently identifies **tar 8.0.4** as the latest stable release (not 8.0.5). The Suite upgrade branch includes a tar 8.0.4 override to remediate tar 7 advisories, and its current high-severity audit step passed. However, tar 8 changes the extraction API. The installed node-gyp/app-builder-lib dependency chain still uses the tar 7 streamed Writable extraction interface and tar 7 internal type path. A clean npm install, test suite and npm audit are not sufficient proof that Electron header downloads, checksum verification, native rebuilds or installer packaging work with tar 8.
+
+Do not blindly bump tar or apply a major-version override beyond the latest verified release. Track and complete a reviewed compatibility migration for node-gyp, app-builder-lib and @electron/rebuild, preserve streamed checksum verification, and exercise the real Electron header download/extraction path. Then pass exact-head locked install, lock verification, full tests, native Node-API build, high-severity audit, release preflight and native Windows/macOS/Linux installer builds. Suite issue #174 tracks this remaining work. The current Pages/Sheets/Decks tar 8 override branches also need genuine native rebuild/installer proof; their skipped installer jobs do not meet acceptance.
+
+---
+
 **Status:** Current approved Suite release baseline plus a read-only record of observed repository drift. Check this file before adding, upgrading, migrating or reusing code that depends on a runtime, framework, SDK, build tool or external API.
 
 ## Approved toolchain baseline
