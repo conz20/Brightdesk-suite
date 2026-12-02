@@ -47,7 +47,7 @@ For each product and each supported OS, verify:
 8. Import/export round trips and data integrity for every claimed file format.
 9. Automated tests and real packaged-build smoke tests, with the tested commit and OS recorded.
 
-A configured package target is not proof of a working installer. The current Suite README records Windows x64 NSIS, macOS universal DMG/PKG/ZIP, and Linux x64 AppImage/DEB targets; it also records that Windows and Linux self-hosted packaging runners still need to be registered and online. Treat the three-platform installer matrix as unverified until native jobs and real install/upgrade/removal checks pass.
+A configured package target is not proof of a working installer. The Suite release workflow uses GitHub-hosted Windows, macOS and Linux jobs for the Windows x64 NSIS, macOS universal DMG/PKG/ZIP, and Linux x64 AppImage/DEB targets. No self-hosted or personal-device runner is required. Treat the three-platform installer matrix as unverified until the native jobs and real install/upgrade/removal checks pass.
 
 ## Recommended implementation order
 
