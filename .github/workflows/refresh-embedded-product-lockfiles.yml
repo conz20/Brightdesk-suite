@@ -1,0 +1,53 @@
+name: Refresh embedded product lockfiles
+
+on:
+  push:
+    branches:
+      - chore/upgrade-node-26-all-runtime-copies
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: brightdesk-embedded-lockfiles-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js 26.13.1
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+
+      - name: Regenerate and verify the three embedded product lockfiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          for product in Brightdesk-Planner Brightdesk-To-Do Brightdesk-Workspace; do
+            echo "Refreshing $product"
+            (
+              cd "$product"
+              npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+              npm audit fix --package-lock-only --ignore-scripts --no-fund || npm audit --audit-level=high
+              npm audit --audit-level=high
+              npm run lock:verify
+            )
+          done
+
+      - name: Commit refreshed embedded product lockfiles
+        shell: bash
+        run: |
+          git add Brightdesk-Planner/package-lock.json Brightdesk-To-Do/package-lock.json Brightdesk-Workspace/package-lock.json
+          if git diff --cached --quiet; then
+            echo "Embedded product lockfiles are already current."
+          else
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "chore: refresh embedded product lockfiles"
+            git push
+          fi
