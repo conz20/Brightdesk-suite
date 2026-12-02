@@ -1,0 +1,94 @@
+name: Generate stable dependency lockfiles
+
+on:
+  push:
+    branches:
+      - automation/stable-dependency-refresh-2026-12-02
+    paths:
+      - 'package.json'
+      - 'Brightdesk-*/package.json'
+      - '.github/workflows/generate-stable-lockfiles.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  generate-lockfiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the stable dependency refresh branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up the pinned Node.js runtime
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Verify Node.js
+        run: npm run check:node
+
+      - name: Regenerate the Suite lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Regenerate all ten embedded product lockfiles
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          for directory in Brightdesk-*; do
+            if [[ -f "$directory/package.json" ]]; then
+              echo "Regenerating $directory/package-lock.json"
+              npm --prefix "$directory" install --package-lock-only --ignore-scripts --no-audit --no-fund
+            fi
+          done
+
+      - name: Verify every lockfile matches its manifest
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          npm run lock:verify
+          for directory in Brightdesk-*; do
+            if [[ -f "$directory/package.json" ]]; then
+              node "$directory/scripts/verify-lockfile.js"
+            fi
+          done
+
+      - name: Check install reproducibility
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          for directory in Brightdesk-*; do
+            if [[ -f "$directory/package.json" ]]; then
+              npm --prefix "$directory" ci --ignore-scripts --no-audit --no-fund
+            fi
+          done
+
+      - name: Audit the Suite and all product dependency trees
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          npm audit --audit-level=high
+          for directory in Brightdesk-*; do
+            if [[ -f "$directory/package.json" ]]; then
+              (cd "$directory" && npm audit --audit-level=high)
+            fi
+          done
+
+      - name: Commit regenerated lockfiles to the isolated branch
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json Brightdesk-*/package-lock.json
+          if git diff --cached --quiet; then
+            echo "All dependency lockfiles are already current."
+            exit 0
+          fi
+          git commit -m "chore: regenerate stable dependency lockfiles"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
