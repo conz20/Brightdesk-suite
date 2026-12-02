@@ -23,7 +23,7 @@ Brightdesk is an independent desktop product with original branding and implemen
 Read README.md before each development stage and update it as work progresses. Do not claim tests or builds passed unless they were actually run successfully.
 ## Permanent README, licence and security separation — portfolio-wide
 
-This is a standing rule for **all 28 Brightdesk repositories**. Keep the three root documents separate:
+This is a standing rule for **all 29 Brightdesk repositories**. Keep the three root documents separate:
 
 - `README.md`: Brightdesk/project/product identity, approved branding, purpose, scope, features, setup and verified status only. Never put licence grants, legal restrictions, licensing explanations, security policy, vulnerability-reporting instructions or security procedures in it.
 - `LICENSE`: the complete operative software licence for only the material it actually covers. Keep third-party notices and item-level font/asset licences separate.
