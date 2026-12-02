@@ -74,3 +74,35 @@ test('does not accept malformed JSON or unsupported preference schemas', async (
     await assert.rejects(store.read(), /unsupported format/);
   });
 });
+
+
+test('initialises the system-language default only when no preference exists', async () => {
+  await withStore(async ({ store }) => {
+    const result = await store.writeDefault('en-AU');
+    assert.deepEqual(result, { schemaVersion: 1, language: 'en-AU', created: true });
+    assert.deepEqual(await store.read(), { schemaVersion: 1, language: 'en-AU' });
+  });
+});
+
+test('never overwrites an existing manually selected language with a system default', async () => {
+  await withStore(async ({ store }) => {
+    await store.write('fr-CA');
+    const result = await store.writeDefault('en-AU');
+    assert.deepEqual(result, { schemaVersion: 1, language: 'fr-CA', created: false });
+    assert.deepEqual(await store.read(), { schemaVersion: 1, language: 'fr-CA' });
+  });
+});
+
+test('two product processes racing to initialise a preference keep the first atomic value', async () => {
+  await withStore(async ({ root, store }) => {
+    const otherProductStore = createDictationPreferenceStore({ appDataPath: root });
+    const results = await Promise.all([
+      store.writeDefault('en-AU'),
+      otherProductStore.writeDefault('de-DE')
+    ]);
+    const saved = await store.read();
+    assert.ok(['en-AU', 'de-DE'].includes(saved.language));
+    assert.equal(results.filter(result => result.created).length, 1);
+    assert.equal(results.every(result => result.language === saved.language), true);
+  });
+});
