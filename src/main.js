@@ -185,6 +185,11 @@ ipcMain.handle('voice:dictation-language-preference:get', async event => {
   if (!senderIsMain(event)) throw new Error('Unauthorized dictation preference request.');
   return dictationPreferenceStore.read();
 });
+ipcMain.handle('voice:dictation-language-preference:initialise', async (event, language) => {
+  if (!senderIsMain(event)) throw new Error('Unauthorized dictation preference request.');
+  if (typeof language !== 'string') throw new TypeError('A dictation language tag is required.');
+  return dictationPreferenceStore.writeDefault(language);
+});
 ipcMain.handle('voice:dictation-language-preference:set', async (event, language) => {
   if (!senderIsMain(event)) throw new Error('Unauthorized dictation preference request.');
   if (typeof language !== 'string') throw new TypeError('A dictation language tag is required.');
