@@ -2,9 +2,9 @@ name: Brightdesk Rust Node-API engine
 on:
   push:
     branches: [main, "feature/**"]
-    paths: ["rust/**", "native/**", "scripts/build-native.js", "scripts/build-app.js", "scripts/build-apps.js", "src/rust-engine.js", "src/rust-engine-fallback.js", "src/embedding-bridge.js", "electron-builder.app.config.js", "package.json", "package-lock.json", "test/**", "tests/**", ".github/workflows/build-release.yml", ".github/workflows/rust-engine.yml"]
+    paths: ["rust/**", "Brightdesk-*/rust/**", "native/**", "scripts/build-native.js", "scripts/build-app.js", "scripts/build-apps.js", "src/rust-engine.js", "src/rust-engine-fallback.js", "src/embedding-bridge.js", "electron-builder.app.config.js", "package.json", "package-lock.json", "test/**", "tests/**", ".github/workflows/build-release.yml", ".github/workflows/rust-engine.yml"]
   pull_request:
-    paths: ["rust/**", "native/**", "scripts/build-native.js", "scripts/build-app.js", "scripts/build-apps.js", "src/rust-engine.js", "src/rust-engine-fallback.js", "src/embedding-bridge.js", "electron-builder.app.config.js", "package.json", "package-lock.json", "test/**", "tests/**", ".github/workflows/build-release.yml", ".github/workflows/rust-engine.yml"]
+    paths: ["rust/**", "Brightdesk-*/rust/**", "native/**", "scripts/build-native.js", "scripts/build-app.js", "scripts/build-apps.js", "src/rust-engine.js", "src/rust-engine-fallback.js", "src/embedding-bridge.js", "electron-builder.app.config.js", "package.json", "package-lock.json", "test/**", "tests/**", ".github/workflows/build-release.yml", ".github/workflows/rust-engine.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,15 +27,29 @@ jobs:
         with:
           toolchain: 1.100.1
           components: rustfmt, clippy
-      - name: Check Rust formatting
-        run: cargo fmt --manifest-path rust/Cargo.toml --all -- --check
+      - name: Check Rust workspaces and build their release libraries
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          manifests=(rust/Cargo.toml)
+          for directory in Brightdesk-*; do
+            manifest="$directory/rust/Cargo.toml"
+            if [[ -f "$manifest" ]]; then
+              manifests+=("$manifest")
+            fi
+          done
+
+          for manifest in "${manifests[@]}"; do
+            echo "::group::Validate $manifest"
+            cargo fmt --manifest-path "$manifest" --all -- --check
+            cargo clippy --manifest-path "$manifest" --workspace --all-targets --locked -- -D warnings
+            cargo test --manifest-path "$manifest" --workspace --locked
+            cargo build --manifest-path "$manifest" --workspace --release --locked
+            echo "::endgroup::"
+          done
       - name: Check Electron main-process syntax
         run: node --check src/main.js
-      - name: Run Clippy
-        run: cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked -- -D warnings
-      - name: Run Rust tests
-        run: cargo test --manifest-path rust/Cargo.toml --workspace --locked
-      - name: Build the Node-API addon
+      - name: Build the Suite Node-API addon
         run: npm run native:build
       - name: Test the native Node-API module and provider bridge
         env:
