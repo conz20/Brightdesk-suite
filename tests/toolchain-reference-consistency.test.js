@@ -33,9 +33,9 @@ test('root and embedded developer bootstrap fallbacks use Node.js 26.14.0 LTS', 
   ];
   for (const file of files) {
     const source = read(file);
-    assert.match(source, /expectedNode \\|\\| '26\\.14\\.0'/, file + ' must use Node.js 26.14.0 as the fallback');
-    assert.doesNotMatch(source, /24\\.22\\./, file + ' must not retain a superseded Node.js 24.x pin');
-    assert.match(source, /run\\('npm', \\[\\'ci\\'/, file + ' must keep the locked dependency installation');
+    assert.match(source, /expectedNode \|\| '26\.14\.0'/, file + ' must use Node.js 26.14.0 as the fallback');
+    assert.doesNotMatch(source, /24\.22\./, file + ' must not retain a superseded Node.js 24.x pin');
+    assert.match(source, /run\('npm', \['ci',/, file + ' must keep the locked dependency installation');
   }
 });
 
@@ -43,8 +43,8 @@ test('all ten embedded product repository guides use Node.js 26.14.0 LTS', () =>
   for (const product of products) {
     const file = product + '/docs/PRODUCT-REPOSITORIES.md';
     const source = read(file);
-    assert.match(source, /Node\\.js 26\\.14\\.0/, file + ' must name Node.js 26.14.0');
-    assert.doesNotMatch(source, /Node\\.js 24\\.22\\./, file + ' must not teach a superseded Node.js 24.x version');
+    assert.match(source, /Node\.js 26\.14\.0/, file + ' must name Node.js 26.14.0');
+    assert.doesNotMatch(source, /Node\.js 24\.22\./, file + ' must not teach a superseded Node.js 24.x version');
   }
 });
 
@@ -53,14 +53,14 @@ test('the remaining embedded development containers use Node.js 26.14.0 LTS', ()
     'Brightdesk-Database/.devcontainer/Dockerfile',
     'Brightdesk-Workspace/.devcontainer/Dockerfile'
   ]) {
-    assert.match(read(file), /^FROM node:26\\.14\\.0-bookworm/m, file + ' must pin Node.js 26.14.0');
+    assert.match(read(file), /^FROM node:26\.14\.0-bookworm/m, file + ' must pin Node.js 26.14.0');
   }
 });
 
 test('the Rust integration guide names the current pinned Rust toolchain', () => {
   const source = read('docs/RUST_ENGINE_INTEGRATION.md');
-  assert.match(source, /Rust toolchain is pinned to 1\\.100\\.1/);
-  assert.doesNotMatch(source, /1\\.99\\.1/);
+  assert.match(source, /Rust toolchain is pinned to 1\.100\.1/);
+  assert.doesNotMatch(source, /1\.99\.1/);
 });
 
 test('all Suite and embedded product locks use the fixed cross-spawn 7.1.2 release', () => {
@@ -78,7 +78,7 @@ test('all Suite and embedded product locks retain electron-updater exact runtime
   for (const file of lockfiles) {
     const lock = JSON.parse(read(file));
     const updater = lock.packages && lock.packages['node_modules/electron-updater'];
-    assert.equal(updater && updater.dependencies && updater.dependencies['builder-util-runtime'], '9.7.0', file + ' must preserve electron-updater’s exact runtime requirement');
+    assert.equal(updater && updater.dependencies && updater.dependencies['builder-util-runtime'], '9.7.0', file + ' must preserve electron-updater exact runtime requirement');
     const nested = lock.packages['node_modules/electron-updater/node_modules/builder-util-runtime'];
     assert.equal(nested && nested.version, '9.7.0', file + ' must lock the nested runtime required by electron-updater');
     assert.equal(lock.packages['node_modules/builder-util-runtime'].version, '9.7.1', file + ' must retain the newer Builder runtime at the root');
