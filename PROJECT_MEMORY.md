@@ -1,6 +1,6 @@
 # Brightdesk project memory
 
-The standing project requirement is to use exactly Node.js 26.14.0 LTS for development, testing and release builds.
+The current stable baseline is Node.js 26.14.0 LTS, Rust 1.100.1 stable, Electron 45.6.0 stable (bundled Node.js 24.23.0) and electron-builder 26.18.1 stable. The owner has granted standing permission to move Brightdesk to newer official stable, non-prerelease versions across the portfolio without version-by-version approval. Verify official release sources, then align manifests, lockfiles, runtime selectors, bootstrap scripts, CI, tests and documentation together.
 
 The approved product scope is fixed at ten apps:
 - Pages
