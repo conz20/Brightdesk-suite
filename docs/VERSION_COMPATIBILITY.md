@@ -24,6 +24,19 @@ The latest verified coordinated target is:
 | docx | **9.16.2 stable** | As used by document export packages |
 | electron-updater | **6.8.12 stable** | As used by Electron packages; verify its compatible major before updating |
 
+GitHub Actions used by the Suite and product CI are also pinned to current stable releases by immutable commit SHA:
+
+| Action | Stable release pin | Verified commit SHA |
+|---|---:|---|
+| actions/checkout | **v7.0.1** | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| actions/setup-node | **v7.2.0** | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` |
+| actions/setup-python | **v7.1.0** | `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` |
+| actions/upload-artifact | **v7.0.2** | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
+| actions/download-artifact | **v8.0.2** | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
+| softprops/action-gh-release | **v3.0.5** | `88b783939ccdbabad21b9a37510aed7fad5f2e60` |
+
+Keep Action references pinned to immutable SHAs and annotate the matching release tag. Recheck official releases before each portfolio maintenance sweep.
+
 Official source records for the compiler/runtime baselines are maintained in the canonical toolchain standards file in Brightdesk-Developer-Tools and the affected repository PRs. This target is under coordinated review; a target version is not evidence that every repository has merged it.
 
 ### Current exact-head implementation evidence
