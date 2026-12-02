@@ -662,7 +662,7 @@ function dictationLanguageLabel(tag) {
     return name && name !== tag ? name + ' (' + tag + ')' : tag;
   } catch { return tag; }
 }
-async function refreshDictationLanguagePreferences() {
+async function refreshDictationLanguagePreferences({ initialiseDefault = false } = {}) {
   const setup = window.BrightdeskDictationLanguageSetup;
   if (!setup) return;
 
@@ -676,6 +676,13 @@ async function refreshDictationLanguagePreferences() {
     const saved = await window.brightdesk.getDictationLanguagePreference?.();
     savedLanguage = setup.normalizeLanguageTag(saved?.language);
   } catch { /* Keep the system suggestion available if the shared store cannot be read. */ }
+
+  if (!savedLanguage && initialiseDefault && normalized.preferences.length) {
+    try {
+      const initialised = await window.brightdesk.initialiseDictationLanguagePreference?.(normalized.preferences[0]);
+      savedLanguage = setup.normalizeLanguageTag(initialised?.language);
+    } catch { /* Keep a temporary suggestion if shared preference storage is unavailable. */ }
+  }
 
   state.systemLanguagePreferences = normalized.preferences;
   state.dictationLanguage = savedLanguage || '';
@@ -1194,5 +1201,6 @@ loadLocal();
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
+  try { await refreshDictationLanguagePreferences({ initialiseDefault: true }); } catch(error) { console.warn('The default dictation language could not be initialised.', error); }
   render();
 })();
