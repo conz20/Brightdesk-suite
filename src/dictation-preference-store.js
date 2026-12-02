@@ -12,6 +12,22 @@ function createDictationPreferenceStore({ appDataPath, fs = fsDefault } = {}) {
 
   const directory = path.join(appDataPath, 'Brightdesk', 'Voice');
   const filePath = path.join(directory, 'dictation-preferences.json');
+  const sharedRoot = path.join(appDataPath, 'Brightdesk');
+
+  async function ensurePrivateDirectories() {
+    for (const target of [sharedRoot, directory]) {
+      try {
+        await fs.mkdir(target, { mode: 0o700 });
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+      }
+      const info = await fs.lstat(target);
+      if (!info.isDirectory() || info.isSymbolicLink()) {
+        throw new Error('The shared Brightdesk dictation preference directory is not a regular directory.');
+      }
+      if (process.platform !== 'win32') await fs.chmod(target, 0o700);
+    }
+  }
 
   async function read() {
     let info;
@@ -44,8 +60,7 @@ function createDictationPreferenceStore({ appDataPath, fs = fsDefault } = {}) {
     const normalized = normalizeLanguageTag(language);
     if (!normalized) throw new TypeError('A valid BCP 47 dictation language tag is required.');
 
-    await fs.mkdir(directory, { recursive: true, mode: 0o700 });
-    await fs.chmod(directory, 0o700).catch(() => {});
+    await ensurePrivateDirectories();
 
     const temporaryPath = path.join(directory, '.dictation-default-' + randomUUID() + '.tmp');
     const contents = JSON.stringify({ schemaVersion: 1, language: normalized }, null, 2) + '\n';
@@ -71,7 +86,7 @@ function createDictationPreferenceStore({ appDataPath, fs = fsDefault } = {}) {
     const normalized = normalizeLanguageTag(language);
     if (!normalized) throw new TypeError('A valid BCP 47 dictation language tag is required.');
 
-    await fs.mkdir(directory, { recursive: true, mode: 0o700 });
+    await ensurePrivateDirectories();
 
     try {
       const info = await fs.lstat(filePath);
