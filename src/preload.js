@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   getNativeEngineInfo: () => ipcRenderer.invoke('native:engine-info'),
   getSystemLanguagePreferences: () => ipcRenderer.invoke('voice:system-language-preferences'),
   getDictationLanguagePreference: () => ipcRenderer.invoke('voice:dictation-language-preference:get'),
+  initialiseDictationLanguagePreference: (language) => ipcRenderer.invoke('voice:dictation-language-preference:initialise', language),
   setDictationLanguagePreference: (language) => ipcRenderer.invoke('voice:dictation-language-preference:set', language),
   chunkSource: (source, maxBytes) => ipcRenderer.invoke('native:chunk-source', source, maxBytes),
   analyzeSource: (source) => ipcRenderer.invoke('native:analyze-source', source),
