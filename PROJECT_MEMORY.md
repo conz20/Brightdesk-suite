@@ -92,3 +92,19 @@ Tar 8 extract(options) returns Promise<void> and expects the archive stream in i
 Pages, Sheets and Decks currently have tar 8.0.4 overrides on main; their dependency install, product tests and npm audit passed, but installer matrix/publish jobs were skipped. Source review identifies an API mismatch between tar 8 and the stable node-gyp/app-builder-lib chain, so treat their native rebuild and installer readiness as at risk until the dependency path is migrated and tested.
 
 Decision: keep approved Suite pins unchanged; do not force-downgrade electron-builder, suppress npm audit, or weaken tests. Wait for supported stable upstream node-gyp/app-builder-lib/@electron/rebuild compatibility, or prepare a separately reviewed patch that migrates node-gyp to tar 8's input API and preserves checksum streaming. Any such change must pass exact-head install, lock verification, full tests, audit, release preflight and Windows/macOS/Linux native installer builds. Track the implementation and acceptance checks in Suite issue #174: https://github.com/conz20/Brightdesk-suite/issues/174. Details and source refs are recorded in docs/VERSION_COMPATIBILITY.md.
+
+
+## Supporting workflow runner audit — 2 December 2026
+
+Read-only inspection of all accessible support-repository main workflows found self-hosted runner declarations in four supporting repositories:
+
+- Brightdesk-AI: private audit/inventory, portfolio Rust validation, local Qwen embedding/live smoke tests, README freshness and Rust engine checks use self-hosted or self-hosted macOS ARM64 runners.
+- Brightdesk-Developer-Tools: the manually triggered GitHub CLI auth smoke test uses self-hosted macOS ARM64; its regular quality workflow uses GitHub-hosted Ubuntu/Windows/macOS.
+- Brightdesk-Printing: the macOS Bonjour native helper job uses a dedicated brightdesk-printing-ci self-hosted macOS ARM64 label; the Windows native helper job uses GitHub-hosted Windows.
+- Brightdesk-Voice: the repository foundation/catalogue/model-pack/Rust validation workflow uses self-hosted macOS ARM64.
+
+The other support workflows inspected in Fonts, Localization, Engine, Design System, Common-Libs, Common-Actions, Extensions, Wiki, Release-Tools, Services, Type-Preview and Assets use GitHub-hosted Ubuntu, Windows or macOS. Type-Preview's CoreText smoke workflow uses hosted macos-latest.
+
+Brightdesk-Resource-Delivery's workflow directory returned not-found/insufficient-access from the connector in this pass, so its runner configuration is unverified. The runner labels do not identify physical host ownership; do not say they are the owner's MacBook or another personal device without evidence.
+
+This is separate from the public 0.1.0 release rule: Suite and product artifacts must use GitHub-hosted matching-platform runners and GitHub/Cloudflare-hosted delivery within included no-cost capacity. These internal self-hosted support workflows need a separate capability/cost review before any migration; do not silently remove local Mac/Rust/Qwen/Bonjour coverage. Details are in docs/VERSION_COMPATIBILITY.md.
