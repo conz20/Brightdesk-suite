@@ -1,6 +1,6 @@
 # Brightdesk project memory
 
-The standing maintenance policy is latest-stable-first: before each runtime, framework, toolchain or dependency update, check official upstream releases, security advisories and support status. Prefer the newest stable version that passes Brightdesk compatibility checks, but do not promote a candidate until the relevant exact-head tests and builds pass. The current approved Suite release baseline remains Node.js 24.22.2, Electron 45.2.1, electron-builder 26.18.0 and Rust 1.99.1; candidates and repository drift are recorded in docs/VERSION_COMPATIBILITY.md.
+The standing project requirement for the approved Suite release baseline is Node.js 24.22.2 LTS, Electron 45.2.1, electron-builder 26.18.0 and Rust 1.99.1. Keep these pins in force until the coordinated compatibility process in docs/VERSION_COMPATIBILITY.md is complete. Separately, the standing maintenance policy is latest-stable-first: before each runtime, framework, toolchain or dependency update, check official upstream releases, security advisories and support status. Prefer the newest stable version that passes Brightdesk compatibility checks, but do not promote a candidate until the relevant exact-head tests and builds pass. Candidates and repository drift are recorded in docs/VERSION_COMPATIBILITY.md.
 
 The approved customer-product scope is exactly ten products:
 - Pages
