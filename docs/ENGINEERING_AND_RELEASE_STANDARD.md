@@ -1,5 +1,9 @@
 # Brightdesk engineering and release standard
 
+## Owner-authorised latest-stable maintenance — 2 December 2026
+
+The owner has explicitly authorised the engineering team to update Brightdesk toolchains and dependencies to the newest official stable, non-prerelease versions wherever they apply. Do not seek another owner decision for each routine version update. Verify upstream release status and compatibility, and update all relevant manifests, lockfiles, runtime selectors, scripts, containers, workflows, tests, audit standards and documentation together. Keep each change on a reviewable branch and require successful exact-head verification before calling it complete. This permission does not authorise prereleases, downgrades, weakened safeguards, paid compute, secrets access, repository/account setting changes, PR merges, releases or deployments.
+
 This is the shared engineering baseline for Brightdesk Office Suite and its ten approved products. It applies before the first customer release, throughout release preparation, and after public launch. Apply the relevant parts in every Suite, product, shared-engine and engineering-support repository; do not add technologies to repositories where they do not apply.
 
 The repository count is separate from the customer-product count. As of 2 December 2026, the Brightdesk portfolio contains **29 repositories**: 28 working repositories (the Suite, ten standalone product repositories and 17 supporting repositories) plus Brightdesk-Archives. The customer release scope remains the Suite and exactly ten products; archive and supporting repositories are not extra products.
