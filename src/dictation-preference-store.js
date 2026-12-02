@@ -40,6 +40,25 @@ function createDictationPreferenceStore({ appDataPath, fs = fsDefault } = {}) {
     return { schemaVersion: 1, language: normalizeLanguageTag(parsed.language) };
   }
 
+  async function writeDefault(language) {
+    const normalized = normalizeLanguageTag(language);
+    if (!normalized) throw new TypeError('A valid BCP 47 dictation language tag is required.');
+
+    await fs.mkdir(directory, { recursive: true, mode: 0o700 });
+    await fs.chmod(directory, 0o700).catch(() => {});
+
+    const contents = JSON.stringify({ schemaVersion: 1, language: normalized }, null, 2) + '\n';
+    try {
+      await fs.writeFile(filePath, contents, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+      return { schemaVersion: 1, language: normalized, created: true };
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      const existing = await read();
+      if (!existing) throw new Error('The shared dictation preference could not be read after initialisation.');
+      return { ...existing, created: false };
+    }
+  }
+
   async function write(language) {
     const normalized = normalizeLanguageTag(language);
     if (!normalized) throw new TypeError('A valid BCP 47 dictation language tag is required.');
@@ -68,7 +87,7 @@ function createDictationPreferenceStore({ appDataPath, fs = fsDefault } = {}) {
     return { schemaVersion: 1, language: normalized };
   }
 
-  return Object.freeze({ filePath, read, write });
+  return Object.freeze({ filePath, read, write, writeDefault });
 }
 
 module.exports = { createDictationPreferenceStore };
