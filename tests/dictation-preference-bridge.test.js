@@ -29,6 +29,13 @@ test('read preference IPC is restricted to authorised Brightdesk windows', () =>
   assert.match(body, /dictationPreferenceStore\.read\(\)/);
 });
 
+test('first-launch initialisation is authorised and cannot overwrite an existing choice', () => {
+  const body = handlerBody('voice:dictation-language-preference:initialise');
+  assert.match(body, /senderIsMain\(event\)/);
+  assert.match(body, /typeof language !== 'string'/);
+  assert.match(body, /dictationPreferenceStore\.writeDefault\(language\)/);
+});
+
 test('write preference IPC is restricted and validates the payload type', () => {
   const body = handlerBody('voice:dictation-language-preference:set');
   assert.match(body, /senderIsMain\(event\)/);
