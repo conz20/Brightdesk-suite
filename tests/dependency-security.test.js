@@ -22,8 +22,8 @@ function packageAt(entryFile) {
 
 test('Vitest and Vite use supported security-maintained versions without vulnerable tinypool', () => {
   const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.packages['node_modules/vitest'].version, '5.1.0');
-  assert.equal(lock.packages['node_modules/vite'].version, '6.4.5');
+  assert.equal(lock.packages['node_modules/vitest'].version, '5.1.2');
+  assert.equal(lock.packages['node_modules/vite'].version, '8.4.1');
   assert.equal(lock.packages['node_modules/tinypool'], undefined);
 });
 
