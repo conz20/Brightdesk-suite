@@ -180,6 +180,19 @@
     "common.zoomIn": "Zoom in",
     "common.zoomOut": "Zoom out",
     "sidebar.applications": "Apps",
-    "sidebar.applicationsDescription": "All your apps"
+    "sidebar.applicationsDescription": "All your apps",
+    "dictation.title": "Dictation language",
+    "dictation.description": "Choose the language you speak. This is separate from Brightdesk’s menu language and spelling dictionaries.",
+    "dictation.detecting": "Checking this computer’s preferred languages…",
+    "dictation.detected": "Detected from this computer",
+    "dictation.noneDetected": "Brightdesk could not detect a preferred system language. You can choose one when dictation packs become available.",
+    "dictation.choose": "Preferred spoken language",
+    "dictation.select": "Choose a language",
+    "dictation.noPacks": "No approved offline dictation pack is available yet. Your preference can be saved on this device; dictation will become available when a compatible verified pack is released.",
+    "dictation.systemHelp": "Brightdesk uses your operating system’s preferred-language list as a suggestion. It does not listen to your microphone or inspect your documents.",
+    "dictation.save": "Save preference",
+    "dictation.saved": "Your dictation language preference has been saved on this device.",
+    "dictation.saveError": "Could not save your dictation language preference.",
+    "dictation.savedPreference": "Saved preference"
   }
 }
