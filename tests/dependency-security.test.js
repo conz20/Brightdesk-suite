@@ -27,6 +27,15 @@ test('Vitest and Vite use supported security-maintained versions without vulnera
   assert.equal(lock.packages['node_modules/tinypool'], undefined);
 });
 
+test('Dependabot monitors root and all embedded npm and Rust workspaces with grouped cross-directory updates', () => {
+  const config = fs.readFileSync(path.join(__dirname, '..', '.github', 'dependabot.yml'), 'utf8');
+  assert.match(config, /package-ecosystem: npm[\s\S]*?directories:\s*\n\s*- \/\s*\n\s*- \/Brightdesk-\*/);
+  assert.match(config, /package-ecosystem: cargo[\s\S]*?directories:\s*\n\s*- \/rust\s*\n\s*- \/Brightdesk-\*\/rust/);
+  assert.equal((config.match(/group-by: dependency-name/g) || []).length, 2);
+  assert.equal((config.match(/interval: weekly/g) || []).length, 3);
+  assert.match(config, /package-ecosystem: github-actions[\s\S]*?directory: \/[\s\S]*?interval: weekly/);
+});
+
 test('pptxgenjs resolves the patched image-size release', () => {
   const pptxEntry = require.resolve('pptxgenjs');
   const imageSizeEntry = require.resolve('image-size', { paths: [path.dirname(pptxEntry)] });
