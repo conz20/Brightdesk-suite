@@ -1,0 +1,46 @@
+name: Temporary Brightdesk lockfile refresh
+
+on:
+  push:
+    branches:
+      - chore/refresh-stable-toolchain-2026-12-02
+
+permissions:
+  contents: read
+
+jobs:
+  refresh-lockfiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the exact toolchain-refresh branch
+        uses: actions/checkout@v4
+      - name: Set up latest stable Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.14.0
+      - name: Refresh the Suite lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Refresh each embedded product lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          for directory in Brightdesk-Pages Brightdesk-Sheets Brightdesk-Decks Brightdesk-Notes Brightdesk-Database Brightdesk-Forms Brightdesk-Lists Brightdesk-Planner Brightdesk-To-Do Brightdesk-Workspace; do
+            (cd "$directory" && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
+          done
+      - name: Collect refreshed lockfiles
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/brightdesk-lockfiles
+          cp package-lock.json /tmp/brightdesk-lockfiles/suite-package-lock.json
+          for directory in Brightdesk-Pages Brightdesk-Sheets Brightdesk-Decks Brightdesk-Notes Brightdesk-Database Brightdesk-Forms Brightdesk-Lists Brightdesk-Planner Brightdesk-To-Do Brightdesk-Workspace; do
+            cp "$directory/package-lock.json" "/tmp/brightdesk-lockfiles/$directory-package-lock.json"
+          done
+          tar -czf brightdesk-lockfiles.tar.gz -C /tmp/brightdesk-lockfiles .
+      - name: Upload refreshed lockfiles for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: brightdesk-latest-stable-lockfiles
+          path: brightdesk-lockfiles.tar.gz
+          if-no-files-found: error
+          retention-days: 2
