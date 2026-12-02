@@ -76,3 +76,19 @@ All ten repositories have package manifest/lockfile root runtime metadata, .nvmr
 Pages, Sheets and Decks exact-head runs passed their product test/install and high-severity audit workflows and README freshness. Pages' lock verification also passed. Their platform installer matrix and publication jobs were skipped, so no installer outputs were verified. The Pages main commit also records the upgrade directly; its old open PR #141 is still an outdated Node 26.13.1 follow-on and is not a merge path for the already-updated main branch.
 
 The current Suite audit gate fails on 7 high-severity tar advisories. The npm-suggested forced fix would downgrade electron-builder to 23.0.6; do not use it. Do not silence the gate or weaken tests. A tar 8.x override has passed product tests and npm audit in Pages, Sheets and Decks, but crosses the upstream app-builder-lib declared tar ^7.5.7 range and has not had installer matrix validation. Evaluate a supported upstream packaging release or a separate, isolated tar 8.x compatibility trial before promotion. tar 8.0.5 was published 2 December 2026 and is a candidate only; it has not yet been tested in Brightdesk. See docs/VERSION_COMPATIBILITY.md for the exact dependency details and next checks.
+
+
+## Tar 8.x feasibility recheck — upstream API blocker — 2 December 2026
+
+Do not apply a simple global tar 8.x override to Brightdesk Suite. Source review confirms the current native build chain is incompatible with tar 8's Promise-based extract API:
+
+- Suite lock: @electron/rebuild 4.2.1 resolves node-gyp 12.4.0; node-gyp's install path pipes the response stream into tar.extract() as a Writable destination.
+- Stable node-gyp 13.1.0 still declares tar ^7.5.7 and retains that pipeline pattern.
+- Stable electron-builder/app-builder-lib 26.18.1 still declares tar ^7.5.7 and imports the tar 7 internal type path tar/dist/commonjs/options, which tar 8 does not expose.
+- electron-builder 27.0.0-alpha.15 remains a prerelease and its app-builder-lib still declares tar ^7.5.7. It is not a stable solution.
+
+Tar 8 extract(options) returns Promise<void> and expects the archive stream in its input option. A Promise is not a Writable stream; the node-gyp pipeline therefore cannot work with a global tar 8 override. A clean npm install, unit test and audit pass do not exercise this native header-extraction path.
+
+Pages, Sheets and Decks currently have tar 8.0.4 overrides on main; their dependency install, product tests and npm audit passed, but installer matrix/publish jobs were skipped. Treat their native rebuild and installer readiness as unverified and at risk until this path is tested.
+
+Decision: keep approved Suite pins unchanged; do not force-downgrade electron-builder, suppress npm audit, or weaken tests. Wait for supported stable upstream node-gyp/app-builder-lib/@electron/rebuild compatibility, or prepare a separately reviewed patch that migrates node-gyp to tar 8's input API and preserves checksum streaming. Any such change must pass exact-head install, lock verification, full tests, audit, release preflight and Windows/macOS/Linux native installer builds. Details and source refs are recorded in docs/VERSION_COMPATIBILITY.md.
