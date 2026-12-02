@@ -1,9 +1,9 @@
 name: Temporary Brightdesk lockfile refresh
 
 on:
-  push:
+  pull_request:
     branches:
-      - chore/refresh-stable-toolchain-2026-12-02
+      - main
 
 permissions:
   contents: read
