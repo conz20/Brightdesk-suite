@@ -16,7 +16,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,11 +26,11 @@ jobs:
         with:
           node-version: 26.13.1
 
-      - name: Regenerate and verify the three embedded product lockfiles
+      - name: Regenerate and verify all embedded product lockfiles
         shell: bash
         run: |
           set -euo pipefail
-          for product in Brightdesk-Planner Brightdesk-To-Do Brightdesk-Workspace; do
+          for product in Brightdesk-Database Brightdesk-Decks Brightdesk-Forms Brightdesk-Lists Brightdesk-Notes Brightdesk-Pages Brightdesk-Planner Brightdesk-Sheets Brightdesk-To-Do Brightdesk-Workspace; do
             echo "Refreshing $product"
             (
               cd "$product"
@@ -44,7 +44,7 @@ jobs:
       - name: Commit refreshed embedded product lockfiles
         shell: bash
         run: |
-          git add Brightdesk-Planner/package-lock.json Brightdesk-To-Do/package-lock.json Brightdesk-Workspace/package-lock.json
+          git add Brightdesk-Database/package-lock.json Brightdesk-Decks/package-lock.json Brightdesk-Forms/package-lock.json Brightdesk-Lists/package-lock.json Brightdesk-Notes/package-lock.json Brightdesk-Pages/package-lock.json Brightdesk-Planner/package-lock.json Brightdesk-Sheets/package-lock.json Brightdesk-To-Do/package-lock.json Brightdesk-Workspace/package-lock.json
           if git diff --cached --quiet; then
             echo "Embedded product lockfiles are already current."
           else

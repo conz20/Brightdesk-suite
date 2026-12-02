@@ -32,6 +32,8 @@ test('root and embedded developer bootstrap fallbacks use the current Node.js LT
     const manifestPath = file.startsWith('Brightdesk-') ? file.split('/')[0] + '/package.json' : 'package.json';
     const manifest = JSON.parse(read(manifestPath));
     assert.equal(manifest.engines.node, '26.13.1', file + ' package manifest must use current Node.js LTS');
+    assert.equal(manifest.devDependencies.electron, '45.5.0', file + ' package manifest must use the current stable Electron release');
+    assert.equal(manifest.devDependencies['electron-builder'], '26.18.1', file + ' package manifest must use the approved current builder version');
     assert.match(source, /const expectedNode = manifest\\.engines && manifest\\.engines\\.node;/, file + ' must read Node.js from the manifest');
     assert.match(source, /process\\.versions\\.node !== expectedNode/, file + ' must enforce the manifest runtime');
     assert.match(source, /process\\.versions\\.node !== expectedNode/, file + ' must enforce the package manifest Node.js version');
