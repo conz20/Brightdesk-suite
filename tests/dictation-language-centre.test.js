@@ -80,10 +80,11 @@ test('the built-in language catalogue requires every dictation label in each lan
   }
 });
 
-test('the saved dictation preference is stored locally and no audio or transcript is sent', () => {
+test('the saved dictation preference uses the protected shared store and no audio or transcript is sent', () => {
   const start = app.indexOf('function saveDictationLanguagePreference()');
   const end = app.indexOf('\nfunction ', start + 10);
   const saveFunction = app.slice(start, end === -1 ? undefined : end);
-  assert.match(saveFunction, /localStorage\.setItem\('brightdesk-dictation-language-v1'/);
+  assert.match(saveFunction, /setDictationLanguagePreference\?\.\(value\)/);
+  assert.doesNotMatch(saveFunction, /localStorage\./);
   assert.doesNotMatch(saveFunction, /fetch\(|XMLHttpRequest|https?:\/\/|microphone|audio|transcript/i);
 });
