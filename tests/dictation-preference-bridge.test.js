@@ -48,6 +48,18 @@ test('preload exposes only narrow get and set operations for the shared language
   assert.match(preload, /setDictationLanguagePreference:\s*\(language\)\s*=>\s*ipcRenderer\.invoke\('voice:dictation-language-preference:set', language\)/);
 });
 
+test('the common main, preload and renderer are packaged into all ten standalone products', () => {
+  const builderConfig = fs.readFileSync(path.join(root, 'electron-builder.app.config.js'), 'utf8');
+  const buildApp = fs.readFileSync(path.join(root, 'scripts/build-app.js'), 'utf8');
+  const buildAll = fs.readFileSync(path.join(root, 'scripts/build-apps.js'), 'utf8');
+  assert.match(builderConfig, /files:\s*\[\s*'src\/\*\*\/\*'/);
+  for (const id of ['pages', 'sheets', 'slides', 'notes', 'database', 'forms', 'lists', 'planner', 'todo', 'loop']) {
+    assert.match(buildApp, new RegExp("'" + id + "'"));
+    assert.match(buildAll, new RegExp("'" + id + "'"));
+  }
+  assert.match(builderConfig, /app\.getPath/); // runtime main process is packaged from the same src tree
+});
+
 test('shared preference handlers do not upload audio, text or language preferences', () => {
   const readBody = handlerBody('voice:dictation-language-preference:get');
   const writeBody = handlerBody('voice:dictation-language-preference:set');
