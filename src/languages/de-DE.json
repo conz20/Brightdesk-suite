@@ -161,6 +161,19 @@
     "language.allInstalled": "Alle Sprachpakete in diesem Katalog sind installiert.",
     "common.words": "Wörter",
     "common.zoomIn": "Vergrößern",
-    "common.zoomOut": "Verkleinern"
+    "common.zoomOut": "Verkleinern",
+    "dictation.title": "Diktiersprache",
+    "dictation.description": "Wählen Sie die Sprache, in der Sie sprechen. Diese Einstellung ist unabhängig von der Brightdesk-Menüsprache und den Rechtschreibwörterbüchern.",
+    "dictation.detecting": "Bevorzugte Sprachen dieses Computers werden ermittelt…",
+    "dictation.detected": "Auf diesem Computer erkannt",
+    "dictation.noneDetected": "Brightdesk konnte keine bevorzugte Systemsprache erkennen. Sie können eine Sprache auswählen, sobald Diktatpakete verfügbar sind.",
+    "dictation.choose": "Bevorzugte gesprochene Sprache",
+    "dictation.select": "Sprache auswählen",
+    "dictation.noPacks": "Es ist noch kein freigegebenes Offline-Diktatpaket verfügbar. Ihre Auswahl kann auf diesem Gerät gespeichert werden. Die Diktierfunktion wird verfügbar, sobald ein passendes geprüftes Paket veröffentlicht wurde.",
+    "dictation.systemHelp": "Brightdesk verwendet die bevorzugten Sprachen Ihres Betriebssystems als Vorschlag. Das Mikrofon wird nicht abgehört und Ihre Dokumente werden nicht durchsucht.",
+    "dictation.save": "Einstellung speichern",
+    "dictation.saved": "Ihre bevorzugte Diktiersprache wurde auf diesem Gerät gespeichert.",
+    "dictation.saveError": "Die bevorzugte Diktiersprache konnte nicht gespeichert werden.",
+    "dictation.savedPreference": "Gespeicherte Einstellung"
   }
 }

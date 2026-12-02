@@ -9,6 +9,8 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const fsNative = require('node:fs');
 const fs = require('node:fs/promises');
+const { createDictationPreferenceStore } = require('./dictation-preference-store');
+const dictationPreferenceStore = createDictationPreferenceStore({ appDataPath: app.getPath('appData') });
 
 if (process.env.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1') {
   const profileRoot = process.env.BRIGHTDESK_SCREENSHOT_TEST_DATA_DIR;
@@ -179,6 +181,21 @@ ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
     created: opened.created
   };
 });
+ipcMain.handle('voice:dictation-language-preference:get', async event => {
+  if (!senderIsMain(event)) throw new Error('Unauthorized dictation preference request.');
+  return dictationPreferenceStore.read();
+});
+ipcMain.handle('voice:dictation-language-preference:initialise', async (event, language) => {
+  if (!senderIsMain(event)) throw new Error('Unauthorized dictation preference request.');
+  if (typeof language !== 'string') throw new TypeError('A dictation language tag is required.');
+  return dictationPreferenceStore.writeDefault(language);
+});
+ipcMain.handle('voice:dictation-language-preference:set', async (event, language) => {
+  if (!senderIsMain(event)) throw new Error('Unauthorized dictation preference request.');
+  if (typeof language !== 'string') throw new TypeError('A dictation language tag is required.');
+  return dictationPreferenceStore.write(language);
+});
+
 ipcMain.handle('voice:system-language-preferences', async event => {
   if (!senderIsMain(event)) throw new Error('Unauthorized language-preference request.');
   const { detectPreferredSystemLanguages } = await import('./vendor/brightdesk-common-libs/system-language-preferences.mjs');

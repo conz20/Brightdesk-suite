@@ -75,6 +75,17 @@
 
 [hidden]{display:none!important}
 
+
+/* Brightdesk Dictation language preference — separate from UI translation and proofing */
+.dictation-language-centre{margin-top:24px;padding-top:4px;border-top:1px solid #eceef3}
+.dictation-language-card{max-width:820px;margin-top:12px}
+.dictation-language-card label{display:block;margin:3px 0 7px;font-size:11px;font-weight:650;color:#55596c}
+.dictation-language-card select{display:block;width:min(100%,560px);padding:10px 12px;border:1px solid #dfe2ea;border-radius:8px;background:#fff;color:#303348;font:inherit;font-size:12px}
+.dictation-language-detected{margin:0 0 14px;color:#474b60;font-size:12px;line-height:1.6}
+.dictation-language-actions{display:flex;align-items:center;gap:10px;margin-top:13px}
+.dictation-pack-status{max-width:760px;margin-top:12px;color:#777b8c}
+#save-dictation-language:disabled{opacity:.55;cursor:not-allowed}
+
 /* Brightdesk 0.3.3 language centre */
 .language-manager{flex:1;min-height:450px;overflow:auto;margin-top:20px;padding-bottom:14px}
 .language-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(260px,1fr));gap:13px;margin:16px 0 20px}

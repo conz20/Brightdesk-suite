@@ -38,7 +38,9 @@ const state = {
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
-  installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
+  installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || '',
+  dictationLanguage: '',
+  systemLanguagePreferences: [], dictationLanguageSelection: ''
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
@@ -651,6 +653,102 @@ function renderLanguageManager() {
   $('proofing-status').textContent = state.usesNativeMacSpellChecker ? t('language.proofingNative') : (state.spellCheckerLanguages.includes(proofingPack()?.proofingCode || state.proofingLanguage) ? t('language.proofingSupported') : t('language.proofingUnavailable'));
   window.BrightdeskI18n.localizeStaticElements($('language-manager'));
   renderDictionaryManager();
+  renderDictationLanguageSetup();
+}
+function dictationLanguageLabel(tag) {
+  try {
+    const names = new Intl.DisplayNames([state.displayLanguage || 'en-AU'], { type: 'language' });
+    const name = names.of(tag);
+    return name && name !== tag ? name + ' (' + tag + ')' : tag;
+  } catch { return tag; }
+}
+async function refreshDictationLanguagePreferences({ initialiseDefault = false } = {}) {
+  const setup = window.BrightdeskDictationLanguageSetup;
+  if (!setup) return;
+
+  let normalized = { source: 'unavailable', preferences: [] };
+  let savedLanguage = null;
+  try {
+    const result = await window.brightdesk.getSystemLanguagePreferences?.();
+    normalized = setup.normalizeSystemLanguageResult(result);
+  } catch { /* Language preference detection may be unavailable on this host. */ }
+  try {
+    const saved = await window.brightdesk.getDictationLanguagePreference?.();
+    savedLanguage = setup.normalizeLanguageTag(saved?.language);
+  } catch { /* Keep the system suggestion available if the shared store cannot be read. */ }
+
+  if (!savedLanguage && initialiseDefault && normalized.preferences.length) {
+    try {
+      const initialised = await window.brightdesk.initialiseDictationLanguagePreference?.(normalized.preferences[0]);
+      savedLanguage = setup.normalizeLanguageTag(initialised?.language);
+    } catch { /* Keep a temporary suggestion if shared preference storage is unavailable. */ }
+  }
+
+  state.systemLanguagePreferences = normalized.preferences;
+  state.dictationLanguage = savedLanguage || '';
+  state.dictationLanguageSelection = setup.resolveInitialDictationLanguage(
+    state.dictationLanguage,
+    normalized.preferences
+  ).value;
+}
+function renderDictationLanguageSetup() {
+  const select = $('dictation-language-choice');
+  const status = $('dictation-system-language-status');
+  const save = $('save-dictation-language');
+  const packStatus = $('dictation-pack-status');
+  if (!select || !status || !save || !packStatus) return;
+
+  select.innerHTML = '';
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = t('dictation.select');
+  select.append(placeholder);
+
+  const options = [...state.systemLanguagePreferences];
+  if (state.dictationLanguage && !options.some(tag => tag.toLowerCase() === state.dictationLanguage.toLowerCase())) {
+    options.push(state.dictationLanguage);
+  }
+  options.forEach(tag => {
+    const option = document.createElement('option');
+    option.value = tag;
+    const isSaved = tag.toLowerCase() === state.dictationLanguage.toLowerCase();
+    option.textContent = dictationLanguageLabel(tag) + (isSaved ? ' · ' + t('dictation.savedPreference') : '');
+    select.append(option);
+  });
+
+  if (!state.dictationLanguageSelection && options.length) {
+    state.dictationLanguageSelection = state.dictationLanguage || options[0];
+  }
+  select.value = state.dictationLanguageSelection;
+  select.disabled = options.length === 0;
+  save.disabled = !select.value;
+
+  status.textContent = state.systemLanguagePreferences.length
+    ? t('dictation.detected') + ': ' + state.systemLanguagePreferences.map(dictationLanguageLabel).join(', ')
+    : t('dictation.noneDetected');
+  packStatus.textContent = t('dictation.noPacks');
+}
+async function saveDictationLanguagePreference() {
+  const setup = window.BrightdeskDictationLanguageSetup;
+  const value = setup?.normalizeLanguageTag($('dictation-language-choice').value);
+  const status = $('dictation-system-language-status');
+  const save = $('save-dictation-language');
+  if (!value) {
+    if (status) status.textContent = t('dictation.noneDetected');
+    return;
+  }
+  if (save) save.disabled = true;
+  try {
+    const saved = await window.brightdesk.setDictationLanguagePreference?.(value);
+    if (!saved || saved.language !== value) throw new Error('The shared preference was not confirmed.');
+    state.dictationLanguage = value;
+    state.dictationLanguageSelection = value;
+    renderDictationLanguageSetup();
+    if (status) status.textContent = t('dictation.saved');
+  } catch {
+    if (status) status.textContent = t('dictation.saveError');
+    if (save) save.disabled = false;
+  }
 }
 async function refreshDictionaries() {
   const [installed, catalogue] = await Promise.all([
@@ -791,6 +889,7 @@ async function checkCurrentDocumentSpelling() {
 async function openLanguageManager() {
   state.view = 'languages';
   try { await refreshLanguageData(); await refreshDictionaries(); } catch (error) { console.error(error); $('language-status').textContent = error.message; }
+  await refreshDictationLanguagePreferences();
   render();
 }
 async function installLanguagePack(code) {
@@ -1069,6 +1168,8 @@ $('manage-languages').addEventListener('click',openLanguageManager);
 $('display-language').addEventListener('change',event=>changeDisplayLanguage(event.target.value));
 $('proofing-language').addEventListener('change',event=>changeProofingLanguage(event.target.value));
 $('dictionary-search').addEventListener('input',renderAvailableDictionaryCatalogue);
+$('dictation-language-choice').addEventListener('change', event => { state.dictationLanguageSelection = event.target.value; $('save-dictation-language').disabled = !event.target.value; });
+$('save-dictation-language').addEventListener('click', saveDictationLanguagePreference);
 $('proofing-dictionary').addEventListener('change',event=>{state.selectedDictionary=event.target.value;localStorage.setItem('brightdesk-selected-dictionary',state.selectedDictionary);renderToolbar();});
 $('check-current-document').addEventListener('click',checkCurrentDocumentSpelling);
 $('back-to-apps').addEventListener('click',()=>{state.view='manager';render();});
@@ -1100,5 +1201,6 @@ loadLocal();
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
+  try { await refreshDictationLanguagePreferences({ initialiseDefault: true }); } catch(error) { console.warn('The default dictation language could not be initialised.', error); }
   render();
 })();

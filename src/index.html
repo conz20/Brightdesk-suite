@@ -386,6 +386,20 @@
       <div class="manager-grid" id="installed-language-grid"></div>
       <h3 class="language-section-title" data-i18n="language.availableTitle">Available language packs</h3>
       <div class="manager-grid" id="available-language-grid"></div>
+      <section class="dictation-language-centre" id="dictation-language-centre" aria-labelledby="dictation-language-title">
+        <h3 class="language-section-title" id="dictation-language-title" data-i18n="dictation.title">Dictation language</h3>
+        <p class="dictionary-intro" data-i18n="dictation.description">Choose the language you speak. This is separate from Brightdesk’s menu language and spelling dictionaries.</p>
+        <article class="language-setting-card dictation-language-card">
+          <p class="dictation-language-detected" id="dictation-system-language-status" role="status" aria-live="polite" data-i18n="dictation.detecting">Checking this computer’s preferred languages…</p>
+          <label for="dictation-language-choice" data-i18n="dictation.choose">Preferred spoken language</label>
+          <select id="dictation-language-choice" aria-describedby="dictation-language-help"></select>
+          <small class="language-help" id="dictation-language-help" data-i18n="dictation.systemHelp">Brightdesk uses your operating system’s preferred-language list as a suggestion. It does not listen to your microphone or inspect your documents.</small>
+          <div class="dictation-language-actions">
+            <button class="primary small-action" id="save-dictation-language" type="button" data-i18n="dictation.save">Save preference</button>
+          </div>
+          <small class="language-help dictation-pack-status" id="dictation-pack-status" role="status" aria-live="polite" data-i18n="dictation.noPacks">No approved offline dictation pack is available yet.</small>
+        </article>
+      </section>
       <section class="dictionary-centre" aria-labelledby="dictionary-centre-title">
         <h3 class="language-section-title" id="dictionary-centre-title">Spelling dictionaries</h3>
         <p class="dictionary-intro">Protected resources: you can install and select a language, but dictionary words, licences, source details and author credits cannot be edited, replaced or removed by users.</p>
@@ -439,6 +453,7 @@
   <script src="i18n.js"></script>
   <script src="update-settings.js"></script>
   <script src="app-setup-policy.js"></script>
+  <script src="dictation-language-setup.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
