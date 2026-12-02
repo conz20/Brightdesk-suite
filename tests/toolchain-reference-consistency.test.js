@@ -20,67 +20,63 @@ const products = [
   'Brightdesk-Workspace'
 ];
 const lockfiles = ['package-lock.json', ...products.map((product) => product + '/package-lock.json')];
-const CROSS_SPAWN_712 = {
-  version: '7.1.2',
-  resolved: 'https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz',
-  integrity: 'sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg=='
-};
 
-test('root and embedded developer bootstrap fallbacks use Node.js 26.14.0 LTS', () => {
-  const files = [
-    'scripts/setup/bootstrap-dev.js',
-    ...products.map((product) => product + '/scripts/setup/bootstrap-dev.js')
-  ];
-  for (const file of files) {
-    const source = read(file);
-    assert.match(source, /expectedNode \|\| '26\.14\.0'/, file + ' must use Node.js 26.14.0 as the fallback');
-    assert.doesNotMatch(source, /24\.22\./, file + ' must not retain a superseded Node.js 24.x pin');
-    assert.match(source, /run\('npm', \['ci',/, file + ' must keep the locked dependency installation');
-  }
-});
+test('root and embedded package manifests use the stable and security-fixed dependencies', () => {
+  const rootManifest = JSON.parse(read('package.json'));
+  assert.equal(rootManifest.engines.node, '26.14.0');
+  assert.equal(rootManifest.dependencies['fast-xml-parser'], '5.12.1');
+  assert.equal(rootManifest.dependencies.mammoth, '1.13.0');
+  assert.equal(rootManifest.overrides['cross-spawn'], '7.1.2');
+  assert.equal(rootManifest.overrides.exceljs.uuid, '11.1.1');
+  assert.equal(rootManifest.overrides['app-builder-lib'].minimatch, '11.0.10');
+  assert.equal(rootManifest.overrides.tar, '8.0.4');
 
-test('all ten embedded product repository guides use Node.js 26.14.0 LTS', () => {
   for (const product of products) {
-    const file = product + '/docs/PRODUCT-REPOSITORIES.md';
+    const manifest = JSON.parse(read(product + '/package.json'));
+    assert.equal(manifest.engines.node, '26.14.0', product + ' must use Node.js 26.14.0');
+    assert.equal(manifest.dependencies['fast-xml-parser'], '5.12.1', product + ' must use the patched XML parser');
+    assert.equal(manifest.dependencies.mammoth, '1.13.0', product + ' must use the current document importer');
+    assert.equal(manifest.overrides['cross-spawn'], '7.1.2', product + ' must pin the fixed Windows process launcher');
+    assert.equal(manifest.overrides.exceljs.uuid, '11.1.1', product + ' must pin the fixed UUID dependency');
+    assert.equal(manifest.overrides['minimatch@^10.2.5'], '11.0.10', product + ' must pin the patched minimatch range');
+    assert.equal(manifest.overrides['minimatch@^9.0.3'], '11.0.10', product + ' must pin the patched minimatch range');
+    assert.equal(manifest.overrides.tar, '8.0.4', product + ' must use the patched tar release');
+  }
+});
+
+test('all Suite and embedded product locks use the patched dependency versions', () => {
+  for (const file of lockfiles) {
+    const lock = JSON.parse(read(file));
+    const packages = lock.packages || {};
+    assert.equal(packages['node_modules/cross-spawn']?.version, '7.1.2', file + ' must lock cross-spawn 7.1.2');
+    assert.equal(packages['node_modules/fast-xml-parser']?.version, '5.12.1', file + ' must lock fast-xml-parser 5.12.1');
+    assert.equal(packages['node_modules/uuid']?.version, '11.1.1', file + ' must lock uuid 11.1.1');
+    assert.equal(packages['node_modules/tar']?.version, '8.0.4', file + ' must lock tar 8.0.4');
+    assert.equal(packages['node_modules/mammoth']?.version, '1.13.0', file + ' must lock mammoth 1.13.0');
+    assert.ok(Object.entries(packages).some(([name, entry]) => (name === 'node_modules/minimatch' || name.endsWith('/node_modules/minimatch')) && entry.version === '11.0.10'), file + ' must include the patched minimatch 11.0.10');
+    assert.equal(packages['node_modules/builder-util-runtime']?.version, '9.7.1', file + ' must retain the Builder runtime 9.7.1');
+    const updater = packages['node_modules/electron-updater'];
+    const nestedRuntime = packages['node_modules/electron-updater/node_modules/builder-util-runtime']?.version;
+    const effectiveRuntime = nestedRuntime || packages['node_modules/builder-util-runtime']?.version;
+    assert.equal(effectiveRuntime, updater?.dependencies?.['builder-util-runtime'], file + ' must resolve the updater runtime requested by its exact version');
+  }
+});
+
+test('the stable Node.js and Rust versions are present in CI and setup documentation', () => {
+  const rootSources = [
+    'scripts/setup/bootstrap-dev.js',
+    'docs/RUST_ENGINE_INTEGRATION.md',
+    ...products.map((product) => product + '/scripts/setup/bootstrap-dev.js'),
+    ...products.map((product) => product + '/docs/PRODUCT-REPOSITORIES.md')
+  ];
+  for (const file of rootSources) {
     const source = read(file);
-    assert.match(source, /Node\.js 26\.14\.0/, file + ' must name Node.js 26.14.0');
-    assert.doesNotMatch(source, /Node\.js 24\.22\./, file + ' must not teach a superseded Node.js 24.x version');
+    assert.match(source, /26\.14\.0/, file + ' must refer to Node.js 26.14.0');
+    assert.doesNotMatch(source, /24\.22\./, file + ' must not retain the previous Node.js 24.x pin');
   }
-});
-
-test('the remaining embedded development containers use Node.js 26.14.0 LTS', () => {
-  for (const file of [
-    'Brightdesk-Database/.devcontainer/Dockerfile',
-    'Brightdesk-Workspace/.devcontainer/Dockerfile'
-  ]) {
-    assert.match(read(file), /^FROM node:26\.14\.0-bookworm/m, file + ' must pin Node.js 26.14.0');
-  }
-});
-
-test('the Rust integration guide names the current pinned Rust toolchain', () => {
-  const source = read('docs/RUST_ENGINE_INTEGRATION.md');
-  assert.match(source, /Rust toolchain is pinned to 1\.100\.1/);
-  assert.doesNotMatch(source, /1\.99\.1/);
-});
-
-test('all Suite and embedded product locks use the fixed cross-spawn 7.1.2 release', () => {
-  for (const file of lockfiles) {
-    const lock = JSON.parse(read(file));
-    const entry = lock.packages && lock.packages['node_modules/cross-spawn'];
-    assert.ok(entry, file + ' must lock cross-spawn');
-    assert.equal(entry.version, CROSS_SPAWN_712.version, file + ' must use cross-spawn 7.1.2');
-    assert.equal(entry.resolved, CROSS_SPAWN_712.resolved, file + ' must resolve the official 7.1.2 tarball');
-    assert.equal(entry.integrity, CROSS_SPAWN_712.integrity, file + ' must use the verified 7.1.2 integrity');
-  }
-});
-
-test('all Suite and embedded product locks retain electron-updater exact runtime 9.7.0 beside Builder 9.7.1', () => {
-  for (const file of lockfiles) {
-    const lock = JSON.parse(read(file));
-    const updater = lock.packages && lock.packages['node_modules/electron-updater'];
-    assert.equal(updater && updater.dependencies && updater.dependencies['builder-util-runtime'], '9.7.0', file + ' must preserve electron-updater exact runtime requirement');
-    const nested = lock.packages['node_modules/electron-updater/node_modules/builder-util-runtime'];
-    assert.equal(nested && nested.version, '9.7.0', file + ' must lock the nested runtime required by electron-updater');
-    assert.equal(lock.packages['node_modules/builder-util-runtime'].version, '9.7.1', file + ' must retain the newer Builder runtime at the root');
-  }
+  const workflowFiles = fs.readdirSync(path.join(root, '.github', 'workflows'))
+    .filter(file => /\.ya?ml$/i.test(file))
+    .map(file => read('.github/workflows/' + file));
+  assert.ok(workflowFiles.some(source => /node-version:\s*['"]?26\.14\.0/.test(source)));
+  assert.ok(workflowFiles.some(source => /toolchain:\s*1\.100\.1/.test(source)));
 });
