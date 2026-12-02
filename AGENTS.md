@@ -2,7 +2,7 @@
 
 ## Runtime
 
-Use the latest official stable, non-prerelease toolchain releases. The current verified baseline on 2 December 2026 is Node.js **26.14.0 LTS**, Rust **1.100.1 stable**, Electron **45.6.0 stable** (bundled Node.js **24.23.0**) and electron-builder **26.18.1 stable**. The project owner has explicitly authorized portfolio-wide stable-version updates without per-version approval. Recheck official release sources before making changes and align package manifests, lockfiles, runtime selectors, bootstrap scripts, CI, regression tests and documentation together. Do not downgrade or weaken compatibility tests. Merging, release publication and paid-service use remain separate approval gates.
+Use exactly Node.js **26.14.0 LTS** for development, CI and release preparation, updating this version when a newer official stable LTS release becomes available. The project owner has explicitly authorized portfolio-wide stable-version updates without per-version approval. The current verified toolchain baseline on 2 December 2026 is Rust **1.100.1 stable**, Electron **45.6.0 stable** (bundled Node.js **24.23.0**) and electron-builder **26.18.1 stable**. Recheck official release sources before making changes and align package manifests, lockfiles, runtime selectors, bootstrap scripts, CI, regression tests and documentation together. Do not downgrade or weaken compatibility tests. Merging, release publication and paid-service use remain separate approval gates.
 
 ## Product scope
 
