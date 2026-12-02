@@ -280,3 +280,36 @@ Pages, Sheets and Decks currently have a global `tar: 8.0.4` override on their s
 4. If Brightdesk later maintains a reviewed compatibility patch, test it against the exact native rebuild/download path (including streamed headers), then run lock verification, full tests, high-severity audit, release preflight, and native installer builds on Windows, macOS and Linux. Do not promote a local patch until these exact-head results pass.
 
 The immediate task is therefore an upstream compatibility watch and an exact reproduction/patch proposal, not a simple Suite lockfile override. The high-severity tar findings remain a release blocker until a supported, fully tested path is available. Track implementation and acceptance evidence in [Suite issue #174](https://github.com/conz20/Brightdesk-suite/issues/174).
+
+
+## Supporting-repository runner inventory — 2 December 2026
+
+A read-only inspection checked the current `.github/workflows/` directory and every workflow runner declaration on `main` in the 17 supporting repositories. This supplements the ten-product and Suite workflow checks above. It records runner labels from workflow YAML; it does not identify the physical host or prove a workflow has recently run.
+
+### Supporting repositories with self-hosted runner declarations
+
+| Repository | Workflow(s) | Runner declaration | Workflow purpose |
+|---|---|---|---|
+| Brightdesk-AI | `brightdesk-audit.yml` | `self-hosted` | Private auditor unit tests and read-only portfolio inventory |
+| Brightdesk-AI | `portfolio-rust-validation.yml` | `[self-hosted, macOS, ARM64]` | Portfolio Rust checks and universal macOS Node-API builds |
+| Brightdesk-AI | `qwen-embedding-smoke.yml` | `[self-hosted, macOS, ARM64]` | Local Qwen embedding model smoke test |
+| Brightdesk-AI | `qwen-live-smoke.yml` | `[self-hosted, macOS, ARM64]` | Local Qwen provider/coordinator smoke test |
+| Brightdesk-AI | `readme-freshness.yml` | `[self-hosted, macOS, ARM64]` | README freshness check |
+| Brightdesk-AI | `rust-engine.yml` | `[self-hosted, macOS, ARM64]` | AI Rust Node-API engine checks |
+| Brightdesk-Developer-Tools | `github-cli-auth-smoke.yml` | `[self-hosted, macOS, ARM64]` | Manually triggered GitHub CLI identity and portfolio read-access smoke test |
+| Brightdesk-Printing | `quality.yml` | `[self-hosted, macOS, ARM64, brightdesk-printing-ci]` | macOS native Bonjour discovery helper build and tests; the same workflow also has a GitHub-hosted Windows job |
+| Brightdesk-Voice | `repository-foundation.yml` | `[self-hosted, macOS, ARM64]` | Language/model catalogue, local-data and Rust validation |
+
+These are supporting/internal workflow declarations, not evidence that public Suite or product installers depend on a private Mac. The label alone does not identify whether the runner is a dedicated machine, a personal computer or another owner-controlled host. Do not claim a physical-host audit was completed.
+
+### Supporting repositories inspected with GitHub-hosted runners
+
+The inspected workflows in Brightdesk-Fonts, Brightdesk-Localization, Brightdesk-Engine, Brightdesk-Design-System, Brightdesk-Common-Libs, Brightdesk-Common-Actions, Brightdesk-Developer-Tools (quality workflow), Brightdesk-Extensions, Brightdesk-Wiki, Brightdesk-Release-Tools, Brightdesk-Services, Brightdesk-Type-Preview, Brightdesk-Assets and Brightdesk-Printing (Windows job) use GitHub-hosted Ubuntu, Windows or macOS labels. Brightdesk-Type-Preview's CoreText smoke workflow uses `macos-latest`, which is GitHub-hosted rather than self-hosted.
+
+### Access and policy boundary
+
+The Brightdesk-Resource-Delivery workflow directory could not be read through the connected GitHub integration in this pass (API returned not found/insufficient access). Its runner configuration is **unverified**, not assumed to be empty or hosted. Brightdesk-Archives is an archive repository, not one of the 17 working support repositories in this scan.
+
+For customer 0.1.0 release artifacts, the existing hard rule remains: use GitHub-hosted matching-platform runners and GitHub/Cloudflare-hosted delivery within included no-cost capacity; no personal MacBook, self-hosted or paid runner fallback. The self-hosted support workflows listed above should be reviewed as a separate internal CI/workstation-dependency workstream. Do not silently replace them: some tasks explicitly exercise local macOS Rust addons, local model services or native Bonjour discovery. Any migration must first establish whether the test can run on an included hosted runner without removing the coverage or consuming paid capacity.
+
+This audit does not make a statement about actual runner registration, utilisation, physical ownership, Actions billing or job history. It records only the current workflow declarations on the default branches checked on 2 December 2026.
