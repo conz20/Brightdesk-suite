@@ -212,3 +212,43 @@ The following are observations from the latest PR heads checked on 2 December 20
 The candidate PR descriptions in Planner #38, To Do #36 and Workspace #34 say Node.js 26.13.1, but their checked current diffs set Node.js **26.14.0**. Treat the checked diff and exact-head workflow result as the observed branch state; refresh stale titles and descriptions before any review or merge decision.
 
 These PR outcomes are not a portfolio-wide promotion decision. All candidate branches remain separate trials. Keep the approved Suite pins at Node.js 24.22.2, Rust 1.99.1, Electron 45.2.1 and electron-builder 26.18.0 until the owner-approved coordinated promotion standard is met. None of the workflow results above is proof that all 66 platform installer artifacts have been built, installed, launched, upgraded, uninstalled and verified.
+
+
+## Live main-branch recheck and packaging dependency security — 2 December 2026
+
+This later live recheck supersedes the earlier ten-product snapshot above for the current state of Pages, Sheets and Decks. Those three repositories were updated directly on `main` after that first read-only pass.
+
+| Standalone product | Node.js | electron-builder | Resolved tar | Manifest override |
+|---|---:|---:|---:|---|
+| Pages | **26.14.0** | **26.18.1** | **8.0.4** | `tar: 8.0.4` |
+| Sheets | **26.14.0** | **26.18.1** | **8.0.4** | `tar: 8.0.4` |
+| Decks | **26.14.0** | **26.18.1** | **8.0.4** | `tar: 8.0.4` |
+| Notes | **24.22.2** | **26.18.0** | **7.5.22** | none |
+| Database | **24.22.3** | **26.18.0** | **7.5.22** | none |
+| Forms | **24.22.3** | **26.18.0** | **7.5.22** | none |
+| Lists | **24.22.2** | **26.18.0** | **7.5.22** | none |
+| Planner | **24.22.3** | **26.18.0** | **7.5.22** | none |
+| To Do | **24.22.3** | **26.18.0** | **7.5.22** | none |
+| Workspace | **24.22.3** | **26.18.0** | **7.5.22** | none |
+
+For all ten current product `main` branches, `package.json`, package-lock root engine metadata, `.nvmrc`, `.node-version` and the dev-container Node image agree within the repository. The three Node.js 26.14.0 repositories also have their Rust root toolchain files absent; this means no root pin was found, not that no nested Rust code exists. Rust pins remain Lists 1.99.1 and Planner/To Do/Workspace 1.100.1.
+
+### Exact-head evidence for Pages, Sheets and Decks
+
+- **Pages** main commit `f659732e09defb43d2c0611315d4f612df8c4774` records the Node.js 26.14.0 update. Its product test workflow passed `npm ci` and `npm test`; the separate lock verification passed the locked install and `npm audit --audit-level=high`; README freshness also passed. The platform installer matrix and release publishing were skipped, so no installer artifact is verified by these runs.
+- **Sheets** main commit `5314edddc01f3792928fdd69f165168c779b4624` records the same runtime and packaging update. Its test workflow passed lock verification, `npm ci`, licence verification, tests, release preflight and `npm audit --audit-level=high`; README freshness passed. Installer matrix and release publishing were skipped.
+- **Decks** main toolchain commit `624242be444d704d538d5ace8e9efa86206d49b2` records the same update; a following README alignment commit is now the current main head. The product test workflow passed lock verification, `npm ci`, licence verification, tests, release preflight and `npm audit --audit-level=high`; README freshness passed. Installer matrix and release publishing were skipped.
+
+These three exact-head results support their current test, lockfile and audit state. They do not prove native platform installer output or a release. Their use of Node.js 26.14.0 and electron-builder 26.18.1 is a standalone repository state; it does not replace the owner-approved Suite baseline. The three repositories currently pin tar 8.0.4. The tar 8.0.5 patch release appeared on 2 December 2026 and is the next stable candidate to evaluate; it has not been tested in Brightdesk yet.
+
+### Current Suite high-severity dependency-audit blocker
+
+The Suite root remains on the approved Node.js 24.22.2 / Electron 45.2.1 / electron-builder 26.18.0 baseline. Its current root lockfile resolves `tar` **7.5.21**, pulled through `app-builder-lib` 26.18.0 (which declares `tar: ^7.5.7`) and `node-gyp` 12.4.0 (which declares `tar: ^7.5.4`).
+
+On Suite PR #77 current head `0bea9a8af5d4c6e5f0e025529acd4c0df1ddcac1`, the quality workflow's regular test and type-check steps passed, but `npm audit --audit-level=high` failed with **7 high-severity vulnerabilities** in the resolved tar dependency tree. npm's suggested `npm audit fix --force` would downgrade electron-builder to **23.0.6**; this is a breaking downgrade and must not be applied. It also conflicts with the approved Suite packaging baseline.
+
+The new node-tar advisories published on 1 December affect versions below **8.0.0** and identify 8.0.0 as the fix for the symlink-containment and PAX parsing issues. The Suite's 7.5.21 and the seven standalone products' 7.5.22 are within those affected ranges. The Pages, Sheets and Decks overrides to 8.0.4 are why their exact-head npm audit checks passed.
+
+A normal electron-builder patch update does not by itself solve this: upstream `app-builder-lib` 26.18.1 still declares `tar: ^7.5.7`. The 8.x override therefore crosses the dependency's declared major range. It has passed dependency install, product tests and audit in Pages, Sheets and Decks, but the platform installer jobs were skipped; it is not yet a portfolio-wide packaging compatibility approval.
+
+**Required resolution:** keep the approved Suite toolchain pins. Do not force-downgrade electron-builder, silence the audit, or weaken the quality gate. Track an upstream electron-builder/app-builder-lib release that supports a patched tar version, or open a separate, isolated tar 8.x override compatibility trial. That trial must regenerate lockfiles with npm, pass install, package-manager lock verification, full tests, release preflight, high-severity audit, and real Windows/macOS/Linux packaging checks before the override is promoted to Suite or other products.
