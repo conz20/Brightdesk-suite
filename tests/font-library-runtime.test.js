@@ -142,6 +142,17 @@ test('rejects a Reserved Font Name catalogue entry that disagrees with the full 
   assert.throws(() => service.initialize(), /Reserved Font Name values do not match/i);
 });
 
+test('rejects Reserved Font Name face details that disagree with the retained OFL text', t => {
+  const source = createFontPackage(t, { reservedFontNames: ['Test Sans'] });
+  const detailsPath = path.join(source.root, 'catalogue', 'font-details.json');
+  const details = JSON.parse(fs.readFileSync(detailsPath, 'utf8'));
+  details.families[0].reservedFontNames = ['Different Sans'];
+  fs.writeFileSync(detailsPath, JSON.stringify(details, null, 2) + '\\n');
+
+  const service = new FontLibraryService({ bundledRoot: source.root, sharedRoot: makeStore(t) });
+  assert.throws(() => service.initialize(), /Reserved Font Name values do not match/i);
+});
+
 test('rejects a Reserved Font Name boolean that disagrees with the exact name list', t => {
   const source = createFontPackage(t, {
     reservedFontNames: ['Test Sans'],
