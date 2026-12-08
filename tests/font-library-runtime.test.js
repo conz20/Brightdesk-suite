@@ -34,19 +34,19 @@ function createFontPackage(t, {
       reservedFontNames.map(name => '"' + name + '"').join(' and ')
     : '';
   const licenseText = OFL_SOURCE_LICENSE.replace(
-    /^Copyright 2020 The Inter Project Authors[^\\r\\n]*/m,
+    /^Copyright 2020 The Inter Project Authors[^\r\n]*/m,
     copyright + reservedHeader
   );
   fs.writeFileSync(path.join(root, license), licenseText);
-  fs.writeFileSync(path.join(root, 'fonts.css'), '@font-face { font-family: "' + family + '"; src: url("./' + asset + '"); }\\n');
+  fs.writeFileSync(path.join(root, 'fonts.css'), '@font-face { font-family: "' + family + '"; src: url("./' + asset + '"); }\n');
   fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
     name: '@brightdesk/fonts',
     version,
     private: true,
     main: 'index.cjs',
     files: ['assets', 'catalogue', 'catalogue.json', 'fonts.css', 'index.cjs', 'licenses']
-  }, null, 2) + '\\n');
-  fs.writeFileSync(path.join(root, 'index.cjs'), 'module.exports = {};\\n');
+  }, null, 2) + '\n');
+  fs.writeFileSync(path.join(root, 'index.cjs'), 'module.exports = {};\n');
   const catalogue = {
     schemaVersion: 1,
     fonts: [{
@@ -76,7 +76,7 @@ function createFontPackage(t, {
       }]
     }]
   };
-  fs.writeFileSync(path.join(root, 'catalogue.json'), JSON.stringify(catalogue, null, 2) + '\\n');
+  fs.writeFileSync(path.join(root, 'catalogue.json'), JSON.stringify(catalogue, null, 2) + '\n');
   fs.writeFileSync(path.join(root, 'catalogue', 'font-details.json'), JSON.stringify({
     schemaVersion: 1,
     families: [{
@@ -91,7 +91,7 @@ function createFontPackage(t, {
         unicodeCoverage: ['U+0000-00FF']
       }]
     }]
-  }, null, 2) + '\\n');
+  }, null, 2) + '\n');
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return { root, asset, bytes, family, version, license };
 }
@@ -131,12 +131,12 @@ test('rejects a Reserved Font Name catalogue entry that disagrees with the full 
   const cataloguePath = path.join(source.root, 'catalogue.json');
   const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
   catalogue.fonts[0].license.reservedFontNames = ['Different Sans'];
-  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue, null, 2) + '\\n');
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue, null, 2) + '\n');
 
   const detailsPath = path.join(source.root, 'catalogue', 'font-details.json');
   const details = JSON.parse(fs.readFileSync(detailsPath, 'utf8'));
   details.families[0].reservedFontNames = ['Different Sans'];
-  fs.writeFileSync(detailsPath, JSON.stringify(details, null, 2) + '\\n');
+  fs.writeFileSync(detailsPath, JSON.stringify(details, null, 2) + '\n');
 
   const service = new FontLibraryService({ bundledRoot: source.root, sharedRoot: makeStore(t) });
   assert.throws(() => service.initialize(), /Reserved Font Name values do not match/i);
@@ -162,12 +162,12 @@ test('rejects Reserved Font Name metadata that disagrees with the retained OFL t
   const cataloguePath = path.join(source.root, 'catalogue.json');
   const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
   catalogue.fonts[0].license.reservedFontNames = ['Different Sans'];
-  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue, null, 2) + '\\n');
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue, null, 2) + '\n');
 
   const detailsPath = path.join(source.root, 'catalogue', 'font-details.json');
   const details = JSON.parse(fs.readFileSync(detailsPath, 'utf8'));
   details.families[0].reservedFontNames = ['Different Sans'];
-  fs.writeFileSync(detailsPath, JSON.stringify(details, null, 2) + '\\n');
+  fs.writeFileSync(detailsPath, JSON.stringify(details, null, 2) + '\n');
 
   const service = new FontLibraryService({ bundledRoot: source.root, sharedRoot: makeStore(t) });
   assert.throws(() => service.initialize(), /Reserved Font Name values do not match/i);
