@@ -13,7 +13,7 @@ function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-function createReleaseArtifact(t, { fontBytes = Buffer.from('inter-variable-font') } = {}) {
+function createReleaseArtifact(t, { fontBytes = Buffer.from('inter-variable-font'), reservedFontNames = [] } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-font-release-artifact-'));
   const template = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-font-template-'));
   const outputParent = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-font-output-'));
@@ -23,7 +23,14 @@ function createReleaseArtifact(t, { fontBytes = Buffer.from('inter-variable-font
   fs.mkdirSync(path.join(root, 'licenses'), { recursive: true });
   fs.mkdirSync(path.join(root, 'catalogue'), { recursive: true });
   fs.writeFileSync(path.join(root, sourceAsset), fontBytes);
-  fs.writeFileSync(path.join(root, licensePath), 'SIL OPEN FONT LICENSE Version 1.1\nCopyright 2020 The Inter Project Authors\n');
+  const reservedHeader = reservedFontNames.length
+    ? ', with Reserved Font Name' + (reservedFontNames.length > 1 ? 's ' : ' ') +
+      reservedFontNames.map(name => '"' + name + '"').join(' and ')
+    : '';
+  fs.writeFileSync(
+    path.join(root, licensePath),
+    'Copyright 2020 The Inter Project Authors' + reservedHeader + '\nSIL OPEN FONT LICENSE Version 1.1\n'
+  );
 
   const font = {
     id: 'inter',
@@ -43,7 +50,7 @@ function createReleaseArtifact(t, { fontBytes = Buffer.from('inter-variable-font
       redistributionAllowed: true,
       embeddingAllowed: true,
       modificationAllowed: true,
-      reservedFontName: false
+      reservedFontName: reservedFontNames.length > 0
     },
     styles: ['normal'],
     scripts: ['Latin'],
@@ -70,6 +77,7 @@ function createReleaseArtifact(t, { fontBytes = Buffer.from('inter-variable-font
     families: [{
       id: 'inter',
       family: 'Inter',
+      reservedFontNames: [...reservedFontNames],
       files: [{
         path: sourceAsset,
         fullName: 'Inter Regular',
@@ -146,6 +154,20 @@ test('converts the verified Google/Microsoft release format into the Suite share
   assert.deepEqual(fs.readFileSync(path.join(fixture.output, fixture.sourceAsset)), fixture.fontBytes);
   assert.equal(fs.existsSync(path.join(fixture.output, 'catalogue', 'font-details.json')), true);
   assert.equal(fs.existsSync(path.join(fixture.output, 'licenses', 'inter-OFL.txt')), true);
+});
+
+test('preserves exact Reserved Font Names from inspected source details', t => {
+  const fixture = createReleaseArtifact(t, { reservedFontNames: ['Inter'] });
+  const result = importFontReleasePackage({
+    sourceRoot: fixture.root,
+    outputRoot: fixture.output,
+    templateRoot: fixture.template,
+    minimumGoogleFamilies: 1
+  });
+  assert.equal(result.familyCount, 1);
+  const catalogue = JSON.parse(fs.readFileSync(path.join(fixture.output, 'catalogue.json'), 'utf8'));
+  assert.equal(catalogue.fonts[0].license.reservedFontName, true);
+  assert.deepEqual(catalogue.fonts[0].license.reservedFontNames, ['Inter']);
 });
 
 test('rejects a modified release artifact before replacing the installed package', t => {
