@@ -208,3 +208,17 @@ test('Suite CI can be explicitly dispatched for PRs created by GITHUB_TOKEN', ()
   );
   assert.match(workflow, /workflow_dispatch:/);
 });
+
+
+test('ExcelJS uses patched unzipper 0.12.5 in its production lock tree', () => {
+  const manifest = require('../package.json');
+  const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package-lock.json'), 'utf8'));
+  const packages = lock.packages || {};
+  const unzipper = 'node_modules/exceljs/node_modules/unzipper';
+
+  assert.equal(manifest.overrides.exceljs.unzipper, '0.12.5');
+  assert.equal(packages[unzipper].version, '0.12.5');
+  assert.equal(packages[unzipper + '/node_modules/bluebird'].version, '3.7.2');
+  assert.equal(packages[unzipper + '/node_modules/fs-extra'].version, '11.3.1');
+  assert.equal(packages[unzipper + '/node_modules/node-int64'].version, '0.4.0');
+});

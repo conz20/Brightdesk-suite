@@ -98,6 +98,9 @@ Brightdesk development, tests, installer builds, artifact verification and relea
 
 The included GitHub Actions usage is the only approved compute budget. Do not enable paid usage, purchase runner minutes or fall back to a personal/self-hosted runner if capacity is unavailable. When GitHub-hosted capacity is exhausted or a job cannot be allocated, report the blocker and wait for included capacity to be available. Publishing remains a separate, explicit owner-approved action; the release workflow defaults to no publishing.
 
+The Suite lockfile also pins ExcelJS's nested archive reader to the patched `unzipper` **0.12.5** release. A regression test checks the exact production dependency entries; the release validation runs `npm audit --audit-level=high` before any platform build.
+
+
 ## Canonical product repository and download links
 
 The ten embedded product workspaces keep their repository references aligned with the separately maintained Brightdesk product repositories. Product documentation, repository seed templates, test fixtures and standalone download URL generation use the current canonical `conz20` GitHub owner. Standalone product download links resolve to the matching asset path in the Brightdesk Suite release repository; a link does not mean an installer has been published or passed release verification. Keep each embedded copy and its independent product repository in sync when changing release URLs or product metadata.

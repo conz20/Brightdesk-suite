@@ -180,7 +180,8 @@
       "minimatch": "11.0.10"
     },
     "exceljs": {
-      "uuid": "11.1.1"
+      "uuid": "11.1.1",
+      "unzipper": "0.12.5"
     },
     "archiver@5.3.2": {
       "readdir-glob@^1.1.2": {
