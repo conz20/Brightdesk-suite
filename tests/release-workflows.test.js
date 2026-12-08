@@ -137,7 +137,7 @@ test('platform release artifacts remain in separate folders and release lock met
   const placement = workflow.split('- name: Place verified files in platform folder')[1]
     .split('- name: Upload verified platform build')[0];
   assert.match(placement, /test -d release\/apps/, 'all ten product build folders must exist before upload');
-  assert.match(placement, /mv release\/apps "\\$dest\/apps"/, 'product installer folders must be moved inside the platform artifact');
+  assert.ok(placement.includes('mv release/apps "$dest/apps"'), 'product installer folders must be moved inside the platform artifact');
   assert.ok(workflow.includes('path: release/${{ matrix.platform }}/**'), 'platform upload must include nested product folders');
 });
 
