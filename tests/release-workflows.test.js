@@ -89,10 +89,21 @@ test('signing and notarisation secrets are limited to main and the matching plat
   assert.match(appleId, /matrix\.platform == 'macOS'/, 'Apple notarisation identity is macOS-only');
 });
 
-test('release publishing is manual, disabled by default, and main-only', () => {
+test('release publishing is manual, disabled by default, owner-only and main-only', () => {
   const workflow = read('.github/workflows/build-release.yml');
-  assert.match(workflow, /publish_release:\s*[\s\S]*?default: false/);
-  assert.ok(workflow.includes("if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true && github.ref == 'refs/heads/main'"));
+  assert.match(workflow, /publish_release:\\s*[\\s\\S]*?default: false/);
+  const build = workflow.split('  build:')[1].split('  collect:')[0];
+  const publish = workflow.split('  publish-release:')[1];
+  assert.match(build, /github.event_name == 'workflow_dispatch'/);
+  assert.match(build, /github.actor == github.repository_owner/);
+  assert.match(build, /github.ref == 'refs\\/heads\\/main'/);
+  assert.match(publish, /github.event_name == 'workflow_dispatch'/);
+  assert.match(publish, /github.actor == github.repository_owner/);
+  assert.match(publish, /github.ref == 'refs\\/heads\\/main'/);
+  assert.match(publish, /inputs.publish_release == true/);
+  assert.match(publish, /permissions:\\s*contents: write/);
+  assert.match(workflow, /permissions:\\s*contents: read/);
+  assert.doesNotMatch(workflow, /actions: write|actions: read/);
 });
 
 test('Linux builds do not receive Windows or macOS signing credentials', () => {

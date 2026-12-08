@@ -11,7 +11,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: brightdesk-installer-build-${{ github.ref }}
@@ -66,6 +65,10 @@ jobs:
 
   build:
     name: Build ${{ matrix.platform }} installer
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.actor == github.repository_owner &&
+      github.ref == 'refs/heads/main'
     needs: prepare
     strategy:
       fail-fast: false
@@ -228,7 +231,11 @@ jobs:
   publish-release:
     name: Publish GitHub Release (manual approval only)
     needs: collect
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.actor == github.repository_owner &&
+      github.ref == 'refs/heads/main' &&
+      inputs.publish_release == true
     # Publishing remains manual and runs on GitHub-hosted Linux.
     runs-on: ubuntu-latest
     timeout-minutes: 15
