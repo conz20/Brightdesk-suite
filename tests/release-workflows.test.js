@@ -89,10 +89,20 @@ test('signing and notarisation secrets are limited to main and the matching plat
   assert.match(appleId, /matrix\.platform == 'macOS'/, 'Apple notarisation identity is macOS-only');
 });
 
-test('release publishing is manual, disabled by default, and main-only', () => {
+test('release publishing is manual, disabled by default, owner-only and main-only', () => {
   const workflow = read('.github/workflows/build-release.yml');
   assert.match(workflow, /publish_release:\s*[\s\S]*?default: false/);
-  assert.ok(workflow.includes("if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true && github.ref == 'refs/heads/main'"));
+  const build = workflow.split('  build:')[1].split('  collect:')[0];
+  const publish = workflow.split('  publish-release:')[1];
+  for (const job of [build, publish]) {
+    assert.match(job, /github.event_name == 'workflow_dispatch'/);
+    assert.match(job, /github.actor == github.repository_owner/);
+    assert.match(job, /github.ref == 'refs\/heads\/main'/);
+  }
+  assert.match(publish, /inputs.publish_release == true/);
+  assert.match(publish, /permissions:\s*contents: write/);
+  assert.match(workflow, /permissions:\s*contents: read/);
+  assert.doesNotMatch(workflow, /actions: write|actions: read/);
 });
 
 test('Linux builds do not receive Windows or macOS signing credentials', () => {
@@ -123,6 +133,12 @@ test('platform release artifacts remain in separate folders and release lock met
   assert.match(prepare, /Brightdesk-\$\{label\}-LICENSE\.txt/);
   const verifier = read('scripts/verify-release-artifacts.js');
   assert.match(verifier, /Brightdesk-SHA256SUMS-\$\{platform\.toUpperCase\(\)\}/);
+
+  const placement = workflow.split('- name: Place verified files in platform folder')[1]
+    .split('- name: Upload verified platform build')[0];
+  assert.match(placement, /test -d release\/apps/, 'all ten product build folders must exist before upload');
+  assert.ok(placement.includes('mv release/apps "release/$BRIGHTDESK_PLATFORM/apps"'), 'product installer folders must be moved to the actual platform artifact path');
+  assert.ok(workflow.includes('path: release/${{ matrix.platform }}/**'), 'platform upload must include nested product folders');
 });
 
 test('Node.js runtime is pinned consistently to the current 26 LTS patch', () => {

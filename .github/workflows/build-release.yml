@@ -11,7 +11,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: brightdesk-installer-build-${{ github.ref }}
@@ -66,6 +65,10 @@ jobs:
 
   build:
     name: Build ${{ matrix.platform }} installer
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.actor == github.repository_owner &&
+      github.ref == 'refs/heads/main'
     needs: prepare
     strategy:
       fail-fast: false
@@ -158,6 +161,8 @@ jobs:
         run: |
           mkdir -p "release/$BRIGHTDESK_PLATFORM"
           node -e "const fs=require('node:fs');const p=require('node:path');const root='release';const dest=p.join(root,process.env.BRIGHTDESK_PLATFORM);for(const name of fs.readdirSync(root)){if(name===process.env.BRIGHTDESK_PLATFORM)continue;const source=p.join(root,name);if(fs.statSync(source).isFile())fs.renameSync(source,p.join(dest,name));}"
+          test -d release/apps
+          mv release/apps "release/$BRIGHTDESK_PLATFORM/apps"
 
       - name: Upload verified platform build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -228,7 +233,11 @@ jobs:
   publish-release:
     name: Publish GitHub Release (manual approval only)
     needs: collect
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.actor == github.repository_owner &&
+      github.ref == 'refs/heads/main' &&
+      inputs.publish_release == true
     # Publishing remains manual and runs on GitHub-hosted Linux.
     runs-on: ubuntu-latest
     timeout-minutes: 15

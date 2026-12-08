@@ -11,11 +11,26 @@ const {
   verifyProductArtifacts
 } = require('../scripts/verify-product-artifacts');
 
+function buildOutputDirectory(root, product) {
+  const configPath = require.resolve('../electron-builder.app.config');
+  const original = process.env.BRIGHTDESK_APP_ID;
+  try {
+    process.env.BRIGHTDESK_APP_ID = product;
+    delete require.cache[configPath];
+    const config = require(configPath);
+    return path.join(root, path.relative('release', config.directories.output));
+  } finally {
+    if (original === undefined) delete process.env.BRIGHTDESK_APP_ID;
+    else process.env.BRIGHTDESK_APP_ID = original;
+    delete require.cache[configPath];
+  }
+}
+
 function createReleaseFixture(platform, missingProduct = null) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-products-'));
   for (const product of PRODUCT_IDS) {
     if (product === missingProduct) continue;
-    const directory = path.join(root, 'apps', `org.brightdesk.${product}`);
+    const directory = buildOutputDirectory(root, product);
     fs.mkdirSync(directory, { recursive: true });
     for (const extension of PRODUCT_ARTIFACTS[platform]) {
       const slugs = { pages:'pages', sheets:'sheets', slides:'decks', notes:'notes', database:'database', forms:'forms', lists:'lists', planner:'planner', todo:'to-do', loop:'workspace' };
@@ -58,7 +73,7 @@ test('product artifact verification fails when any approved application package 
 
 test('product artifact verification rejects empty packages', () => {
   const directory = createReleaseFixture('win');
-  const file = path.join(directory, 'apps', 'org.brightdesk.pages', 'Brightdesk-Pages-0.1.0-x64.exe');
+  const file = path.join(directory, 'apps', 'pages', 'Brightdesk-Pages-0.1.0-x64.exe');
   fs.writeFileSync(file, '');
   try {
     assert.throws(

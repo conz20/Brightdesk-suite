@@ -72,7 +72,7 @@ function verifyProductArtifacts({ directory = path.join(__dirname, '..', 'releas
   const missing = [];
 
   for (const applicationId of PRODUCT_IDS) {
-    const productDirectory = path.join(root, 'apps', `org.brightdesk.${applicationId}`);
+    const productDirectory = path.join(root, 'apps', applicationId);
     const files = collectFiles(productDirectory);
 
     for (const extension of PRODUCT_ARTIFACTS[platform]) {
