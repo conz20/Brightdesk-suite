@@ -151,6 +151,37 @@ test('rejects a Reserved Font Name boolean that disagrees with the exact name li
   assert.throws(() => service.initialize(), /reservedFontName flag does not match/i);
 });
 
+test('accepts the exact Reserved Font Name stated in the retained OFL header', t => {
+  const source = createFontPackage(t, { reservedFontNames: ['Test Sans'] });
+  const service = new FontLibraryService({ bundledRoot: source.root, sharedRoot: makeStore(t) });
+  assert.equal(service.initialize().familyCount, 1);
+});
+
+test('rejects Reserved Font Name metadata that disagrees with the retained OFL text', t => {
+  const source = createFontPackage(t, { reservedFontNames: ['Test Sans'] });
+  const cataloguePath = path.join(source.root, 'catalogue.json');
+  const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+  catalogue.fonts[0].license.reservedFontNames = ['Different Sans'];
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue, null, 2) + '\\n');
+
+  const detailsPath = path.join(source.root, 'catalogue', 'font-details.json');
+  const details = JSON.parse(fs.readFileSync(detailsPath, 'utf8'));
+  details.families[0].reservedFontNames = ['Different Sans'];
+  fs.writeFileSync(detailsPath, JSON.stringify(details, null, 2) + '\\n');
+
+  const service = new FontLibraryService({ bundledRoot: source.root, sharedRoot: makeStore(t) });
+  assert.throws(() => service.initialize(), /Reserved Font Name values do not match/i);
+});
+
+test('rejects a Reserved Font Name boolean that disagrees with the parsed OFL header', t => {
+  const source = createFontPackage(t, {
+    reservedFontNames: ['Test Sans'],
+    reservedFontName: false
+  });
+  const service = new FontLibraryService({ bundledRoot: source.root, sharedRoot: makeStore(t) });
+  assert.throws(() => service.initialize(), /reservedFontName flag does not match/i);
+});
+
 test('rejects missing licence notices and fonts without explicit redistribution and embedding rights', t => {
   const source = createFontPackage(t);
   const cataloguePath = path.join(source.root, 'catalogue.json');
