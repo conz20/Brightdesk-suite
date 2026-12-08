@@ -161,6 +161,8 @@ jobs:
         run: |
           mkdir -p "release/$BRIGHTDESK_PLATFORM"
           node -e "const fs=require('node:fs');const p=require('node:path');const root='release';const dest=p.join(root,process.env.BRIGHTDESK_PLATFORM);for(const name of fs.readdirSync(root)){if(name===process.env.BRIGHTDESK_PLATFORM)continue;const source=p.join(root,name);if(fs.statSync(source).isFile())fs.renameSync(source,p.join(dest,name));}"
+          test -d release/apps
+          mv release/apps "$dest/apps"
 
       - name: Upload verified platform build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
