@@ -36,6 +36,46 @@ function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
+function reservedFontNamesFromLicenseText(value) {
+  const normalized = value.replace(/\r\n?/g, '\n');
+  const preamble = normalized.split(/SIL OPEN FONT LICENSE(?:,?\s+Version\s+|\s+v)\s*1\.1/i, 1)[0] || '';
+  const names = [];
+  for (const line of preamble.split('\n')) {
+    const match = /with\s+Reserved Font Names?\s*(.*)$/i.exec(line);
+    if (!match) continue;
+    const suffix = match[1].trim();
+    const quotedNames = [...suffix.matchAll(/["“‘']([^"”’']+)["”’]/g)]
+      .map(item => item[1].trim())
+      .filter(Boolean);
+    if (quotedNames.length) {
+      names.push(...quotedNames);
+    } else {
+      const plainName = suffix.replace(/[.]\s*$/, '').trim();
+      if (plainName) names.push(plainName);
+    }
+  }
+  return [...new Set(names)];
+}
+
+function requireReservedFontNames(value, label) {
+  if (!Array.isArray(value) || value.some(name => typeof name !== 'string' || !name.trim() || name.trim() !== name)) {
+    fail(label + ' must be an array of exact, non-empty Reserved Font Names.');
+  }
+  if (new Set(value).size !== value.length) {
+    fail(label + ' contains duplicate Reserved Font Name values.');
+  }
+  return value;
+}
+
+function compareReservedFontNames(actual, expected, label) {
+  const actualNames = requireReservedFontNames(actual, label + ' licence text');
+  const expectedNames = requireReservedFontNames(expected, label + ' metadata');
+  const sortNames = names => [...names].sort((left, right) => left.localeCompare(right, 'en'));
+  if (JSON.stringify(sortNames(actualNames)) !== JSON.stringify(sortNames(expectedNames))) {
+    fail(label + ' Reserved Font Name values do not match the complete retained licence text.');
+  }
+}
+
 function readJson(filePath, label) {
   try {
     return JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -90,6 +130,21 @@ function validateFontPackage(rootDir) {
 
   const files = walkPackageFiles(root);
   const fileByPath = new Map(files.map(item => [item.path, item]));
+  const detailsPath = 'catalogue/font-details.json';
+  let detailsById = null;
+  if (fileByPath.has(detailsPath)) {
+    const details = readJson(path.join(root, ...detailsPath.split('/')), 'font face details');
+    if (!isRecord(details) || details.schemaVersion !== 1 || !Array.isArray(details.families)) {
+      fail('catalogue/font-details.json must use schema version 1 and contain a families array.');
+    }
+    detailsById = new Map();
+    for (const [index, detail] of details.families.entries()) {
+      if (!isRecord(detail) || typeof detail.id !== 'string' || detailsById.has(detail.id)) {
+        fail('catalogue/font-details.json contains an invalid or duplicate family record at index ' + index + '.');
+      }
+      detailsById.set(detail.id, detail);
+    }
+  }
   const familyIds = new Set();
   const familyNames = new Set();
   const usedAssets = new Set();
@@ -118,6 +173,24 @@ function validateFontPackage(rootDir) {
 
     const licenseFile = fileByPath.get(font.license.textFile);
     if (!licenseFile || licenseFile.size === 0) fail(label + ' is missing its complete licence text file.');
+    const licenseText = fs.readFileSync(path.join(root, ...font.license.textFile.split('/')), 'utf8');
+    const actualReservedFontNames = reservedFontNamesFromLicenseText(licenseText);
+    const declaredReservedFontNames = font.license.reservedFontNames === undefined
+      ? []
+      : font.license.reservedFontNames;
+    compareReservedFontNames(actualReservedFontNames, declaredReservedFontNames, label);
+    if (font.license.reservedFontName !== (actualReservedFontNames.length > 0)) {
+      fail(label + '.license.reservedFontName flag does not match the Reserved Font Name values in the retained licence text.');
+    }
+    if (detailsById) {
+      const detail = detailsById.get(font.id);
+      if (!detail || detail.family !== font.family) {
+        fail(label + ' is missing matching Reserved Font Name and face detail metadata.');
+      }
+      compareReservedFontNames(actualReservedFontNames, detail.reservedFontNames, label + ' font-details');
+    } else if (actualReservedFontNames.length > 0) {
+      fail(label + ' is missing catalogue/font-details.json for its Reserved Font Name metadata.');
+    }
 
     for (const [fileIndex, fontFile] of font.files.entries()) {
       const fileLabel = label + '.files[' + fileIndex + ']';
