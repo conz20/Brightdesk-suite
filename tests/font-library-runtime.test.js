@@ -11,27 +11,46 @@ function hash(bytes) {
   return require('node:crypto').createHash('sha256').update(bytes).digest('hex');
 }
 
-function createFontPackage(t, { family = 'Test Sans', version = '0.1.0', bytes = Buffer.from('test-font') } = {}) {
+const OFL_SOURCE_LICENSE = read('packages/fonts/licenses/inter-OFL.txt').toString('utf8');
+
+function createFontPackage(t, {
+  family = 'Test Sans',
+  version = '0.1.0',
+  bytes = Buffer.from('test-font'),
+  reservedFontNames = [],
+  reservedFontName = reservedFontNames.length > 0
+} = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-font-source-'));
   const asset = 'assets/fonts/test/TestSans-Regular.ttf';
   const license = 'licenses/test-OFL.txt';
+  const id = family.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   fs.mkdirSync(path.join(root, 'assets', 'fonts', 'test'), { recursive: true });
   fs.mkdirSync(path.join(root, 'licenses'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'catalogue'), { recursive: true });
   fs.writeFileSync(path.join(root, asset), bytes);
-  fs.writeFileSync(path.join(root, license), 'SIL OPEN FONT LICENSE Version 1.1\n');
-  fs.writeFileSync(path.join(root, 'fonts.css'), '@font-face { font-family: "Test Sans"; src: url("./' + asset + '"); }\n');
+  const copyright = 'Copyright Test Foundry';
+  const reservedHeader = reservedFontNames.length
+    ? ', with Reserved Font Name' + (reservedFontNames.length > 1 ? 's ' : ' ') +
+      reservedFontNames.map(name => '"' + name + '"').join(' and ')
+    : '';
+  const licenseText = OFL_SOURCE_LICENSE.replace(
+    /^Copyright 2020 The Inter Project Authors[^\\r\\n]*/m,
+    copyright + reservedHeader
+  );
+  fs.writeFileSync(path.join(root, license), licenseText);
+  fs.writeFileSync(path.join(root, 'fonts.css'), '@font-face { font-family: "' + family + '"; src: url("./' + asset + '"); }\\n');
   fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
     name: '@brightdesk/fonts',
     version,
     private: true,
     main: 'index.cjs',
-    files: ['assets', 'catalogue.json', 'fonts.css', 'index.cjs', 'licenses']
-  }, null, 2) + '\n');
-  fs.writeFileSync(path.join(root, 'index.cjs'), 'module.exports = {};\n');
+    files: ['assets', 'catalogue', 'catalogue.json', 'fonts.css', 'index.cjs', 'licenses']
+  }, null, 2) + '\\n');
+  fs.writeFileSync(path.join(root, 'index.cjs'), 'module.exports = {};\\n');
   const catalogue = {
     schemaVersion: 1,
     fonts: [{
-      id: family.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+      id,
       family,
       version: '1.0.0',
       source: { publisher: 'Test Foundry', repository: 'https://example.invalid/fonts', revision: 'a'.repeat(40) },
@@ -39,12 +58,13 @@ function createFontPackage(t, { family = 'Test Sans', version = '0.1.0', bytes =
         spdxId: 'OFL-1.1',
         textFile: license,
         licenseUrl: 'https://example.invalid/license',
-        copyright: 'Copyright Test Foundry',
+        copyright,
         author: 'Test Foundry',
         redistributionAllowed: true,
         applicationEmbeddingAllowed: true,
         modificationAllowed: true,
-        reservedFontName: false
+        reservedFontName,
+        reservedFontNames: [...reservedFontNames]
       },
       styles: ['Normal'],
       scripts: ['Latin'],
@@ -52,15 +72,29 @@ function createFontPackage(t, { family = 'Test Sans', version = '0.1.0', bytes =
         path: asset,
         format: 'ttf',
         sha256: hash(bytes),
-        face: { id: family.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-regular', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }
+        face: { id: id + '-regular', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }
       }]
     }]
   };
-  fs.writeFileSync(path.join(root, 'catalogue.json'), JSON.stringify(catalogue, null, 2) + '\n');
+  fs.writeFileSync(path.join(root, 'catalogue.json'), JSON.stringify(catalogue, null, 2) + '\\n');
+  fs.writeFileSync(path.join(root, 'catalogue', 'font-details.json'), JSON.stringify({
+    schemaVersion: 1,
+    families: [{
+      id,
+      family,
+      reservedFontNames: [...reservedFontNames],
+      files: [{
+        path: asset,
+        fullName: family + ' Regular',
+        postScriptName: id + '-Regular',
+        scripts: ['Latn'],
+        unicodeCoverage: ['U+0000-00FF']
+      }]
+    }]
+  }, null, 2) + '\\n');
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  return { root, asset, bytes, family, version };
+  return { root, asset, bytes, family, version, license };
 }
-
 function makeStore(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-font-store-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -90,6 +124,31 @@ test('rejects a font binary whose checksum no longer matches the approved catalo
 
   assert.throws(() => service.initialize(), /SHA-256/i);
   assert.equal(fs.existsSync(path.join(shared, 'packages', '0.1.0')), false);
+});
+
+test('rejects a Reserved Font Name catalogue entry that disagrees with the full OFL text', t => {
+  const source = createFontPackage(t, { reservedFontNames: ['Test Sans'] });
+  const cataloguePath = path.join(source.root, 'catalogue.json');
+  const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
+  catalogue.fonts[0].license.reservedFontNames = ['Different Sans'];
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue, null, 2) + '\\n');
+
+  const detailsPath = path.join(source.root, 'catalogue', 'font-details.json');
+  const details = JSON.parse(fs.readFileSync(detailsPath, 'utf8'));
+  details.families[0].reservedFontNames = ['Different Sans'];
+  fs.writeFileSync(detailsPath, JSON.stringify(details, null, 2) + '\\n');
+
+  const service = new FontLibraryService({ bundledRoot: source.root, sharedRoot: makeStore(t) });
+  assert.throws(() => service.initialize(), /Reserved Font Name values do not match/i);
+});
+
+test('rejects a Reserved Font Name boolean that disagrees with the exact name list', t => {
+  const source = createFontPackage(t, {
+    reservedFontNames: ['Test Sans'],
+    reservedFontName: false
+  });
+  const service = new FontLibraryService({ bundledRoot: source.root, sharedRoot: makeStore(t) });
+  assert.throws(() => service.initialize(), /reservedFontName flag does not match/i);
 });
 
 test('rejects missing licence notices and fonts without explicit redistribution and embedding rights', t => {
