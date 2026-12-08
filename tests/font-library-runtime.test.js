@@ -146,7 +146,7 @@ test('release preflight blocks an undersized Google font collection even when it
   const cataloguePath = path.join(source.root, 'catalogue.json');
   const catalogue = JSON.parse(fs.readFileSync(cataloguePath, 'utf8'));
   catalogue.fonts[0].source.publisher = 'Google Fonts';
-  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue, null, 2) + '\\n');
+  fs.writeFileSync(cataloguePath, JSON.stringify(catalogue, null, 2) + '\n');
 
   const blocked = checkFontPackage(source.root, 1900);
   assert.equal(blocked.passed, false);
