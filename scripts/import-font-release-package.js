@@ -155,6 +155,10 @@ function verifySourcePackage(sourceRoot, minimumGoogleFamilies) {
     if (!detailsRecord || detailsRecord.family !== font.family || !Array.isArray(detailsRecord.files)) {
       fail(label + ' is missing the matching inspected face metadata.');
     }
+    requireExactReservedFontNames(detailsRecord.reservedFontNames, label + '.font-details.reservedFontNames');
+    if (font.license.reservedFontName !== (detailsRecord.reservedFontNames.length > 0)) {
+      fail(label + ' Reserved Font Name flag does not match its inspected face details.');
+    }
     const detailPaths = new Set(detailsRecord.files.map(item => item.path));
     for (const [fileIndex, fontFile] of font.files.entries()) {
       if (!isRecord(fontFile) || !safePath(fontFile.path) ||
@@ -173,6 +177,14 @@ function verifySourcePackage(sourceRoot, minimumGoogleFamilies) {
   return { root, buildManifest, packageManifest, catalogue, details, googleFamilyCount, files: listed };
 }
 
+function requireExactReservedFontNames(value, label) {
+  if (!Array.isArray(value) || value.some(name => typeof name !== 'string' || !name.trim() || name.trim() !== name)) {
+    fail(label + ' must be an array of exact, non-empty names.');
+  }
+  if (new Set(value).size !== value.length) fail(label + ' contains duplicate values.');
+  return value;
+}
+
 function publisherFor(font) {
   if (font.source?.publisher) return font.source.publisher;
   if (/google fonts/i.test(font.source?.name || '') || /google\/fonts/i.test(font.source?.url || '')) return 'Google Fonts';
@@ -180,7 +192,8 @@ function publisherFor(font) {
   return 'Other approved publisher';
 }
 
-function buildBrightdeskCatalogue(sourceCatalogue) {
+function buildBrightdeskCatalogue(sourceCatalogue, sourceDetails) {
+  const detailsById = new Map(sourceDetails.families.map(detail => [detail.id, detail]));
   return {
     schemaVersion: 1,
     fonts: sourceCatalogue.fonts.map(font => ({
@@ -202,7 +215,8 @@ function buildBrightdeskCatalogue(sourceCatalogue) {
         redistributionAllowed: font.license.redistributionAllowed,
         applicationEmbeddingAllowed: font.license.embeddingAllowed,
         modificationAllowed: font.license.modificationAllowed,
-        reservedFontName: font.license.reservedFontName
+        reservedFontName: font.license.reservedFontName,
+        reservedFontNames: [...detailsById.get(font.id).reservedFontNames]
       },
       styles: [...font.styles],
       scripts: [...font.scripts],
@@ -261,7 +275,7 @@ function importFontReleasePackage({
     fs.copyFileSync(path.join(source.root, 'fonts.css'), path.join(staging, 'fonts.css'));
     fs.copyFileSync(templateIndex, path.join(staging, 'index.cjs'));
     fs.copyFileSync(path.join(source.root, 'manifest.json'), path.join(staging, 'manifest.json'));
-    fs.writeFileSync(path.join(staging, 'catalogue.json'), JSON.stringify(buildBrightdeskCatalogue(source.catalogue), null, 2) + '\n');
+    fs.writeFileSync(path.join(staging, 'catalogue.json'), JSON.stringify(buildBrightdeskCatalogue(source.catalogue, source.details), null, 2) + '\n');
     fs.writeFileSync(path.join(staging, 'package.json'), JSON.stringify({
       name: '@brightdesk/fonts',
       version: source.buildManifest.releaseProfile,
