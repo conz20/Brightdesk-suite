@@ -147,7 +147,7 @@ test('rejects Reserved Font Name face details that disagree with the retained OF
   const detailsPath = path.join(source.root, 'catalogue', 'font-details.json');
   const details = JSON.parse(fs.readFileSync(detailsPath, 'utf8'));
   details.families[0].reservedFontNames = ['Different Sans'];
-  fs.writeFileSync(detailsPath, JSON.stringify(details, null, 2) + '\\n');
+  fs.writeFileSync(detailsPath, JSON.stringify(details, null, 2) + '\n');
 
   const service = new FontLibraryService({ bundledRoot: source.root, sharedRoot: makeStore(t) });
   assert.throws(() => service.initialize(), /Reserved Font Name values do not match/i);
