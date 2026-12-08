@@ -11,7 +11,7 @@ function hash(bytes) {
   return require('node:crypto').createHash('sha256').update(bytes).digest('hex');
 }
 
-const OFL_SOURCE_LICENSE = read('packages/fonts/licenses/inter-OFL.txt').toString('utf8');
+const OFL_SOURCE_LICENSE = fs.readFileSync(path.join(__dirname, '../packages/fonts/licenses/inter-OFL.txt'), 'utf8');
 
 function createFontPackage(t, {
   family = 'Test Sans',
