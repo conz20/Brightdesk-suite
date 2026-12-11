@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   suiteLaunchedProduct,
   openApplication: (applicationId) => ipcRenderer.invoke('apps:open', applicationId),
   downloadProductInstaller: (applicationId) => ipcRenderer.invoke('apps:download-installer', applicationId),
+  openProductInstaller: (applicationId) => ipcRenderer.invoke('apps:open-installer', applicationId),
   platform: process.platform,
   architecture: process.arch,
   version: ipcRenderer.sendSync('app:version-sync'),
