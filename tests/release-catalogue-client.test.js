@@ -250,7 +250,7 @@ test('rejects prerelease or draft releases for the stable customer catalogue', a
     fetchImpl: releaseFetch(metadata, fixture.manifestBytes, fixture.signatureBytes)
   });
 
-  await assert.rejects(client.checkForLatestRelease(), /stable published release/);
+  await assert.rejects(client.checkForLatestRelease(), /published stable release/);
   assert.equal(await store.readHighestAcceptedVersion(), null);
 });
 
