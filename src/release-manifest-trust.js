@@ -209,6 +209,7 @@ function verifyBrightdeskReleaseManifest({ manifestBytes, signatureBytes, truste
     keyId: signatureResult.keyId,
     sha256: signatureResult.sha256,
     artifactCount: counts.artifactCount,
+    productBuildMode: counts.productBuildMode,
     manifest: signatureResult.manifest
   });
 }
