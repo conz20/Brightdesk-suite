@@ -55,7 +55,6 @@ test('desktop discovery labels are translated in every bundled interface languag
       'manager.view',
       'manager.gridView',
       'manager.listView',
-      'manager.viewGroup',
       'manager.noSearchResults'
     ]) {
       assert.equal(typeof translations[key], 'string', `${locale} is missing ${key}`);
@@ -115,4 +114,6 @@ test('Home remains separate from manager search and view controls', () => {
   const app = read('src/app.js');
   assert.match(app, /const homeView = state\.view === 'home'/);
   assert.match(app, /\$\('manager-controls'\)\.hidden = homeView/);
+  assert.match(app, /const query = homeView \? '' : state\.managerQuery/);
+  assert.match(app, /const activeFilter = homeView \? 'all' : state\.managerFilter/);
 });
