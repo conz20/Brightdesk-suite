@@ -1090,7 +1090,29 @@ $('lists-rename').addEventListener('click',renameCurrentList);
 $('lists-delete').addEventListener('click',deleteCurrentList);
 $('lists-column-type').addEventListener('change',()=>{$('lists-column-options-wrap').hidden=$('lists-column-type').value!=='choice';});
 $('export-button').addEventListener('click',exportCurrent);$('open-button').addEventListener('click',openFile);$('save-project').addEventListener('click',saveProject);
-$('updates-button').addEventListener('click',async()=>{const msg=$('update-message');msg.hidden=false;msg.textContent=t('common.updateChecking');try{const r=await window.brightdesk.checkForUpdates();if(!r?.ok)msg.textContent=r?.message||'Update checks are not configured yet.';}catch(e){msg.textContent=`Update check failed: ${e.message}`;}});
+$('updates-button').addEventListener('click', async () => {
+  const button = $('updates-button');
+  const status = $('release-catalogue-status');
+  button.disabled = true;
+  status.hidden = false;
+  status.textContent = 'Checking the official Brightdesk signed release catalogue…';
+  try {
+    const result = await window.brightdesk.checkReleaseCatalogue();
+    if (result?.status === 'not-configured') {
+      status.textContent = 'Signed release checks are not active in this build yet. Brightdesk must first approve and pin its public signing key.';
+    } else if (result?.status === 'update-available') {
+      status.textContent = `Brightdesk ${result.releaseVersion} is available. The verified catalogue lists ${result.repositoryCount} repositories and ${result.artifactCount} installers. Download and installation are not enabled yet.`;
+    } else if (result?.status === 'current') {
+      status.textContent = `Brightdesk ${result.releaseVersion} is current. The signed catalogue covers ${result.repositoryCount} repositories and ${result.artifactCount} installers.`;
+    } else {
+      status.textContent = result?.message || 'The signed release catalogue could not be checked.';
+    }
+  } catch (error) {
+    status.textContent = error.message || 'The signed release catalogue could not be checked.';
+  } finally {
+    button.disabled = false;
+  }
+});
 window.brightdesk.onUpdateState?.(handleUpdateState);
 loadLocal();
 (async()=>{
