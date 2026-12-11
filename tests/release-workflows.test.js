@@ -368,7 +368,9 @@ test('all active Suite workflows use GitHub-hosted runners', () => {
     ['.github/workflows/ci.yml', 'macos-latest'],
     ['.github/workflows/quality.yml', 'macos-latest'],
     ['.github/workflows/rust-engine.yml', 'macos-latest'],
+    ['.github/workflows/verify-windows-installer.yml', 'windows-latest'],
     ['.github/workflows/verify-macos-installer.yml', 'macos-latest'],
+    ['.github/workflows/verify-linux-installer.yml', 'ubuntu-latest'],
     ['.github/workflows/readme-freshness.yml', 'ubuntu-slim'],
     ['.github/workflows/generate-lockfile.yml', 'ubuntu-latest'],
     ['.github/workflows/generate-third-party-notices.yml', 'ubuntu-latest']
