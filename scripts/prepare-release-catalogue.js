@@ -98,10 +98,15 @@ function findArtifactFile(directory, productId, target, version) {
   requireRegularDirectory(directory, productId + ' build output');
   const expected = expectedArtifactFileName(productId, target, version);
   const suffix = ('.' + target.format).toLowerCase();
-  const targetPrefix = expected.slice(0, expected.length - suffix.length).toLowerCase();
+  const architectureMarker = '-' + target.architecture + '.' + target.format;
+  const markerIndex = expected.lastIndexOf(architectureMarker);
+  if (markerIndex < 0) {
+    throw new Error('The expected ' + productId + ' package name does not contain its declared architecture.');
+  }
+  const versionPrefix = (expected.slice(0, markerIndex) + '-').toLowerCase();
   const matchingEntries = fs.readdirSync(directory, { withFileTypes: true }).filter(entry => {
     const name = entry.name.toLowerCase();
-    return name.startsWith(targetPrefix) && name.endsWith(suffix);
+    return name.startsWith(versionPrefix) && name.endsWith(suffix);
   });
 
   if (matchingEntries.some(entry => entry.isSymbolicLink())) {
