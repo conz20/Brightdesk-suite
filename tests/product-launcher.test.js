@@ -60,6 +60,18 @@ test('Windows falls back to the all-users Start Menu shortcut', () => {
   assert.equal(request.args[0], shortcut);
 });
 
+test('Windows also finds a shortcut directly inside the Programs folder', () => {
+  const shortcut = 'C:\\Users\\Conz\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Brightdesk Pages.lnk';
+  const request = buildProductLaunchRequest('pages', {
+    platform: 'win32',
+    homeDir: 'C:\\Users\\Conz',
+    env: { APPDATA: 'C:\\Users\\Conz\\AppData\\Roaming', ProgramData: 'C:\\ProgramData' },
+    exists: candidate => candidate === shortcut
+  });
+  assert.equal(request.args[0], shortcut);
+  assert.equal(request.kind, 'windows-shortcut');
+});
+
 test('Linux launches the registered product desktop entry by its installed path', () => {
   const desktopFile = '/home/conz/.local/share/applications/org.brightdesk.notes.desktop';
   const request = buildProductLaunchRequest('notes', {
