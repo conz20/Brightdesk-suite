@@ -85,6 +85,11 @@ function options(rootDir, overrides = {}) {
   };
 }
 
+test('package scripts expose the unsigned catalogue preparation command', () => {
+  const packageConfig = require('../package.json');
+  assert.equal(packageConfig.scripts['release:catalogue:prepare'], 'node scripts/prepare-release-catalogue.js');
+});
+
 test('release catalogue builder creates a validated payload from all 66 built installers', () => {
   const fixture = createFixture();
   try {
@@ -168,12 +173,20 @@ test('builder requires a full source revision, lockfile and explicit minimum OS 
   }
 });
 
-test('builder refuses symlinked package files', () => {
+test('builder refuses symlinked package files', t => {
   const fixture = createFixture();
   try {
     const source = fixture.files.get('pages:windows:exe').filePath;
     const link = path.join(path.dirname(source), 'Brightdesk-Pages-0.1.0-x64-copy.exe');
-    fs.symlinkSync(source, link);
+    try {
+      fs.symlinkSync(source, link);
+    } catch (error) {
+      if (['EPERM', 'EACCES', 'ENOSYS'].includes(error.code)) {
+        t.skip('This host does not permit creating symbolic links for the test.');
+        return;
+      }
+      throw error;
+    }
     assert.throws(
       () => buildReleaseCataloguePayload(options(fixture.rootDir)),
       /duplicate|symbolic link|regular file/i
