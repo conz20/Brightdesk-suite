@@ -75,3 +75,19 @@ test('turning automatic checks off stops focus and scheduled background checks',
   assert.match(main, /configureAutomaticUpdateChecks\(settings\.autoCheck !== false\)/);
   assert.match(main, /configureAutomaticUpdateChecks\(settings\.autoCheck\)/);
 });
+
+
+test('Suite update settings accurately describe updates for all ten integrated products', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const ui = fs.readFileSync(path.join(__dirname, '../src/update-settings.js'), 'utf8');
+  const productNames = [
+    'Pages', 'Sheets', 'Decks', 'Notes', 'Database',
+    'Forms', 'Lists', 'Planner', 'To Do', 'Workspace'
+  ];
+
+  for (const name of productNames) assert.ok(ui.includes(name), `update settings omit ${name}`);
+  assert.match(ui, /All ten Brightdesk products/);
+  assert.match(ui, /updated together with the Brightdesk Office Suite release/);
+  assert.doesNotMatch(ui, /Pages, Sheets, Decks and Notes are updated/);
+});
