@@ -28,6 +28,7 @@
     "verify:licenses": "node scripts/verify-licenses.js",
     "release:preflight": "node scripts/release-preflight.js",
     "release:prepare": "node scripts/prepare-release-assets.js",
+    "release:catalogue:prepare": "node scripts/prepare-release-catalogue.js",
     "release:verify:win": "node scripts/verify-release-artifacts.js win",
     "release:verify:mac": "node scripts/verify-release-artifacts.js mac",
     "release:verify:linux": "node scripts/verify-release-artifacts.js linux",
