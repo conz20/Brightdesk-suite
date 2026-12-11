@@ -63,7 +63,7 @@
     "manager.install": "Add to Suite",
     "manager.remove": "Remove from Suite",
     "manager.inWorkspace": "In your Suite",
-    "manager.notInstalled": "Available to add",
+    "manager.notInstalled": "Not in your Suite",
     "ribbon.home": "Home",
     "ribbon.insert": "Insert",
     "ribbon.layout": "Layout",
