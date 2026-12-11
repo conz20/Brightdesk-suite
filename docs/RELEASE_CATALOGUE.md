@@ -82,6 +82,13 @@ Tests use a temporary Ed25519 key pair generated in memory. Those test keys prov
 Do not describe update delivery as available until the remaining gates pass on one coherent release candidate.
 
 
+
+## Machine-readable schema
+
+The [JSON Schema](../schemas/brightdesk-release-catalogue.schema.json) describes both the unsigned payload and the signed envelope. It is an offline Draft 2020-12 schema, with the approved product identifiers, package fields, package counts and platform/architecture/format combinations.
+
+The schema is the structural contract for editors and external tooling. The JavaScript validator remains authoritative for cross-record checks that the schema cannot express by itself, including one unique record for each of the eleven products, one unique record for each of the six targets per product, product-specific file names and exact versioned GitHub release URLs.
+
 ## Building the unsigned catalogue payload
 
 After the Suite and all ten standalone products have been built into the normal `release/` output folders, run:
