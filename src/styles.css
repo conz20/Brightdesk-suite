@@ -797,3 +797,30 @@ body.suite-navigation .main {
     border-top: 1px solid #edf0f4;
   }
 }
+
+
+.manager-refresh-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+  min-height: 35px;
+}
+.manager-refresh-controls button:disabled {
+  opacity: .65;
+  cursor: progress;
+}
+#manager-refresh-status {
+  min-width: 1px;
+  color: #64748b;
+  font-size: 10px;
+}
+@media (max-width: 760px) {
+  .manager-refresh-controls {
+    justify-content: flex-start;
+  }
+  #manager-refresh-status {
+    flex-basis: 100%;
+  }
+}
