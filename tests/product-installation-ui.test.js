@@ -95,7 +95,9 @@ test('the README records discovery limits and keeps install lifecycle actions ga
   const readme = read('README.md');
   assert.match(readme, /standard Windows Start Menu, macOS Applications or Linux desktop-entry locations/);
   assert.match(readme, /does not verify the installed app's version, signature, package integrity or update eligibility/);
-  assert.match(readme, /Install, update, repair and uninstall controls remain unavailable/);
+  assert.match(readme, /No verified installer lifecycle is operational yet/);
+  assert.match(readme, /GitHub release provider is not configured/);
+  assert.match(readme, /Actual install, update, repair and uninstall workflows still require a signed no-login release catalogue/);
 });
 
 test('the Suite App Centre provides accessible search, status filters and grid/list views', () => {
