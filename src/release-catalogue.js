@@ -278,26 +278,38 @@ async function verifyArtifactFile(filePath, artifact) {
     throw new Error('A valid expected package size and SHA-256 checksum are required.');
   }
 
-  const fileInfo = await fs.promises.lstat(filePath);
-  if (!fileInfo.isFile() || fileInfo.isSymbolicLink()) {
+  const linkInfo = await fs.promises.lstat(filePath);
+  if (!linkInfo.isFile() || linkInfo.isSymbolicLink()) {
     throw new Error('Downloaded Brightdesk package verification failed: the package is not a regular file.');
   }
-  if (fileInfo.size !== artifact.bytes) {
-    throw new Error('Downloaded Brightdesk package verification failed: file size mismatch.');
-  }
 
-  const hash = crypto.createHash('sha256');
-  for await (const chunk of fs.createReadStream(filePath)) hash.update(chunk);
-  const actualSha256 = hash.digest('hex');
-  if (actualSha256 !== artifact.sha256) {
-    throw new Error('Downloaded Brightdesk package verification failed: SHA-256 checksum mismatch.');
-  }
+  const flags = fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0);
+  const handle = await fs.promises.open(filePath, flags);
+  try {
+    const fileInfo = await handle.stat();
+    if (!fileInfo.isFile()) {
+      throw new Error('Downloaded Brightdesk package verification failed: the package is not a regular file.');
+    }
+    if (fileInfo.size !== artifact.bytes) {
+      throw new Error('Downloaded Brightdesk package verification failed: file size mismatch.');
+    }
 
-  return Object.freeze({
-    verified: true,
-    bytes: fileInfo.size,
-    sha256: actualSha256
-  });
+    const hash = crypto.createHash('sha256');
+    const input = handle.createReadStream({ autoClose: false });
+    for await (const chunk of input) hash.update(chunk);
+    const actualSha256 = hash.digest('hex');
+    if (actualSha256 !== artifact.sha256) {
+      throw new Error('Downloaded Brightdesk package verification failed: SHA-256 checksum mismatch.');
+    }
+
+    return Object.freeze({
+      verified: true,
+      bytes: fileInfo.size,
+      sha256: actualSha256
+    });
+  } finally {
+    await handle.close();
+  }
 }
 
 function selectReleaseArtifact(release, { platform, architecture, format } = {}) {
