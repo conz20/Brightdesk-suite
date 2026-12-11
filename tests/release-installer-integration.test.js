@@ -35,7 +35,7 @@ test('Apps exposes download actions only after a signed catalogue has been accep
 
 test('platform download availability matches the current 11-by-6 release artifact matrix', () => {
   const client = source('src/release-catalogue-client.js');
-  assert.match(client, /win32 && architecture === 'x64'[\s\S]{0,100}windows-x64[\s\S]{0,80}nsis/);
-  assert.match(client, /darwin && \['x64', 'arm64'\]\.includes\(architecture\)[\s\S]{0,100}macos-universal[\s\S]{0,80}pkg/);
-  assert.match(client, /linux && architecture === 'x64'[\s\S]{0,100}linux-x64[\s\S]{0,80}deb/);
+  assert.match(client, /platform === 'win32' && architecture === 'x64'[\s\S]{0,100}windows-x64[\s\S]{0,80}nsis/);
+  assert.match(client, /platform === 'darwin' && \['x64', 'arm64'\]\.includes\(architecture\)[\s\S]{0,100}macos-universal[\s\S]{0,80}pkg/);
+  assert.match(client, /platform === 'linux' && architecture === 'x64'[\s\S]{0,100}linux-x64[\s\S]{0,80}deb/);
 });
