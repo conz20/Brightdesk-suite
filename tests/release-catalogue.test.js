@@ -158,6 +158,15 @@ test('the catalogue rejects prerelease channels and prerelease versions', () => 
   assert.throws(() => validateCatalogue(prerelease), /stable semantic version/i);
 });
 
+test('each artifact filename must identify its own product, version and target', () => {
+  const payload = createCatalogue();
+  const artifact = payload.releases.find(item => item.productId === 'pages').artifacts[0];
+  artifact.fileName = 'Brightdesk-Sheets-0.1.0-x64.exe';
+  artifact.downloadUrl = `https://github.com/conz20/Brightdesk-suite/releases/download/v0.1.0/${encodeURIComponent(artifact.fileName)}`;
+
+  assert.throws(() => validateCatalogue(payload), /file name does not match its product and platform target/i);
+});
+
 test('the catalogue accepts only official HTTPS Brightdesk GitHub release assets', () => {
   for (const url of [
     'http://github.com/conz20/Brightdesk-suite/releases/download/v0.1.0/file.exe',
