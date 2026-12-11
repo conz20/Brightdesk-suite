@@ -70,8 +70,8 @@ test('release checkouts do not persist a GitHub token or use a cache post-job ho
   const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build-release.yml'), 'utf8');
   const checkoutCount = (workflow.match(/uses: actions\/checkout@/g) || []).length;
   const noCredentialPersistence = (workflow.match(/persist-credentials: false/g) || []).length;
-  assert.equal(checkoutCount, 3);
-  assert.equal(noCredentialPersistence, 3);
+  assert.equal(checkoutCount, 4, 'the scoped private Release Tools checkout is included');
+  assert.equal(noCredentialPersistence, 4);
   assert.doesNotMatch(workflow, /cache: npm/);
   assert.ok(workflow.includes('node-version: 26.14.0'));
 });
