@@ -22,7 +22,7 @@ The Suite must not introduce a competing flat package-array manifest. The Releas
 
 The helper verifies the detached signature over the exact manifest bytes before using manifest content. It then checks the canonical 11-repository/66-artifact structure, source repository identities, exact source commit format, version consistency, platform/format pairs, safe filenames, byte sizes and SHA-256 values. It accepts either the current embedded-workspace release mode (all ten product packages and the Suite from the exact same Suite commit) or the proposed product-source mode (each product package from its own product repository); it rejects a mixed source mode or any embedded product commit that differs from the Suite build commit.
 
-It does not fetch the manifest, download packages, install or update applications, delete user files, or trust a public key supplied by a renderer. The customer application must supply the reviewed public-key allow-list from a bundled trust file in the main process.
+This validator does not fetch or download files, install or update applications, delete user files, or trust a public key supplied by a renderer. The separate `release-catalogue-client.js` fetches and verifies the signed catalogue in the main process; `release-installer-download.js` handles selected package downloads.
 
 ## Release collector and signing integration
 
@@ -61,9 +61,23 @@ The Suite main process now has a persistent store in its per-user application-da
 
 The main process also exposes a guarded IPC operation for checking the official latest GitHub release. The Apps screen can request a check and displays the returned status without accepting renderer-supplied keys, URLs or version state. The client verifies the exact signed manifest bytes, validates the 11/66 manifest, checks that the signed version matches the release tag, and only then passes the verified result to the persistent anti-replay store.
 
-The bundled public-key allow-list is intentionally empty in this draft. Until an owner-approved public key is pinned and the matching protected signing secret is configured in GitHub, the client returns “not configured” without making a network request. The UI does not download or install packages yet; those actions remain blocked pending key approval, signed public release assets, package hash verification, platform install flows and native acceptance testing.
+The bundled public-key allow-list is intentionally empty in this draft. Until an owner-approved public key is pinned and the matching protected signing secret is configured in GitHub, the client returns “not configured” without making a network request. The UI only offers installer downloads after a signed catalogue has been verified and accepted. `release-catalogue-client.js` selects the signed package for the running OS and architecture: Windows x64 NSIS `.exe`, macOS universal `.pkg`, or Linux x64 `.deb`. `release-installer-download.js` downloads in the main process, restricts redirects to approved GitHub asset hosts, streams into a private temporary file, checks the exact signed size and SHA-256, and atomically places the verified installer in `Downloads/Brightdesk Verified Installers`. With the public-key list currently empty, the download action is not available in this draft build.
 
 This policy does not implement a downgrade. Any later rollback feature must be a separate, explicit, reviewed action with a platform recovery point and must never bypass signature, package-hash or user-data-preservation checks.
+
+## Verified package download
+
+The Apps screen does not accept a URL, filename, version, size or digest from the renderer. After a successful signed-catalogue check, the main process resolves the product's manifest record and selects the approved package for the running platform and architecture:
+
+| Platform | Selected format |
+|---|---|
+| Windows x64 | NSIS \`.exe\` |
+| macOS x64 / ARM64 | Universal \`.pkg\` |
+| Linux x64 | \`.deb\` |
+
+The selected filename, exact byte size and SHA-256 come from the signed manifest. The download helper rebuilds the official Suite GitHub release URL from the signed release version and filename, follows only approved GitHub asset redirects, streams to a private temporary file, rejects a size or digest mismatch, and publishes the completed file into the customer's \`Downloads/Brightdesk Verified Installers\` folder without overwriting an existing file. The UI then tells the customer where it was saved.
+
+This is a **verified download**, not an installation. Brightdesk does not execute the downloaded installer, elevate privileges, register an OS application, mark it as installed, or change existing customer documents at this stage. The customer must open the installer themselves. Windows/macOS/Linux install, update, repair, uninstall, rollback and user-data-preservation flows still require their own native adapters and acceptance evidence. The other release formats (macOS DMG/ZIP and Linux AppImage) remain in the signed release bundle but are not yet selected by the first download adapter.
 
 ## Product manager integration
 
