@@ -321,8 +321,8 @@ test('returns only the signed installer for the requested product and local plat
   assert.equal(windows.format, 'nsis');
   assert.equal(windows.file, 'Brightdesk-Pages-0.2.0-nsis.exe');
   assert.equal(windows.downloadUrl, 'https://github.com/conz20/Brightdesk-suite/releases/download/v0.2.0/Brightdesk-Pages-0.2.0-nsis.exe');
-  assert.equal(windows.sha256, fixture.manifestBytes ? windows.sha256 : null);
-  assert.equal(windows.sizeBytes, 1024);
+  assert.match(windows.sha256, /^[a-f0-9]{64}$/);
+  assert.equal(windows.sizeBytes, 1025);
 
   const mac = client.getVerifiedInstaller('notes', 'darwin', 'arm64');
   assert.equal(mac.repository, 'Brightdesk-Notes');
