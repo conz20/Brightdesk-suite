@@ -122,3 +122,12 @@ test('Suite artifact verification ignores nested standalone product packages', (
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+
+
+test('Linux DEB builds use the Brightdesk package maintainer without inventing an email address', () => {
+  const manifest = require('../package.json');
+  const appConfig = fs.readFileSync(path.resolve(__dirname, '../electron-builder.app.config.js'), 'utf8');
+  assert.equal(manifest.author, 'Brightdesk');
+  assert.equal(manifest.build.linux.maintainer, 'Brightdesk');
+  assert.match(appConfig, /maintainer: 'Brightdesk'/);
+});
