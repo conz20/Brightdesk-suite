@@ -165,6 +165,18 @@
     "manager.desktopDetected": "Application de bureau détectée",
     "manager.desktopNotDetected": "Introuvable dans les emplacements habituels",
     "manager.openDesktopApp": "Ouvrir l’application de bureau",
-    "manager.openInSuite": "Ouvrir dans Suite"
+    "manager.openInSuite": "Ouvrir dans Suite",
+    "manager.searchLabel": "Rechercher des produits",
+    "manager.searchPlaceholder": "Rechercher par nom ou description",
+    "manager.filterLabel": "Afficher",
+    "manager.filterAll": "Tous les produits",
+    "manager.filterInSuite": "Dans votre Suite",
+    "manager.filterDesktopDetected": "Application de bureau détectée",
+    "manager.filterNotInSuite": "Pas dans votre Suite",
+    "manager.view": "Affichage",
+    "manager.gridView": "Grille",
+    "manager.listView": "Liste",
+    "manager.viewGroup": "Affichage des produits",
+    "manager.noSearchResults": "Aucun produit ne correspond à la recherche et au filtre."
   }
 }
