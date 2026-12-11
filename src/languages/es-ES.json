@@ -176,6 +176,10 @@
     "manager.view": "Vista",
     "manager.gridView": "Cuadrícula",
     "manager.listView": "Lista",
-    "manager.noSearchResults": "Ningún producto coincide con la búsqueda y el filtro."
+    "manager.noSearchResults": "Ningún producto coincide con la búsqueda y el filtro.",
+    "manager.refreshDetection": "Actualizar detección",
+    "manager.refreshing": "Comprobando registros de aplicaciones de escritorio…",
+    "manager.detectionUpdated": "Detección de aplicaciones de escritorio actualizada.",
+    "manager.detectionFailed": "No se pudo actualizar la detección de aplicaciones de escritorio."
   }
 }
