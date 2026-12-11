@@ -175,5 +175,5 @@ test('constructs download URLs only for the official Brightdesk Suite release as
   );
   assert.throws(() => createReleaseAssetUrl('../latest', 'payload.exe'), /valid stable release version/);
   assert.throws(() => createReleaseAssetUrl('0.1.0', '../payload.exe'), /safe artifact filename/);
-  assert.throws(() => createReleaseAssetUrl('0.1.0', 'payload.zip'), /unsupported extension/);
+  assert.throws(() => createReleaseAssetUrl('0.1.0', 'payload.dll'), /unsupported extension/);
 });
