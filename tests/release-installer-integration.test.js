@@ -39,3 +39,21 @@ test('platform download availability matches the current 11-by-6 release artifac
   assert.match(client, /platform === 'darwin' && \['x64', 'arm64'\]\.includes\(architecture\)[\s\S]{0,100}macos-universal[\s\S]{0,80}pkg/);
   assert.match(client, /platform === 'linux' && architecture === 'x64'[\s\S]{0,100}linux-x64[\s\S]{0,80}deb/);
 });
+
+
+test('Open installer is a separate confirmation-gated action and never claims installation success', () => {
+  const main = source('src/main.js');
+  const preload = source('src/preload.js');
+  const app = source('src/app.js');
+  assert.match(main, /ipcMain\.handle\('apps:open-installer'/);
+  assert.match(main, /openVerifiedInstaller\(\{/);
+  assert.match(main, /dialog\.showMessageBox\(target,\s*\{/);
+  assert.match(main, /buttons: \['Open installer', 'Cancel'\]/);
+  assert.match(main, /defaultId: 1/);
+  assert.match(main, /cancelId: 1/);
+  assert.match(main, /openPath: filePath => shell\.openPath\(filePath\)/);
+  assert.match(preload, /openProductInstaller:\s*\(applicationId\)\s*=>\s*ipcRenderer\.invoke\('apps:open-installer',\s*applicationId\)/);
+  assert.match(app, /state\.downloadedInstallers\.has\(item\.id\)/);
+  assert.match(app, /window\.brightdesk\.openProductInstaller\(item\.id\)/);
+  assert.match(app, /Brightdesk has not yet confirmed that the application is installed/);
+});
