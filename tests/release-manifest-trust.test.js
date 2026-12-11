@@ -143,7 +143,7 @@ test('rejects package records with the wrong source repository or commit provena
 test('rejects incomplete, duplicated, unsafe or incorrectly hashed artifact records', () => {
   const changes = [
     manifest => { manifest.repositories[0].artifacts.pop(); },
-    manifest => { manifest.repositories[0].artifacts[1].format = 'dmg'; },
+    manifest => { manifest.repositories[0].artifacts[2].format = 'dmg'; },
     manifest => { manifest.repositories[0].artifacts[0].file = '../escape.exe'; },
     manifest => { manifest.repositories[0].artifacts[0].sizeBytes = 0; },
     manifest => { manifest.repositories[0].artifacts[0].sha256 = 'not-a-hash'; }
