@@ -1,11 +1,47 @@
 'use strict';
 
 const fs = require('node:fs/promises');
+const fsNative = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const packageConfig = require('../package.json');
 const { verifyBrightdeskReleaseManifest } = require('./release-manifest-trust');
 const { TRUSTED_RELEASE_KEYS } = require('./release-trusted-keys');
+
+const MAX_MANIFEST_BYTES = 1024 * 1024;
+const MAX_SIGNATURE_BYTES = 16 * 1024;
+const NOFOLLOW = fsNative.constants.O_NOFOLLOW || 0;
+
+function stateChanged(before, after) {
+  return !after.isFile()
+    || before.dev !== after.dev
+    || before.ino !== after.ino
+    || before.size !== after.size
+    || before.mtimeMs !== after.mtimeMs
+    || before.ctimeMs !== after.ctimeMs;
+}
+
+async function readBoundedRegularFile(filePath, maxBytes, label) {
+  const before = await fs.lstat(filePath);
+  if (before.isSymbolicLink() || !before.isFile() || before.size <= 0 || before.size > maxBytes) {
+    throw new Error(label + ' must be a non-empty regular file within its size limit.');
+  }
+
+  let handle;
+  try {
+    handle = await fs.open(filePath, fsNative.constants.O_RDONLY | NOFOLLOW);
+    const opened = await handle.stat();
+    if (stateChanged(before, opened)) throw new Error(label + ' changed while it was being opened.');
+    const bytes = await handle.readFile();
+    const after = await handle.stat();
+    if (bytes.length !== before.size || stateChanged(opened, after)) {
+      throw new Error(label + ' changed while it was being read.');
+    }
+    return bytes;
+  } finally {
+    if (handle) await handle.close();
+  }
+}
 
 async function collectRegularFiles(directory) {
   const metadata = await fs.lstat(directory);
@@ -52,8 +88,8 @@ async function verifyReleaseSignatureConsumer({
   }
 
   const [manifestBytes, signatureBytes] = await Promise.all([
-    fs.readFile(manifestPath),
-    fs.readFile(signaturePath)
+    readBoundedRegularFile(manifestPath, MAX_MANIFEST_BYTES, 'Brightdesk release manifest'),
+    readBoundedRegularFile(signaturePath, MAX_SIGNATURE_BYTES, 'Brightdesk manifest signature')
   ]);
   const verification = verifyBrightdeskReleaseManifest({
     manifestBytes,
@@ -75,6 +111,7 @@ async function verifyReleaseSignatureConsumer({
   }
 
   let verifiedBytes = 0;
+  const checksumRows = [];
   for (const repository of verification.manifest.repositories) {
     for (const artifact of repository.artifacts) {
       const matches = byFilename.get(artifact.file) || [];
@@ -88,7 +125,7 @@ async function verifyReleaseSignatureConsumer({
       }
 
       const hash = crypto.createHash('sha256');
-      const handle = await fs.open(file, 'r');
+      const handle = await fs.open(file, fsNative.constants.O_RDONLY | NOFOLLOW);
       try {
         const before = await handle.stat();
         if (!before.isFile() || before.size !== metadata.size || before.ino !== metadata.ino || before.dev !== metadata.dev) {
@@ -105,9 +142,11 @@ async function verifyReleaseSignatureConsumer({
         await handle.close();
       }
 
-      if (hash.digest('hex') !== artifact.sha256.toLowerCase()) {
+      const digest = hash.digest('hex');
+      if (digest !== artifact.sha256.toLowerCase()) {
         throw new Error('The final release bundle SHA-256 does not match its signed manifest for ' + artifact.file + '.');
       }
+      checksumRows.push({ file: artifact.file, sha256: digest });
       verifiedBytes += 1;
     }
   }
@@ -116,12 +155,31 @@ async function verifyReleaseSignatureConsumer({
     throw new Error('The final signed release bundle must contain exactly 11 targets and 66 verified installers.');
   }
 
+  checksumRows.push({
+    file: path.basename(manifestPath),
+    sha256: crypto.createHash('sha256').update(manifestBytes).digest('hex')
+  });
+  checksumRows.push({
+    file: path.basename(signaturePath),
+    sha256: crypto.createHash('sha256').update(signatureBytes).digest('hex')
+  });
+  checksumRows.sort((left, right) => left.file.localeCompare(right.file));
+
+  const checksumPath = path.join(releaseRoot, 'SHA256SUMS.txt');
+  await fs.writeFile(
+    checksumPath,
+    checksumRows.map(row => row.sha256 + '  ' + row.file).join('\n') + '\n',
+    { flag: 'wx', mode: 0o644 }
+  );
+
   return Object.freeze({
     valid: true,
     releaseVersion: verification.manifest.releaseVersion,
     keyId: verification.keyId,
     repositoryCount: verification.manifest.repositories.length,
-    artifactCount: verifiedBytes
+    artifactCount: verifiedBytes,
+    checksumEntries: checksumRows.length,
+    checksumPath
   });
 }
 
@@ -137,7 +195,8 @@ async function main() {
   });
   process.stdout.write(
     'Verified the signed Brightdesk release with ' + result.repositoryCount
-    + ' repositories and ' + result.artifactCount + ' actual installer files.\n'
+    + ' repositories and ' + result.artifactCount + ' actual installer files; '
+    + result.checksumEntries + ' files are listed in SHA256SUMS.txt.\n'
   );
 }
 
