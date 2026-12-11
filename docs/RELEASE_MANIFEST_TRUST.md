@@ -30,7 +30,7 @@ The Suite's draft `.github/workflows/build-release.yml` collector is designed to
 
 The collector:
 1. Creates a short-lived GitHub App installation token scoped to `conz20/Brightdesk-Release-Tools` with `contents:read`. The App ID and private key are read only by the token-minting step; the private Release Tools checkout uses `persist-credentials: false`.
-2. Checks out Release Tools at the immutable commit `0be4674dd272bda3b3d83dd5d088530748430fda` (the current draft PR #16 head) and runs its checked-in Node tests before using its builder or signer.
+2. Checks out Release Tools at the immutable commit `a76d206f73fdf63823e96333f32668e134c04cdb` (the current draft PR #16 head) and runs its checked-in Node tests before using its builder or signer.
 3. Stages one actual file for each of the eleven targets and six required platform/format pairs into a temporary flat directory. It rejects missing or duplicate files, symbolic links, unsafe filenames, incorrect versions and invalid source commits. Its manifest input records the exact Suite `github.sha` for all eleven outputs because the current main build uses the embedded product workspaces from that one Suite checkout.
 4. Runs the Release Tools v1 manifest builder and 66-file SHA-256 audit, then signs the completed manifest's exact bytes with Ed25519 using the protected signing environment.
 5. Removes the temporary staging copies and invokes the Suite's own trusted-manifest verifier against the final release folder. That final check requires a non-empty owner-approved public-key allow-list, verifies the detached signature, and rechecks all 66 actual installer byte sizes and SHA-256 digests before the combined bundle can be uploaded for the separate manual publication job.
