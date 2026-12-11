@@ -22,6 +22,8 @@ contextBridge.exposeInMainWorld('brightdesk', {
   launchAppId: supportedApps.has(launchAppId) ? launchAppId : null,
   suiteLaunchedProduct,
   openApplication: (applicationId) => ipcRenderer.invoke('apps:open', applicationId),
+  getProductInstallations: () => ipcRenderer.invoke('apps:installations'),
+  openInstalledApplication: (applicationId) => ipcRenderer.invoke('apps:open-installed', applicationId),
   platform: process.platform,
   version: ipcRenderer.sendSync('app:version-sync'),
   getVersion: () => ipcRenderer.invoke('app:version'),
