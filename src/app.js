@@ -39,7 +39,7 @@ const state = {
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
   installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || '',
-  releaseCatalogue: null
+  releaseCatalogue: null, downloadedInstallers: new Set()
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
@@ -560,8 +560,10 @@ function renderAppManager() {
             if (!result?.ok || result.verified !== true) {
               throw new Error('The installer was not verified and saved.');
             }
+            state.downloadedInstallers.add(item.id);
+            renderAppManager();
             if (status) {
-              status.textContent = `${item.name} ${result.version} was downloaded and SHA-256 verified. Saved in Downloads > Brightdesk Verified Installers as ${result.filename}. Open the installer yourself to continue; Brightdesk has not installed it.`;
+              status.textContent = `${item.name} ${result.version} was downloaded and SHA-256 verified. Saved in Downloads > Brightdesk Verified Installers as ${result.filename}. Choose Open installer when ready; Brightdesk has not installed it yet.`;
             }
           } catch (error) {
             if (status) {
@@ -573,6 +575,42 @@ function renderAppManager() {
           }
         });
         footer.append(download);
+        if (state.downloadedInstallers.has(item.id)) {
+          const openInstaller = document.createElement('button');
+          openInstaller.type = 'button';
+          openInstaller.className = 'secondary small-action app-install-action';
+          openInstaller.textContent = 'Open installer';
+          openInstaller.setAttribute('aria-label', `Open verified ${item.name} installer`);
+          openInstaller.addEventListener('click', async () => {
+            const status = $('release-catalogue-status');
+            openInstaller.disabled = true;
+            if (status) {
+              status.hidden = false;
+              status.textContent = `Checking the saved ${item.name} installer before opening it…`;
+            }
+            try {
+              const result = await window.brightdesk.openProductInstaller(item.id);
+              if (!result?.ok || result.verified !== true) {
+                throw new Error('The installer could not be verified before opening.');
+              }
+              if (result.cancelled) {
+                if (status) status.textContent = `The verified ${item.name} installer remains in Downloads. You chose not to open it.`;
+              } else if (result.opened) {
+                if (status) status.textContent = `The verified ${item.name} installer was opened. Complete its steps in your operating system. Brightdesk has not yet confirmed that the application is installed.`;
+              } else {
+                throw new Error('The installer did not open.');
+              }
+            } catch (error) {
+              if (status) {
+                status.hidden = false;
+                status.textContent = error.message || `Could not open the verified ${item.name} installer.`;
+              }
+            } finally {
+              openInstaller.disabled = false;
+            }
+          });
+          footer.append(openInstaller);
+        }
       }
     }
     card.append(header, description, footer); grid.append(card);
