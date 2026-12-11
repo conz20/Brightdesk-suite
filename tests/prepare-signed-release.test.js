@@ -150,18 +150,18 @@ test('does not overwrite an existing release staging directory', async t => {
 test('owner-gated collector pins Release Tools, creates a repository-scoped token and verifies the signed output', async () => {
   const workflow = await fs.readFile(path.join(__dirname, '..', '.github', 'workflows', 'build-release.yml'), 'utf8');
   const collect = workflow.split('  collect:')[1].split('  publish-release:')[0];
-  assert.match(collect, /github\\.actor == github\\.repository_owner/);
-  assert.match(collect, /github\\.ref == 'refs\\/heads\\/main'/);
+  assert.match(collect, /github\.actor == github\.repository_owner/);
+  assert.match(collect, /github\.ref == 'refs\/heads\/main'/);
   assert.match(collect, /BRIGHTDESK_RELEASE_TOOLS_APP_ID/);
   assert.match(collect, /BRIGHTDESK_RELEASE_TOOLS_APP_PRIVATE_KEY/);
-  assert.match(collect, /permissions:\\s*contents: read/);
+  assert.match(collect, /permissions:\s*contents: read/);
   assert.match(collect, /0be4674dd272bda3b3d83dd5d088530748430fda/);
-  assert.match(collect, /node --test \\.release-tools\\/test\\/\\*\\.test\\.mjs/);
-  assert.match(collect, /release-manifest-builder\\.mjs/);
-  assert.match(collect, /sign-release-manifest\\.mjs/);
+  assert.match(collect, /node --test \.release-tools\/test\/\*\.test\.mjs/);
+  assert.match(collect, /release-manifest-builder\.mjs/);
+  assert.match(collect, /sign-release-manifest\.mjs/);
   assert.match(collect, /BRIGHTDESK_RELEASE_SIGNING_PRIVATE_KEY/);
-  assert.match(collect, /verify-release-signature-consumer\\.js/);
+  assert.match(collect, /verify-release-signature-consumer\.js/);
   assert.ok(collect.indexOf('release-manifest-builder.mjs') < collect.indexOf('sign-release-manifest.mjs'));
   assert.ok(collect.indexOf('sign-release-manifest.mjs') < collect.indexOf('verify-release-signature-consumer.js'));
-  assert.match(workflow, /files: release\\/\\*\\*\\/\\*/);
+  assert.match(workflow, /files: release\/\*\*\/\*/);
 });
