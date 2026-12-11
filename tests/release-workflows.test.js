@@ -469,6 +469,6 @@ test('pull-request installer gates build and verify the Suite plus ten products 
     assert.match(workflow, new RegExp('npm run release:verify:products:' + platform + '\\b'), file + ' verifies all ten standalone apps');
     assert.match(workflow, /contents: read/, file + ' remains read-only');
     assert.match(workflow, /timeout-minutes: 90/, file + ' has a bounded hosted-runner timeout');
-    assert.doesNotMatch(workflow, /runs-on: self-hosted|contents: write|secrets\\./, file + ' does not require private runners, write permission or secrets');
+    assert.doesNotMatch(workflow, /runs-on: self-hosted|contents: write|secrets\./, file + ' does not require private runners, write permission or secrets');
   }
 });
