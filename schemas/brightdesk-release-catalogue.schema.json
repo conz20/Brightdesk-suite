@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Brightdesk signed release catalogue",
+  "description": "Structural contract for the Brightdesk Office Suite and its ten products. Cross-record uniqueness, product-specific filenames and exact GitHub URLs are enforced by src/release-catalogue.js.",
+  "oneOf": [
+    { "$ref": "#/$defs/cataloguePayload" },
+    { "$ref": "#/$defs/signedEnvelope" }
+  ],
+  "$defs": {
+    "cataloguePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "generatedAt", "channel", "releases"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "generatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+        },
+        "channel": { "const": "stable" },
+        "releases": {
+          "type": "array",
+          "minItems": 11,
+          "maxItems": 11,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/productRelease" }
+        }
+      }
+    },
+    "productRelease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["productId", "version", "sourceCommit", "dependencyLockSha256", "artifacts"],
+      "properties": {
+        "productId": {
+          "type": "string",
+          "enum": ["suite", "pages", "sheets", "slides", "notes", "database", "forms", "lists", "planner", "todo", "loop"]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+        },
+        "sourceCommit": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "dependencyLockSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/releaseArtifact" }
+        }
+      }
+    },
+    "releaseArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "architecture", "format", "fileName", "downloadUrl", "bytes", "sha256", "minimumOsVersion"],
+      "properties": {
+        "platform": {
+          "type": "string",
+          "enum": ["windows", "macos", "linux"]
+        },
+        "architecture": {
+          "type": "string",
+          "enum": ["x64", "universal"]
+        },
+        "format": {
+          "type": "string",
+          "enum": ["exe", "dmg", "pkg", "zip", "AppImage", "deb"]
+        },
+        "fileName": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,200}$",
+          "maxLength": 201
+        },
+        "downloadUrl": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://github\\.com/conz20/Brightdesk-suite/releases/download/v"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "minimumOsVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "platform": { "const": "windows" } },
+            "required": ["platform"]
+          },
+          "then": {
+            "properties": {
+              "architecture": { "const": "x64" },
+              "format": { "const": "exe" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "platform": { "const": "macos" } },
+            "required": ["platform"]
+          },
+          "then": {
+            "properties": {
+              "architecture": { "const": "universal" },
+              "format": { "enum": ["dmg", "pkg", "zip"] }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "platform": { "const": "linux" } },
+            "required": ["platform"]
+          },
+          "then": {
+            "properties": {
+              "architecture": { "const": "x64" },
+              "format": { "enum": ["AppImage", "deb"] }
+            }
+          }
+        }
+      ]
+    },
+    "signedEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["payload", "signature"],
+      "properties": {
+        "payload": { "$ref": "#/$defs/cataloguePayload" },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{86}==$",
+          "minLength": 88,
+          "maxLength": 88
+        }
+      }
+    }
+  }
+}
