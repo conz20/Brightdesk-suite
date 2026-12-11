@@ -112,7 +112,7 @@ function validateOfficialDownloadUrl(downloadUrl, version, fileName) {
   }
 }
 
-function validateArtifact(artifact, productId, releaseVersion, seenArtifacts) {
+function validateArtifact(artifact, productId, releaseVersion, seenArtifacts, seenUrls) {
   assertExactKeys(artifact, ARTIFACT_KEYS, 'release artifact');
 
   const requiredTarget = REQUIRED_ARTIFACTS.find(target =>
@@ -151,16 +151,17 @@ function validateArtifact(artifact, productId, releaseVersion, seenArtifacts) {
     throw new Error('Every package must declare its minimum supported operating-system version.');
   }
 
+  if (typeof artifact.downloadUrl !== 'string') {
+    throw new Error('Every package must use an official Brightdesk GitHub release URL.');
+  }
   validateOfficialDownloadUrl(artifact.downloadUrl, releaseVersion, artifact.fileName);
 
   const identity = `${artifact.platform}:${artifact.architecture}:${artifact.format}`;
   if (seenArtifacts.has(identity)) throw new Error('The release catalogue contains a duplicate platform artifact.');
   seenArtifacts.add(identity);
 
-  if (typeof artifact.downloadUrl !== 'string' || seenArtifacts.urls?.has(artifact.downloadUrl)) {
-    throw new Error('The release catalogue contains a duplicate package URL.');
-  }
-  if (seenArtifacts.urls) seenArtifacts.urls.add(artifact.downloadUrl);
+  if (seenUrls.has(artifact.downloadUrl)) throw new Error('The release catalogue contains a duplicate package URL.');
+  seenUrls.add(artifact.downloadUrl);
 }
 
 function validateCatalogue(payload) {
@@ -202,9 +203,8 @@ function validateCatalogue(payload) {
     }
 
     const seenArtifacts = new Set();
-    seenArtifacts.urls = seenUrls;
     for (const artifact of release.artifacts) {
-      validateArtifact(artifact, release.productId, release.version, seenArtifacts);
+      validateArtifact(artifact, release.productId, release.version, seenArtifacts, seenUrls);
     }
 
     for (const expected of REQUIRED_ARTIFACTS) {
