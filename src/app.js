@@ -1271,7 +1271,9 @@ loadLocal();
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
-  try { await refreshInstalledProductStates({ rerender: false }); }
-  catch(error) { console.warn('Operating-system installation status could not be loaded.',error); }
+  if (!launchAppId) {
+    try { await refreshInstalledProductStates({ rerender: false }); }
+    catch(error) { console.warn('Operating-system installation status could not be loaded.',error); }
+  }
   render();
 })();
