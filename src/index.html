@@ -351,7 +351,30 @@
         </div>
       </div>
       <div class="manager-hero"><div><div class="eyebrow" data-i18n="manager.eyebrow">MY APPS</div><h2 id="manager-title">Choose the apps you need</h2><p id="manager-description">Manage the applications available on this computer.</p></div></div>
+      <div class="manager-controls" id="manager-controls" hidden>
+        <div class="manager-filters">
+          <label class="manager-filter-field" for="manager-search">
+            <span data-i18n="manager.searchLabel">Search products</span>
+            <input type="search" id="manager-search" autocomplete="off">
+          </label>
+          <label class="manager-filter-field" for="manager-product-filter">
+            <span data-i18n="manager.filterLabel">Show</span>
+            <select id="manager-product-filter">
+              <option value="all" data-i18n="manager.filterAll">All products</option>
+              <option value="in-suite" data-i18n="manager.filterInSuite">In your Suite</option>
+              <option value="desktop-detected" data-i18n="manager.filterDesktopDetected">Desktop app detected</option>
+              <option value="not-in-suite" data-i18n="manager.filterNotInSuite">Not in your Suite</option>
+            </select>
+          </label>
+        </div>
+        <div class="manager-view-controls" role="group" aria-labelledby="manager-view-label">
+          <span class="manager-view-label" id="manager-view-label" data-i18n="manager.view">View</span>
+          <button type="button" class="manager-view-button" id="manager-grid-view" aria-pressed="true" data-i18n="manager.gridView">Grid</button>
+          <button type="button" class="manager-view-button" id="manager-list-view" aria-pressed="false" data-i18n="manager.listView">List</button>
+        </div>
+      </div>
       <div class="manager-grid" id="app-manager-grid"></div>
+      <p class="manager-empty" id="manager-empty" role="status" aria-live="polite" hidden data-i18n="manager.noSearchResults">No products match your search and filter.</p>
       <div class="manager-bottom"><p id="manager-note">Choose one or more apps. Your documents stay on this device, even if you remove an app from your workspace.</p><button class="primary" id="finish-app-setup" data-i18n="manager.done">Done</button></div>
     </section>
     <section class="files-manager" id="files-manager" hidden>
