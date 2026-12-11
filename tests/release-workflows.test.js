@@ -461,8 +461,8 @@ test('pull-request installer gates build and verify the Suite plus ten products 
     assert.match(workflow, /pull_request:/, file + ' runs for pull requests');
     assert.match(workflow, /branches: \[main\]/, file + ' targets main pull requests');
     assert.match(workflow, new RegExp('runs-on: ' + runner.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), file + ' uses the matching hosted runner');
-    assert.match(workflow, /node-version: 26\\.14\\.0/, file + ' uses the pinned Node.js runtime');
-    assert.match(workflow, /toolchain: 1\\.100\\.1/, file + ' uses the pinned Rust toolchain');
+    assert.match(workflow, /node-version: 26\.14\.0/, file + ' uses the pinned Node.js runtime');
+    assert.match(workflow, /toolchain: 1\.100\.1/, file + ' uses the pinned Rust toolchain');
     assert.match(workflow, new RegExp('npm run dist:' + platform + '\\b'), file + ' builds the Suite installer');
     assert.match(workflow, new RegExp('npm run release:verify:' + platform + '\\b'), file + ' verifies the Suite installer');
     assert.match(workflow, new RegExp('npm run dist:apps:' + platform + '\\b'), file + ' builds all ten standalone apps');
