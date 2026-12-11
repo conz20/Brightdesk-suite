@@ -445,3 +445,28 @@ test('Windows runner can be started from one verified download', () => {
   assert.ok(installer.includes("'--token', $registrationToken"));
   assert.ok(releaseGuide.includes('Download only the [single Windows launcher file]'));
 });
+
+
+test('pull-request installer gates build and verify the Suite plus ten products on Windows, macOS and Linux', () => {
+  const workflows = [
+    ['.github/workflows/verify-windows-installer.yml', 'windows-latest', 'win'],
+    ['.github/workflows/verify-macos-installer.yml', 'macos-latest', 'mac'],
+    ['.github/workflows/verify-linux-installer.yml', 'ubuntu-latest', 'linux']
+  ];
+
+  for (const [file, runner, platform] of workflows) {
+    const workflow = read(file);
+    assert.match(workflow, /pull_request:/, file + ' runs for pull requests');
+    assert.match(workflow, /branches: \[main\]/, file + ' targets main pull requests');
+    assert.match(workflow, new RegExp('runs-on: ' + runner.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), file + ' uses the matching hosted runner');
+    assert.match(workflow, /node-version: 26\\.14\\.0/, file + ' uses the pinned Node.js runtime');
+    assert.match(workflow, /toolchain: 1\\.100\\.1/, file + ' uses the pinned Rust toolchain');
+    assert.match(workflow, new RegExp('npm run dist:' + platform + '\\b'), file + ' builds the Suite installer');
+    assert.match(workflow, new RegExp('npm run release:verify:' + platform + '\\b'), file + ' verifies the Suite installer');
+    assert.match(workflow, new RegExp('npm run dist:apps:' + platform + '\\b'), file + ' builds all ten standalone apps');
+    assert.match(workflow, new RegExp('npm run release:verify:products:' + platform + '\\b'), file + ' verifies all ten standalone apps');
+    assert.match(workflow, /contents: read/, file + ' remains read-only');
+    assert.match(workflow, /timeout-minutes: 90/, file + ' has a bounded hosted-runner timeout');
+    assert.doesNotMatch(workflow, /runs-on: self-hosted|contents: write|secrets\\./, file + ' does not require private runners, write permission or secrets');
+  }
+});
