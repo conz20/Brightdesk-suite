@@ -161,6 +161,10 @@
     "language.allInstalled": "Todos los paquetes de idioma de este catálogo están instalados.",
     "common.words": "palabras",
     "common.zoomIn": "Ampliar",
-    "common.zoomOut": "Reducir"
+    "common.zoomOut": "Reducir",
+    "manager.desktopDetected": "Aplicación de escritorio detectada",
+    "manager.desktopNotDetected": "No detectada en las ubicaciones habituales",
+    "manager.openDesktopApp": "Abrir aplicación de escritorio",
+    "manager.openInSuite": "Abrir en Suite"
   }
 }
