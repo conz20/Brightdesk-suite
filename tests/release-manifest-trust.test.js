@@ -1,0 +1,168 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { generateKeyPairSync, sign } = require('node:crypto');
+const {
+  BRIGHTDESK_RELEASE_TARGETS,
+  compareStableReleaseVersions,
+  verifyBrightdeskReleaseManifest
+} = require('../src/release-manifest-trust');
+
+const FORMATS = [
+  { platform: 'windows-x64', format: 'nsis', extension: '.exe' },
+  { platform: 'macos-universal', format: 'dmg', extension: '.dmg' },
+  { platform: 'macos-universal', format: 'pkg', extension: '.pkg' },
+  { platform: 'macos-universal', format: 'zip', extension: '.zip' },
+  { platform: 'linux-x64', format: 'appimage', extension: '.AppImage' },
+  { platform: 'linux-x64', format: 'deb', extension: '.deb' }
+];
+
+function makeManifest() {
+  return {
+    schemaVersion: 1,
+    releaseVersion: '0.1.0',
+    createdAt: '2026-12-12T00:00:00Z',
+    repositories: BRIGHTDESK_RELEASE_TARGETS.map((target, targetIndex) => ({
+      name: target.name,
+      version: '0.1.0',
+      buildSource: {
+        repository: target.sourceRepository,
+        commit: (targetIndex + 1).toString(16).padStart(40, '0')
+      },
+      artifacts: FORMATS.map((format, formatIndex) => ({
+        platform: format.platform,
+        format: format.format,
+        file: target.name + '-' + format.platform + '-' + format.format + format.extension,
+        sizeBytes: 1024 + targetIndex + formatIndex,
+        sha256: (targetIndex + formatIndex + 1).toString(16).padStart(64, '0')
+      }))
+    }))
+  };
+}
+
+function signedFixture(manifest = makeManifest()) {
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  const manifestBytes = Buffer.from(JSON.stringify(manifest), 'utf8');
+  const signatureBytes = Buffer.from(JSON.stringify({
+    schemaVersion: 1,
+    algorithm: 'Ed25519',
+    keyId: 'brightdesk-release-test-2026',
+    signature: sign(null, manifestBytes, privateKey).toString('base64')
+  }), 'utf8');
+  return {
+    manifest,
+    manifestBytes,
+    signatureBytes,
+    trustedKeys: {
+      'brightdesk-release-test-2026': publicKey.export({ type: 'spki', format: 'pem' })
+    }
+  };
+}
+
+test('the runtime target registry contains exactly the Suite and ten approved products', () => {
+  assert.equal(BRIGHTDESK_RELEASE_TARGETS.length, 11);
+  assert.deepEqual(BRIGHTDESK_RELEASE_TARGETS.map(item => item.name), [
+    'Brightdesk-suite',
+    'Brightdesk-Pages',
+    'Brightdesk-Sheets',
+    'Brightdesk-Decks',
+    'Brightdesk-Notes',
+    'Brightdesk-Database',
+    'Brightdesk-Forms',
+    'Brightdesk-Lists',
+    'Brightdesk-Planner',
+    'Brightdesk-To-Do',
+    'Brightdesk-Workspace'
+  ]);
+});
+
+test('accepts a valid signed Release Tools v1 manifest with 66 packages', () => {
+  const fixture = signedFixture();
+  const result = verifyBrightdeskReleaseManifest({
+    manifestBytes: fixture.manifestBytes,
+    signatureBytes: fixture.signatureBytes,
+    trustedKeys: fixture.trustedKeys
+  });
+
+  assert.equal(result.valid, true);
+  assert.equal(result.manifest.repositories.length, 11);
+  assert.equal(result.artifactCount, 66);
+  assert.equal(result.manifest.releaseVersion, '0.1.0');
+});
+
+test('rejects a changed manifest byte before any package metadata is trusted', () => {
+  const fixture = signedFixture();
+  assert.throws(() => verifyBrightdeskReleaseManifest({
+    manifestBytes: Buffer.from(fixture.manifestBytes.toString('utf8') + '\n'),
+    signatureBytes: fixture.signatureBytes,
+    trustedKeys: fixture.trustedKeys
+  }), error => error.code === 'RELEASE_SIGNATURE_INVALID');
+});
+
+test('rejects a correctly signed manifest with a missing product repository', () => {
+  const manifest = makeManifest();
+  manifest.repositories.pop();
+  const fixture = signedFixture(manifest);
+  assert.throws(() => verifyBrightdeskReleaseManifest({
+    manifestBytes: fixture.manifestBytes,
+    signatureBytes: fixture.signatureBytes,
+    trustedKeys: fixture.trustedKeys
+  }), error => error.code === 'BRIGHTDESK_RELEASE_MANIFEST_INVALID');
+});
+
+test('rejects an extra product or any unknown repository', () => {
+  const manifest = makeManifest();
+  manifest.repositories[0].name = 'Brightdesk-Outlook';
+  const fixture = signedFixture(manifest);
+  assert.throws(() => verifyBrightdeskReleaseManifest({
+    manifestBytes: fixture.manifestBytes,
+    signatureBytes: fixture.signatureBytes,
+    trustedKeys: fixture.trustedKeys
+  }), error => error.code === 'BRIGHTDESK_RELEASE_MANIFEST_INVALID');
+});
+
+test('rejects package records with the wrong source repository or commit provenance', () => {
+  for (const change of [
+    manifest => { manifest.repositories[1].buildSource.repository = 'conz20/Brightdesk-suite'; },
+    manifest => { manifest.repositories[1].buildSource.commit = 'not-a-commit'; },
+    manifest => { manifest.repositories[1].version = '0.2.0'; }
+  ]) {
+    const manifest = makeManifest();
+    change(manifest);
+    const fixture = signedFixture(manifest);
+    assert.throws(() => verifyBrightdeskReleaseManifest({
+      manifestBytes: fixture.manifestBytes,
+      signatureBytes: fixture.signatureBytes,
+      trustedKeys: fixture.trustedKeys
+    }), error => error.code === 'BRIGHTDESK_RELEASE_MANIFEST_INVALID');
+  }
+});
+
+test('rejects incomplete, duplicated, unsafe or incorrectly hashed artifact records', () => {
+  const changes = [
+    manifest => { manifest.repositories[0].artifacts.pop(); },
+    manifest => { manifest.repositories[0].artifacts[1].format = 'dmg'; },
+    manifest => { manifest.repositories[0].artifacts[0].file = '../escape.exe'; },
+    manifest => { manifest.repositories[0].artifacts[0].sizeBytes = 0; },
+    manifest => { manifest.repositories[0].artifacts[0].sha256 = 'not-a-hash'; }
+  ];
+  for (const change of changes) {
+    const manifest = makeManifest();
+    change(manifest);
+    const fixture = signedFixture(manifest);
+    assert.throws(() => verifyBrightdeskReleaseManifest({
+      manifestBytes: fixture.manifestBytes,
+      signatureBytes: fixture.signatureBytes,
+      trustedKeys: fixture.trustedKeys
+    }), error => error.code === 'BRIGHTDESK_RELEASE_MANIFEST_INVALID');
+  }
+});
+
+test('compares stable versions numerically and treats invalid versions as incomparable', () => {
+  assert.equal(compareStableReleaseVersions('0.10.0', '0.9.0'), 1);
+  assert.equal(compareStableReleaseVersions('1.0.0', '0.99.99'), 1);
+  assert.equal(compareStableReleaseVersions('0.1.0', '0.1.1'), -1);
+  assert.equal(compareStableReleaseVersions('0.1.0', '0.1.0'), 0);
+  assert.equal(compareStableReleaseVersions('latest', '0.1.0'), null);
+});
