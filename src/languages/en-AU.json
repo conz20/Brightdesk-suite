@@ -180,6 +180,10 @@
     "common.zoomIn": "Zoom in",
     "common.zoomOut": "Zoom out",
     "sidebar.applications": "Apps",
-    "sidebar.applicationsDescription": "All your apps"
+    "sidebar.applicationsDescription": "All your apps",
+    "manager.desktopDetected": "Desktop app detected",
+    "manager.desktopNotDetected": "Not detected in standard locations",
+    "manager.openDesktopApp": "Open desktop app",
+    "manager.openInSuite": "Open in Suite"
   }
 }
