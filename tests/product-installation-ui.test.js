@@ -115,6 +115,9 @@ test('the Suite App Centre provides accessible search, status filters and grid/l
   assert.match(app, /manager-refresh-installations/);
   assert.match(app, /manager\.refreshing/);
   assert.match(app, /manager\.detectionUpdated/);
+  assert.match(app, /\$\('manager-refresh-installations'\)\.addEventListener\('click', \(\) => \{\s*refreshProductInstallations\(\);/);
+  assert.match(app, /if \(button\) button\.disabled = true/);
+  assert.match(app, /if \(button\) button\.disabled = false/);
 
   assert.match(css, /\.manager-grid\.list-view/);
   assert.match(css, /\.manager-view-button:focus-visible/);
