@@ -152,7 +152,7 @@ async function detectWindowsInstallations({ execFile = defaultExecFile } = {}) {
       return makeUnknownResult(applicationId, entry.name, 'windows-uninstall-registry', 'registry-unavailable');
     }
     const match = matchingWindowsEntry(entries, entry.name);
-    if (!match) return resultFor(applicationId, entry.name, false, null, 'windows-uninstall-registry');
+    if (!match) return makeUnknownResult(applicationId, entry.name, 'windows-uninstall-registry', 'no-registration-found');
     return resultFor(applicationId, entry.name, true, match.displayVersion, 'windows-uninstall-registry', {
       installLocation: match.installLocation || null
     });
@@ -233,14 +233,8 @@ async function detectMacInstallations({
       if (result?.installed === true) return result;
       if (result?.installed === null) return result;
     }
-    return resultFor(
-      applicationId,
-      entry.name,
-      false,
-      null,
-      'macos-app-bundle',
-      candidateSeen ? { reason: 'bundle-identity-mismatch' } : {}
-    );
+    return makeUnknownResult(applicationId, entry.name, 'macos-app-bundle',
+      candidateSeen ? 'bundle-identity-mismatch' : 'no-standard-bundle-found');
   }));
 }
 
@@ -254,10 +248,11 @@ async function detectLinuxInstallations({ execFile = defaultExecFile } = {}) {
         packageName
       ]);
       const status = parseDpkgPackageStatus(output);
-      return resultFor(applicationId, entry.name, status.installed, status.version, 'dpkg-deb-package', {
-        packageName,
-        note: status.installed === null ? 'package-state-incomplete' : null
-      });
+      if (status.installed === true) {
+        return resultFor(applicationId, entry.name, true, status.version, 'dpkg-deb-package', { packageName });
+      }
+      return makeUnknownResult(applicationId, entry.name, 'dpkg-deb-package',
+        status.installed === false ? 'deb-not-installed-portable-copy-possible' : 'package-state-incomplete');
     } catch (error) {
       if (error.code === 'ENOENT') {
         return makeUnknownResult(applicationId, entry.name, 'dpkg-deb-package', 'dpkg-query-unavailable');
