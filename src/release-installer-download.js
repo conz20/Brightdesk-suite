@@ -169,6 +169,70 @@ async function assertDownloadDirectory(directory) {
   }
 }
 
+async function verifyExistingInstaller(filePath, installer) {
+  let before;
+  try {
+    before = await fs.lstat(filePath);
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+
+  if (before.isSymbolicLink() || !before.isFile() || before.size !== installer.sizeBytes) {
+    fail('An existing installer file does not match the signed manifest. Brightdesk will not overwrite it.');
+  }
+
+  let handle;
+  try {
+    const flags = fsNative.constants.O_RDONLY | (fsNative.constants.O_NOFOLLOW || 0);
+    handle = await fs.open(filePath, flags);
+    const opened = await handle.stat();
+    if (!opened.isFile()
+      || opened.dev !== before.dev
+      || opened.ino !== before.ino
+      || opened.size !== before.size
+      || opened.mtimeMs !== before.mtimeMs
+      || opened.ctimeMs !== before.ctimeMs) {
+      fail('The existing installer changed while Brightdesk was opening it.');
+    }
+
+    const hash = crypto.createHash('sha256');
+    let totalBytes = 0;
+    for await (const chunk of handle.createReadStream({ autoClose: false })) {
+      totalBytes += chunk.length;
+      hash.update(chunk);
+    }
+    const after = await handle.stat();
+    if (totalBytes !== installer.sizeBytes
+      || after.size !== opened.size
+      || after.dev !== opened.dev
+      || after.ino !== opened.ino
+      || after.mtimeMs !== opened.mtimeMs
+      || after.ctimeMs !== opened.ctimeMs) {
+      fail('The existing installer changed while Brightdesk was verifying it.');
+    }
+
+    const sha256 = hash.digest('hex');
+    if (sha256 !== installer.sha256) {
+      fail('An existing installer file does not match the signed manifest. Brightdesk will not overwrite it.');
+    }
+
+    return Object.freeze({
+      applicationId: installer.applicationId,
+      version: installer.version,
+      filename: installer.file,
+      filePath,
+      sizeBytes: installer.sizeBytes,
+      sha256,
+      format: installer.format,
+      verified: true,
+      alreadyDownloaded: true
+    });
+  } finally {
+    if (handle) await handle.close();
+  }
+}
+
 async function downloadVerifiedInstaller({
   installer,
   destinationDirectory,
@@ -184,12 +248,8 @@ async function downloadVerifiedInstaller({
 
   await assertDownloadDirectory(destinationDirectory);
   const destinationPath = path.join(destinationDirectory, trustedInstaller.file);
-  try {
-    await fs.lstat(destinationPath);
-    fail('The verified installer file already exists. Remove it through Brightdesk before downloading it again.');
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-  }
+  const existing = await verifyExistingInstaller(destinationPath, trustedInstaller);
+  if (existing) return existing;
 
   const temporaryPath = path.join(
     destinationDirectory,
