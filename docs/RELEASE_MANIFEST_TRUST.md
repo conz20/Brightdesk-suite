@@ -83,6 +83,13 @@ This is a **verified download and user-confirmed installer hand-off**, not an au
 
 The existing Suite Apps screen remains the customer-facing place for installation management. Keep these states separate: available, in Suite, OS-installed, running, update available, and downloaded/verified.
 
-The Suite must stage downloads privately and check the package's full SHA-256 against the signed manifest before invoking the operating-system installer. Install and update always require user confirmation. Normal uninstall preserves documents and settings. The ten product repositories do not need duplicate private signing keys or independent signed catalogues.
+The Suite draft now includes read-only native installation detection:
+- Windows x64 queries the current-user and machine-wide uninstall registry records, requiring the exact Brightdesk product display name and a non-conflicting Brightdesk publisher.
+- macOS checks standard system and user Applications folders, then verifies the bundle's `CFBundleIdentifier` from `Contents/Info.plist`.
+- Linux x64 checks the DEB package manager's exact product package name. If there is no DEB registration, the result is **unknown**, not false, because an AppImage or portable copy may still exist.
+
+The main process returns one of three states: confirmed installed, confirmed absent (only where the OS source is authoritative for that supported package type), or unknown. Unreadable registry/bundle/package data and unsupported architectures fail to unknown. The Apps manager shows OS-installed state separately from "in Suite" membership. Its Open installed app action rechecks native state in the main process before launching; Open in Suite opens the bundled workspace and is a separate action. A downloaded file or opened installer never sets OS-installed state.
+
+The Suite draft stages downloads in the customer's Downloads folder, checks the package's full SHA-256 and exact size against the signed manifest, and opens it only after explicit customer confirmation. It does not elevate privileges or claim that the OS installer succeeded. Install completion, package-manager/AppImage support, updates, repair, uninstall, rollback and user-data-preservation acceptance still require platform-specific native adapters and tests. Normal uninstall must preserve documents and settings. The ten product repositories do not need duplicate private signing keys or independent signed catalogues.
 
 Do not expose this module through renderer globals, do not fetch from third-party hosts, and do not bundle Brightdesk-AI.
