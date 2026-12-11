@@ -92,6 +92,12 @@ Brightdesk is written as one word with a capital **B** in normal text. Keep the 
 Do not add products, alter approved product names, introduce unrelated visual marks, or place Suite branding inside the Home artwork. The Suite identity and the ten product identities work together as one original Brightdesk family.
 
 
+## Signed release catalogue
+
+Brightdesk Suite's trusted main process uses the canonical Brightdesk Release Tools v1 release manifest: the Suite and ten approved products, with six platform artifacts for each target. The exact manifest bytes must be authenticated by the detached Ed25519 signature before package metadata is accepted. The shared verifier is pinned from Brightdesk Common-Libs; the Suite must bundle only the reviewed public key. Signing remains in Brightdesk Release Tools and its protected owner-approved GitHub Actions workflow.
+
+The customer-facing Apps manager remains disabled for installation/update until the complete 66-package release, public download verification, native Windows/macOS/Linux installation and update tests, and user-data-preservation/rollback acceptance are complete. See [the signed release trust boundary](docs/RELEASE_MANIFEST_TRUST.md).
+
 ## GitHub-only build and release automation
 
 Brightdesk development, tests, installer builds, artifact verification and release preparation run on GitHub-hosted GitHub Actions runners. The Suite release pipeline uses GitHub-hosted Linux for preparation and collection, plus GitHub-hosted Linux, Windows and macOS runners for their matching platform builds. It does not require the owner's MacBook, another personal computer, WSL or a self-hosted runner.
