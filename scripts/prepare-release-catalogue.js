@@ -104,6 +104,9 @@ function findArtifactFile(directory, productId, target, version) {
     return name.startsWith(targetPrefix) && name.endsWith(suffix);
   });
 
+  if (matchingEntries.some(entry => entry.isSymbolicLink())) {
+    throw new Error('The ' + productId + ' ' + target.platform + ' ' + target.format + ' package must not be a symbolic link.');
+  }
   if (matchingEntries.length === 0) {
     throw new Error('Missing ' + productId + ' ' + target.platform + ' ' + target.format + ' package: expected ' + expected + '.');
   }
