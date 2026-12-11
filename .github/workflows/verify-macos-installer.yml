@@ -1,4 +1,4 @@
-name: Verify Brightdesk macOS installer
+name: Verify Brightdesk macOS installers
 
 on:
   pull_request:
@@ -6,21 +6,35 @@ on:
     paths:
       - "package.json"
       - "package-lock.json"
-      - "tests/dependency-security.test.js"
+      - "electron-builder.app.config.js"
+      - "src/**"
+      - "apps/**"
+      - "packages/**"
+      - "native/**"
+      - "rust/**"
+      - "Brightdesk-*/**"
+      - "assets/**"
+      - "tests/**"
+      - "test/**"
+      - "scripts/build-app.js"
+      - "scripts/build-apps.js"
+      - "scripts/build-native.js"
+      - "scripts/prepare-platform-icons.js"
       - "scripts/prepare-release-assets.js"
       - "scripts/verify-release-artifacts.js"
+      - "scripts/verify-product-artifacts.js"
       - ".github/workflows/verify-macos-installer.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: brightdesk-macos-installer-pr-${{ github.event.pull_request.number }}
+  group: brightdesk-macos-installer-pr-\${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   build-macos:
-    name: Build and verify macOS universal installer
+    name: Build and verify macOS universal installers
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
@@ -43,12 +57,20 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Build macOS universal DMG, PKG and ZIP
+      - name: Build the Suite universal DMG, PKG and ZIP
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
           npm run dist:mac
           npm run release:prepare -- mac
 
-      - name: Verify installer files and generate SHA-256 checksums
+      - name: Verify the Suite installer files and checksums
         run: npm run release:verify:mac
+
+      - name: Build all ten standalone product installers
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npm run dist:apps:mac
+
+      - name: Verify all ten standalone product installers
+        run: npm run release:verify:products:mac
