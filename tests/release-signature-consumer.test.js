@@ -91,7 +91,7 @@ test('verifies the final signed release against all 66 actual installer files', 
   assert.equal(result.releaseVersion, '0.1.0');
   assert.equal(result.checksumEntries, 68);
   const checksumFile = await fs.readFile(path.join(fixture.releaseRoot, 'build-metadata', 'SHA256SUMS.txt'), 'utf8');
-  const checksumLines = checksumFile.trim().split('\\n');
+  const checksumLines = checksumFile.trim().split('\n');
   assert.equal(checksumLines.length, 68);
   assert.ok(checksumLines.some(line => line.endsWith('  brightdesk-release-manifest.json')));
   assert.ok(checksumLines.some(line => line.endsWith('  brightdesk-release-manifest.json.sig')));
