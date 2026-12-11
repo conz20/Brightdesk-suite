@@ -61,3 +61,10 @@ test('desktop detection reports standard-location discovery, not cryptographic v
   assert.doesNotMatch(discovery, /verified:\s*true/);
   assert.doesNotMatch(discovery, /version:/);
 });
+
+test('the README records discovery limits and keeps install lifecycle actions gated', () => {
+  const readme = read('README.md');
+  assert.match(readme, /standard Windows Start Menu, macOS Applications or Linux desktop-entry locations/);
+  assert.match(readme, /does not verify the installed app's version, signature, package integrity or update eligibility/);
+  assert.match(readme, /Install, update, repair and uninstall controls remain unavailable/);
+});
