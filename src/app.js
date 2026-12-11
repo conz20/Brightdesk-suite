@@ -485,16 +485,17 @@ function renderAppManager() {
   $('manager-description').textContent = homeView ? t('home.productsDescription') : (state.setupComplete ? t('manager.manageDesc') : t('manager.chooseDesc'));
   $('manager-note').textContent = t('manager.note');
   $('finish-app-setup').textContent = state.setupComplete ? t('manager.done') : t('manager.installSelected');
-  const query = state.managerQuery.trim().toLowerCase();
+  const query = homeView ? '' : state.managerQuery.trim().toLowerCase();
+  const activeFilter = homeView ? 'all' : state.managerFilter;
   const filteredCatalog = catalog.filter(item => {
     const searchableText = `${item.name} ${item.subtitle} ${item.description}`.toLowerCase();
     const matchesQuery = !query || searchableText.includes(query);
     const inSuite = installedApp(item.id);
     const desktopDetected = state.desktopInstallations?.[item.id]?.detected === true;
-    const matchesFilter = state.managerFilter === 'all'
-      || (state.managerFilter === 'in-suite' && inSuite)
-      || (state.managerFilter === 'desktop-detected' && desktopDetected)
-      || (state.managerFilter === 'not-in-suite' && !inSuite);
+    const matchesFilter = activeFilter === 'all'
+      || (activeFilter === 'in-suite' && inSuite)
+      || (activeFilter === 'desktop-detected' && desktopDetected)
+      || (activeFilter === 'not-in-suite' && !inSuite);
     return matchesQuery && matchesFilter;
   });
   $('manager-empty').hidden = filteredCatalog.length > 0;
