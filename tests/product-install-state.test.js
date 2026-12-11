@@ -103,14 +103,15 @@ test('Linux detection checks the package name emitted by each product build', as
   assert.equal(pages.installed, true);
   assert.equal(pages.version, '0.2.0');
   const sheets = result.find(item => item.applicationId === 'sheets');
-  assert.equal(sheets.installed, false);
+  assert.equal(sheets.installed, null);
+  assert.equal(sheets.reason, 'no-deb-registration');
   assert.ok(seen.includes('brightdesk-pages'));
   assert.ok(seen.includes('brightdesk-todo'));
 });
 
 test('macOS detection verifies bundle identifiers in standard app locations', async () => {
   const homeDir = '/Users/tester';
-  const installedPath = '/Applications/Brightdesk Pages.app';
+  const installedPath = path.join(homeDir, 'Applications', 'Brightdesk Pages.app');
   const seen = [];
   const fileSystem = {
     lstat: async filePath => {
