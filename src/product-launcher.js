@@ -54,7 +54,9 @@ function buildProductLaunchRequest(applicationId, options = {}) {
     const common = env.ProgramData || env.PROGRAMDATA || 'C:\\ProgramData';
     const candidates = uniquePaths([
       winPath.join(roaming, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Brightdesk', entry.startMenuShortcut),
-      winPath.join(common, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Brightdesk', entry.startMenuShortcut)
+      winPath.join(roaming, 'Microsoft', 'Windows', 'Start Menu', 'Programs', entry.startMenuShortcut),
+      winPath.join(common, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Brightdesk', entry.startMenuShortcut),
+      winPath.join(common, 'Microsoft', 'Windows', 'Start Menu', 'Programs', entry.startMenuShortcut)
     ]);
     const shortcut = candidates.find(candidate => exists(candidate));
     if (!shortcut) throw productNotInstalledError(entry, platform);
