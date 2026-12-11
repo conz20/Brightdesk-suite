@@ -79,7 +79,7 @@ const releaseCatalogueClient = createReleaseCatalogueClient({
   installedVersion: packageConfig.version,
   store: releaseCatalogueStore
 });
-const verifiedInstallerDirectory = path.join(app.getPath('userData'), 'verified-installers');
+const verifiedInstallerDirectory = path.join(app.getPath('downloads'), 'Brightdesk Verified Installers');
 const defaultUpdateSettings = DEFAULT_UPDATE_SETTINGS;
 
 async function readUpdateSettings() {
