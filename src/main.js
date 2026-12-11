@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, dialog, Notification } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, Notification, shell } = require('electron');
 const packageConfig = require('../package.json');
 const nativeEngine = require('./rust-engine');
 const { assertPackagedVersion, assertMainWindowReady } = require('./startup-smoke');
@@ -33,6 +33,7 @@ const { createReleaseCatalogueStore } = require('./release-catalogue-store');
 const { createReleaseCatalogueClient } = require('./release-catalogue-client');
 const { TRUSTED_RELEASE_KEYS } = require('./release-trusted-keys');
 const { downloadVerifiedInstaller } = require('./release-installer-download');
+const { openVerifiedInstaller } = require('./release-installer-open');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -222,6 +223,47 @@ ipcMain.handle('apps:download-installer', async (event, requestedApplicationId) 
     sha256: result.sha256,
     format: result.format,
     verified: result.verified
+  };
+});
+ipcMain.handle('apps:open-installer', async (event, requestedApplicationId) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product installers.');
+  if (!supportedApplications.has(requestedApplicationId)) throw new Error('Unsupported Brightdesk application.');
+
+  const installer = releaseCatalogueClient.getVerifiedInstaller(
+    requestedApplicationId,
+    process.platform,
+    process.arch
+  );
+  const result = await openVerifiedInstaller({
+    installer,
+    destinationDirectory: verifiedInstallerDirectory,
+    confirmOpen: async details => {
+      const target = BrowserWindow.fromWebContents(event.sender);
+      const answer = await dialog.showMessageBox(target, {
+        type: 'warning',
+        title: 'Open Brightdesk installer?',
+        message: 'Open the verified Brightdesk ' + PRODUCT_MANIFEST[requestedApplicationId].name + ' installer?',
+        detail: details.filename + ' has been checked against the signed Brightdesk release. Your operating system may ask for permission. This opens the installer; it does not confirm that installation has completed.',
+        buttons: ['Open installer', 'Cancel'],
+        defaultId: 1,
+        cancelId: 1,
+        noLink: true
+      });
+      return answer.response === 0;
+    },
+    openPath: filePath => shell.openPath(filePath)
+  });
+
+  return {
+    ok: result.ok,
+    downloaded: result.downloaded,
+    verified: result.verified,
+    opened: result.opened,
+    cancelled: result.cancelled,
+    installationConfirmed: false,
+    filename: result.filename,
+    version: result.version
   };
 });
 ipcMain.handle('native:engine-info', event => {
