@@ -31,8 +31,8 @@ test('Apps exposes download actions only after a signed catalogue has been accep
   assert.match(app, /window\.brightdesk\.downloadProductInstaller\(item\.id\)/);
   assert.match(app, /SHA-256 verified/);
   assert.match(app, /Choose Open installer when ready; Brightdesk has not installed it yet/);
-  assert.match(app, /state\\.downloadedInstallers\\.has\\(item\\.id\\)/);
-  assert.match(app, /openInstaller\\.textContent = 'Open installer'/);
+  assert.ok(app.includes('state.downloadedInstallers.has(item.id)'));
+  assert.ok(app.includes("openInstaller.textContent = 'Open installer'"));
   assert.match(app, /Brightdesk has not yet confirmed that the application is installed/);
 });
 
