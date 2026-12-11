@@ -133,7 +133,7 @@ test('rejects untrusted source versions and incomplete source commit metadata', 
   );
   await assert.rejects(
     prepareSignedReleaseInputs({ releaseRoot, version: VERSION, commit: 'not-a-commit' }),
-    /40-character source commit/i
+    /40-character .*source commit/i
   );
 });
 
