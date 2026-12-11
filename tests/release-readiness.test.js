@@ -89,3 +89,36 @@ test('lockfile verifier rejects a missing or mismatched lockfile', () => {
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+
+
+test('Suite artifact verification ignores nested standalone product packages', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-suite-artifacts-'));
+  const productDirectory = path.join(directory, 'apps', 'pages');
+  fs.mkdirSync(productDirectory, { recursive: true });
+  try {
+    for (const extension of ['dmg', 'pkg', 'zip']) {
+      fs.writeFileSync(path.join(productDirectory, 'Brightdesk-Pages-1.0.0.' + extension), 'standalone-product');
+    }
+    for (const file of [
+      'Brightdesk-macOS-TERMS_AND_CONDITIONS.txt',
+      'Brightdesk-macOS-LICENSE.txt',
+      'Brightdesk-macOS-THIRD_PARTY_NOTICES.md'
+    ]) {
+      fs.writeFileSync(path.join(directory, file), 'release-document');
+    }
+
+    assert.throws(
+      () => verifyArtifacts({ directory, platform: 'mac' }),
+      /Missing expected mac release artifact/
+    );
+
+    for (const extension of ['dmg', 'pkg', 'zip']) {
+      fs.writeFileSync(path.join(directory, 'Brightdesk-Office-Suite-1.0.0.' + extension), 'suite-installer');
+    }
+    const verified = verifyArtifacts({ directory, platform: 'mac' });
+    assert.equal(verified.files.length, 6);
+    assert.ok(verified.files.every(file => !file.file.startsWith('apps/')));
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
