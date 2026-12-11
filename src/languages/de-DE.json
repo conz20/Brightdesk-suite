@@ -176,6 +176,10 @@
     "manager.view": "Ansicht",
     "manager.gridView": "Raster",
     "manager.listView": "Liste",
-    "manager.noSearchResults": "Keine Produkte entsprechen Ihrer Suche und Auswahl."
+    "manager.noSearchResults": "Keine Produkte entsprechen Ihrer Suche und Auswahl.",
+    "manager.refreshDetection": "Erkennung aktualisieren",
+    "manager.refreshing": "Desktop-App-Registrierungen werden geprüft…",
+    "manager.detectionUpdated": "Desktop-App-Erkennung aktualisiert.",
+    "manager.detectionFailed": "Desktop-App-Erkennung konnte nicht aktualisiert werden."
   }
 }
