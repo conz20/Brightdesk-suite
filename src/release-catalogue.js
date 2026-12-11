@@ -18,6 +18,20 @@ const REQUIRED_ARTIFACTS = Object.freeze([
   Object.freeze({ platform: 'linux', architecture: 'x64', format: 'deb' })
 ]);
 
+const PRODUCT_FILE_SLUGS = Object.freeze({
+  suite: 'Office-Suite',
+  pages: 'Pages',
+  sheets: 'Sheets',
+  slides: 'Decks',
+  notes: 'Notes',
+  database: 'Database',
+  forms: 'Forms',
+  lists: 'Lists',
+  planner: 'Planner',
+  todo: 'To-Do',
+  loop: 'Workspace'
+});
+
 const TARGETS = Object.freeze({
   win32: Object.freeze({ platform: 'windows', architecture: 'x64', defaultFormat: 'exe' }),
   darwin: Object.freeze({ platform: 'macos', architecture: 'universal', defaultFormat: 'dmg' }),
@@ -98,7 +112,7 @@ function validateOfficialDownloadUrl(downloadUrl, version, fileName) {
   }
 }
 
-function validateArtifact(artifact, releaseVersion, seenArtifacts) {
+function validateArtifact(artifact, productId, releaseVersion, seenArtifacts) {
   assertExactKeys(artifact, ARTIFACT_KEYS, 'release artifact');
 
   const requiredTarget = REQUIRED_ARTIFACTS.find(target =>
@@ -118,6 +132,13 @@ function validateArtifact(artifact, releaseVersion, seenArtifacts) {
     || path.basename(artifact.fileName) !== artifact.fileName
   ) {
     throw new Error('Every package must have a safe file name.');
+  }
+
+  const slug = PRODUCT_FILE_SLUGS[productId];
+  const prefix = artifact.platform === 'linux' ? `brightdesk-${slug.toLowerCase()}` : `Brightdesk-${slug}`;
+  const expectedFileName = `${prefix}-${releaseVersion}-${artifact.architecture}.${artifact.format}`;
+  if (artifact.fileName !== expectedFileName) {
+    throw new Error('The package file name does not match its product and platform target.');
   }
 
   if (!Number.isSafeInteger(artifact.bytes) || artifact.bytes <= 0) {
@@ -183,7 +204,7 @@ function validateCatalogue(payload) {
     const seenArtifacts = new Set();
     seenArtifacts.urls = seenUrls;
     for (const artifact of release.artifacts) {
-      validateArtifact(artifact, release.version, seenArtifacts);
+      validateArtifact(artifact, release.productId, release.version, seenArtifacts);
     }
 
     for (const expected of REQUIRED_ARTIFACTS) {
