@@ -87,6 +87,23 @@ test('rejects a hash mismatch and removes the partial download', async t => {
   assert.deepEqual(await fs.readdir(directory), []);
 });
 
+test('refuses to reuse a symbolic link as an existing verified installer', async t => {
+  if (process.platform === 'win32') return;
+  const directory = await temporaryDirectory(t);
+  const target = path.join(directory, 'installer-target.exe');
+  await fs.writeFile(target, 'installer');
+  await fs.symlink(target, path.join(directory, FILE));
+
+  await assert.rejects(
+    downloadVerifiedInstaller({
+      installer: installer(Buffer.from('installer')),
+      destinationDirectory: directory,
+      fetchImpl: async () => { throw new Error('must not fetch'); }
+    }),
+    /does not match the signed manifest/i
+  );
+});
+
 test('rejects a size mismatch and removes the partial download', async t => {
   const directory = await temporaryDirectory(t);
   const expected = Buffer.from('expected installer size');
@@ -168,7 +185,7 @@ test('reuses an existing installer only after rechecking its signed size and dig
 test('refuses to overwrite an existing verified installer file', async t => {
   const directory = await temporaryDirectory(t);
   const bytes = Buffer.from('installer');
-  await fs.writeFile(path.join(directory, FILE), 'previous file');
+  await fs.writeFile(path.join(directory, FILE), 'tampered!');
   await assert.rejects(
     downloadVerifiedInstaller({
       installer: installer(bytes),
@@ -177,7 +194,7 @@ test('refuses to overwrite an existing verified installer file', async t => {
     }),
     /does not match the signed manifest/i
   );
-  assert.equal(await fs.readFile(path.join(directory, FILE), 'utf8'), 'previous file');
+  assert.equal(await fs.readFile(path.join(directory, FILE), 'utf8'), 'tampered!');
 });
 
 test('rejects unsafe filenames and non-stable or oversized package metadata', async t => {
