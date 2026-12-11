@@ -20,7 +20,7 @@ The Suite must not introduce a competing flat package-array manifest. The Releas
 - `compareStableReleaseVersions(left, right)`
 - `createReleaseAssetUrl(version, filename)`
 
-The helper verifies the detached signature over the exact manifest bytes before using manifest content. It then checks the canonical 11-repository/66-artifact structure, source repository identities, exact source commit format, version consistency, platform/format pairs, safe filenames, byte sizes and SHA-256 values.
+The helper verifies the detached signature over the exact manifest bytes before using manifest content. It then checks the canonical 11-repository/66-artifact structure, source repository identities, exact source commit format, version consistency, platform/format pairs, safe filenames, byte sizes and SHA-256 values. It accepts either the current embedded-workspace release mode (all ten product packages and the Suite from the exact same Suite commit) or the proposed product-source mode (each product package from its own product repository); it rejects a mixed source mode or any embedded product commit that differs from the Suite build commit.
 
 It does not fetch the manifest, download packages, install or update applications, delete user files, or trust a public key supplied by a renderer. The customer application must supply the reviewed public-key allow-list from a bundled trust file in the main process.
 
@@ -37,6 +37,14 @@ The detached signature format is defined by Common-Libs and Release Tools. The p
 A valid Ed25519 signature authenticates the exact bytes; it does not prove that a manifest is the newest one. Before showing an update, the Suite must compare the signed version against the installed and previously accepted release version and persist anti-downgrade state. Any deliberate downgrade requires a separate explicit user action and verified rollback path.
 
 For key rotation, a Suite release should temporarily trust both old and new public keys before the release workflow starts signing with the new key. Remove an old key only after the customer channel has had a reviewed transition release.
+
+## Signed-catalogue freshness and anti-downgrade
+
+`src/release-catalogue-policy.js` evaluates a manifest only after the signature and v1 structural validator have returned a verified result. It rejects unsigned/unverified candidates, non-stable customer-channel versions, candidates below the installed version, and candidates below the highest stable version previously accepted. It returns the next high-water version so the trusted Suite main process can persist it.
+
+**Persistence is a remaining integration step.** The Suite main process must save `nextHighestAcceptedVersion` atomically in its per-user application-data area after a catalogue is successfully accepted, then load it before the next online check. Do not persist from a renderer or accept a value supplied by one. If the persisted record is malformed, fail closed and report a recoverable trust-state error; do not silently reset it to the candidate version.
+
+This policy does not implement a downgrade. Any later rollback feature must be a separate, explicit, reviewed action with a platform recovery point and must never bypass signature, package-hash or user-data-preservation checks.
 
 ## Product manager integration
 
