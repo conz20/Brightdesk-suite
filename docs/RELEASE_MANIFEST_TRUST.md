@@ -1,0 +1,47 @@
+# Brightdesk signed release-manifest trust
+
+## Purpose and boundary
+
+This is the Suite's trusted main-process entry point for verifying the customer release catalogue. It consumes the detached Ed25519 signature format and the canonical hierarchical Brightdesk Release Tools v1 manifest.
+
+- Common-Libs provides the exact-byte Ed25519 verifier.
+- Release Tools owns the canonical schema, builder, artifact audit and signing workflow.
+- The Suite owns customer-side signature verification, catalogue freshness policy and lifecycle coordination.
+- The ten product repositories remain the source of truth for their own product code and build commits.
+
+The Suite must not introduce a competing flat package-array manifest. The Release Tools v1 format is exactly 11 repository records and six artifacts per repository, or 66 artifacts total.
+
+## Runtime helper
+
+`src/release-manifest-trust.js` is CommonJS and must be loaded from the trusted Electron main process only. It provides:
+
+- `verifyBrightdeskReleaseManifest({ manifestBytes, signatureBytes, trustedKeys })`
+- `validateReleaseManifestV1(manifest)`
+- `compareStableReleaseVersions(left, right)`
+- `createReleaseAssetUrl(version, filename)`
+
+The helper verifies the detached signature over the exact manifest bytes before using manifest content. It then checks the canonical 11-repository/66-artifact structure, source repository identities, exact source commit format, version consistency, platform/format pairs, safe filenames, byte sizes and SHA-256 values.
+
+It does not fetch the manifest, download packages, install or update applications, delete user files, or trust a public key supplied by a renderer. The customer application must supply the reviewed public-key allow-list from a bundled trust file in the main process.
+
+## Source provenance
+
+The Suite target must name `conz20/Brightdesk-suite` and record the exact Suite build commit. Each product target must name its own exact product repository and record the commit used for its platform builds. Do not use the latest product repository tip if it is not the commit that produced the package.
+
+The current Suite main workflow and the proposed PR #143 source-of-truth pipeline differ. The existing workflow uses embedded product workspaces; the proposal builds the ten product sources from their owning repositories. The new release flow must not be enabled until PR #143 is reconciled with Release Tools v1 and its exact-source CI/installer evidence is complete.
+
+## Signature trust, rotation and freshness
+
+The detached signature format is defined by Common-Libs and Release Tools. The production public key is not included in this change. Until the owner-approved public key is reviewed and bundled, the runtime has no trusted production key and must fail closed.
+
+A valid Ed25519 signature authenticates the exact bytes; it does not prove that a manifest is the newest one. Before showing an update, the Suite must compare the signed version against the installed and previously accepted release version and persist anti-downgrade state. Any deliberate downgrade requires a separate explicit user action and verified rollback path.
+
+For key rotation, a Suite release should temporarily trust both old and new public keys before the release workflow starts signing with the new key. Remove an old key only after the customer channel has had a reviewed transition release.
+
+## Product manager integration
+
+The existing Suite Apps screen remains the customer-facing place for installation management. Keep these states separate: available, in Suite, OS-installed, running, update available, and downloaded/verified.
+
+The Suite must stage downloads privately and check the package's full SHA-256 against the signed manifest before invoking the operating-system installer. Install and update always require user confirmation. Normal uninstall preserves documents and settings. The ten product repositories do not need duplicate private signing keys or independent signed catalogues.
+
+Do not expose this module through renderer globals, do not fetch from third-party hosts, and do not bundle Brightdesk-AI.
