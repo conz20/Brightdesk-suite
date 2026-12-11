@@ -97,6 +97,8 @@ function validateReleaseManifestV1(manifest) {
   const seenRepositories = new Set();
   const seenFilenames = new Set();
   let artifactCount = 0;
+  let productBuildMode = null;
+  let suiteBuildCommit = null;
 
   for (const repository of manifest.repositories) {
     exactKeys(repository, ['name', 'version', 'buildSource', 'artifacts'], 'Repository entry');
@@ -114,10 +116,32 @@ function validateReleaseManifestV1(manifest) {
     }
 
     exactKeys(repository.buildSource, ['repository', 'commit'], 'Build source');
-    if (repository.buildSource.repository !== target.sourceRepository
+    if (typeof repository.buildSource.repository !== 'string'
       || typeof repository.buildSource.commit !== 'string'
       || !SHA1.test(repository.buildSource.commit)) {
-      invalid(repository.name + ' has invalid or mismatched source provenance.');
+      invalid(repository.name + ' has invalid source provenance.');
+    }
+
+    if (repository.name === 'Brightdesk-suite') {
+      if (repository.buildSource.repository !== RELEASE_ASSET_REPOSITORY) {
+        invalid('The Suite release must be built from the Brightdesk Suite repository.');
+      }
+      suiteBuildCommit = repository.buildSource.commit.toLowerCase();
+    } else {
+      const mode = repository.buildSource.repository === RELEASE_ASSET_REPOSITORY
+        ? 'embedded-suite'
+        : repository.buildSource.repository === target.sourceRepository
+          ? 'product-source'
+          : null;
+      if (!mode || (productBuildMode !== null && productBuildMode !== mode)) {
+        invalid('Product build-source repositories must consistently identify either the Suite snapshot or each owning product repository.');
+      }
+      productBuildMode = mode;
+      if (mode === 'embedded-suite'
+        && suiteBuildCommit !== null
+        && repository.buildSource.commit.toLowerCase() !== suiteBuildCommit) {
+        invalid('Embedded product builds must use the exact Suite commit that produced the Suite installer.');
+      }
     }
 
     if (!Array.isArray(repository.artifacts) || repository.artifacts.length !== 6) {
@@ -154,8 +178,18 @@ function validateReleaseManifestV1(manifest) {
   if (seenRepositories.size !== BRIGHTDESK_RELEASE_TARGETS.length || artifactCount !== 66) {
     invalid('The complete release must contain exactly 11 repositories and 66 artifacts.');
   }
+  if (productBuildMode === 'embedded-suite') {
+    const suiteRecord = manifest.repositories.find(item => item.name === 'Brightdesk-suite');
+    const suiteCommit = suiteRecord?.buildSource?.commit?.toLowerCase();
+    if (!suiteCommit || manifest.repositories.some(item =>
+      item.name !== 'Brightdesk-suite'
+        && item.buildSource.commit.toLowerCase() !== suiteCommit
+    )) {
+      invalid('Every embedded product installer must record the Suite commit that produced it.');
+    }
+  }
 
-  return { artifactCount };
+  return { artifactCount, productBuildMode };
 }
 
 /**
