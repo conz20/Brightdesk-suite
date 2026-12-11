@@ -6,6 +6,7 @@ const { generateKeyPairSync, sign } = require('node:crypto');
 const {
   BRIGHTDESK_RELEASE_TARGETS,
   compareStableReleaseVersions,
+  createReleaseAssetUrl,
   verifyBrightdeskReleaseManifest
 } = require('../src/release-manifest-trust');
 
@@ -165,4 +166,14 @@ test('compares stable versions numerically and treats invalid versions as incomp
   assert.equal(compareStableReleaseVersions('0.1.0', '0.1.1'), -1);
   assert.equal(compareStableReleaseVersions('0.1.0', '0.1.0'), 0);
   assert.equal(compareStableReleaseVersions('latest', '0.1.0'), null);
+});
+
+test('constructs download URLs only for the official Brightdesk Suite release assets', () => {
+  assert.equal(
+    createReleaseAssetUrl('0.1.0', 'Brightdesk-Pages-0.1.0-x64.exe'),
+    'https://github.com/conz20/Brightdesk-suite/releases/download/v0.1.0/Brightdesk-Pages-0.1.0-x64.exe'
+  );
+  assert.throws(() => createReleaseAssetUrl('../latest', 'payload.exe'), /valid stable release version/);
+  assert.throws(() => createReleaseAssetUrl('0.1.0', '../payload.exe'), /safe artifact filename/);
+  assert.throws(() => createReleaseAssetUrl('0.1.0', 'payload.zip'), /unsupported extension/);
 });
