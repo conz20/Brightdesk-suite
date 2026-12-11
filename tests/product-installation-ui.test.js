@@ -59,6 +59,8 @@ test('desktop discovery labels are translated in every bundled interface languag
       'manager.detectionFailed',
       'manager.detectionUpdated',
       'manager.refreshing',
+      'manager.detectionFailed',
+      'manager.detectionUpdated',
       'manager.refreshDetection'
     ]) {
       assert.equal(typeof translations[key], 'string', `${locale} is missing ${key}`);
@@ -110,7 +112,7 @@ test('the Suite App Centre provides accessible search, status filters and grid/l
   assert.match(app, /localStorage\.setItem\('brightdesk-manager-view', state\.managerView\)/);
   assert.match(app, /state\.managerQuery = event\.target\.value/);
   assert.match(app, /state\.managerFilter = event\.target\.value/);
-  assert.match(app, /async function refreshProductInstallations\(\)/);
+  assert.match(app, /async function refreshProductInstallations\(/);
   assert.match(app, /getProductInstallations\(\)/);
   assert.match(app, /manager-refresh-installations/);
   assert.match(app, /manager\.refreshing/);
