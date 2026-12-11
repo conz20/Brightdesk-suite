@@ -1,0 +1,82 @@
+# Brightdesk signed release catalogue
+
+## Purpose
+
+The Suite can build the approved installer formats and calculate SHA-256 checksums, but those checksums alone do not prove that a release catalogue came from Brightdesk. This contract adds a verification boundary for a future GitHub-only release flow.
+
+The implementation is in `src/release-catalogue.js`. It is deliberately not connected to the updater, download controls or installer actions yet. Update delivery remains unavailable until a trusted Brightdesk signing public key is pinned, a corresponding release-signing workflow is approved, and real platform installation/update tests pass.
+
+## Required release scope
+
+One stable catalogue must contain exactly eleven release entries:
+
+- Brightdesk Office Suite.
+- Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace.
+
+Each entry must contain exactly six package records:
+
+| Operating system | Architecture | Package formats |
+|---|---|---|
+| Windows | x64 | NSIS installer (.exe) |
+| macOS | universal | DMG, PKG and ZIP |
+| Linux | x64 | AppImage and DEB |
+
+That is 66 packages across the Suite and ten products. This is the current approved build matrix, not a promise that unsupported processor builds exist. The resolver refuses Windows ARM64 and Linux ARM64 packages unless the build matrix is explicitly changed and retested.
+
+The default customer-facing choice is the Windows EXE, macOS DMG or Linux AppImage. The macOS universal build supports both Intel and Apple Silicon. Linux DEB remains an explicit alternative for customers who want the Debian package.
+
+## Catalogue payload
+
+The signed payload is JSON with these top-level fields:
+
+- `schemaVersion`: integer `1`.
+- `generatedAt`: UTC ISO 8601 timestamp with milliseconds.
+- `channel`: `stable` only. Prerelease channels and versions are rejected.
+- `releases`: exactly eleven product records.
+
+Each product record contains:
+
+- `productId`: `suite` or one of the ten approved product IDs.
+- `version`: stable semantic version.
+- `sourceCommit`: full 40- or 64-character source commit ID.
+- `dependencyLockSha256`: SHA-256 of the exact dependency lockfile used for the build.
+- `artifacts`: exactly six package records.
+
+Each package record contains `platform`, `architecture`, `format`, `fileName`, `downloadUrl`, `bytes`, `sha256` and `minimumOsVersion`. The verifier permits only HTTPS downloads from the official `conz20/Brightdesk-suite` GitHub release-asset path. File names must be safe basenames; package size must be a positive safe integer; and SHA-256 must be a 64-character lowercase hexadecimal digest.
+
+## Signature and verification order
+
+The release envelope has exactly two fields: `payload` and `signature`. The signature is a 64-byte Ed25519 signature encoded as base64. It covers the UTF-8 bytes returned by `canonicalizeCataloguePayload(payload)`, which recursively sorts object keys while preserving array order.
+
+A future release client must:
+
+1. Obtain the catalogue only from the official Brightdesk GitHub release location.
+2. Validate the schema and complete 11-product/66-package matrix.
+3. Verify the Ed25519 signature with a trusted public key pinned in the application.
+4. Compare the candidate version with the installed version and reject equal or older versions.
+5. Select only the operating-system, architecture and package format supported by the current device.
+6. Download to a temporary location and verify both declared byte size and SHA-256 before exposing an install action.
+7. Keep installation behind a separate customer confirmation.
+8. Preserve existing product data and settings, and support cancellation/recovery before any release can be marked as accepted.
+
+The verifier provides the reusable operations for steps 2–6: `validateCatalogue`, `verifySignedCatalogue`, `isUpgradeAvailable`, `selectReleaseArtifact` and `verifyArtifactFile`.
+
+## Signing-key handling
+
+No signing key is included in this change. Do not create a signing key from an ordinary development checkout, publish a test key, or silently trust a key received beside the catalogue. The production public key must be confirmed through an independent owner-approved process and pinned in the application. The private key must remain outside the repository and must never appear in build logs or release artifacts.
+
+Tests use a temporary Ed25519 key pair generated in memory. Those test keys prove the verification code works; they are not Brightdesk release keys and must never be used to sign a customer release.
+
+## Current status
+
+- Catalogue schema and strict validation: implemented.
+- Ed25519 signature verification helper: implemented and tested with ephemeral test keys.
+- Stable-version / no-downgrade check: implemented.
+- Platform and architecture package selection: implemented for the current matrix.
+- Download size and SHA-256 verification helper: implemented.
+- Trusted production key: not supplied or pinned.
+- Catalogue generation/signing in GitHub Actions: not configured.
+- Update publisher and customer download/install integration: not enabled.
+- Real Windows, macOS and Linux upgrade, cancellation, interrupted-download, recovery and data-preservation tests: still required.
+
+Do not describe update delivery as available until the remaining gates pass on one coherent release candidate.
