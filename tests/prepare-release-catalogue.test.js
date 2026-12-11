@@ -44,10 +44,11 @@ function artifactFileName(productId, target, version) {
   if (target.platform === 'macos') {
     return 'Brightdesk-' + slug + '-' + version + '-universal.' + target.format;
   }
+  const linuxFileArchitecture = target.format === 'AppImage' ? 'x86_64' : 'amd64';
   if (productId === 'suite' && target.format === 'AppImage') {
-    return 'Brightdesk-' + slug + '-' + version + '-x64.AppImage';
+    return 'Brightdesk-' + slug + '-' + version + '-' + linuxFileArchitecture + '.AppImage';
   }
-  return 'brightdesk-' + slug.toLowerCase() + '-' + version + '-x64.' + target.format;
+  return 'brightdesk-' + slug.toLowerCase() + '-' + version + '-' + linuxFileArchitecture + '.' + target.format;
 }
 
 function createFixture() {
