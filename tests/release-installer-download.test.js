@@ -120,6 +120,20 @@ test('rejects redirects to hosts outside the approved GitHub asset domains', asy
   assert.deepEqual(await fs.readdir(directory), []);
 });
 
+test('rejects signed metadata that pairs a product ID with another product repository', async t => {
+  const directory = await temporaryDirectory(t);
+  const bytes = Buffer.from('installer');
+  await assert.rejects(
+    downloadVerifiedInstaller({
+      installer: installer(bytes, { repository: 'Brightdesk-Sheets' }),
+      destinationDirectory: directory,
+      fetchImpl: async () => { throw new Error('must not fetch'); }
+    }),
+    /does not match an approved Brightdesk product ID/i
+  );
+  assert.deepEqual(await fs.readdir(directory), []);
+});
+
 test('rejects a URL that does not match the signed release filename and version', async t => {
   const directory = await temporaryDirectory(t);
   let calls = 0;
