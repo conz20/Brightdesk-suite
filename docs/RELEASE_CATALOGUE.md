@@ -83,6 +83,13 @@ Do not describe update delivery as available until the remaining gates pass on o
 
 
 
+
+## Pull-request installer verification
+
+Changes to application or packaging inputs run dedicated GitHub-hosted installer checks on Windows, macOS and Linux. Each platform job builds the Suite installer, verifies its files and checksums, builds all ten standalone products, and verifies the product package matrix. These jobs are separate from the full manual release workflow and have read-only repository permissions.
+
+The Suite artifact verifier checks only files directly in the Suite release output directory. Standalone product artifacts are verified separately in their product-specific output folders, so one product's package cannot accidentally satisfy a missing Suite package check.
+
 ## Platform acceptance checklist
 
 Use the [cross-platform release acceptance checklist](PLATFORM_RELEASE_ACCEPTANCE.md) to record package verification, clean installation, upgrade, cancellation, recovery and data-preservation results for all supported products and package formats. It is a manual evidence record; CI build success alone does not mark these tests as passed.
