@@ -284,18 +284,6 @@ jobs:
             release/build-metadata/brightdesk-release-manifest.json.sig \
             "$GITHUB_WORKSPACE/release"
 
-      - name: Preserve the committed dependency lock in release metadata
-        run: |
-          mkdir -p release/build-metadata
-          cp package-lock.json release/build-metadata/package-lock.json
-
-      - name: Read the official product version
-        id: release-version
-        shell: bash
-        run: |
-          VERSION="$(node -p "require('./package.json').version")"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
       - name: Upload complete Brightdesk installer bundle
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
