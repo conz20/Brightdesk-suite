@@ -44,7 +44,19 @@ test('desktop discovery labels are translated in every bundled interface languag
       'manager.desktopDetected',
       'manager.desktopNotDetected',
       'manager.openDesktopApp',
-      'manager.openInSuite'
+      'manager.openInSuite',
+      'manager.searchLabel',
+      'manager.searchPlaceholder',
+      'manager.filterLabel',
+      'manager.filterAll',
+      'manager.filterInSuite',
+      'manager.filterDesktopDetected',
+      'manager.filterNotInSuite',
+      'manager.view',
+      'manager.gridView',
+      'manager.listView',
+      'manager.viewGroup',
+      'manager.noSearchResults'
     ]) {
       assert.equal(typeof translations[key], 'string', `${locale} is missing ${key}`);
       assert.ok(translations[key].length > 0, `${locale} has an empty ${key}`);
@@ -67,4 +79,40 @@ test('the README records discovery limits and keeps install lifecycle actions ga
   assert.match(readme, /standard Windows Start Menu, macOS Applications or Linux desktop-entry locations/);
   assert.match(readme, /does not verify the installed app's version, signature, package integrity or update eligibility/);
   assert.match(readme, /Install, update, repair and uninstall controls remain unavailable/);
+});
+
+test('the Suite App Centre provides accessible search, status filters and grid/list views', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const css = read('src/styles.css');
+
+  assert.match(html, /id="manager-controls"/);
+  assert.match(html, /type="search" id="manager-search"/);
+  assert.match(html, /id="manager-product-filter"/);
+  assert.match(html, /aria-labelledby="manager-view-label"/);
+  assert.match(html, /id="manager-grid-view" aria-pressed="true"/);
+  assert.match(html, /id="manager-list-view" aria-pressed="false"/);
+  assert.match(html, /id="manager-empty" role="status" aria-live="polite"/);
+
+  assert.match(app, /managerView: localStorage\.getItem\('brightdesk-manager-view'\) === 'list' \? 'list' : 'grid'/);
+  assert.match(app, /managerQuery: ''/);
+  assert.match(app, /managerFilter: 'all'/);
+  assert.match(app, /const filteredCatalog = catalog\.filter/);
+  assert.match(app, /grid\.classList\.toggle\('list-view', state\.managerView === 'list'\)/);
+  assert.match(app, /manager-grid-view/);
+  assert.match(app, /manager-list-view/);
+  assert.match(app, /manager-controls'\)\.hidden = homeView/);
+  assert.match(app, /localStorage\.setItem\('brightdesk-manager-view', state\.managerView\)/);
+  assert.match(app, /state\.managerQuery = event\.target\.value/);
+  assert.match(app, /state\.managerFilter = event\.target\.value/);
+
+  assert.match(css, /\.manager-grid\.list-view/);
+  assert.match(css, /\.manager-view-button:focus-visible/);
+  assert.match(css, /\.manager-controls:not\(\[hidden\]\)/);
+});
+
+test('Home remains separate from manager search and view controls', () => {
+  const app = read('src/app.js');
+  assert.match(app, /const homeView = state\.view === 'home'/);
+  assert.match(app, /\$\('manager-controls'\)\.hidden = homeView/);
 });
