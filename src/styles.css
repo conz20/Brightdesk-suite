@@ -660,3 +660,7 @@ body.suite-navigation .main {
     margin: 0 6px 0 0;
   }
 }
+
+.release-catalogue-status{margin:14px 0 2px;padding:12px 14px;border:1px solid #e4e5ef;border-radius:9px;background:#fff;color:#55596c;font-size:12px;line-height:1.55}
+.release-catalogue-status[hidden]{display:none}
+#updates-button:disabled{opacity:.65;cursor:wait}
