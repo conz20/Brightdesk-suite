@@ -161,6 +161,7 @@
       "installLocation": "/Applications"
     },
     "linux": {
+      "maintainer": "Brightdesk",
       "target": [
         "AppImage",
         "deb"
