@@ -34,6 +34,7 @@ const { createReleaseCatalogueClient } = require('./release-catalogue-client');
 const { TRUSTED_RELEASE_KEYS } = require('./release-trusted-keys');
 const { downloadVerifiedInstaller } = require('./release-installer-download');
 const { openVerifiedInstaller } = require('./release-installer-open');
+const { detectProductInstallations } = require('./product-install-state');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -170,6 +171,40 @@ function senderIsMain(event) {
       && !event.sender.isDestroyed()
   );
 }
+ipcMain.handle('apps:installed-state', async event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product installations.');
+  return detectProductInstallations({
+    platform: process.platform,
+    architecture: process.arch,
+    homeDir: app.getPath('home'),
+    env: process.env
+  });
+});
+ipcMain.handle('apps:open-installed', async (event, requestedApplicationId) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to launch installed products.');
+  if (!supportedApplications.has(requestedApplicationId)) throw new Error('Unsupported Brightdesk application.');
+
+  const installations = await detectProductInstallations({
+    platform: process.platform,
+    architecture: process.arch,
+    homeDir: app.getPath('home'),
+    env: process.env
+  });
+  const installation = installations.find(item => item.applicationId === requestedApplicationId);
+  if (installation?.installed !== true) {
+    throw new Error('Brightdesk ' + PRODUCT_MANIFEST[requestedApplicationId].name
+      + ' is not confirmed as installed on this device. Refresh the installation status after completing its installer.');
+  }
+
+  return launchProduct(requestedApplicationId, {
+    platform: process.platform,
+    env: process.env,
+    homeDir: app.getPath('home')
+  });
+});
+
 ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (!supportedApplications.has(requestedApplicationId)) throw new Error('Unsupported Brightdesk application.');
