@@ -89,6 +89,7 @@ test('accepts a valid signed Release Tools v1 manifest with 66 packages', () => 
   assert.equal(result.valid, true);
   assert.equal(result.manifest.repositories.length, 11);
   assert.equal(result.artifactCount, 66);
+  assert.equal(result.productBuildMode, 'product-source');
   assert.equal(result.manifest.releaseVersion, '0.1.0');
 });
 
@@ -100,6 +101,7 @@ test('accepts the current embedded-workspace source mode when all targets record
     trustedKeys: fixture.trustedKeys
   });
   assert.equal(result.artifactCount, 66);
+  assert.equal(result.productBuildMode, 'embedded-suite');
 });
 
 test('rejects mixed embedded and product-source build provenance', () => {
