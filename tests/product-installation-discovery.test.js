@@ -63,7 +63,7 @@ test('macOS detects an app bundle in the current user Applications folder', () =
 });
 
 test('Linux detects user and system desktop entries', () => {
-  const desktopFile = '/usr/share/applications/org.brightdesk.workspace.desktop';
+  const desktopFile = '/usr/share/applications/org.brightdesk.loop.desktop';
   const result = detectProductInstallation('loop', {
     platform: 'linux',
     homeDir: '/home/brightdesk',
