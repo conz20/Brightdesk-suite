@@ -139,7 +139,7 @@ test('rejects a URL that does not match the signed release filename and version'
   let calls = 0;
   await assert.rejects(
     downloadVerifiedInstaller({
-      installer(Buffer.from('installer'), { downloadUrl: 'https://example.com/anything.exe' }),
+      installer: installer(Buffer.from('installer'), { downloadUrl: 'https://example.com/anything.exe' }),
       destinationDirectory: directory,
       fetchImpl: async () => { calls += 1; throw new Error('must not fetch'); }
     }),
