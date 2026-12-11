@@ -1,0 +1,281 @@
+'use strict';
+
+const crypto = require('node:crypto');
+const fsNative = require('node:fs');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { Readable, Transform } = require('node:stream');
+const { pipeline } = require('node:stream/promises');
+const {
+  compareStableReleaseVersions,
+  createReleaseAssetUrl
+} = require('./release-manifest-trust');
+
+const MAX_INSTALLER_BYTES = 4 * 1024 * 1024 * 1024;
+const MAX_REDIRECTS = 2;
+const APPROVED_REDIRECT_HOSTS = new Set([
+  'release-assets.githubusercontent.com',
+  'objects.githubusercontent.com'
+]);
+const APPROVED_PRODUCTS = new Set([
+  'pages', 'sheets', 'slides', 'notes', 'database',
+  'forms', 'lists', 'planner', 'todo', 'loop'
+]);
+const APPROVED_PACKAGE_FORMATS = new Map([
+  ['windows-x64', { format: 'nsis', extension: '.exe' }],
+  ['macos-universal', { format: 'pkg', extension: '.pkg' }],
+  ['linux-x64', { format: 'deb', extension: '.deb' }]
+]);
+
+function fail(message) {
+  throw new Error(message);
+}
+
+function isSafeFilename(value) {
+  return typeof value === 'string'
+    && value.length > 0
+    && value.length <= 180
+    && value !== '.'
+    && value !== '..'
+    && path.basename(value) === value
+    && !value.includes('/')
+    && !value.includes('\\')
+    && ![...value].some(character => character.charCodeAt(0) < 32)
+    && !/[<>:"|?*]/.test(value)
+    && !/[. ]$/.test(value);
+}
+
+function validateVerifiedInstaller(installer) {
+  if (!installer || typeof installer !== 'object' || Array.isArray(installer)) {
+    throw new TypeError('A verified Brightdesk installer record is required.');
+  }
+  if (!APPROVED_PRODUCTS.has(installer.applicationId)) {
+    throw new TypeError('Only an approved Brightdesk product installer can be downloaded.');
+  }
+  if (typeof installer.version !== 'string'
+    || compareStableReleaseVersions(installer.version, installer.version) !== 0) {
+    throw new TypeError('A stable Brightdesk installer version is required.');
+  }
+  if (!isSafeFilename(installer.file)) {
+    throw new TypeError('The signed installer filename is unsafe.');
+  }
+  if (!Number.isSafeInteger(installer.sizeBytes)
+    || installer.sizeBytes <= 0
+    || installer.sizeBytes > MAX_INSTALLER_BYTES) {
+    throw new RangeError('The signed installer size is outside the supported limit.');
+  }
+  if (typeof installer.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(installer.sha256)) {
+    throw new TypeError('A valid signed installer SHA-256 digest is required.');
+  }
+
+  const specification = APPROVED_PACKAGE_FORMATS.get(installer.platform);
+  if (!specification
+    || installer.format !== specification.format
+    || !installer.file.toLowerCase().endsWith(specification.extension)) {
+    throw new TypeError('The signed installer format is not approved for this platform.');
+  }
+
+  const expectedUrl = createReleaseAssetUrl(installer.version, installer.file);
+  if (typeof installer.downloadUrl !== 'string' || installer.downloadUrl !== expectedUrl) {
+    throw new Error('The installer URL does not match the official Brightdesk release URL.');
+  }
+  return Object.freeze({
+    applicationId: installer.applicationId,
+    version: installer.version,
+    platform: installer.platform,
+    format: installer.format,
+    file: installer.file,
+    sizeBytes: installer.sizeBytes,
+    sha256: installer.sha256.toLowerCase(),
+    downloadUrl: expectedUrl
+  });
+}
+
+async function fetchInstallerResponse(fetchImpl, url, expectedSize) {
+  let currentUrl = new URL(url);
+  if (currentUrl.protocol !== 'https:' || currentUrl.hostname !== 'github.com'
+    || currentUrl.username || currentUrl.password) {
+    fail('The installer download must begin at an official Brightdesk GitHub release URL.');
+  }
+
+  for (let redirectCount = 0; redirectCount <= MAX_REDIRECTS; redirectCount += 1) {
+    const initialHost = redirectCount === 0 && currentUrl.hostname === 'github.com';
+    const redirectHost = redirectCount > 0 && APPROVED_REDIRECT_HOSTS.has(currentUrl.hostname);
+    if (currentUrl.protocol !== 'https:' || (!initialHost && !redirectHost)
+      || currentUrl.username || currentUrl.password) {
+      fail('The installer download reached an untrusted installer download redirect.');
+    }
+
+    const response = await fetchImpl(currentUrl.href, {
+      method: 'GET',
+      redirect: 'manual',
+      cache: 'no-store',
+      headers: {
+        Accept: 'application/octet-stream',
+        'User-Agent': 'Brightdesk-Office-Suite'
+      },
+      signal: AbortSignal.timeout(30 * 60 * 1000)
+    });
+
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      if (redirectCount === MAX_REDIRECTS) {
+        fail('The installer download exceeded the permitted redirect count.');
+      }
+      const location = response.headers?.get?.('location');
+      if (!location) fail('The installer download redirect did not provide a destination.');
+      const nextUrl = new URL(location, currentUrl);
+      if (nextUrl.protocol !== 'https:' || !APPROVED_REDIRECT_HOSTS.has(nextUrl.hostname)
+        || nextUrl.username || nextUrl.password) {
+        fail('The installer download reached an untrusted installer download redirect.');
+      }
+      currentUrl = nextUrl;
+      continue;
+    }
+
+    if (!response.ok || response.status !== 200) {
+      fail('The official Brightdesk installer download failed with HTTP ' + response.status + '.');
+    }
+    const declaredLength = response.headers?.get?.('content-length');
+    if (declaredLength !== null && declaredLength !== undefined) {
+      const parsedLength = Number(declaredLength);
+      if (!Number.isSafeInteger(parsedLength) || parsedLength !== expectedSize) {
+        fail('The installer response byte size does not match the signed manifest.');
+      }
+    }
+    if (!response.body || typeof response.body.getReader !== 'function') {
+      fail('The installer response did not provide a readable download stream.');
+    }
+    return response;
+  }
+
+  fail('The installer download could not be completed safely.');
+}
+
+async function assertDownloadDirectory(directory) {
+  await fs.mkdir(directory, { recursive: true, mode: 0o700 });
+  const metadata = await fs.lstat(directory);
+  if (metadata.isSymbolicLink() || !metadata.isDirectory()) {
+    fail('The verified installer download folder must be a real directory.');
+  }
+}
+
+async function downloadVerifiedInstaller({
+  installer,
+  destinationDirectory,
+  fetchImpl = globalThis.fetch
+} = {}) {
+  const trustedInstaller = validateVerifiedInstaller(installer);
+  if (typeof destinationDirectory !== 'string' || !path.isAbsolute(destinationDirectory)) {
+    throw new TypeError('An absolute private Brightdesk download folder is required.');
+  }
+  if (typeof fetchImpl !== 'function') {
+    throw new TypeError('A fetch implementation is required for verified installer downloads.');
+  }
+
+  await assertDownloadDirectory(destinationDirectory);
+  const destinationPath = path.join(destinationDirectory, trustedInstaller.file);
+  try {
+    await fs.lstat(destinationPath);
+    fail('The verified installer file already exists. Remove it through Brightdesk before downloading it again.');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+
+  const temporaryPath = path.join(
+    destinationDirectory,
+    '.' + trustedInstaller.file + '.' + crypto.randomUUID() + '.part'
+  );
+  const openFlags = fsNative.constants.O_WRONLY
+    | fsNative.constants.O_CREAT
+    | fsNative.constants.O_EXCL
+    | (fsNative.constants.O_NOFOLLOW || 0);
+  let handle;
+  let temporaryCreated = false;
+  let totalBytes = 0;
+  const hash = crypto.createHash('sha256');
+
+  try {
+    const response = await fetchInstallerResponse(
+      fetchImpl,
+      trustedInstaller.downloadUrl,
+      trustedInstaller.sizeBytes
+    );
+    handle = await fs.open(temporaryPath, openFlags, 0o600);
+    temporaryCreated = true;
+
+    const verifyChunk = new Transform({
+      transform(chunk, encoding, callback) {
+        const bytes = Buffer.from(chunk);
+        totalBytes += bytes.length;
+        if (totalBytes > trustedInstaller.sizeBytes) {
+          callback(new Error('The installer download exceeds the signed manifest byte size.'));
+          return;
+        }
+        hash.update(bytes);
+        callback(null, bytes);
+      }
+    });
+
+    await pipeline(
+      Readable.fromWeb(response.body),
+      verifyChunk,
+      fsNative.createWriteStream(temporaryPath, {
+        fd: handle.fd,
+        autoClose: false
+      })
+    );
+    await handle.sync();
+    const metadata = await handle.stat();
+    if (!metadata.isFile() || metadata.size !== trustedInstaller.sizeBytes || totalBytes !== trustedInstaller.sizeBytes) {
+      fail('The downloaded installer byte size does not match the signed manifest.');
+    }
+
+    const actualSha256 = hash.digest('hex');
+    if (actualSha256 !== trustedInstaller.sha256) {
+      fail('The downloaded installer SHA-256 does not match the signed manifest.');
+    }
+
+    await handle.close();
+    handle = null;
+
+    // A same-directory hard link atomically publishes the completed file without
+    // replacing a file that another process may have created in the meantime.
+    try {
+      await fs.link(temporaryPath, destinationPath);
+    } catch (error) {
+      if (error.code === 'EEXIST') {
+        fail('The verified installer file already exists. Brightdesk will not overwrite it.');
+      }
+      throw error;
+    }
+    await fs.unlink(temporaryPath);
+    temporaryCreated = false;
+
+    return Object.freeze({
+      applicationId: trustedInstaller.applicationId,
+      version: trustedInstaller.version,
+      filename: trustedInstaller.file,
+      filePath: destinationPath,
+      sizeBytes: trustedInstaller.sizeBytes,
+      sha256: actualSha256,
+      format: trustedInstaller.format,
+      verified: true
+    });
+  } catch (error) {
+    if (handle) {
+      try { await handle.close(); } catch {}
+      handle = null;
+    }
+    if (temporaryCreated) {
+      try { await fs.unlink(temporaryPath); } catch {}
+    }
+    throw error;
+  }
+}
+
+module.exports = {
+  MAX_INSTALLER_BYTES,
+  APPROVED_PRODUCTS,
+  downloadVerifiedInstaller,
+  validateVerifiedInstaller
+};
