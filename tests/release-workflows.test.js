@@ -325,7 +325,7 @@ test('release workflow uses ephemeral hosted runners without self-hosted cleanup
   const workflow = read('.github/workflows/build-release.yml');
   assert.equal(workflow.split('uses: conz20/Brightdesk-suite/.github/actions/runner-workspace-cleanup@').length - 1, 0);
   assert.ok(!workflow.includes('run: node scripts/cleanup-runner-workspace.js'));
-  assert.equal((workflow.match(/persist-credentials: false/g) || []).length, 3);
+  assert.equal((workflow.match(/persist-credentials: false/g) || []).length, 4, 'the private Release Tools checkout must not persist its scoped token');
   assert.doesNotMatch(workflow, /cache: npm/);
   assert.ok(workflow.includes('node-version: 26.14.0'));
 });
