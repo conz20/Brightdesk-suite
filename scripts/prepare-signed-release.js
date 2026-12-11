@@ -37,7 +37,10 @@ function assertSafeFilename(filename) {
     || filename === '.'
     || filename === '..'
     || path.basename(filename) !== filename
-    || /[\\/\\u0000-\\u001f<>:"|?*]/.test(filename)
+    || filename.includes('/')
+    || filename.includes('\\')
+    || [...filename].some(character => character.charCodeAt(0) < 32)
+    || /[<>:"|?*]/.test(filename)
     || /[. ]$/.test(filename)
     || RESERVED_WINDOWS_STEM.test(filename.split('.')[0])) {
     throw new Error('Unsafe installer filename encountered in the collected release bundle.');
