@@ -195,7 +195,6 @@
     "manager.view": "View",
     "manager.gridView": "Grid",
     "manager.listView": "List",
-    "manager.viewGroup": "Product display",
     "manager.noSearchResults": "No products match your search and filter."
   }
 }
