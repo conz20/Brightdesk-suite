@@ -4,7 +4,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const packageConfig = require('../package.json');
 const {
   PRODUCT_IDS,
   REQUIRED_ARTIFACTS,
