@@ -74,7 +74,8 @@ test('Windows detection maps registry DisplayName to all ten product IDs without
     { installed: true, version: '0.2.0', source: 'windows-uninstall-registry' }
   );
   const sheets = result.find(item => item.applicationId === 'sheets');
-  assert.equal(sheets.installed, false);
+  assert.equal(sheets.installed, null);
+  assert.equal(sheets.reason, 'no-registration-found');
   assert.equal(calls.length, 3);
   assert.ok(calls.every(call => call.file === 'reg.exe'));
 });
@@ -104,7 +105,7 @@ test('Linux detection checks the package name emitted by each product build', as
   assert.equal(pages.version, '0.2.0');
   const sheets = result.find(item => item.applicationId === 'sheets');
   assert.equal(sheets.installed, null);
-  assert.equal(sheets.reason, 'no-deb-registration');
+  assert.equal(sheets.reason, 'deb-not-installed-portable-copy-possible');
   assert.ok(seen.includes('brightdesk-pages'));
   assert.ok(seen.includes('brightdesk-todo'));
 });
