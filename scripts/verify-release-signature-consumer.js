@@ -87,9 +87,23 @@ async function verifyReleaseSignatureConsumer({
     throw new Error('The Suite has no owner-approved public key pinned for customer release verification.');
   }
 
+  const root = path.resolve(releaseRoot);
+  const manifestAbsolute = path.resolve(manifestPath);
+  const signatureAbsolute = path.resolve(signaturePath);
+  const isWithinRoot = candidate => {
+    const relativePath = path.relative(root, candidate);
+    return relativePath !== ''
+      && relativePath !== '..'
+      && !relativePath.startsWith('..' + path.sep)
+      && !path.isAbsolute(relativePath);
+  };
+  if (!isWithinRoot(manifestAbsolute) || !isWithinRoot(signatureAbsolute)) {
+    throw new Error('The signed manifest and signature must be inside the collected release bundle.');
+  }
+
   const [manifestBytes, signatureBytes] = await Promise.all([
-    readBoundedRegularFile(manifestPath, MAX_MANIFEST_BYTES, 'Brightdesk release manifest'),
-    readBoundedRegularFile(signaturePath, MAX_SIGNATURE_BYTES, 'Brightdesk manifest signature')
+    readBoundedRegularFile(manifestAbsolute, MAX_MANIFEST_BYTES, 'Brightdesk release manifest'),
+    readBoundedRegularFile(signatureAbsolute, MAX_SIGNATURE_BYTES, 'Brightdesk manifest signature')
   ]);
   const verification = verifyBrightdeskReleaseManifest({
     manifestBytes,
@@ -165,7 +179,7 @@ async function verifyReleaseSignatureConsumer({
   });
   checksumRows.sort((left, right) => left.file.localeCompare(right.file));
 
-  const checksumPath = path.join(releaseRoot, 'SHA256SUMS.txt');
+  const checksumPath = path.join(path.dirname(manifestAbsolute), 'SHA256SUMS.txt');
   await fs.writeFile(
     checksumPath,
     checksumRows.map(row => row.sha256 + '  ' + row.file).join('\n') + '\n',
