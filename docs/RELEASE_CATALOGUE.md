@@ -83,6 +83,10 @@ Do not describe update delivery as available until the remaining gates pass on o
 
 
 
+## Platform acceptance checklist
+
+Use the [cross-platform release acceptance checklist](PLATFORM_RELEASE_ACCEPTANCE.md) to record package verification, clean installation, upgrade, cancellation, recovery and data-preservation results for all supported products and package formats. It is a manual evidence record; CI build success alone does not mark these tests as passed.
+
 ## Machine-readable schema
 
 The [JSON Schema](../schemas/brightdesk-release-catalogue.schema.json) describes both the unsigned payload and the signed envelope. It is an offline Draft 2020-12 schema, with the approved product identifiers, package fields, package counts and platform/architecture/format combinations.
