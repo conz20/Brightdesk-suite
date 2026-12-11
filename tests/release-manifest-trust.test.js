@@ -19,7 +19,7 @@ const FORMATS = [
   { platform: 'linux-x64', format: 'deb', extension: '.deb' }
 ];
 
-function makeManifest() {
+function makeManifest(sourceMode = 'product-source') {
   return {
     schemaVersion: 1,
     releaseVersion: '0.1.0',
@@ -28,8 +28,8 @@ function makeManifest() {
       name: target.name,
       version: '0.1.0',
       buildSource: {
-        repository: target.sourceRepository,
-        commit: (targetIndex + 1).toString(16).padStart(40, '0')
+        repository: sourceMode === 'embedded-suite' || target.name === 'Brightdesk-suite' ? 'conz20/Brightdesk-suite' : target.sourceRepository,
+        commit: sourceMode === 'embedded-suite' ? '1'.repeat(40) : (targetIndex + 1).toString(16).padStart(40, '0')
       },
       artifacts: FORMATS.map((format, formatIndex) => ({
         platform: format.platform,
@@ -90,6 +90,39 @@ test('accepts a valid signed Release Tools v1 manifest with 66 packages', () => 
   assert.equal(result.manifest.repositories.length, 11);
   assert.equal(result.artifactCount, 66);
   assert.equal(result.manifest.releaseVersion, '0.1.0');
+});
+
+test('accepts the current embedded-workspace source mode when all targets record the exact Suite commit', () => {
+  const fixture = signedFixture(makeManifest('embedded-suite'));
+  const result = verifyBrightdeskReleaseManifest({
+    manifestBytes: fixture.manifestBytes,
+    signatureBytes: fixture.signatureBytes,
+    trustedKeys: fixture.trustedKeys
+  });
+  assert.equal(result.artifactCount, 66);
+});
+
+test('rejects mixed embedded and product-source build provenance', () => {
+  const manifest = makeManifest('embedded-suite');
+  manifest.repositories[2].buildSource.repository = 'conz20/Brightdesk-Sheets';
+  manifest.repositories[2].buildSource.commit = '2'.repeat(40);
+  const fixture = signedFixture(manifest);
+  assert.throws(() => verifyBrightdeskReleaseManifest({
+    manifestBytes: fixture.manifestBytes,
+    signatureBytes: fixture.signatureBytes,
+    trustedKeys: fixture.trustedKeys
+  }), error => error.code === 'BRIGHTDESK_RELEASE_MANIFEST_INVALID');
+});
+
+test('rejects an embedded product built from a different Suite commit', () => {
+  const manifest = makeManifest('embedded-suite');
+  manifest.repositories[2].buildSource.commit = '2'.repeat(40);
+  const fixture = signedFixture(manifest);
+  assert.throws(() => verifyBrightdeskReleaseManifest({
+    manifestBytes: fixture.manifestBytes,
+    signatureBytes: fixture.signatureBytes,
+    trustedKeys: fixture.trustedKeys
+  }), error => error.code === 'BRIGHTDESK_RELEASE_MANIFEST_INVALID');
 });
 
 test('rejects a changed manifest byte before any package metadata is trusted', () => {
