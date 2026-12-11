@@ -109,6 +109,19 @@ test('a valid Ed25519-signed catalogue is accepted', () => {
   assert.deepEqual(verifySignedCatalogue(envelope, publicKey), payload);
 });
 
+test('a verified catalogue is detached from its input and frozen against mutation', () => {
+  const payload = createCatalogue();
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+  const envelope = signCatalogue(payload, privateKey);
+  const verified = verifySignedCatalogue(envelope, publicKey);
+
+  envelope.payload.releases[0].version = '9.9.9';
+  assert.equal(verified.releases[0].version, '0.1.0');
+  assert.equal(Object.isFrozen(verified), true);
+  assert.equal(Object.isFrozen(verified.releases[0]), true);
+  assert.equal(Object.isFrozen(verified.releases[0].artifacts), true);
+});
+
 test('a changed catalogue is rejected when its signature no longer matches', () => {
   const payload = createCatalogue();
   const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
