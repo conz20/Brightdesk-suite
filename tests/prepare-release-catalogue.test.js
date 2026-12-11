@@ -149,6 +149,20 @@ test('builder refuses duplicate matching packages for a product target', () => {
   }
 });
 
+test('builder refuses extra unsupported architecture variants', () => {
+  const fixture = createFixture();
+  try {
+    const source = fixture.files.get('pages:windows:exe').filePath;
+    fs.copyFileSync(source, path.join(path.dirname(source), 'Brightdesk-Pages-0.1.0-arm64.exe'));
+    assert.throws(
+      () => buildReleaseCataloguePayload(options(fixture.rootDir)),
+      /duplicate.*pages.*exe|pages.*exe.*duplicate/i
+    );
+  } finally {
+    fs.rmSync(fixture.rootDir, { recursive: true, force: true });
+  }
+});
+
 test('builder requires a full source revision, lockfile and explicit minimum OS values', () => {
   const fixture = createFixture();
   try {
