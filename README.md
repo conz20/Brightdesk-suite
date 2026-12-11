@@ -96,7 +96,7 @@ Do not add products, alter approved product names, introduce unrelated visual ma
 
 Brightdesk Suite's trusted main process uses the canonical Brightdesk Release Tools v1 release manifest: the Suite and ten approved products, with six platform artifacts for each target. The exact manifest bytes must be authenticated by the detached Ed25519 signature before package metadata is accepted. The shared verifier is pinned from Brightdesk Common-Libs; the Suite must bundle only the reviewed public key. Signing remains in Brightdesk Release Tools and its protected owner-approved GitHub Actions workflow.
 
-The customer-facing Apps manager remains disabled for installation/update until the complete 66-package release, public download verification, native Windows/macOS/Linux installation and update tests, and user-data-preservation/rollback acceptance are complete. See [the signed release trust boundary](docs/RELEASE_MANIFEST_TRUST.md).
+The Apps manager now has a main-process-only check for the official signed release catalogue and a persistent anti-replay record. The customer public-key allow-list remains empty until the owner approves and pins a production key, so catalogue checks report “not configured” without network access in this draft. Installer download, SHA-256 verification and operating-system install/update/uninstall actions remain disabled until the complete 66-package release, signing workflow and native Windows/macOS/Linux acceptance tests are complete. See [the signed release trust boundary](docs/RELEASE_MANIFEST_TRUST.md).
 
 ## GitHub-only build and release automation
 
