@@ -36,9 +36,12 @@ function createCatalogue() {
     const version = '0.1.0';
     const slug = productSlugs[productId];
     const artifacts = REQUIRED_ARTIFACTS.map(target => {
+      const fileArchitecture = target.platform === 'linux'
+        ? target.format === 'AppImage' ? 'x86_64' : 'amd64'
+        : target.architecture;
       const fileName = target.platform === 'linux' && !(productId === 'suite' && target.format === 'AppImage')
-        ? `brightdesk-${slug.toLowerCase()}-${version}-${target.architecture}.${target.format}`
-        : `Brightdesk-${slug}-${version}-${target.architecture}.${target.format}`;
+        ? `brightdesk-${slug.toLowerCase()}-${version}-${fileArchitecture}.${target.format}`
+        : `Brightdesk-${slug}-${version}-${fileArchitecture}.${target.format}`;
       return {
         platform: target.platform,
         architecture: target.architecture,
@@ -102,8 +105,8 @@ test('the Suite Linux AppImage follows the Suite-specific builder filename', () 
   const appImage = release.artifacts.find(item => item.platform === 'linux' && item.format === 'AppImage');
   const deb = release.artifacts.find(item => item.platform === 'linux' && item.format === 'deb');
 
-  assert.equal(appImage.fileName, 'Brightdesk-Office-Suite-0.1.0-x64.AppImage');
-  assert.equal(deb.fileName, 'brightdesk-office-suite-0.1.0-x64.deb');
+  assert.equal(appImage.fileName, 'Brightdesk-Office-Suite-0.1.0-x86_64.AppImage');
+  assert.equal(deb.fileName, 'brightdesk-office-suite-0.1.0-amd64.deb');
   assert.doesNotThrow(() => validateCatalogue(createCatalogue()));
 });
 
