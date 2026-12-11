@@ -5,8 +5,8 @@ const fsNative = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const packageConfig = require('../package.json');
-const { verifyBrightdeskReleaseManifest } = require('./release-manifest-trust');
-const { TRUSTED_RELEASE_KEYS } = require('./release-trusted-keys');
+const { verifyBrightdeskReleaseManifest } = require('../src/release-manifest-trust');
+const { TRUSTED_RELEASE_KEYS } = require('../src/release-trusted-keys');
 
 const MAX_MANIFEST_BYTES = 1024 * 1024;
 const MAX_SIGNATURE_BYTES = 16 * 1024;
