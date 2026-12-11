@@ -24,6 +24,21 @@ The helper verifies the detached signature over the exact manifest bytes before 
 
 It does not fetch the manifest, download packages, install or update applications, delete user files, or trust a public key supplied by a renderer. The customer application must supply the reviewed public-key allow-list from a bundled trust file in the main process.
 
+## Release collector and signing integration
+
+The Suite's draft `.github/workflows/build-release.yml` collector is designed to run only for an owner-triggered `workflow_dispatch` from `main`, on a GitHub-hosted Linux runner after the Linux, Windows and macOS builds have uploaded their verified platform bundles.
+
+The collector:
+1. Creates a short-lived GitHub App installation token scoped to `conz20/Brightdesk-Release-Tools` with `contents:read`. The App ID and private key are read only by the token-minting step; the private Release Tools checkout uses `persist-credentials: false`.
+2. Checks out Release Tools at the immutable commit `0be4674dd272bda3b3d83dd5d088530748430fda` (the current draft PR #16 head) and runs its checked-in Node tests before using its builder or signer.
+3. Stages one actual file for each of the eleven targets and six required platform/format pairs into a temporary flat directory. It rejects missing or duplicate files, symbolic links, unsafe filenames, incorrect versions and invalid source commits. Its manifest input records the exact Suite `github.sha` for all eleven outputs because the current main build uses the embedded product workspaces from that one Suite checkout.
+4. Runs the Release Tools v1 manifest builder and 66-file SHA-256 audit, then signs the completed manifest's exact bytes with Ed25519 using the protected signing environment.
+5. Removes the temporary staging copies and invokes the Suite's own trusted-manifest verifier against the final release folder. That final check requires a non-empty owner-approved public-key allow-list, verifies the detached signature, and rechecks all 66 actual installer byte sizes and SHA-256 digests before the combined bundle can be uploaded for the separate manual publication job.
+
+The collector does not use product repository tips or unreviewed PR heads as build provenance, does not grant Release Tools write access, and does not expose App or signing private keys to product build jobs. The Release Tools revision is pinned, not a floating branch.
+
+**This is draft workflow integration, not a completed release.** Release Tools PR #16 and Common-Libs PR #23 remain unmerged draft dependencies. The GitHub App secrets `BRIGHTDESK_RELEASE_TOOLS_APP_ID` and `BRIGHTDESK_RELEASE_TOOLS_APP_PRIVATE_KEY`, plus signing secrets `BRIGHTDESK_RELEASE_SIGNING_PRIVATE_KEY` and `BRIGHTDESK_RELEASE_SIGNING_KEY_ID`, have not been created or changed here. The Suite trust file intentionally contains no production public key. Until the owner configures the App credentials, provisions the protected signing key and pins the matching reviewed public key in the Suite, the collector/final verifier must fail closed. No real 66-installer bundle has been built or published by this change.
+
 ## Source provenance
 
 The Suite target must name `conz20/Brightdesk-suite` and record the exact Suite build commit. Each product target must name its own exact product repository and record the commit used for its platform builds. Do not use the latest product repository tip if it is not the commit that produced the package.
