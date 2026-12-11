@@ -245,8 +245,13 @@ test('downloaded packages are accepted only when both byte size and SHA-256 matc
       bytes: bytes.length,
       sha256: artifact.sha256
     });
-    await fs.writeFile(file, Buffer.from('tampered package'));
-    await assert.rejects(() => verifyArtifactFile(file, artifact), /package verification failed/i);
+    const tampered = Buffer.from(bytes);
+    tampered[0] ^= 1;
+    await fs.writeFile(file, tampered);
+    await assert.rejects(() => verifyArtifactFile(file, artifact), /SHA-256 checksum mismatch/i);
+
+    await fs.writeFile(file, Buffer.from('short'));
+    await assert.rejects(() => verifyArtifactFile(file, artifact), /file size mismatch/i);
   } finally {
     await fs.rm(directory, { recursive: true, force: true });
   }
