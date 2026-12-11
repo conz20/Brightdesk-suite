@@ -55,7 +55,11 @@ test('desktop discovery labels are translated in every bundled interface languag
       'manager.view',
       'manager.gridView',
       'manager.listView',
-      'manager.noSearchResults'
+      'manager.noSearchResults',
+      'manager.detectionFailed',
+      'manager.detectionUpdated',
+      'manager.refreshing',
+      'manager.refreshDetection'
     ]) {
       assert.equal(typeof translations[key], 'string', `${locale} is missing ${key}`);
       assert.ok(translations[key].length > 0, `${locale} has an empty ${key}`);
@@ -92,6 +96,8 @@ test('the Suite App Centre provides accessible search, status filters and grid/l
   assert.match(html, /id="manager-grid-view" aria-pressed="true"/);
   assert.match(html, /id="manager-list-view" aria-pressed="false"/);
   assert.match(html, /id="manager-empty" role="status" aria-live="polite"/);
+  assert.match(html, /id="manager-refresh-installations"/);
+  assert.match(html, /id="manager-refresh-status" role="status" aria-live="polite"/);
 
   assert.match(app, /managerView: localStorage\.getItem\('brightdesk-manager-view'\) === 'list' \? 'list' : 'grid'/);
   assert.match(app, /managerQuery: ''/);
@@ -104,6 +110,11 @@ test('the Suite App Centre provides accessible search, status filters and grid/l
   assert.match(app, /localStorage\.setItem\('brightdesk-manager-view', state\.managerView\)/);
   assert.match(app, /state\.managerQuery = event\.target\.value/);
   assert.match(app, /state\.managerFilter = event\.target\.value/);
+  assert.match(app, /async function refreshProductInstallations\(\)/);
+  assert.match(app, /getProductInstallations\(\)/);
+  assert.match(app, /manager-refresh-installations/);
+  assert.match(app, /manager\.refreshing/);
+  assert.match(app, /manager\.detectionUpdated/);
 
   assert.match(css, /\.manager-grid\.list-view/);
   assert.match(css, /\.manager-view-button:focus-visible/);
