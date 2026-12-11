@@ -195,6 +195,10 @@
     "manager.view": "View",
     "manager.gridView": "Grid",
     "manager.listView": "List",
-    "manager.noSearchResults": "No products match your search and filter."
+    "manager.noSearchResults": "No products match your search and filter.",
+    "manager.refreshDetection": "Refresh detection",
+    "manager.refreshing": "Checking desktop app registrations…",
+    "manager.detectionUpdated": "Desktop app detection refreshed.",
+    "manager.detectionFailed": "Could not refresh desktop app detection."
   }
 }
