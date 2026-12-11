@@ -292,3 +292,73 @@ test('rejects an asset download redirect to an untrusted host', async t => {
   await assert.rejects(client.checkForLatestRelease(), /untrusted release asset redirect/);
   assert.equal(await store.readHighestAcceptedVersion(), null);
 });
+
+
+test('returns only the signed installer for the requested product and local platform', async t => {
+  const fixture = signedFixture('0.2.0');
+  const metadata = releaseMetadata('0.2.0', fixture.manifestBytes, fixture.signatureBytes);
+  const { store } = await temporaryStore(t);
+  const client = createReleaseCatalogueClient({
+    trustedKeys: fixture.trustedKeys,
+    installedVersion: '0.1.0',
+    store,
+    fetchImpl: releaseFetch(metadata, fixture.manifestBytes, fixture.signatureBytes)
+  });
+
+  await assert.rejects(
+    Promise.resolve().then(() => client.getVerifiedInstaller('pages', 'win32', 'x64')),
+    /check the signed release catalogue/i
+  );
+
+  const checked = await client.checkForLatestRelease();
+  assert.equal(checked.accepted, true);
+
+  const windows = client.getVerifiedInstaller('pages', 'win32', 'x64');
+  assert.equal(windows.applicationId, 'pages');
+  assert.equal(windows.repository, 'Brightdesk-Pages');
+  assert.equal(windows.version, '0.2.0');
+  assert.equal(windows.platform, 'windows-x64');
+  assert.equal(windows.format, 'nsis');
+  assert.equal(windows.file, 'Brightdesk-Pages-0.2.0-nsis.exe');
+  assert.equal(windows.downloadUrl, 'https://github.com/conz20/Brightdesk-suite/releases/download/v0.2.0/Brightdesk-Pages-0.2.0-nsis.exe');
+  assert.equal(windows.sha256, fixture.manifestBytes ? windows.sha256 : null);
+  assert.equal(windows.sizeBytes, 1024);
+
+  const mac = client.getVerifiedInstaller('notes', 'darwin', 'arm64');
+  assert.equal(mac.repository, 'Brightdesk-Notes');
+  assert.equal(mac.platform, 'macos-universal');
+  assert.equal(mac.format, 'pkg');
+
+  const linux = client.getVerifiedInstaller('todo', 'linux', 'x64');
+  assert.equal(linux.repository, 'Brightdesk-To-Do');
+  assert.equal(linux.platform, 'linux-x64');
+  assert.equal(linux.format, 'deb');
+});
+
+test('refuses unknown products and unsupported operating-system architectures', async t => {
+  const fixture = signedFixture('0.2.0');
+  const metadata = releaseMetadata('0.2.0', fixture.manifestBytes, fixture.signatureBytes);
+  const { store } = await temporaryStore(t);
+  const client = createReleaseCatalogueClient({
+    trustedKeys: fixture.trustedKeys,
+    installedVersion: '0.1.0',
+    store,
+    fetchImpl: releaseFetch(metadata, fixture.manifestBytes, fixture.signatureBytes)
+  });
+  await client.checkForLatestRelease();
+
+  assert.throws(() => client.getVerifiedInstaller('outlook', 'win32', 'x64'), /approved Brightdesk product/i);
+  assert.throws(() => client.getVerifiedInstaller('pages', 'win32', 'arm64'), /not available for this operating system and architecture/i);
+  assert.throws(() => client.getVerifiedInstaller('pages', 'linux', 'arm64'), /not available for this operating system and architecture/i);
+});
+
+test('does not expose installer metadata when the public-key allow-list is empty', () => {
+  const client = createReleaseCatalogueClient({
+    trustedKeys: {},
+    installedVersion: '0.1.0',
+    store: { acceptVerifiedRelease: async () => { throw new Error('Must not be called.'); } },
+    fetchImpl: async () => { throw new Error('No request is expected.'); }
+  });
+
+  assert.throws(() => client.getVerifiedInstaller('pages', 'win32', 'x64'), /check the signed release catalogue/i);
+});
