@@ -36,8 +36,6 @@ function createCatalogue() {
     const version = '0.1.0';
     const slug = productSlugs[productId];
     const artifacts = REQUIRED_ARTIFACTS.map(target => {
-      const platformSlug = target.platform === 'windows' ? 'Windows'
-        : target.platform === 'macos' ? 'macOS' : 'Linux';
       const fileName = target.platform === 'linux' && !(productId === 'suite' && target.format === 'AppImage')
         ? `brightdesk-${slug.toLowerCase()}-${version}-${target.architecture}.${target.format}`
         : `Brightdesk-${slug}-${version}-${target.architecture}.${target.format}`;
@@ -76,6 +74,15 @@ function signCatalogue(payload, privateKey) {
   ).toString('base64');
   return { payload, signature };
 }
+
+test('catalogue canonicalization ignores object-key insertion order but preserves array order', () => {
+  const first = { z: 1, a: { y: 2, b: 3 }, list: ['one', 'two'] };
+  const reordered = { list: ['one', 'two'], a: { b: 3, y: 2 }, z: 1 };
+  const changedArray = { list: ['two', 'one'], z: 1, a: { y: 2, b: 3 } };
+
+  assert.equal(canonicalizeCataloguePayload(first), canonicalizeCataloguePayload(reordered));
+  assert.notEqual(canonicalizeCataloguePayload(first), canonicalizeCataloguePayload(changedArray));
+});
 
 test('the release catalogue covers the Suite and exactly ten approved products', () => {
   const payload = createCatalogue();
