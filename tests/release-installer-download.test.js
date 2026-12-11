@@ -148,6 +148,23 @@ test('rejects a URL that does not match the signed release filename and version'
   assert.equal(calls, 0);
 });
 
+test('reuses an existing installer only after rechecking its signed size and digest', async t => {
+  const directory = await temporaryDirectory(t);
+  const bytes = Buffer.from('previous verified installer');
+  await fs.writeFile(path.join(directory, FILE), bytes);
+  let calls = 0;
+  const result = await downloadVerifiedInstaller({
+    installer: installer(bytes),
+    destinationDirectory: directory,
+    fetchImpl: async () => { calls += 1; throw new Error('No second download is expected.'); }
+  });
+
+  assert.equal(result.alreadyDownloaded, true);
+  assert.equal(result.verified, true);
+  assert.equal(result.sha256, createHash('sha256').update(bytes).digest('hex'));
+  assert.equal(calls, 0);
+});
+
 test('refuses to overwrite an existing verified installer file', async t => {
   const directory = await temporaryDirectory(t);
   const bytes = Buffer.from('installer');
