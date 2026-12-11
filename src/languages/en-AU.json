@@ -184,6 +184,18 @@
     "manager.desktopDetected": "Desktop app detected",
     "manager.desktopNotDetected": "Not detected in standard locations",
     "manager.openDesktopApp": "Open desktop app",
-    "manager.openInSuite": "Open in Suite"
+    "manager.openInSuite": "Open in Suite",
+    "manager.searchLabel": "Search products",
+    "manager.searchPlaceholder": "Search by name or description",
+    "manager.filterLabel": "Show",
+    "manager.filterAll": "All products",
+    "manager.filterInSuite": "In your Suite",
+    "manager.filterDesktopDetected": "Desktop app detected",
+    "manager.filterNotInSuite": "Not in your Suite",
+    "manager.view": "View",
+    "manager.gridView": "Grid",
+    "manager.listView": "List",
+    "manager.viewGroup": "Product display",
+    "manager.noSearchResults": "No products match your search and filter."
   }
 }
