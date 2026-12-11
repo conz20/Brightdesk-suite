@@ -32,6 +32,7 @@ const { createProductWindowManager } = require('./product-window-manager');
 const { createReleaseCatalogueStore } = require('./release-catalogue-store');
 const { createReleaseCatalogueClient } = require('./release-catalogue-client');
 const { TRUSTED_RELEASE_KEYS } = require('./release-trusted-keys');
+const { downloadVerifiedInstaller } = require('./release-installer-download');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -78,6 +79,7 @@ const releaseCatalogueClient = createReleaseCatalogueClient({
   installedVersion: packageConfig.version,
   store: releaseCatalogueStore
 });
+const verifiedInstallerDirectory = path.join(app.getPath('userData'), 'verified-installers');
 const defaultUpdateSettings = DEFAULT_UPDATE_SETTINGS;
 
 async function readUpdateSettings() {
@@ -188,6 +190,38 @@ ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
     applicationId: requestedApplicationId,
     kind: 'suite-product-window',
     created: opened.created
+  };
+});
+ipcMain.handle('apps:download-installer', async (event, requestedApplicationId) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) {
+    throw new Error('Open Brightdesk Office Suite to manage product installers.');
+  }
+  if (!supportedApplications.has(requestedApplicationId)) {
+    throw new Error('Unsupported Brightdesk application.');
+  }
+
+  // The renderer supplies only the fixed product ID. The URL, version, filename,
+  // expected size and digest all come from the last successfully verified manifest.
+  const installer = releaseCatalogueClient.getVerifiedInstaller(
+    requestedApplicationId,
+    process.platform,
+    process.arch
+  );
+  const result = await downloadVerifiedInstaller({
+    installer,
+    destinationDirectory: verifiedInstallerDirectory
+  });
+
+  return {
+    ok: true,
+    applicationId: result.applicationId,
+    version: result.version,
+    filename: result.filename,
+    sizeBytes: result.sizeBytes,
+    sha256: result.sha256,
+    format: result.format,
+    verified: result.verified
   };
 });
 ipcMain.handle('native:engine-info', event => {
