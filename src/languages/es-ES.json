@@ -176,7 +176,6 @@
     "manager.view": "Vista",
     "manager.gridView": "Cuadrícula",
     "manager.listView": "Lista",
-    "manager.viewGroup": "Visualización de productos",
     "manager.noSearchResults": "Ningún producto coincide con la búsqueda y el filtro."
   }
 }
