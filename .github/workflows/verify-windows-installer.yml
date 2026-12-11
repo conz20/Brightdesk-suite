@@ -29,7 +29,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: brightdesk-windows-installer-pr-\${{ github.event.pull_request.number }}
+  group: brightdesk-windows-installer-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
