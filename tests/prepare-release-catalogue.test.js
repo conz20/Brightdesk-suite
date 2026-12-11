@@ -174,7 +174,7 @@ test('builder requires a full source revision, lockfile and explicit minimum OS 
       () => buildReleaseCataloguePayload(options(fixture.rootDir, {
         minimumOsVersions: { windows: '10.0', macos: '', linux: 'ubuntu-22.04' }
       })),
-      /minimum.*operating system/i
+      /minimum.*operating[- ]system/i
     );
 
     fs.unlinkSync(path.join(fixture.rootDir, 'package-lock.json'));
