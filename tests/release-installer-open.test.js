@@ -107,7 +107,7 @@ test('keeps a verified download but does not open it when the customer cancels',
 test('does not open an installer if verification or download fails', async t => {
   const root = await directory(t);
   const expected = Buffer.from('expected installer');
-  const changed = Buffer.from('changed installer');
+  const changed = Buffer.from('tampered installer');
   let confirmationCount = 0;
   let openCount = 0;
 
