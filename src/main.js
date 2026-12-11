@@ -29,6 +29,9 @@ const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, getUpdaterPreferences 
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
 const { createProductWindowManager } = require('./product-window-manager');
+const { createReleaseCatalogueStore } = require('./release-catalogue-store');
+const { createReleaseCatalogueClient } = require('./release-catalogue-client');
+const { TRUSTED_RELEASE_KEYS } = require('./release-trusted-keys');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -67,6 +70,14 @@ if (!hasSingleInstanceLock) {
 }
 
 const updateSettingsPath = path.join(app.getPath('userData'), 'update-settings.json');
+const releaseCatalogueStore = createReleaseCatalogueStore({
+  filePath: path.join(app.getPath('userData'), 'release-catalogue-state.json')
+});
+const releaseCatalogueClient = createReleaseCatalogueClient({
+  trustedKeys: TRUSTED_RELEASE_KEYS,
+  installedVersion: packageConfig.version,
+  store: releaseCatalogueStore
+});
 const defaultUpdateSettings = DEFAULT_UPDATE_SETTINGS;
 
 async function readUpdateSettings() {
@@ -548,6 +559,38 @@ ipcMain.handle('updates:set-settings', async (event, payload) => {
     Object.assign(autoUpdater, getUpdaterPreferences());
   }
   return settings;
+});
+ipcMain.handle('release-catalogue:check', async event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  try {
+    const result = await releaseCatalogueClient.checkForLatestRelease();
+    const state = {
+      status: result.status,
+      accepted: result.accepted === true,
+      reason: result.reason || null,
+      message: result.message || null,
+      releaseVersion: result.releaseVersion || null,
+      updateAvailable: result.updateAvailable === true,
+      repositoryCount: result.repositoryCount || 0,
+      artifactCount: result.artifactCount || 0,
+      products: Array.isArray(result.products) ? result.products : []
+    };
+    BrowserWindow.getAllWindows().forEach(window => {
+      if (!window.isDestroyed()) window.webContents.send('release-catalogue:state', state);
+    });
+    return state;
+  } catch (error) {
+    const state = {
+      status: 'error',
+      accepted: false,
+      reason: error.code || 'release-catalogue-check-failed',
+      message: error.message || 'The signed Brightdesk release catalogue could not be checked.'
+    };
+    BrowserWindow.getAllWindows().forEach(window => {
+      if (!window.isDestroyed()) window.webContents.send('release-catalogue:state', state);
+    });
+    return state;
+  }
 });
 
 async function runPackagedStartupSmokeTest() {
