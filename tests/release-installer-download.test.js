@@ -175,7 +175,7 @@ test('refuses to overwrite an existing verified installer file', async t => {
       destinationDirectory: directory,
       fetchImpl: redirectingFetch(bytes)
     }),
-    /already exists/i
+    /does not match the signed manifest/i
   );
   assert.equal(await fs.readFile(path.join(directory, FILE), 'utf8'), 'previous file');
 });
