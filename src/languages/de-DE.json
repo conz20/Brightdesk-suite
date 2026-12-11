@@ -165,6 +165,18 @@
     "manager.desktopDetected": "Desktop-App erkannt",
     "manager.desktopNotDetected": "An Standardorten nicht gefunden",
     "manager.openDesktopApp": "Desktop-App öffnen",
-    "manager.openInSuite": "In Suite öffnen"
+    "manager.openInSuite": "In Suite öffnen",
+    "manager.searchLabel": "Produkte suchen",
+    "manager.searchPlaceholder": "Nach Name oder Beschreibung suchen",
+    "manager.filterLabel": "Anzeigen",
+    "manager.filterAll": "Alle Produkte",
+    "manager.filterInSuite": "In Ihrer Suite",
+    "manager.filterDesktopDetected": "Desktop-App erkannt",
+    "manager.filterNotInSuite": "Nicht in Ihrer Suite",
+    "manager.view": "Ansicht",
+    "manager.gridView": "Raster",
+    "manager.listView": "Liste",
+    "manager.viewGroup": "Produktansicht",
+    "manager.noSearchResults": "Keine Produkte entsprechen Ihrer Suche und Auswahl."
   }
 }
