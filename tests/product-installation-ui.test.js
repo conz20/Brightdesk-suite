@@ -37,6 +37,15 @@ test('the Apps manager presents Suite membership separately from desktop registr
   assert.match(app, /manager\.inWorkspace/);
 });
 
+test('Suite membership actions cannot be mistaken for desktop installation', () => {
+  const app = read('src/app.js');
+  const en = JSON.parse(read('src/languages/en-AU.json')).translations;
+  assert.match(app, /t\(isInstalled \? 'manager\.remove' : 'manager\.install'\)/);
+  assert.equal(en['manager.install'], 'Add to Suite');
+  assert.equal(en['manager.remove'], 'Remove from Suite');
+  assert.equal(en['manager.inWorkspace'], 'In your Suite');
+  assert.equal(en['manager.notInstalled'], 'Not in your Suite');
+});
 test('desktop discovery labels are translated in every bundled interface language', () => {
   const locales = ['en-AU', 'de-DE', 'es-ES', 'fr-FR'];
   for (const locale of locales) {
