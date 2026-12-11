@@ -155,7 +155,7 @@ test('owner-gated collector pins Release Tools, creates a repository-scoped toke
   assert.match(collect, /BRIGHTDESK_RELEASE_TOOLS_APP_ID/);
   assert.match(collect, /BRIGHTDESK_RELEASE_TOOLS_APP_PRIVATE_KEY/);
   assert.match(collect, /permissions:\s*contents: read/);
-  assert.match(collect, /0be4674dd272bda3b3d83dd5d088530748430fda/);
+  assert.match(collect, /a76d206f73fdf63823e96333f32668e134c04cdb/);
   assert.match(collect, /node --test \.release-tools\/test\/\*\.test\.mjs/);
   assert.match(collect, /release-manifest-builder\.mjs/);
   assert.match(collect, /sign-release-manifest\.mjs/);
