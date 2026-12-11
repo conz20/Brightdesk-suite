@@ -517,6 +517,17 @@ function renderAppManager() {
         ? `Installed on this device · ${osInstallation.version}`
         : 'Installed on this device';
       heading.append(osChip);
+    } else if (osInstallation?.installed === false) {
+      const osChip = document.createElement('span');
+      osChip.className = 'app-status-chip os-not-installed';
+      osChip.textContent = 'Not installed on this device';
+      heading.append(osChip);
+    } else if (osInstallation?.installed === null) {
+      const osChip = document.createElement('span');
+      osChip.className = 'app-status-chip os-unknown';
+      osChip.textContent = 'OS installation not confirmed';
+      osChip.title = 'Brightdesk could not confirm an operating-system installation record. A portable copy may still exist.';
+      heading.append(osChip);
     }
     const menuWrap = document.createElement('div'); menuWrap.className = 'app-card-menu-wrap';
     const menuTrigger = document.createElement('button'); menuTrigger.type = 'button'; menuTrigger.className = 'app-card-menu-trigger'; menuTrigger.title = 'Product settings'; menuTrigger.setAttribute('aria-label', `More options for ${item.name}`); menuTrigger.setAttribute('aria-haspopup', 'menu'); menuTrigger.setAttribute('aria-expanded', 'false');
@@ -1199,10 +1210,12 @@ $('refresh-app-status').addEventListener('click', async () => {
   button.disabled = true;
   try {
     const installations = await refreshInstalledProductStates();
-    const count = installations.filter(item => item.installed === true).length;
+    const installedCount = installations.filter(item => item.installed === true).length;
+    const unknownCount = installations.filter(item => item.installed === null).length;
+    const notInstalledCount = installations.filter(item => item.installed === false).length;
     if (status) {
       status.hidden = false;
-      status.textContent = `Checked the operating-system records. ${count} Brightdesk products are confirmed installed on this device.`;
+      status.textContent = `Checked the operating-system records: ${installedCount} confirmed installed, ${notInstalledCount} confirmed not installed, ${unknownCount} unknown. Unknown can include portable installations that are not registered with the operating system.`;
     }
   } catch (error) {
     if (status) {
