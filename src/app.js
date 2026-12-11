@@ -38,7 +38,8 @@ const state = {
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
-  installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
+  installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || '',
+  releaseCatalogue: null
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
@@ -468,6 +469,14 @@ function renderGenericWorkspace() {
   editor.oninput = () => { doc.html = editor.innerHTML; persist(); };
 }
 
+function supportsVerifiedInstallerDownload() {
+  const platform = window.brightdesk.platform;
+  const architecture = window.brightdesk.architecture;
+  return (platform === 'win32' && architecture === 'x64')
+    || (platform === 'darwin' && ['x64', 'arm64'].includes(architecture))
+    || (platform === 'linux' && architecture === 'x64');
+}
+
 function renderAppManager() {
   const grid = $('app-manager-grid'); grid.innerHTML = '';
   const homeView = state.view === 'home';
@@ -533,6 +542,38 @@ function renderAppManager() {
       action.textContent = t(isInstalled ? 'manager.remove' : 'manager.install');
       action.setAttribute('aria-label', `${t(isInstalled ? 'manager.remove' : 'manager.install')} ${item.name}`);
       action.addEventListener('click', () => toggleAppInstall(item.id)); footer.append(action);
+      if (state.releaseCatalogue?.accepted === true && supportsVerifiedInstallerDownload()) {
+        const download = document.createElement('button');
+        download.type = 'button';
+        download.className = 'secondary small-action app-install-action';
+        download.textContent = 'Download installer';
+        download.setAttribute('aria-label', `Download verified ${item.name} installer`);
+        download.addEventListener('click', async () => {
+          const status = $('release-catalogue-status');
+          download.disabled = true;
+          if (status) {
+            status.hidden = false;
+            status.textContent = `Downloading and verifying the signed ${item.name} installer…`;
+          }
+          try {
+            const result = await window.brightdesk.downloadProductInstaller(item.id);
+            if (!result?.ok || result.verified !== true) {
+              throw new Error('The installer was not verified and saved.');
+            }
+            if (status) {
+              status.textContent = `${item.name} ${result.version} was downloaded and SHA-256 verified. Saved in Downloads > Brightdesk Verified Installers as ${result.filename}. Open the installer yourself to continue; Brightdesk has not installed it.`;
+            }
+          } catch (error) {
+            if (status) {
+              status.hidden = false;
+              status.textContent = error.message || `Could not download the verified ${item.name} installer.`;
+            }
+          } finally {
+            download.disabled = false;
+          }
+        });
+        footer.append(download);
+      }
     }
     card.append(header, description, footer); grid.append(card);
   });
@@ -1098,10 +1139,12 @@ $('updates-button').addEventListener('click', async () => {
   status.textContent = 'Checking the official Brightdesk signed release catalogue…';
   try {
     const result = await window.brightdesk.checkReleaseCatalogue();
+    state.releaseCatalogue = result?.accepted === true ? result : null;
+    if (state.view === 'manager') renderAppManager();
     if (result?.status === 'not-configured') {
       status.textContent = 'Signed release checks are not active in this build yet. Brightdesk must first approve and pin its public signing key.';
     } else if (result?.status === 'update-available') {
-      status.textContent = `Brightdesk ${result.releaseVersion} is available. The verified catalogue lists ${result.repositoryCount} repositories and ${result.artifactCount} installers. Download and installation are not enabled yet.`;
+      status.textContent = `Brightdesk ${result.releaseVersion} is available. The verified catalogue lists ${result.repositoryCount} repositories and ${result.artifactCount} installers. Verified installer downloads are available below. Installation still requires you to open the installer yourself.`;
     } else if (result?.status === 'current') {
       status.textContent = `Brightdesk ${result.releaseVersion} is current. The signed catalogue covers ${result.repositoryCount} repositories and ${result.artifactCount} installers.`;
     } else {
