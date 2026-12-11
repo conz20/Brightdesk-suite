@@ -35,6 +35,8 @@ const state = {
   todoView: 'my-day', todoQuery: '',
   selectedCell: { row: 0, col: 0 }, update: null, notifications: [], ribbonTab: 'home',
   installedApps: [], hiddenProducts: [], desktopInstallations: null, setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
+  managerView: localStorage.getItem('brightdesk-manager-view') === 'list' ? 'list' : 'grid',
+  managerQuery: '', managerFilter: 'all',
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
@@ -469,13 +471,34 @@ function renderGenericWorkspace() {
 }
 
 function renderAppManager() {
-  const grid = $('app-manager-grid'); grid.innerHTML = '';
+  const grid = $('app-manager-grid');
   const homeView = state.view === 'home';
+  $('manager-controls').hidden = homeView;
+  $('manager-search').placeholder = t('manager.searchPlaceholder');
+  $('manager-search').value = state.managerQuery;
+  $('manager-product-filter').value = state.managerFilter;
+  grid.classList.toggle('list-view', state.managerView === 'list');
+  $('manager-grid-view').setAttribute('aria-pressed', String(state.managerView === 'grid'));
+  $('manager-list-view').setAttribute('aria-pressed', String(state.managerView === 'list'));
+  grid.innerHTML = '';
   $('manager-title').textContent = homeView ? t('home.productsTitle') : (state.setupComplete ? t('manager.manageTitle') : t('manager.chooseTitle'));
   $('manager-description').textContent = homeView ? t('home.productsDescription') : (state.setupComplete ? t('manager.manageDesc') : t('manager.chooseDesc'));
   $('manager-note').textContent = t('manager.note');
   $('finish-app-setup').textContent = state.setupComplete ? t('manager.done') : t('manager.installSelected');
-  catalog.forEach(item => {
+  const query = state.managerQuery.trim().toLowerCase();
+  const filteredCatalog = catalog.filter(item => {
+    const searchableText = `${item.name} ${item.subtitle} ${item.description}`.toLowerCase();
+    const matchesQuery = !query || searchableText.includes(query);
+    const inSuite = installedApp(item.id);
+    const desktopDetected = state.desktopInstallations?.[item.id]?.detected === true;
+    const matchesFilter = state.managerFilter === 'all'
+      || (state.managerFilter === 'in-suite' && inSuite)
+      || (state.managerFilter === 'desktop-detected' && desktopDetected)
+      || (state.managerFilter === 'not-in-suite' && !inSuite);
+    return matchesQuery && matchesFilter;
+  });
+  $('manager-empty').hidden = filteredCatalog.length > 0;
+  filteredCatalog.forEach(item => {
     const canInstall = item.availability === 'available';
     const selected = state.firstRunSelection.has(item.id);
     const isInstalled = installedApp(item.id);
@@ -1090,6 +1113,26 @@ $('dictionary-search').addEventListener('input',renderAvailableDictionaryCatalog
 $('proofing-dictionary').addEventListener('change',event=>{state.selectedDictionary=event.target.value;localStorage.setItem('brightdesk-selected-dictionary',state.selectedDictionary);renderToolbar();});
 $('check-current-document').addEventListener('click',checkCurrentDocumentSpelling);
 $('back-to-apps').addEventListener('click',()=>{state.view='manager';render();});
+$('manager-grid-view').addEventListener('click', () => {
+  state.managerView = 'grid';
+  try { localStorage.setItem('brightdesk-manager-view', state.managerView); }
+  catch (error) { console.warn('The Apps manager view could not be saved.', error); }
+  renderAppManager();
+});
+$('manager-list-view').addEventListener('click', () => {
+  state.managerView = 'list';
+  try { localStorage.setItem('brightdesk-manager-view', state.managerView); }
+  catch (error) { console.warn('The Apps manager view could not be saved.', error); }
+  renderAppManager();
+});
+$('manager-search').addEventListener('input', event => {
+  state.managerQuery = event.target.value;
+  renderAppManager();
+});
+$('manager-product-filter').addEventListener('change', event => {
+  state.managerFilter = event.target.value;
+  renderAppManager();
+});
 $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){state.view='home';render();}else completeAppSetup();});
 $('doc-title').addEventListener('change',()=>{activeDoc().title=$('doc-title').value;persist();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
