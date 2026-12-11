@@ -80,3 +80,23 @@ Tests use a temporary Ed25519 key pair generated in memory. Those test keys prov
 - Real Windows, macOS and Linux upgrade, cancellation, interrupted-download, recovery and data-preservation tests: still required.
 
 Do not describe update delivery as available until the remaining gates pass on one coherent release candidate.
+
+
+## Building the unsigned catalogue payload
+
+After the Suite and all ten standalone products have been built into the normal `release/` output folders, run:
+
+```sh
+npm run release:catalogue:prepare
+```
+
+The builder checks the exact versioned file name for every expected package, refuses missing or duplicate packages, rejects symbolic links and non-regular files, and calculates the actual file size and SHA-256 digest from each installer. It also calculates the SHA-256 digest of the exact root `package-lock.json` and records the full source revision supplied by GitHub Actions.
+
+The builder requires these values to be supplied by the release job rather than guessing minimum supported operating-system versions:
+
+- `GITHUB_SHA` (or `BRIGHTDESK_SOURCE_COMMIT`) for the full source revision.
+- `BRIGHTDESK_MINIMUM_WINDOWS_VERSION`.
+- `BRIGHTDESK_MINIMUM_MACOS_VERSION`.
+- `BRIGHTDESK_MINIMUM_LINUX_VERSION`.
+
+The result is written to `release/brightdesk-release-catalogue.payload.json`. It is **unsigned**: this step does not create a signature, access a private key, publish a GitHub release, or enable customer update actions. The payload must still pass the separately approved production signing and release process before it can be trusted by customers.
