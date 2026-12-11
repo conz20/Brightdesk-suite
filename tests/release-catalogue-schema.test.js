@@ -67,3 +67,28 @@ test('artifact schema describes only the approved Windows, macOS and Linux packa
     ['AppImage', 'deb']
   );
 });
+
+
+test('the release acceptance checklist covers all product formats and installation lifecycle gates', () => {
+  const checklist = fs.readFileSync(
+    path.join(__dirname, '../docs/PLATFORM_RELEASE_ACCEPTANCE.md'),
+    'utf8'
+  );
+  for (const required of [
+    'Package inventory: all 66 files',
+    'Brightdesk Office Suite',
+    'Windows x64 EXE',
+    'macOS universal DMG',
+    'macOS universal PKG',
+    'macOS universal ZIP',
+    'Linux x64 AppImage',
+    'Linux x64 DEB',
+    'Installation checks',
+    'Upgrade, cancellation and recovery checks',
+    'customer-data preservation',
+    'Release decision'
+  ]) {
+    assert.ok(checklist.includes(required), 'release acceptance checklist is missing: ' + required);
+  }
+  assert.match(checklist, /A GitHub Actions build passing does not replace a real installation and upgrade test/);
+});
