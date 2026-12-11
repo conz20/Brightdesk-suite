@@ -39,7 +39,7 @@ const state = {
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
   installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || '',
-  releaseCatalogue: null, downloadedInstallers: new Set()
+  releaseCatalogue: null, downloadedInstallers: new Set(), osInstalledProducts: Object.create(null)
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
@@ -477,6 +477,18 @@ function supportsVerifiedInstallerDownload() {
     || (platform === 'linux' && architecture === 'x64');
 }
 
+async function refreshInstalledProductStates({ rerender = true } = {}) {
+  const installations = await window.brightdesk.listInstalledProducts?.();
+  if (!Array.isArray(installations)) {
+    throw new Error('The operating-system installation status could not be read.');
+  }
+  state.osInstalledProducts = Object.fromEntries(
+    installations.map(item => [item.applicationId, item])
+  );
+  if (rerender && state.view === 'manager') renderAppManager();
+  return installations;
+}
+
 function renderAppManager() {
   const grid = $('app-manager-grid'); grid.innerHTML = '';
   const homeView = state.view === 'home';
@@ -497,6 +509,15 @@ function renderAppManager() {
     const stateChip = document.createElement('span'); stateChip.className = `app-status-chip ${!canInstall ? 'development' : (isInstalled ? 'installed' : 'available')}`;
     stateChip.textContent = !canInstall ? 'In development' : t(isInstalled ? 'manager.inWorkspace' : 'manager.notInstalled');
     heading.append(name, subtitle, stateChip);
+    const osInstallation = state.osInstalledProducts[item.id];
+    if (osInstallation?.installed === true) {
+      const osChip = document.createElement('span');
+      osChip.className = 'app-status-chip os-installed';
+      osChip.textContent = osInstallation.version
+        ? `Installed on this device · ${osInstallation.version}`
+        : 'Installed on this device';
+      heading.append(osChip);
+    }
     const menuWrap = document.createElement('div'); menuWrap.className = 'app-card-menu-wrap';
     const menuTrigger = document.createElement('button'); menuTrigger.type = 'button'; menuTrigger.className = 'app-card-menu-trigger'; menuTrigger.title = 'Product settings'; menuTrigger.setAttribute('aria-label', `More options for ${item.name}`); menuTrigger.setAttribute('aria-haspopup', 'menu'); menuTrigger.setAttribute('aria-expanded', 'false');
     const menuIcon = document.createElement('img'); menuIcon.src = 'assets/icons/more.svg'; menuIcon.alt = ''; menuIcon.setAttribute('aria-hidden', 'true'); menuTrigger.append(menuIcon);
@@ -532,7 +553,7 @@ function renderAppManager() {
     } else {
       if (isInstalled) {
         const open = document.createElement('button'); open.className = 'primary small-action app-install-action';
-        open.textContent = 'Open'; open.setAttribute('aria-label', `Open ${item.name}`);
+        open.textContent = 'Open in Suite'; open.setAttribute('aria-label', `Open ${item.name} in Brightdesk Suite`);
         open.addEventListener('click', async () => {
           try { await window.brightdesk.openApplication(item.id); }
           catch (error) { alert(error.message || `Could not open ${item.name}.`); }
@@ -612,6 +633,33 @@ function renderAppManager() {
           footer.append(openInstaller);
         }
       }
+    }
+    if (osInstallation?.installed === true) {
+      const openInstalled = document.createElement('button');
+      openInstalled.type = 'button';
+      openInstalled.className = 'primary small-action app-install-action';
+      openInstalled.textContent = 'Open installed app';
+      openInstalled.setAttribute('aria-label', `Open installed Brightdesk ${item.name}`);
+      openInstalled.addEventListener('click', async () => {
+        const status = $('release-catalogue-status');
+        openInstalled.disabled = true;
+        try {
+          const result = await window.brightdesk.openInstalledProduct(item.id);
+          if (!result?.ok) throw new Error('The installed application could not be opened.');
+          if (status) {
+            status.hidden = false;
+            status.textContent = `Opened installed Brightdesk ${item.name}.`;
+          }
+        } catch (error) {
+          if (status) {
+            status.hidden = false;
+            status.textContent = error.message || `Could not open installed Brightdesk ${item.name}.`;
+          }
+        } finally {
+          openInstalled.disabled = false;
+        }
+      });
+      footer.append(openInstalled);
     }
     card.append(header, description, footer); grid.append(card);
   });
@@ -1145,6 +1193,26 @@ $('open-notifications').addEventListener('click',()=>{const panel=$('notificatio
 $('clear-notifications').addEventListener('click',clearNotifications);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('notification-panel').hidden){$('notification-panel').hidden=true;$('open-notifications').setAttribute('aria-expanded','false');}});
 $('manage-languages').addEventListener('click',openLanguageManager);
+$('refresh-app-status').addEventListener('click', async () => {
+  const button = $('refresh-app-status');
+  const status = $('release-catalogue-status');
+  button.disabled = true;
+  try {
+    const installations = await refreshInstalledProductStates();
+    const count = installations.filter(item => item.installed === true).length;
+    if (status) {
+      status.hidden = false;
+      status.textContent = `Checked the operating-system records. ${count} Brightdesk products are confirmed installed on this device.`;
+    }
+  } catch (error) {
+    if (status) {
+      status.hidden = false;
+      status.textContent = error.message || 'The operating-system installation status could not be refreshed.';
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
 $('display-language').addEventListener('change',event=>changeDisplayLanguage(event.target.value));
 $('proofing-language').addEventListener('change',event=>changeProofingLanguage(event.target.value));
 $('dictionary-search').addEventListener('input',renderAvailableDictionaryCatalogue);
@@ -1203,5 +1271,7 @@ loadLocal();
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
+  try { await refreshInstalledProductStates({ rerender: false }); }
+  catch(error) { console.warn('Operating-system installation status could not be loaded.',error); }
   render();
 })();
