@@ -1,0 +1,76 @@
+name: Verify Brightdesk Linux installers
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "electron-builder.app.config.js"
+      - "src/**"
+      - "apps/**"
+      - "packages/**"
+      - "native/**"
+      - "rust/**"
+      - "Brightdesk-*/**"
+      - "assets/**"
+      - "tests/**"
+      - "test/**"
+      - "scripts/build-app.js"
+      - "scripts/build-apps.js"
+      - "scripts/build-native.js"
+      - "scripts/prepare-platform-icons.js"
+      - "scripts/prepare-release-assets.js"
+      - "scripts/verify-release-artifacts.js"
+      - "scripts/verify-product-artifacts.js"
+      - ".github/workflows/verify-linux-installer.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-linux-installer-pr-\${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build-linux:
+    name: Build and verify Linux x64 installers
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out Brightdesk
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up required Node.js version
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+
+      - name: Set up the pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned action revision
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build the Suite Linux x64 installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm run dist:linux
+          npm run release:prepare -- linux
+
+      - name: Verify the Suite installer files and checksums
+        run: npm run release:verify:linux
+
+      - name: Build all ten standalone product installers
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npm run dist:apps:linux
+
+      - name: Verify all ten standalone product installers
+        run: npm run release:verify:products:linux
