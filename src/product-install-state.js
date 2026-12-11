@@ -259,7 +259,7 @@ async function detectLinuxInstallations({ execFile = defaultExecFile } = {}) {
       }
       if (error.code === 1 || /no packages found matching/i.test(error.stderr || '')) {
         // Missing DEB registration does not exclude an AppImage or portable install.
-        return makeUnknownResult(applicationId, entry.name, 'dpkg-deb-package', 'no-deb-registration');
+        return makeUnknownResult(applicationId, entry.name, 'dpkg-deb-package', 'deb-not-installed-portable-copy-possible');
       }
       return makeUnknownResult(applicationId, entry.name, 'dpkg-deb-package', 'package-query-failed');
     }
