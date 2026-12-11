@@ -59,8 +59,10 @@ async function signedBundle(t) {
     keyId: 'brightdesk-test-release',
     signature: signature.toString('base64')
   }));
-  const manifestPath = path.join(root, 'brightdesk-release-manifest.json');
-  const signaturePath = path.join(root, 'brightdesk-release-manifest.json.sig');
+  const metadataDirectory = path.join(releaseRoot, 'build-metadata');
+  await fs.mkdir(metadataDirectory);
+  const manifestPath = path.join(metadataDirectory, 'brightdesk-release-manifest.json');
+  const signaturePath = path.join(metadataDirectory, 'brightdesk-release-manifest.json.sig');
   await fs.writeFile(manifestPath, manifestBytes);
   await fs.writeFile(signaturePath, signatureBytes);
 
@@ -88,7 +90,7 @@ test('verifies the final signed release against all 66 actual installer files', 
   assert.equal(result.artifactCount, 66);
   assert.equal(result.releaseVersion, '0.1.0');
   assert.equal(result.checksumEntries, 68);
-  const checksumFile = await fs.readFile(path.join(fixture.releaseRoot, 'SHA256SUMS.txt'), 'utf8');
+  const checksumFile = await fs.readFile(path.join(fixture.releaseRoot, 'build-metadata', 'SHA256SUMS.txt'), 'utf8');
   const checksumLines = checksumFile.trim().split('\\n');
   assert.equal(checksumLines.length, 68);
   assert.ok(checksumLines.some(line => line.endsWith('  brightdesk-release-manifest.json')));
