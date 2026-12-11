@@ -34,7 +34,7 @@ const state = {
   app: launchAppId || 'pages', view: 'workspace', docs: structuredClone(defaults),
   todoView: 'my-day', todoQuery: '',
   selectedCell: { row: 0, col: 0 }, update: null, notifications: [], ribbonTab: 'home',
-  installedApps: [], hiddenProducts: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
+  installedApps: [], hiddenProducts: [], desktopInstallations: null, setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
@@ -511,6 +511,24 @@ function renderAppManager() {
     const footer = document.createElement('div'); footer.className = 'app-card-footer app-card-actions';
     const version = document.createElement('span'); version.className = 'module-version'; version.textContent = `Module ${item.moduleVersion}`;
     footer.append(version);
+    const desktopInstallation = state.desktopInstallations?.[item.id];
+    if (desktopInstallation) {
+      const desktopStatus = document.createElement('span');
+      desktopStatus.className = `app-status-chip ${desktopInstallation.detected ? 'installed' : 'available'}`;
+      desktopStatus.textContent = t(desktopInstallation.detected ? 'manager.desktopDetected' : 'manager.desktopNotDetected');
+      footer.append(desktopStatus);
+      if (desktopInstallation.detected) {
+        const openDesktop = document.createElement('button');
+        openDesktop.className = 'secondary small-action app-install-action';
+        openDesktop.textContent = t('manager.openDesktopApp');
+        openDesktop.setAttribute('aria-label', `${t('manager.openDesktopApp')} ${item.name}`);
+        openDesktop.addEventListener('click', async () => {
+          try { await window.brightdesk.openInstalledApplication(item.id); }
+          catch (error) { alert(error.message || `Could not open the installed desktop version of ${item.name}.`); }
+        });
+        footer.append(openDesktop);
+      }
+    }
     if (!canInstall) {
       const comingSoon = document.createElement('span'); comingSoon.className = 'app-state'; comingSoon.textContent = 'In development'; footer.append(comingSoon);
     } else if (!state.setupComplete) {
@@ -523,7 +541,7 @@ function renderAppManager() {
     } else {
       if (isInstalled) {
         const open = document.createElement('button'); open.className = 'primary small-action app-install-action';
-        open.textContent = 'Open'; open.setAttribute('aria-label', `Open ${item.name}`);
+        open.textContent = t('manager.openInSuite'); open.setAttribute('aria-label', `${t('manager.openInSuite')} ${item.name}`);
         open.addEventListener('click', async () => {
           try { await window.brightdesk.openApplication(item.id); }
           catch (error) { alert(error.message || `Could not open ${item.name}.`); }
@@ -1100,5 +1118,12 @@ loadLocal();
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
+  if (!launchAppId) {
+    try {
+      state.desktopInstallations = await window.brightdesk.getProductInstallations();
+    } catch (error) {
+      console.warn('Separate Brightdesk desktop installations could not be detected.', error);
+    }
+  }
   render();
 })();
