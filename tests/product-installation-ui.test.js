@@ -27,7 +27,8 @@ test('the isolated preload exposes only the two narrow desktop manager operation
 test('the Apps manager presents Suite membership separately from desktop registration', () => {
   const app = read('src/app.js');
   assert.match(app, /desktopInstallations: null/);
-  assert.match(app, /state\.desktopInstallations = await window\.brightdesk\.getProductInstallations\(\)/);
+  assert.match(app, /const installations = await window\.brightdesk\.getProductInstallations\(\)/);
+  assert.match(app, /state\.desktopInstallations = installations/);
   assert.match(app, /manager\.desktopDetected/);
   assert.match(app, /manager\.desktopNotDetected/);
   assert.match(app, /manager\.openDesktopApp/);
