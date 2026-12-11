@@ -470,6 +470,29 @@ function renderGenericWorkspace() {
   editor.oninput = () => { doc.html = editor.innerHTML; persist(); };
 }
 
+async function refreshProductInstallations({ quiet = false } = {}) {
+  const button = $('manager-refresh-installations');
+  const status = $('manager-refresh-status');
+  if (button) button.disabled = true;
+  if (status && !quiet) status.textContent = t('manager.refreshing');
+  try {
+    const installations = await window.brightdesk.getProductInstallations();
+    if (!installations || typeof installations !== 'object' || Array.isArray(installations)) {
+      throw new Error('The desktop app inventory could not be read.');
+    }
+    state.desktopInstallations = installations;
+    if (status && !quiet) status.textContent = t('manager.detectionUpdated');
+    return { ok: true };
+  } catch (error) {
+    if (status && !quiet) status.textContent = t('manager.detectionFailed');
+    if (quiet) console.warn('Separate Brightdesk desktop installations could not be detected.', error);
+    return { ok: false, error };
+  } finally {
+    if (button) button.disabled = false;
+    if (state.desktopInstallations) renderAppManager();
+  }
+}
+
 function renderAppManager() {
   const grid = $('app-manager-grid');
   const homeView = state.view === 'home';
@@ -1126,6 +1149,9 @@ $('manager-list-view').addEventListener('click', () => {
   catch (error) { console.warn('The Apps manager view could not be saved.', error); }
   renderAppManager();
 });
+$('manager-refresh-installations').addEventListener('click', () => {
+  refreshProductInstallations();
+});
 $('manager-search').addEventListener('input', event => {
   state.managerQuery = event.target.value;
   renderAppManager();
@@ -1162,12 +1188,6 @@ loadLocal();
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
-  if (!launchAppId) {
-    try {
-      state.desktopInstallations = await window.brightdesk.getProductInstallations();
-    } catch (error) {
-      console.warn('Separate Brightdesk desktop installations could not be detected.', error);
-    }
-  }
+  if (!launchAppId) await refreshProductInstallations({ quiet: true });
   render();
 })();
