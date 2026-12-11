@@ -176,6 +176,10 @@
     "manager.view": "Affichage",
     "manager.gridView": "Grille",
     "manager.listView": "Liste",
-    "manager.noSearchResults": "Aucun produit ne correspond à la recherche et au filtre."
+    "manager.noSearchResults": "Aucun produit ne correspond à la recherche et au filtre.",
+    "manager.refreshDetection": "Actualiser la détection",
+    "manager.refreshing": "Vérification des enregistrements des applications de bureau…",
+    "manager.detectionUpdated": "Détection des applications de bureau actualisée.",
+    "manager.detectionFailed": "Impossible d’actualiser la détection des applications de bureau."
   }
 }
