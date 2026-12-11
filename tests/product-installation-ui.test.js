@@ -59,8 +59,6 @@ test('desktop discovery labels are translated in every bundled interface languag
       'manager.detectionFailed',
       'manager.detectionUpdated',
       'manager.refreshing',
-      'manager.detectionFailed',
-      'manager.detectionUpdated',
       'manager.refreshDetection'
     ]) {
       assert.equal(typeof translations[key], 'string', `${locale} is missing ${key}`);
