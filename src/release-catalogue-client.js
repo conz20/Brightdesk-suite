@@ -2,8 +2,35 @@
 
 const {
   verifyBrightdeskReleaseManifest,
-  compareStableReleaseVersions
+  compareStableReleaseVersions,
+  createReleaseAssetUrl
 } = require('./release-manifest-trust');
+
+const APPROVED_PRODUCT_RELEASE_TARGETS = Object.freeze({
+  pages: 'Brightdesk-Pages',
+  sheets: 'Brightdesk-Sheets',
+  slides: 'Brightdesk-Decks',
+  notes: 'Brightdesk-Notes',
+  database: 'Brightdesk-Database',
+  forms: 'Brightdesk-Forms',
+  lists: 'Brightdesk-Lists',
+  planner: 'Brightdesk-Planner',
+  todo: 'Brightdesk-To-Do',
+  loop: 'Brightdesk-Workspace'
+});
+
+function resolveInstallerPlatform(platform, architecture) {
+  if (platform === 'win32' && architecture === 'x64') {
+    return Object.freeze({ platform: 'windows-x64', format: 'nsis' });
+  }
+  if (platform === 'darwin' && ['x64', 'arm64'].includes(architecture)) {
+    return Object.freeze({ platform: 'macos-universal', format: 'pkg' });
+  }
+  if (platform === 'linux' && architecture === 'x64') {
+    return Object.freeze({ platform: 'linux-x64', format: 'deb' });
+  }
+  fail('A verified Brightdesk installer is not available for this operating system and architecture.');
+}
 
 const LATEST_RELEASE_API_URL = 'https://api.github.com/repos/conz20/Brightdesk-suite/releases/latest';
 const RELEASE_MANIFEST_ASSET = 'brightdesk-release-manifest.json';
@@ -169,8 +196,12 @@ function createReleaseCatalogueClient({
   const safeTrustedKeys = trustedKeys && typeof trustedKeys === 'object' && !Array.isArray(trustedKeys)
     ? trustedKeys
     : Object.create(null);
+  let latestVerifiedRelease = null;
 
   async function checkForLatestRelease() {
+    // A new check invalidates cached installer metadata until the fresh catalogue
+    // has passed signature, schema and anti-replay policy again.
+    latestVerifiedRelease = null;
     if (Object.keys(safeTrustedKeys).length === 0) {
       return Object.freeze({
         status: 'not-configured',
@@ -258,6 +289,12 @@ function createReleaseCatalogueClient({
       });
     }
 
+    latestVerifiedRelease = Object.freeze({
+      releaseVersion,
+      keyId: verification.keyId,
+      manifest: verification.manifest
+    });
+
     return Object.freeze({
       status: policy.updateAvailable ? 'update-available' : 'current',
       accepted: true,
@@ -275,7 +312,38 @@ function createReleaseCatalogueClient({
     });
   }
 
-  return Object.freeze({ checkForLatestRelease });
+  function getVerifiedInstaller(applicationId, platform, architecture) {
+    if (!latestVerifiedRelease?.manifest || !latestVerifiedRelease.releaseVersion) {
+      fail('Check the signed release catalogue successfully before requesting a product installer.');
+    }
+
+    const repositoryName = APPROVED_PRODUCT_RELEASE_TARGETS[applicationId];
+    if (!repositoryName) fail('Only an approved Brightdesk product can be downloaded from the release catalogue.');
+
+    const selected = resolveInstallerPlatform(platform, architecture);
+    const repositories = latestVerifiedRelease.manifest.repositories.filter(item => item.name === repositoryName);
+    if (repositories.length !== 1) fail('The verified catalogue does not contain exactly one record for this Brightdesk product.');
+
+    const matches = repositories[0].artifacts.filter(item =>
+      item.platform === selected.platform && item.format === selected.format
+    );
+    if (matches.length !== 1) fail('The verified catalogue does not contain exactly one installer for this product and platform.');
+
+    const artifact = matches[0];
+    return Object.freeze({
+      applicationId,
+      repository: repositoryName,
+      version: repositories[0].version,
+      platform: artifact.platform,
+      format: artifact.format,
+      file: artifact.file,
+      sizeBytes: artifact.sizeBytes,
+      sha256: artifact.sha256,
+      downloadUrl: createReleaseAssetUrl(latestVerifiedRelease.releaseVersion, artifact.file)
+    });
+  }
+
+  return Object.freeze({ checkForLatestRelease, getVerifiedInstaller });
 }
 
 module.exports = {
