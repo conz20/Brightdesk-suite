@@ -29,6 +29,7 @@ const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, getUpdaterPreferences 
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
 const { createProductWindowManager } = require('./product-window-manager');
+const { detectProductInstallation, listProductInstallations } = require('./product-installation-discovery');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -178,6 +179,29 @@ ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
     kind: 'suite-product-window',
     created: opened.created
   };
+});
+ipcMain.handle('apps:installations', event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  return listProductInstallations({
+    platform: process.platform,
+    env: process.env,
+    homeDir: app.getPath('home')
+  });
+});
+ipcMain.handle('apps:open-installed', async (event, requestedApplicationId) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (!supportedApplications.has(requestedApplicationId)) throw new Error('Unsupported Brightdesk application.');
+
+  const options = {
+    platform: process.platform,
+    env: process.env,
+    homeDir: app.getPath('home')
+  };
+  const installation = detectProductInstallation(requestedApplicationId, options);
+  if (!installation.detected) {
+    throw new Error(`Brightdesk ${PRODUCT_MANIFEST[requestedApplicationId].name} was not detected in the standard installation locations.`);
+  }
+  return launchProduct(requestedApplicationId, options);
 });
 ipcMain.handle('native:engine-info', event => {
   if (!senderIsMain(event)) throw new Error('Unauthorized native engine request.');
