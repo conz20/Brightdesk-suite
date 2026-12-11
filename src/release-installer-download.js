@@ -17,10 +17,18 @@ const APPROVED_REDIRECT_HOSTS = new Set([
   'release-assets.githubusercontent.com',
   'objects.githubusercontent.com'
 ]);
-const APPROVED_PRODUCTS = new Set([
-  'pages', 'sheets', 'slides', 'notes', 'database',
-  'forms', 'lists', 'planner', 'todo', 'loop'
-]);
+const APPROVED_PRODUCTS = Object.freeze({
+  pages: 'Brightdesk-Pages',
+  sheets: 'Brightdesk-Sheets',
+  slides: 'Brightdesk-Decks',
+  notes: 'Brightdesk-Notes',
+  database: 'Brightdesk-Database',
+  forms: 'Brightdesk-Forms',
+  lists: 'Brightdesk-Lists',
+  planner: 'Brightdesk-Planner',
+  todo: 'Brightdesk-To-Do',
+  loop: 'Brightdesk-Workspace'
+});
 const APPROVED_PACKAGE_FORMATS = new Map([
   ['windows-x64', { format: 'nsis', extension: '.exe' }],
   ['macos-universal', { format: 'pkg', extension: '.pkg' }],
@@ -49,8 +57,9 @@ function validateVerifiedInstaller(installer) {
   if (!installer || typeof installer !== 'object' || Array.isArray(installer)) {
     throw new TypeError('A verified Brightdesk installer record is required.');
   }
-  if (!APPROVED_PRODUCTS.has(installer.applicationId)) {
-    throw new TypeError('Only an approved Brightdesk product installer can be downloaded.');
+  if (!Object.hasOwn(APPROVED_PRODUCTS, installer.applicationId)
+    || installer.repository !== APPROVED_PRODUCTS[installer.applicationId]) {
+    throw new TypeError('The installer repository does not match an approved Brightdesk product ID.');
   }
   if (typeof installer.version !== 'string'
     || compareStableReleaseVersions(installer.version, installer.version) !== 0) {
@@ -81,6 +90,7 @@ function validateVerifiedInstaller(installer) {
   }
   return Object.freeze({
     applicationId: installer.applicationId,
+    repository: installer.repository,
     version: installer.version,
     platform: installer.platform,
     format: installer.format,
