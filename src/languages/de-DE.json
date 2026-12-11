@@ -161,6 +161,10 @@
     "language.allInstalled": "Alle Sprachpakete in diesem Katalog sind installiert.",
     "common.words": "Wörter",
     "common.zoomIn": "Vergrößern",
-    "common.zoomOut": "Verkleinern"
+    "common.zoomOut": "Verkleinern",
+    "manager.desktopDetected": "Desktop-App erkannt",
+    "manager.desktopNotDetected": "An Standardorten nicht gefunden",
+    "manager.openDesktopApp": "Desktop-App öffnen",
+    "manager.openInSuite": "In Suite öffnen"
   }
 }
