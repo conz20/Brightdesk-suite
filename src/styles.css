@@ -660,3 +660,140 @@ body.suite-navigation .main {
     margin: 0 6px 0 0;
   }
 }
+
+
+/* Suite Apps manager: searchable catalogue with accessible grid/list presentation. */
+.manager-controls:not([hidden]) {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 13px 0 0;
+}
+.manager-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.manager-filter-field {
+  display: grid;
+  gap: 5px;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 650;
+}
+.manager-filter-field input,
+.manager-filter-field select {
+  min-width: 175px;
+  height: 35px;
+  padding: 7px 10px;
+  border: 1px solid #dce2eb;
+  border-radius: 7px;
+  background: #fff;
+  color: #26344a;
+  font: inherit;
+  font-size: 11px;
+}
+.manager-filter-field input:focus-visible,
+.manager-filter-field select:focus-visible,
+.manager-view-button:focus-visible {
+  outline: 2px solid var(--bd-accent, #5b57d9);
+  outline-offset: 2px;
+}
+.manager-view-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.manager-view-label {
+  margin-right: 4px;
+  color: #74788a;
+  font-size: 11px;
+}
+.manager-view-button {
+  min-height: 35px;
+  padding: 7px 12px;
+  border: 1px solid #dce0ea;
+  border-radius: 7px;
+  background: #fff;
+  color: #475065;
+  font-size: 11px;
+  cursor: pointer;
+}
+.manager-view-button[aria-pressed="true"] {
+  border-color: var(--bd-accent, #5b57d9);
+  background: var(--bd-accent, #5b57d9);
+  color: #fff;
+}
+.manager-grid.list-view {
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+.manager-grid.list-view .app-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(245px, auto);
+  grid-template-areas: "header footer" "description footer";
+  align-items: center;
+  min-height: 112px;
+}
+.manager-grid.list-view .app-card-header {
+  grid-area: header;
+}
+.manager-grid.list-view .app-card > p {
+  grid-area: description;
+  min-height: 0;
+  margin: 3px 0 0;
+}
+.manager-grid.list-view .app-card-footer {
+  grid-area: footer;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.manager-empty {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px dashed #dce2eb;
+  border-radius: 9px;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .manager-controls:not([hidden]) {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .manager-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manager-filter-field input,
+  .manager-filter-field select {
+    width: 100%;
+    min-width: 0;
+  }
+  .manager-view-controls {
+    justify-content: flex-start;
+  }
+  .manager-grid.list-view .app-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "header" "description" "footer";
+  }
+  .manager-grid.list-view .app-card-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    margin-top: auto;
+    padding-top: 9px;
+    border-top: 1px solid #edf0f4;
+  }
+}
