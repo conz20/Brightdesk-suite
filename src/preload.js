@@ -37,6 +37,8 @@ contextBridge.exposeInMainWorld('brightdesk', {
   loadProject: () => ipcRenderer.invoke('project:open'),
   exportPdf: (payload) => ipcRenderer.invoke('file:pdf', payload),
   checkForUpdates: () => ipcRenderer.invoke('updates:check'),
+  checkReleaseCatalogue: () => ipcRenderer.invoke('release-catalogue:check'),
+  onReleaseCatalogueState: (callback) => ipcRenderer.on('release-catalogue:state', (_event, value) => callback(value)),
   downloadUpdate: () => ipcRenderer.invoke('updates:download'),
   installUpdate: () => ipcRenderer.invoke('updates:install'),
   getUpdateSettings: () => ipcRenderer.invoke('updates:settings'),
