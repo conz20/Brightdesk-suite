@@ -51,10 +51,11 @@ function detectProductInstallation(applicationId, options = {}) {
     throw new Error('Unsupported operating system for Brightdesk product discovery.');
   }
 
+  const detected = candidates.some(candidate => exists(candidate));
   return Object.freeze({
-    detected: candidates.some(candidate => exists(candidate)),
+    detected,
     platform,
-    registration: candidates.some(candidate => exists(candidate)) ? registration : null
+    registration: detected ? registration : null
   });
 }
 
