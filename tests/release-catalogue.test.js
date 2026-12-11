@@ -113,7 +113,7 @@ test('a changed catalogue is rejected when its signature no longer matches', () 
   const payload = createCatalogue();
   const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
   const envelope = signCatalogue(payload, privateKey);
-  envelope.payload.releases[0].version = '0.2.0';
+  envelope.payload.releases[0].sourceCommit = 'd'.repeat(40);
 
   assert.throws(() => verifySignedCatalogue(envelope, publicKey), /signature verification failed/i);
 });
