@@ -42,7 +42,11 @@ For key rotation, a Suite release should temporarily trust both old and new publ
 
 `src/release-catalogue-policy.js` evaluates a manifest only after the signature and v1 structural validator have returned a verified result. It rejects unsigned/unverified candidates, non-stable customer-channel versions, candidates below the installed version, and candidates below the highest stable version previously accepted. It returns the next high-water version so the trusted Suite main process can persist it.
 
-**Persistence is a remaining integration step.** The Suite main process must save `nextHighestAcceptedVersion` atomically in its per-user application-data area after a catalogue is successfully accepted, then load it before the next online check. Do not persist from a renderer or accept a value supplied by one. If the persisted record is malformed, fail closed and report a recoverable trust-state error; do not silently reset it to the candidate version.
+The Suite main process now has a persistent store in its per-user application-data area. It writes the highest accepted stable version atomically after successful signature and policy verification, then loads that value before later checks. The store rejects malformed, oversized, non-regular and symbolic-link state files; it does not silently reset a damaged anti-replay record. This implementation is covered by the focused release-catalogue tests.
+
+The main process also exposes a guarded IPC operation for checking the official latest GitHub release. The Apps screen can request a check and displays the returned status without accepting renderer-supplied keys, URLs or version state. The client verifies the exact signed manifest bytes, validates the 11/66 manifest, checks that the signed version matches the release tag, and only then passes the verified result to the persistent anti-replay store.
+
+The bundled public-key allow-list is intentionally empty in this draft. Until an owner-approved public key is pinned and the matching protected signing secret is configured in GitHub, the client returns “not configured” without making a network request. The UI does not download or install packages yet; those actions remain blocked pending key approval, signed public release assets, package hash verification, platform install flows and native acceptance testing.
 
 This policy does not implement a downgrade. Any later rollback feature must be a separate, explicit, reviewed action with a platform recovery point and must never bypass signature, package-hash or user-data-preservation checks.
 
