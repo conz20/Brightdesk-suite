@@ -30,7 +30,8 @@ test('Apps exposes download actions only after a signed catalogue has been accep
   assert.match(app, /download\.textContent = 'Download installer'/);
   assert.match(app, /window\.brightdesk\.downloadProductInstaller\(item\.id\)/);
   assert.match(app, /SHA-256 verified/);
-  assert.match(app, /Open the installer yourself to continue; Brightdesk has not installed it/);
+  assert.match(app, /Choose Open installer when ready; Brightdesk has not installed it yet/);
+  assert.match(app, /The verified \\${item.name} installer was opened/);
 });
 
 test('platform download availability matches the current 11-by-6 release artifact matrix', () => {
