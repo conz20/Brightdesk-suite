@@ -78,6 +78,12 @@ function canonicalizeCataloguePayload(payload) {
   return JSON.stringify(canonicalValue(payload));
 }
 
+function deepFreeze(value) {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  Object.values(value).forEach(deepFreeze);
+  return Object.freeze(value);
+}
+
 function parseStableVersion(version, label = 'version') {
   if (typeof version !== 'string' || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
     throw new Error(`A stable semantic version is required for ${label}; prerelease versions are not accepted.`);
@@ -257,7 +263,8 @@ function verifySignedCatalogue(envelope, trustedPublicKey) {
   }
   if (!verified) throw new Error('Brightdesk release catalogue signature verification failed.');
 
-  return envelope.payload;
+  const verifiedPayload = JSON.parse(canonicalizeCataloguePayload(envelope.payload));
+  return deepFreeze(verifiedPayload);
 }
 
 async function verifyArtifactFile(filePath, artifact) {
