@@ -30,17 +30,31 @@ test('Windows uninstall uses only the exact registered uninstaller with no shell
     installLocation: 'C:\\Program Files\\Brightdesk Pages',
     removesUserData: false
   };
+  let uninstallFinished = false;
   const fileSystem = {
-    lstat: async filePath => ({ isSymbolicLink: () => false, isFile: () => filePath.toLowerCase().endsWith('.exe'), isDirectory: () => filePath.toLowerCase().endsWith('brightdesk pages') })
+    lstat: async filePath => {
+      if (uninstallFinished && path.win32.basename(filePath).toLowerCase() === 'brightdesk pages.exe') {
+        const error = new Error('application executable removed');
+        error.code = 'ENOENT';
+        throw error;
+      }
+      return {
+        isSymbolicLink: () => false,
+        isFile: () => filePath.toLowerCase().endsWith('.exe'),
+        isDirectory: () => filePath.toLowerCase().endsWith('brightdesk pages')
+      };
+    }
   };
   const result = await executeProductUninstallPlan(plan, {
     fileSystem,
     spawnProcess: (executable, args, options) => {
       calls.push({ executable, args, options });
+      uninstallFinished = true;
       return fakeChild(0);
     }
   });
   assert.equal(result.ok, true);
+  assert.equal(result.registeredPathRemoved, true);
   assert.equal(result.userDataPreserved, true);
   assert.deepEqual(calls, [{
     executable: plan.uninstallerPath,
@@ -88,10 +102,15 @@ test('macOS uninstall verifies the bundle identifier and moves only the app bund
   }, {
     fileSystem: fs,
     execFile: (_command, _args, _options, callback) => callback(null, 'org.brightdesk.pages\n', ''),
-    trashItem: async filePath => { trashed.push(filePath); }
+    trashItem: async filePath => {
+      trashed.push(filePath);
+      await fs.rm(filePath, { recursive: true, force: true });
+    }
   });
   assert.equal(result.ok, true);
+  assert.equal(result.registeredPathRemoved, true);
   assert.deepEqual(trashed, [bundle]);
+  await assert.rejects(fs.lstat(bundle), { code: 'ENOENT' });
 });
 
 test('Linux DEB uninstall calls pkexec and dpkg with a fixed non-shell argument list', async () => {
