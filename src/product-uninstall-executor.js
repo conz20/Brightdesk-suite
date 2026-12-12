@@ -214,6 +214,10 @@ async function executeProductUninstallPlan(plan, {
     );
     await fileSystem.rename(plan.desktopFile, temporaryDesktopPath);
     try {
+      const movedDesktopContents = await readRegularTextNoFollow(fileSystem, temporaryDesktopPath);
+      if (movedDesktopContents !== desktopContents) {
+        throw new Error('The Brightdesk desktop entry changed before uninstall could remove it.');
+      }
       await trashItem(plan.installLocation);
       await assertPathIsAbsent(fileSystem, plan.installLocation, 'AppImage');
       await fileSystem.unlink(temporaryDesktopPath);
