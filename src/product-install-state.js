@@ -459,6 +459,7 @@ async function detectLinuxInstallations({
   return Promise.all(Object.entries(PRODUCT_MANIFEST).map(async ([applicationId, entry]) => {
     const packageName = 'brightdesk-' + applicationId;
     let packageQueryReason = null;
+    let packageConfirmedRemoved = false;
 
     try {
       const output = await execute(execFile, 'dpkg-query', [
@@ -477,6 +478,7 @@ async function detectLinuxInstallations({
           { packageName }
         );
       }
+      if (status.installed === false) packageConfirmedRemoved = true;
       packageQueryReason = 'deb-not-registered';
     } catch (error) {
       if (error.code === 'ENOENT') {
@@ -497,6 +499,11 @@ async function detectLinuxInstallations({
       verifyAppImage
     });
     if (appImage.installed === true) return appImage;
+    if (packageConfirmedRemoved && appImage.reason === 'no-appimage-desktop-registration') {
+      return resultFor(applicationId, entry.name, false, null, 'linux-install-record', {
+        reason: 'no-registered-installation-found'
+      });
+    }
     // A missing DEB or desktop registration does not prove that a portable
     // AppImage is absent; it may be stored or launched without registration.
     return makeUnknownResult(

@@ -139,12 +139,14 @@ test('Linux AppImage uninstall verifies and trashes the user-owned image plus it
   }, {
     fileSystem: fs,
     verifyAppImage: async () => ({ verified: true, version: '0.1.0' }),
-    trashItem: async filePath => { trashed.push(filePath); }
+    trashItem: async filePath => { trashed.push(filePath); await fs.unlink(filePath); }
   });
 
   assert.equal(result.ok, true);
   assert.ok(trashed.includes(image));
+  assert.equal(await fs.stat(image).then(() => false, () => true), false);
   assert.equal(await fs.stat(desktop).then(() => false, () => true), true);
+  assert.equal(result.registeredPathRemoved, true);
   assert.equal(result.userDataPreserved, true);
 });
 

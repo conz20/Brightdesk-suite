@@ -254,3 +254,12 @@ test('signed minimum OS is checked before every installer download and hand-off'
   const enqueue = main.slice(main.indexOf("ipcMain.handle('apps:operation-enqueue'"), main.indexOf("ipcMain.handle('apps:operation-cancel'"));
   assert.ok(enqueue.includes('assertInstallerMinimumOs(candidate)'));
 });
+
+test('standalone AppImage uninstall is complete only after its registered paths are absent', () => {
+  const main = read('src/main.js');
+  const executor = read('src/product-uninstall-executor.js');
+  assert.match(executor, /registeredPathRemoved:\s*true/);
+  assert.match(executor, /assertPathIsAbsent\(fileSystem, plan\.installLocation, 'AppImage'\)/);
+  assert.match(executor, /assertPathIsAbsent\(fileSystem, temporaryDesktopPath, 'temporary desktop registration'\)/);
+  assert.match(main, /result\.action === 'move-linux-appimage-to-trash'[\s\S]*?result\.registeredPathRemoved === true[\s\S]*?remaining\?\.installed !== true/);
+});

@@ -92,6 +92,16 @@ async function readRegularTextNoFollow(fileSystem, filePath) {
   }
 }
 
+async function assertPathIsAbsent(fileSystem, filePath, description) {
+  try {
+    await fileSystem.lstat(filePath);
+  } catch (error) {
+    if (error.code === 'ENOENT') return;
+    throw error;
+  }
+  throw new Error('The registered Brightdesk ' + description + ' remains at its original path after removal.');
+}
+
 async function executeProductUninstallPlan(plan, {
   spawnProcess = defaultSpawn,
   execFile = defaultExecFile,
@@ -198,11 +208,16 @@ async function executeProductUninstallPlan(plan, {
     await fileSystem.rename(plan.desktopFile, temporaryDesktopPath);
     try {
       await trashItem(plan.installLocation);
+      await assertPathIsAbsent(fileSystem, plan.installLocation, 'AppImage');
+      await fileSystem.unlink(temporaryDesktopPath);
+      await assertPathIsAbsent(fileSystem, temporaryDesktopPath, 'temporary desktop registration');
     } catch (error) {
-      try { await fileSystem.rename(temporaryDesktopPath, plan.desktopFile); } catch {}
+      try {
+        await fileSystem.lstat(temporaryDesktopPath);
+        await fileSystem.rename(temporaryDesktopPath, plan.desktopFile);
+      } catch {}
       throw error;
     }
-    try { await fileSystem.unlink(temporaryDesktopPath); } catch {}
     return Object.freeze({
       ok: true,
       applicationId: plan.applicationId,
@@ -210,6 +225,7 @@ async function executeProductUninstallPlan(plan, {
       action: plan.action,
       installationConfirmed: false,
       requiresNativeRefresh: true,
+      registeredPathRemoved: true,
       userDataPreserved: true
     });
   }

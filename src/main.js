@@ -185,7 +185,11 @@ async function executeNativeProductUninstall(job, reportProgress) {
     verifyAppImage: verifyRegisteredAppImage
   });
   const remaining = after.find(item => item.applicationId === job.productId);
-  if (remaining?.installed !== false) {
+  const nativeRemovalConfirmed = remaining?.installed === false
+    || (result.action === 'move-linux-appimage-to-trash'
+      && result.registeredPathRemoved === true
+      && remaining?.installed !== true);
+  if (!nativeRemovalConfirmed) {
     throw new Error('The operating system has not confirmed that Brightdesk ' + product.name
       + ' was removed. Its files and documents have not been touched by Brightdesk recovery.');
   }
