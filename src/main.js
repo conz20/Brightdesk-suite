@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, dialog, Notification } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, Notification, shell } = require('electron');
 const packageConfig = require('../package.json');
 const nativeEngine = require('./rust-engine');
 const { assertPackagedVersion, assertMainWindowReady } = require('./startup-smoke');
@@ -9,6 +9,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const fsNative = require('node:fs');
 const fs = require('node:fs/promises');
+const { spawn: childSpawn, execFile: childExecFile } = require('node:child_process');
 
 if (process.env.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1') {
   const profileRoot = process.env.BRIGHTDESK_SCREENSHOT_TEST_DATA_DIR;
@@ -29,6 +30,18 @@ const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, getUpdaterPreferences 
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
 const { createProductWindowManager } = require('./product-window-manager');
+const { createReleaseCatalogueStore } = require('./release-catalogue-store');
+const { createReleaseCatalogueClient } = require('./release-catalogue-client');
+const { TRUSTED_RELEASE_KEYS } = require('./release-trusted-keys');
+const { downloadVerifiedInstaller } = require('./release-installer-download');
+const { openVerifiedInstaller } = require('./release-installer-open');
+const { detectProductInstallations, parseDpkgPackageStatus } = require('./product-install-state');
+const { createProductOperationQueue } = require('./product-operation-queue');
+const { readProductOperationHistory, writeProductOperationHistory } = require('./product-operation-history');
+const { compareStableReleaseVersions } = require('./release-manifest-trust');
+const { assertMinimumOsCompatibility } = require('./minimum-os-compatibility');
+const { resolveProductUninstallPlan } = require('./product-uninstaller');
+const { executeProductUninstallPlan } = require('./product-uninstall-executor');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -67,6 +80,319 @@ if (!hasSingleInstanceLock) {
 }
 
 const updateSettingsPath = path.join(app.getPath('userData'), 'update-settings.json');
+const releaseCatalogueStore = createReleaseCatalogueStore({
+  filePath: path.join(app.getPath('userData'), 'release-catalogue-state.json')
+});
+const releaseCatalogueClient = createReleaseCatalogueClient({
+  trustedKeys: TRUSTED_RELEASE_KEYS,
+  installedVersion: packageConfig.version,
+  store: releaseCatalogueStore
+});
+const verifiedInstallerDirectory = path.join(app.getPath('downloads'), 'Brightdesk Verified Installers');
+
+function assertInstallerMinimumOs(installer) {
+  const currentVersion = typeof process.getSystemVersion === 'function'
+    ? process.getSystemVersion()
+    : '';
+  return assertMinimumOsCompatibility({
+    platform: process.platform,
+    currentVersion,
+    minimumOsVersion: installer?.minimumOsVersion
+  });
+}
+
+const productOperationHistoryPath = path.join(app.getPath('userData'), 'product-operation-history.json');
+const restoredProductOperationHistory = readProductOperationHistory(productOperationHistoryPath);
+let lastProductOperationHistoryWrite = 0;
+
+function queryDebPackageRemoval(packageName) {
+  return new Promise((resolve, reject) => {
+    childExecFile('dpkg-query', ['-W', '-f=${Status}\\t${Version}\\n', packageName], {
+      encoding: 'utf8',
+      windowsHide: true,
+      timeout: 10000,
+      maxBuffer: 256 * 1024,
+      shell: false
+    }, (error, stdout, stderr) => {
+      if (error) {
+        if (error.code === 1 || /no packages found matching/i.test(stderr || '')) {
+          resolve({ installed: false, version: null });
+          return;
+        }
+        reject(new Error('Brightdesk could not verify the removed DEB package: ' + (error.message || 'package query failed')));
+        return;
+      }
+      resolve(parseDpkgPackageStatus(stdout));
+    });
+  });
+}
+
+async function executeNativeProductUninstall(job, reportProgress) {
+  const installations = await detectProductInstallations({
+    platform: process.platform,
+    architecture: process.arch,
+    homeDir: app.getPath('home'),
+    env: process.env,
+    verifyAppImage: verifyRegisteredAppImage
+  });
+  const installation = installations.find(item => item.applicationId === job.productId);
+  const plan = resolveProductUninstallPlan(job.productId, installation, {
+    platform: process.platform,
+    homeDir: app.getPath('home'),
+    env: process.env
+  });
+  const product = PRODUCT_MANIFEST[job.productId];
+  const targetWindow = mainWindow && !mainWindow.isDestroyed()
+    ? mainWindow
+    : null;
+  const confirmationDetails = plan.action === 'run-windows-uninstaller'
+    ? 'Brightdesk will run the exact registered NSIS uninstaller inside the product installation folder. Your documents and personal files are not selected for removal. Windows may show its own confirmation or permission prompt.'
+    : plan.action === 'move-macos-app-bundle-to-trash'
+      ? 'Only the Brightdesk ' + product.name + '.app bundle in Applications will be moved to Trash. Documents, settings and other files are left in place.'
+      : plan.action === 'remove-linux-deb-package'
+        ? 'Brightdesk will ask the system package manager to remove only ' + plan.packageName + '. It will not purge configuration or remove your documents and personal files. Linux may ask for administrator approval.'
+        : 'Only the registered user-owned Brightdesk AppImage and its matching desktop-menu entry will be removed. The AppImage is moved to Trash; documents and settings remain in place.';
+
+  const options = {
+    type: 'warning',
+    title: 'Uninstall Brightdesk ' + product.name + '?',
+    message: 'Remove the standalone Brightdesk ' + product.name + ' application from this device?',
+    detail: confirmationDetails,
+    buttons: ['Uninstall application', 'Cancel'],
+    defaultId: 1,
+    cancelId: 1,
+    noLink: true
+  };
+  const answer = targetWindow
+    ? await dialog.showMessageBox(targetWindow, options)
+    : await dialog.showMessageBox(options);
+  if (answer.response !== 0) {
+    const cancelled = new Error('You chose not to uninstall Brightdesk ' + product.name + '.');
+    cancelled.code = 'BRIGHTDESK_USER_CANCELLED';
+    throw cancelled;
+  }
+
+  const refreshedInstallations = await detectProductInstallations({
+    platform: process.platform,
+    architecture: process.arch,
+    homeDir: app.getPath('home'),
+    env: process.env,
+    verifyAppImage: verifyRegisteredAppImage
+  });
+  const refreshedInstallation = refreshedInstallations.find(item => item.applicationId === job.productId);
+  const refreshedPlan = resolveProductUninstallPlan(job.productId, refreshedInstallation, {
+    platform: process.platform,
+    homeDir: app.getPath('home'),
+    env: process.env
+  });
+  if (JSON.stringify(refreshedPlan) !== JSON.stringify(plan)) {
+    throw new Error('The registered Brightdesk installation changed while the confirmation dialog was open. Refresh installation status and try again.');
+  }
+
+  reportProgress(10, 'Rechecking the registered Brightdesk installation');
+  const result = await executeProductUninstallPlan(plan, {
+    spawnProcess: childSpawn,
+    execFile: childExecFile,
+    fileSystem: fs,
+    trashItem: filePath => shell.trashItem(filePath),
+    verifyAppImage: verifyRegisteredAppImage
+  });
+
+  let packageRemoved = false;
+  if (plan.action === 'remove-linux-deb-package') {
+    const packageStatus = await queryDebPackageRemoval(plan.packageName);
+    if (packageStatus.installed !== false) {
+      throw new Error('The Linux package manager has not confirmed removal of ' + plan.packageName + '.');
+    }
+    packageRemoved = true;
+  }
+
+  reportProgress(85, 'Checking the operating-system installation record');
+  const after = await detectProductInstallations({
+    platform: process.platform,
+    architecture: process.arch,
+    homeDir: app.getPath('home'),
+    env: process.env,
+    verifyAppImage: verifyRegisteredAppImage
+  });
+  const remaining = after.find(item => item.applicationId === job.productId);
+  const registeredPathRemoved = result.registeredPathRemoved === true;
+  const uninstalled = remaining?.installed === false;
+  if (!uninstalled && !packageRemoved && !registeredPathRemoved) {
+    throw new Error('The operating system has not confirmed removal of the Brightdesk application. Its files and documents have not been touched by Brightdesk.');
+  }
+
+  reportProgress(100, uninstalled
+    ? 'Standalone application removed; user data preserved'
+    : packageRemoved ? 'DEB package removed; checking for other registered copies' : 'Registered application removed; checking for other installations');
+  return {
+    applicationId: job.productId,
+    uninstalled,
+    packageRemoved,
+    registeredPathRemoved,
+    desktopEntryCleanupPending: result.desktopEntryCleanupPending === true,
+    anotherInstallationRemains: remaining?.installed === true,
+    installationStatusUnconfirmed: remaining?.installed === null,
+    action: result.action,
+    userDataPreserved: true,
+    installationConfirmed: uninstalled
+  };
+}
+
+const productOperationQueue = createProductOperationQueue({
+  maxConcurrent: 2,
+  initialJobs: restoredProductOperationHistory,
+  execute: async (job, { signal, reportProgress }) => {
+    if (job.operation === 'uninstall') {
+      return executeNativeProductUninstall(job, reportProgress);
+    }
+    if (!['install', 'update'].includes(job.operation)) {
+      throw new Error('Repair is not enabled until its data-preserving platform recovery handler is available.');
+    }
+
+    reportProgress(5, 'Checking the signed Brightdesk release catalogue');
+    const installer = releaseCatalogueClient.getVerifiedInstaller(
+      job.productId,
+      process.platform,
+      process.arch,
+      job.format
+    );
+    assertInstallerMinimumOs(installer);
+
+    const installations = await detectProductInstallations({
+      platform: process.platform,
+      architecture: process.arch,
+      homeDir: app.getPath('home'),
+      env: process.env,
+      verifyAppImage: verifyRegisteredAppImage
+    });
+    const installed = installations.find(item => item.applicationId === job.productId);
+    if (job.operation === 'install' && installed?.installed === true) {
+      throw new Error('This product is already confirmed as installed. Choose a signed update instead.');
+    }
+    if (job.operation === 'update') {
+      if (installed?.installed !== true || !installed.version) {
+        throw new Error('Brightdesk cannot confirm the installed version. Refresh installation status before preparing an update.');
+      }
+      if (compareStableReleaseVersions(installer.version, installed.version) !== 1) {
+        throw new Error('No newer signed Brightdesk version is available for this product.');
+      }
+    }
+
+    reportProgress(10, 'Downloading the signed installer from Brightdesk GitHub releases');
+    const downloaded = await downloadVerifiedInstaller({
+      installer,
+      destinationDirectory: verifiedInstallerDirectory,
+      signal,
+      onProgress: progress => {
+        const percent = 10 + Math.floor(progress.percent * 0.8);
+        reportProgress(percent, 'Downloading and verifying · '
+          + progress.downloadedBytes.toLocaleString('en') + ' of '
+          + progress.totalBytes.toLocaleString('en') + ' bytes');
+      }
+    });
+
+    reportProgress(95, 'Signed package verified and saved');
+    return {
+      applicationId: downloaded.applicationId,
+      version: downloaded.version,
+      filename: downloaded.filename,
+      sizeBytes: downloaded.sizeBytes,
+      sha256: downloaded.sha256,
+      format: downloaded.format,
+      minimumOsVersion: downloaded.minimumOsVersion,
+      verified: true,
+      stage: 'installer-ready',
+      installationConfirmed: false
+    };
+  },
+  onChange: (job, jobs) => {
+    const now = Date.now();
+    const terminal = ['completed', 'failed', 'cancelled'].includes(job.state);
+    if (terminal || now - lastProductOperationHistoryWrite >= 1000) {
+      lastProductOperationHistoryWrite = now;
+      try {
+        writeProductOperationHistory(productOperationHistoryPath, jobs);
+      } catch (error) {
+        console.warn('Brightdesk local operation history could not be saved.', error);
+      }
+    }
+    for (const contents of authorizedApplicationWindows) {
+      if (!contents.isDestroyed()) {
+        contents.send('apps:operation-state', { jobs });
+      }
+    }
+  }
+});
+async function verifyRegisteredAppImage({ applicationId, filePath } = {}) {
+  let installer;
+  try {
+    installer = releaseCatalogueClient.getVerifiedInstaller(
+      applicationId,
+      process.platform,
+      process.arch,
+      'appimage'
+    );
+  } catch {
+    return false;
+  }
+
+  if (typeof filePath !== 'string'
+    || path.basename(filePath) !== installer.file
+    || !path.isAbsolute(filePath)) {
+    return false;
+  }
+
+  let handle;
+  try {
+    const before = await fs.lstat(filePath);
+    if (before.isSymbolicLink() || !before.isFile() || before.size !== installer.sizeBytes || (before.mode & 0o111) === 0) {
+      return false;
+    }
+
+    const flags = fsNative.constants.O_RDONLY | (fsNative.constants.O_NOFOLLOW || 0);
+    handle = await fs.open(filePath, flags);
+    const opened = await handle.stat();
+    if (!opened.isFile()
+      || opened.dev !== before.dev
+      || opened.ino !== before.ino
+      || opened.size !== before.size
+      || (opened.mode & 0o111) === 0
+      || opened.mtimeMs !== before.mtimeMs
+      || opened.ctimeMs !== before.ctimeMs) {
+      return false;
+    }
+
+    const hash = crypto.createHash('sha256');
+    let totalBytes = 0;
+    for await (const chunk of handle.createReadStream({ autoClose: false })) {
+      totalBytes += chunk.length;
+      if (totalBytes > installer.sizeBytes) return false;
+      hash.update(chunk);
+    }
+
+    const after = await handle.stat();
+    if (after.dev !== opened.dev
+      || after.ino !== opened.ino
+      || after.size !== opened.size
+      || after.mtimeMs !== opened.mtimeMs
+      || after.ctimeMs !== opened.ctimeMs
+      || totalBytes !== installer.sizeBytes) {
+      return false;
+    }
+
+    return hash.digest('hex') === installer.sha256
+      ? Object.freeze({ verified: true, version: installer.version })
+      : false;
+  } catch {
+    return false;
+  } finally {
+    if (handle) {
+      try { await handle.close(); } catch {}
+    }
+  }
+}
+
 const defaultUpdateSettings = DEFAULT_UPDATE_SETTINGS;
 
 async function readUpdateSettings() {
@@ -156,6 +482,46 @@ function senderIsMain(event) {
       && !event.sender.isDestroyed()
   );
 }
+ipcMain.handle('apps:installed-state', async event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product installations.');
+  return detectProductInstallations({
+    platform: process.platform,
+    architecture: process.arch,
+    homeDir: app.getPath('home'),
+    env: process.env,
+    verifyAppImage: verifyRegisteredAppImage
+  });
+});
+ipcMain.handle('apps:open-installed', async (event, requestedApplicationId) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to launch installed products.');
+  if (!supportedApplications.has(requestedApplicationId)) throw new Error('Unsupported Brightdesk application.');
+
+  const installations = await detectProductInstallations({
+    platform: process.platform,
+    architecture: process.arch,
+    homeDir: app.getPath('home'),
+    env: process.env,
+    verifyAppImage: verifyRegisteredAppImage
+  });
+  const installation = installations.find(item => item.applicationId === requestedApplicationId);
+  if (installation?.installed !== true) {
+    throw new Error('Brightdesk ' + PRODUCT_MANIFEST[requestedApplicationId].name
+      + ' is not confirmed as installed on this device. Refresh the installation status after completing its installer.');
+  }
+
+  const launchOptions = {
+    platform: process.platform,
+    env: process.env,
+    homeDir: app.getPath('home')
+  };
+  if (installation.source === 'linux-appimage-desktop-entry') {
+    launchOptions.appImagePath = installation.installLocation;
+  }
+  return launchProduct(requestedApplicationId, launchOptions);
+});
+
 ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (!supportedApplications.has(requestedApplicationId)) throw new Error('Unsupported Brightdesk application.');
@@ -179,6 +545,206 @@ ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
     created: opened.created
   };
 });
+ipcMain.handle('apps:download-installer', async (event, requestedApplicationId, requestedFormat = null) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) {
+    throw new Error('Open Brightdesk Office Suite to manage product installers.');
+  }
+  if (!supportedApplications.has(requestedApplicationId)) {
+    throw new Error('Unsupported Brightdesk application.');
+  }
+
+  // The renderer supplies only the fixed product ID. The URL, version, filename,
+  // expected size and digest all come from the last successfully verified manifest.
+  const installer = releaseCatalogueClient.getVerifiedInstaller(
+    requestedApplicationId,
+    process.platform,
+    process.arch,
+    requestedFormat
+  );
+  assertInstallerMinimumOs(installer);
+  const result = await downloadVerifiedInstaller({
+    installer,
+    destinationDirectory: verifiedInstallerDirectory
+  });
+
+  return {
+    ok: true,
+    applicationId: result.applicationId,
+    version: result.version,
+    filename: result.filename,
+    sizeBytes: result.sizeBytes,
+    sha256: result.sha256,
+    format: result.format,
+    minimumOsVersion: result.minimumOsVersion,
+    verified: result.verified
+  };
+});
+ipcMain.handle('apps:open-installer', async (event, requestedApplicationId, requestedFormat = null) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product installers.');
+  if (!supportedApplications.has(requestedApplicationId)) throw new Error('Unsupported Brightdesk application.');
+
+  const installer = releaseCatalogueClient.getVerifiedInstaller(
+    requestedApplicationId,
+    process.platform,
+    process.arch,
+    requestedFormat
+  );
+  assertInstallerMinimumOs(installer);
+  const isAppImage = installer.format === 'appimage';
+  const result = await openVerifiedInstaller({
+    installer,
+    destinationDirectory: verifiedInstallerDirectory,
+    confirmOpen: async details => {
+      const target = BrowserWindow.fromWebContents(event.sender);
+      const answer = await dialog.showMessageBox(target, {
+        type: 'warning',
+        title: isAppImage ? 'Run Brightdesk AppImage?' : 'Open Brightdesk installer?',
+        message: isAppImage
+          ? 'Run the verified portable Brightdesk ' + PRODUCT_MANIFEST[requestedApplicationId].name + ' AppImage?'
+          : 'Open the verified Brightdesk ' + PRODUCT_MANIFEST[requestedApplicationId].name + ' installer?',
+        detail: isAppImage
+          ? details.filename + ' has been checked against the signed Brightdesk release. This is a portable application and does not install a DEB package or create an OS-managed application registration.'
+          : details.filename + ' has been checked against the signed Brightdesk release. Your operating system may ask for permission. Opening the installer does not confirm that installation has completed.',
+        buttons: isAppImage ? ['Run AppImage', 'Cancel'] : ['Open installer', 'Cancel'],
+        defaultId: 1,
+        cancelId: 1,
+        noLink: true
+      });
+      return answer.response === 0;
+    },
+    openPath: async filePath => {
+      if (!isAppImage) return shell.openPath(filePath);
+      try {
+        await launchProduct(requestedApplicationId, {
+          platform: 'linux',
+          env: process.env,
+          homeDir: app.getPath('home'),
+          appImagePath: filePath
+        });
+        return '';
+      } catch (error) {
+        return error.message || 'The verified AppImage could not be started.';
+      }
+    }
+  });
+
+  return {
+    ok: result.ok,
+    downloaded: result.downloaded,
+    verified: result.verified,
+    opened: result.opened,
+    cancelled: result.cancelled,
+    installationConfirmed: false,
+    filename: result.filename,
+    version: result.version,
+    format: result.format,
+    minimumOsVersion: installer.minimumOsVersion
+  };
+});
+ipcMain.handle('apps:operation-list', event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product operations.');
+  return productOperationQueue.list();
+});
+
+ipcMain.handle('apps:operation-enqueue', async (event, request) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product operations.');
+  if (!request || typeof request !== 'object' || Array.isArray(request)
+    || Object.keys(request).some(key => !['productId', 'operation', 'format'].includes(key))) {
+    throw new TypeError('A valid Brightdesk product operation request is required.');
+  }
+  const { productId, operation, format = null } = request;
+  if (!supportedApplications.has(productId)) {
+    throw new Error('Only the ten approved Brightdesk products can be queued.');
+  }
+  if (!['install', 'update', 'uninstall'].includes(operation)) {
+    throw new Error('This Brightdesk product operation is not available.');
+  }
+  if (operation === 'uninstall') {
+    if (format !== null) throw new TypeError('Native uninstall operations do not accept an installer format.');
+    const installations = await detectProductInstallations({
+      platform: process.platform,
+      architecture: process.arch,
+      homeDir: app.getPath('home'),
+      env: process.env,
+      verifyAppImage: verifyRegisteredAppImage
+    });
+    const installation = installations.find(item => item.applicationId === productId);
+    resolveProductUninstallPlan(productId, installation, {
+      platform: process.platform,
+      homeDir: app.getPath('home'),
+      env: process.env
+    });
+    return productOperationQueue.enqueue({ productId, operation: 'uninstall' });
+  }
+  if (operation === 'update') {
+    const candidate = releaseCatalogueClient.getVerifiedInstaller(
+      productId,
+      process.platform,
+      process.arch,
+      format
+    );
+    assertInstallerMinimumOs(candidate);
+    const installations = await detectProductInstallations({
+      platform: process.platform,
+      architecture: process.arch,
+      homeDir: app.getPath('home'),
+      env: process.env,
+      verifyAppImage: verifyRegisteredAppImage
+    });
+    const installed = installations.find(item => item.applicationId === productId);
+    if (installed?.installed !== true || !installed.version) {
+      throw new Error('Brightdesk cannot confirm the installed version. Refresh installation status before preparing an update.');
+    }
+    if (compareStableReleaseVersions(candidate.version, installed.version) !== 1) {
+      throw new Error('No newer signed Brightdesk version is available for this product.');
+    }
+  } else {
+    // Resolve signed package metadata before queueing. Confirmed installations
+    // must use the update path rather than being presented with a fresh install.
+    const candidate = releaseCatalogueClient.getVerifiedInstaller(
+      productId,
+      process.platform,
+      process.arch,
+      format
+    );
+    assertInstallerMinimumOs(candidate);
+    const installations = await detectProductInstallations({
+      platform: process.platform,
+      architecture: process.arch,
+      homeDir: app.getPath('home'),
+      env: process.env,
+      verifyAppImage: verifyRegisteredAppImage
+    });
+    const installed = installations.find(item => item.applicationId === productId);
+    if (installed?.installed === true) {
+      throw new Error('This product is already confirmed as installed. Choose a signed update instead.');
+    }
+  }
+  return productOperationQueue.enqueue({ productId, operation, format });
+});
+
+ipcMain.handle('apps:operation-cancel', (event, jobId) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product operations.');
+  if (typeof jobId !== 'string') throw new TypeError('A Brightdesk operation ID is required.');
+  const job = productOperationQueue.get(jobId);
+  if (job?.operation === 'uninstall' && job.state === 'running') {
+    throw new Error('An operating-system uninstall has started. Cancel it in the operating-system confirmation dialog before it begins.');
+  }
+  return { cancelled: productOperationQueue.cancel(jobId), jobs: productOperationQueue.list() };
+});
+
+ipcMain.handle('apps:operation-retry', (event, jobId) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product operations.');
+  if (typeof jobId !== 'string') throw new TypeError('A Brightdesk operation ID is required.');
+  return productOperationQueue.retry(jobId);
+});
+
 ipcMain.handle('native:engine-info', event => {
   if (!senderIsMain(event)) throw new Error('Unauthorized native engine request.');
   return nativeEngine.engineInfo();
@@ -548,6 +1114,38 @@ ipcMain.handle('updates:set-settings', async (event, payload) => {
     Object.assign(autoUpdater, getUpdaterPreferences());
   }
   return settings;
+});
+ipcMain.handle('release-catalogue:check', async event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  try {
+    const result = await releaseCatalogueClient.checkForLatestRelease();
+    const state = {
+      status: result.status,
+      accepted: result.accepted === true,
+      reason: result.reason || null,
+      message: result.message || null,
+      releaseVersion: result.releaseVersion || null,
+      updateAvailable: result.updateAvailable === true,
+      repositoryCount: result.repositoryCount || 0,
+      artifactCount: result.artifactCount || 0,
+      products: Array.isArray(result.products) ? result.products : []
+    };
+    BrowserWindow.getAllWindows().forEach(window => {
+      if (!window.isDestroyed()) window.webContents.send('release-catalogue:state', state);
+    });
+    return state;
+  } catch (error) {
+    const state = {
+      status: 'error',
+      accepted: false,
+      reason: error.code || 'release-catalogue-check-failed',
+      message: error.message || 'The signed Brightdesk release catalogue could not be checked.'
+    };
+    BrowserWindow.getAllWindows().forEach(window => {
+      if (!window.isDestroyed()) window.webContents.send('release-catalogue:state', state);
+    });
+    return state;
+  }
 });
 
 async function runPackagedStartupSmokeTest() {

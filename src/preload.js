@@ -22,7 +22,22 @@ contextBridge.exposeInMainWorld('brightdesk', {
   launchAppId: supportedApps.has(launchAppId) ? launchAppId : null,
   suiteLaunchedProduct,
   openApplication: (applicationId) => ipcRenderer.invoke('apps:open', applicationId),
+  listInstalledProducts: () => ipcRenderer.invoke('apps:installed-state'),
+  openInstalledProduct: (applicationId) => ipcRenderer.invoke('apps:open-installed', applicationId),
+  downloadProductInstaller: (applicationId, format = null) => ipcRenderer.invoke('apps:download-installer', applicationId, format),
+  openProductInstaller: (applicationId, format = null) => ipcRenderer.invoke('apps:open-installer', applicationId, format),
+  listProductOperations: () => ipcRenderer.invoke('apps:operation-list'),
+  enqueueProductOperation: request => ipcRenderer.invoke('apps:operation-enqueue', request),
+  cancelProductOperation: jobId => ipcRenderer.invoke('apps:operation-cancel', jobId),
+  retryProductOperation: jobId => ipcRenderer.invoke('apps:operation-retry', jobId),
+  onProductOperationState: callback => {
+    if (typeof callback !== 'function') return () => {};
+    const listener = (_event, value) => callback(value);
+    ipcRenderer.on('apps:operation-state', listener);
+    return () => ipcRenderer.removeListener('apps:operation-state', listener);
+  },
   platform: process.platform,
+  architecture: process.arch,
   version: ipcRenderer.sendSync('app:version-sync'),
   getVersion: () => ipcRenderer.invoke('app:version'),
   getNativeEngineInfo: () => ipcRenderer.invoke('native:engine-info'),
@@ -37,6 +52,8 @@ contextBridge.exposeInMainWorld('brightdesk', {
   loadProject: () => ipcRenderer.invoke('project:open'),
   exportPdf: (payload) => ipcRenderer.invoke('file:pdf', payload),
   checkForUpdates: () => ipcRenderer.invoke('updates:check'),
+  checkReleaseCatalogue: () => ipcRenderer.invoke('release-catalogue:check'),
+  onReleaseCatalogueState: (callback) => ipcRenderer.on('release-catalogue:state', (_event, value) => callback(value)),
   downloadUpdate: () => ipcRenderer.invoke('updates:download'),
   installUpdate: () => ipcRenderer.invoke('updates:install'),
   getUpdateSettings: () => ipcRenderer.invoke('updates:settings'),

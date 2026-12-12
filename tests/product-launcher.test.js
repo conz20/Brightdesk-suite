@@ -60,6 +60,18 @@ test('Windows falls back to the all-users Start Menu shortcut', () => {
   assert.equal(request.args[0], shortcut);
 });
 
+test('Windows also finds a shortcut directly inside the Programs folder', () => {
+  const shortcut = 'C:\\Users\\Conz\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Brightdesk Pages.lnk';
+  const request = buildProductLaunchRequest('pages', {
+    platform: 'win32',
+    homeDir: 'C:\\Users\\Conz',
+    env: { APPDATA: 'C:\\Users\\Conz\\AppData\\Roaming', ProgramData: 'C:\\ProgramData' },
+    exists: candidate => candidate === shortcut
+  });
+  assert.equal(request.args[0], shortcut);
+  assert.equal(request.kind, 'windows-shortcut');
+});
+
 test('Linux launches the registered product desktop entry by its installed path', () => {
   const desktopFile = '/home/conz/.local/share/applications/org.brightdesk.notes.desktop';
   const request = buildProductLaunchRequest('notes', {
@@ -150,4 +162,38 @@ test('a failed native launch returns an actionable not-installed result', async 
   await assert.rejects(result, error =>
     error.code === 'PRODUCT_NOT_INSTALLED' && /Install it with its Brightdesk product installer/i.test(error.message)
   );
+});
+
+
+test('Linux launches a confirmed AppImage path directly instead of rereading its desktop entry', () => {
+  const appImagePath = '/home/tester/Applications/Brightdesk Pages.AppImage';
+  const request = buildProductLaunchRequest('pages', {
+    platform: 'linux',
+    homeDir: '/home/tester',
+    appImagePath,
+    lstat: candidate => {
+      assert.equal(candidate, appImagePath);
+      return { isFile: () => true, isSymbolicLink: () => false, mode: 0o100755 };
+    }
+  });
+
+  assert.equal(request.command, appImagePath);
+  assert.deepEqual(request.args, []);
+  assert.equal(request.kind, 'linux-appimage');
+});
+
+test('Linux refuses to launch an AppImage path that became a symbolic link', () => {
+  assert.throws(() => buildProductLaunchRequest('pages', {
+    platform: 'linux',
+    appImagePath: '/home/tester/Applications/Brightdesk Pages.AppImage',
+    lstat: () => ({ isFile: () => true, isSymbolicLink: () => true, mode: 0o100755 })
+  }), /not an executable file/i);
+});
+
+test('Linux refuses to launch an AppImage path that is not executable', () => {
+  assert.throws(() => buildProductLaunchRequest('pages', {
+    platform: 'linux',
+    appImagePath: '/home/tester/Applications/Brightdesk Pages.AppImage',
+    lstat: () => ({ isFile: () => true, isSymbolicLink: () => false, mode: 0o100644 })
+  }), /not an executable file/i);
 });

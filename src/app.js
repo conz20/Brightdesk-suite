@@ -29,16 +29,21 @@ const fullCatalog = window.BrightdeskAppCatalog || [];
 const launchAppId = window.brightdesk.launchAppId || null;
 const catalog = fullCatalog;
 const { resolveAppSetup, removeAppSelection, setProductVisibility, getNavigationProducts } = window.BrightdeskAppSetupPolicy;
+const { filterAppCatalogue, sortAppCatalogue, getAppManagerVersionLabels, getAppManagerViewState } = window.BrightdeskAppManagerFilter;
+const { getProductOperationInstallConfirmation } = window.BrightdeskProductOperationInstallConfirmation;
 const installableCatalog = catalog.filter(item => item.availability === 'available');
 const state = {
   app: launchAppId || 'pages', view: 'workspace', docs: structuredClone(defaults),
   todoView: 'my-day', todoQuery: '',
   selectedCell: { row: 0, col: 0 }, update: null, notifications: [], ribbonTab: 'home',
   installedApps: [], hiddenProducts: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
+  managerQuery: '', managerFilter: 'all', managerSort: 'default', managerView: 'grid',
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
-  installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
+  installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || '',
+  releaseCatalogue: null, downloadedInstallers: new Set(), osInstalledProducts: Object.create(null),
+  productOperationJobs: [], openedInstallerJobIds: new Set()
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
@@ -468,17 +473,496 @@ function renderGenericWorkspace() {
   editor.oninput = () => { doc.html = editor.innerHTML; persist(); };
 }
 
+function compareStableVersions(left, right) {
+  const parse = value => {
+    if (typeof value !== 'string') return null;
+    const parts = value.split('.');
+    if (parts.length !== 3) return null;
+    const numbers = [];
+    for (const part of parts) {
+      if (part.length === 0 || (part.length > 1 && part[0] === '0')) return null;
+      for (const character of part) {
+        if (character < '0' || character > '9') return null;
+      }
+      const number = Number(part);
+      if (!Number.isSafeInteger(number)) return null;
+      numbers.push(number);
+    }
+    return numbers;
+  };
+  const a = parse(left);
+  const b = parse(right);
+  if (!a || !b) return null;
+  for (let index = 0; index < 3; index += 1) {
+    if (a[index] > b[index]) return 1;
+    if (a[index] < b[index]) return -1;
+  }
+  return 0;
+}
+function hasSignedProductUpdate(applicationId) {
+  const installation = state.osInstalledProducts[applicationId];
+  const latest = state.releaseCatalogue?.accepted === true
+    ? state.releaseCatalogue.releaseVersion
+    : null;
+  if (installation?.installed !== true
+    || installation.source === 'linux-appimage-desktop-entry'
+    || !installation.version) return false;
+  return compareStableVersions(latest, installation.version) === 1;
+}
+
+function supportsVerifiedInstallerDownload() {
+  const platform = window.brightdesk.platform;
+  const architecture = window.brightdesk.architecture;
+  return (platform === 'win32' && architecture === 'x64')
+    || (platform === 'darwin' && ['x64', 'arm64'].includes(architecture))
+    || (platform === 'linux' && architecture === 'x64');
+}
+
+async function refreshInstalledProductStates({ rerender = true } = {}) {
+  const installations = await window.brightdesk.listInstalledProducts?.();
+  if (!Array.isArray(installations)) {
+    throw new Error('The operating-system installation status could not be read.');
+  }
+  state.osInstalledProducts = Object.fromEntries(
+    installations.map(item => [item.applicationId, item])
+  );
+  if (rerender && state.view === 'manager') renderAppManager();
+  return installations;
+}
+
+function productOperationLabel(job) {
+  const item = catalog.find(product => product.id === job.productId);
+  const productName = item?.name || ('Brightdesk ' + job.productId);
+  const action = job.operation === 'update' ? 'Update' : job.operation === 'uninstall' ? 'Uninstall' : job.operation === 'repair' ? 'Repair' : 'Install';
+  return productName + ' · ' + action;
+}
+
+function renderProductOperationQueue() {
+  const panel = $('product-operation-panel');
+  const host = $('product-operation-list');
+  if (!panel || !host) return;
+
+  const jobs = Array.isArray(state.productOperationJobs)
+    ? state.productOperationJobs.slice(-50).reverse()
+    : [];
+  panel.hidden = state.view !== 'manager' || jobs.length === 0;
+  host.replaceChildren();
+
+  jobs.forEach(job => {
+    const row = document.createElement('article');
+    row.className = 'product-operation-row';
+    row.dataset.operationId = job.id;
+
+    const heading = document.createElement('div');
+    heading.className = 'product-operation-heading';
+    const title = document.createElement('b');
+    title.textContent = productOperationLabel(job);
+    const installation = state.osInstalledProducts[job.productId];
+    const installationConfirmation = getProductOperationInstallConfirmation(job, installation);
+    const installerWasOpened = state.openedInstallerJobIds.has(job.id);
+    const item = catalog.find(product => product.id === job.productId);
+    const productName = item?.name || ('Brightdesk ' + job.productId);
+    const stateLabel = document.createElement('span');
+    stateLabel.className = 'product-operation-state state-' + job.state;
+    if (job.state === 'completed' && job.result?.packageRemoved === true) {
+      stateLabel.textContent = job.result.anotherInstallationRemains === true
+        ? 'DEB package removed · another install remains'
+        : (job.result.installationStatusUnconfirmed === true
+          ? 'DEB package removed · other copies unconfirmed'
+          : 'DEB package removed');
+    } else if (job.state === 'completed' && job.result?.registeredPathRemoved === true) {
+      stateLabel.textContent = job.result.desktopEntryCleanupPending === true
+        ? 'AppImage removed · hidden menu cleanup pending'
+        : job.result.anotherInstallationRemains === true
+          ? 'Registered application removed · another install remains'
+          : (job.result.installationStatusUnconfirmed === true
+            ? 'Registered application removed · other copies unconfirmed'
+            : 'Registered application removed');
+    } else if (job.state === 'completed' && job.result?.uninstalled === true) {
+      stateLabel.textContent = 'Uninstalled';
+    } else if (job.state === 'completed' && job.result?.verified === true) {
+      if (installationConfirmation === 'confirmed') {
+        stateLabel.textContent = job.result.format === 'appimage'
+          && installation?.source === 'linux-appimage-desktop-entry'
+          ? 'Portable AppImage confirmed'
+          : 'Installation confirmed';
+      } else if (installationConfirmation === 'different-installation-type') {
+        stateLabel.textContent = 'Different installation type';
+      } else if (installationConfirmation === 'different-version') {
+        stateLabel.textContent = 'Different version detected';
+      } else if (installationConfirmation === 'installed-version-unknown') {
+        stateLabel.textContent = 'Installed · version unknown';
+      } else if (installerWasOpened && job.result.format === 'appimage') {
+        stateLabel.textContent = 'AppImage registration not confirmed';
+      } else if (installerWasOpened && installationConfirmation === 'not-installed') {
+        stateLabel.textContent = 'Not detected yet';
+      } else if (installerWasOpened) {
+        stateLabel.textContent = 'Check installation status';
+      } else {
+        stateLabel.textContent = 'Verified · ready to open';
+      }
+    } else {
+      stateLabel.textContent = job.state === 'queued' ? 'Queued'
+        : job.state === 'running' ? 'In progress'
+          : job.state === 'failed' ? 'Failed'
+            : job.state === 'cancelled' ? 'Cancelled'
+              : job.state;
+    }
+    heading.append(title, stateLabel);
+
+    const detail = document.createElement('p');
+    detail.className = 'product-operation-detail';
+    if (job.state === 'completed' && job.result?.packageRemoved === true) {
+      detail.textContent = job.result.anotherInstallationRemains === true
+        ? 'The registered DEB package was removed. Another Brightdesk installation remains registered. Documents and personal files were not selected for removal.'
+        : (job.result.installationStatusUnconfirmed === true
+          ? 'The registered DEB package was removed. Brightdesk could not rule out a separate portable or non-standard copy. Documents and personal files were not selected for removal.'
+          : 'The registered DEB package was removed. No other registered installation remains. Documents and personal files were not selected for removal.');
+    } else if (job.state === 'completed' && job.result?.registeredPathRemoved === true) {
+      const removedTarget = job.result.action === 'move-macos-app-bundle-to-trash'
+        ? 'The registered macOS Brightdesk app bundle was moved to Trash.'
+        : job.result.action === 'run-windows-uninstaller'
+          ? 'The registered Windows Brightdesk application executable was removed by its NSIS uninstaller.'
+          : 'The registered AppImage and its desktop entry were removed.';
+      detail.textContent = job.result.desktopEntryCleanupPending === true
+        ? 'The AppImage was moved to Trash. A hidden, inactive temporary desktop entry could not be cleaned up; Brightdesk did not restore a menu entry pointing to the removed image. Documents and personal files remain untouched.'
+        : job.result.anotherInstallationRemains === true
+          ? removedTarget + ' Another Brightdesk installation remains registered. Documents and personal files remain untouched.'
+          : (job.result.installationStatusUnconfirmed === true
+            ? removedTarget + ' Brightdesk could not rule out another unregistered copy. Documents and personal files remain untouched.'
+            : removedTarget + ' No other registered installation remains. Documents and personal files remain untouched.');
+    } else if (job.state === 'completed' && job.result?.uninstalled === true) {
+      detail.textContent = 'The standalone Brightdesk application was removed from the operating system. Brightdesk did not remove your documents or personal files.';
+    } else if (job.state === 'completed' && job.result?.verified === true) {
+      if (installationConfirmation === 'confirmed') {
+        detail.textContent = job.result.format === 'appimage'
+          && installation?.source === 'linux-appimage-desktop-entry'
+          ? 'Brightdesk confirmed that the registered portable AppImage matches the signed package version.'
+          : 'The operating system reports Brightdesk ' + productName + ' v' + job.result.version + '. Its version matches this signed package.';
+      } else if (installationConfirmation === 'different-installation-type') {
+        detail.textContent = job.result.format === 'appimage'
+          ? 'A DEB installation is present, but it does not register this portable AppImage. The AppImage remains a separate file that can be run without installation.'
+          : 'The operating system reports a Brightdesk installation from a different package type. It does not confirm this signed ' + String(job.result.format || 'installer').toUpperCase() + ' package.';
+      } else if (installationConfirmation === 'different-version') {
+        detail.textContent = 'An operating-system installation exists, but its recorded version does not match this signed package. Brightdesk has not marked this package as installed.';
+      } else if (installationConfirmation === 'installed-version-unknown') {
+        detail.textContent = 'An operating-system installation exists, but its version could not be read. Brightdesk cannot confirm that this package was installed.';
+      } else if (installerWasOpened && job.result.format === 'appimage') {
+        detail.textContent = 'Running an AppImage does not install or register a desktop application. Brightdesk can confirm it only when a desktop entry points to the signed portable file.';
+      } else if (installerWasOpened && installationConfirmation === 'not-installed') {
+        detail.textContent = 'No matching installation record has appeared yet. Finish the operating-system installer, then check again.';
+      } else if (installerWasOpened) {
+        detail.textContent = 'Brightdesk could not confirm an operating-system installation. Some portable or unregistered copies may not appear in its records.';
+      } else {
+        detail.textContent = job.result.filename + ' was checked against the signed release. Minimum requirement: ' + job.result.minimumOsVersion + '. Opening it is a separate, customer-approved step; installation is not yet confirmed.';
+      }
+    } else {
+      detail.textContent = job.error || job.detail || 'Waiting';
+    }
+
+    row.append(heading, detail);
+
+    if (job.state === 'queued' || job.state === 'running') {
+      const progressWrap = document.createElement('div');
+      progressWrap.className = 'product-operation-progress';
+      const progress = document.createElement('progress');
+      progress.max = 100;
+      progress.value = Math.max(0, Math.min(100, Number(job.progress) || 0));
+      progress.setAttribute('aria-label', productOperationLabel(job) + ' progress');
+      const percent = document.createElement('span');
+      percent.textContent = progress.value + '%';
+      progressWrap.append(progress, percent);
+      row.append(progressWrap);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'product-operation-actions';
+
+    if ((job.state === 'queued' || (job.state === 'running' && job.operation !== 'uninstall')) && job.cancellable !== false) {
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'secondary small-action';
+      cancel.textContent = 'Cancel';
+      cancel.addEventListener('click', async () => {
+        cancel.disabled = true;
+        try {
+          await window.brightdesk.cancelProductOperation(job.id);
+          state.productOperationJobs = await window.brightdesk.listProductOperations();
+          renderProductOperationQueue();
+        } catch (error) {
+          cancel.disabled = false;
+          const status = $('release-catalogue-status');
+          if (status) {
+            status.hidden = false;
+            status.textContent = error.message || 'The queued operation could not be cancelled.';
+          }
+        }
+      });
+      actions.append(cancel);
+    } else if (job.state === 'failed' || job.state === 'cancelled') {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'secondary small-action';
+      retry.textContent = 'Retry';
+      retry.addEventListener('click', async () => {
+        retry.disabled = true;
+        try {
+          await window.brightdesk.retryProductOperation(job.id);
+          state.productOperationJobs = await window.brightdesk.listProductOperations();
+          renderProductOperationQueue();
+        } catch (error) {
+          retry.disabled = false;
+          const status = $('release-catalogue-status');
+          if (status) {
+            status.hidden = false;
+            status.textContent = error.message || 'The operation could not be retried.';
+          }
+        }
+      });
+      actions.append(retry);
+    } else if (job.state === 'completed'
+      && job.result?.verified === true
+      && installationConfirmation !== 'confirmed'
+      && installerWasOpened) {
+      const check = document.createElement('button');
+      check.type = 'button';
+      check.className = 'secondary small-action';
+      check.textContent = job.result.format === 'appimage'
+        ? 'Check AppImage registration'
+        : 'Check installation';
+      check.addEventListener('click', async () => {
+        check.disabled = true;
+        const status = $('release-catalogue-status');
+        if (status) {
+          status.hidden = false;
+          status.textContent = 'Checking the operating-system installation record for Brightdesk ' + productName + '…';
+        }
+        try {
+          await refreshInstalledProductStates({ rerender: false });
+          const latestInstallation = state.osInstalledProducts[job.productId];
+          const latestConfirmation = getProductOperationInstallConfirmation(job, latestInstallation);
+          renderAppManager();
+          if (!status) return;
+          if (latestConfirmation === 'confirmed') {
+            status.textContent = 'Installation confirmed. Brightdesk ' + productName + ' v' + job.result.version + ' matches the signed package.';
+          } else if (latestConfirmation === 'different-installation-type') {
+            status.textContent = job.result.format === 'appimage'
+              ? 'A DEB installation exists, but it does not register this portable AppImage. Running the AppImage does not install it.'
+              : 'The operating system reports a different Brightdesk package type. It does not confirm this signed ' + String(job.result.format || 'installer').toUpperCase() + ' package.';
+          } else if (latestConfirmation === 'different-version') {
+            status.textContent = 'An installation was detected, but its recorded version does not match this signed package. No completion claim was made.';
+          } else if (latestConfirmation === 'installed-version-unknown') {
+            status.textContent = 'An installation was detected, but the operating system did not provide its version. Brightdesk cannot match it to this package.';
+          } else if (latestConfirmation === 'not-installed') {
+            status.textContent = 'The operating system has not reported this product as installed yet. Finish the installer, then check again.';
+          } else if (latestConfirmation === 'package-version-unknown') {
+            status.textContent = 'The signed package version could not be compared. Brightdesk has not confirmed installation.';
+          } else if (job.result.format === 'appimage') {
+            status.textContent = 'No matching AppImage desktop registration was found. The portable file can still be run from its saved location; no installation claim was made.';
+          } else {
+            status.textContent = 'Installation status is still unknown. Portable or unregistered copies may not appear in operating-system records.';
+          }
+        } catch (error) {
+          check.disabled = false;
+          if (status) {
+            status.hidden = false;
+            status.textContent = error.message || 'The operating-system installation status could not be refreshed.';
+          }
+        }
+      });
+      actions.append(check);
+    } else if (job.state === 'completed'
+      && job.result?.verified === true
+      && installationConfirmation !== 'confirmed'
+      && !installerWasOpened) {
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'primary small-action';
+      open.textContent = job.result.format === 'appimage' ? 'Run AppImage' : 'Open installer';
+      open.addEventListener('click', async () => {
+        open.disabled = true;
+        const status = $('release-catalogue-status');
+        if (status) {
+          status.hidden = false;
+          status.textContent = 'Rechecking the saved package before asking your permission to open it…';
+        }
+        try {
+          const result = await window.brightdesk.openProductInstaller(job.productId, job.result.format);
+          if (!result?.ok || result.verified !== true) {
+            throw new Error('The saved package could not be verified before opening.');
+          }
+          if (result.cancelled) {
+            open.disabled = false;
+            if (status) status.textContent = 'The verified package remains saved. You chose not to open it.';
+          } else if (result.opened) {
+            state.openedInstallerJobIds.add(job.id);
+            if (status) {
+              status.textContent = result.format === 'appimage'
+                ? 'The verified portable AppImage was launched. It is not a DEB installation.'
+                : 'The verified installer was opened. Complete its steps in your operating system, then refresh installed status. Brightdesk has not confirmed installation.';
+            }
+            renderProductOperationQueue();
+          } else {
+            throw new Error('The package did not open.');
+          }
+        } catch (error) {
+          open.disabled = false;
+          if (status) {
+            status.hidden = false;
+            status.textContent = error.message || 'The verified installer could not be opened.';
+          }
+        }
+      });
+      actions.append(open);
+    }
+
+    if (actions.childElementCount > 0) row.append(actions);
+    host.append(row);
+  });
+}
+
+async function prepareAllSignedUpdates() {
+  const updates = catalog.filter(item => hasSignedProductUpdate(item.id));
+  const busy = new Set(state.productOperationJobs
+    .filter(job => job.state === 'queued' || job.state === 'running')
+    .map(job => job.productId));
+  const planned = updates.filter(item => !busy.has(item.id));
+  const status = $('release-catalogue-status');
+
+  if (planned.length === 0) {
+    if (status) {
+      status.hidden = false;
+      status.textContent = updates.length === 0
+        ? 'There are no confirmed signed product updates for this device.'
+        : 'All available product updates are already in the operation queue.';
+    }
+    return;
+  }
+
+  const platformFormat = {
+    win32: { platform: 'windows-x64', format: 'nsis', label: 'Windows NSIS EXE' },
+    darwin: { platform: 'macos-universal', format: 'pkg', label: 'macOS universal PKG' },
+    linux: { platform: 'linux-x64', format: 'deb', label: 'Linux DEB' }
+  }[window.brightdesk.platform];
+  if (!platformFormat) {
+    if (status) {
+      status.hidden = false;
+      status.textContent = 'Prepare All Updates is not available for this operating system.';
+    }
+    return;
+  }
+
+  const reviewLines = [];
+  for (const item of planned) {
+    const signedProduct = state.releaseCatalogue?.products?.find(record => record.applicationId === item.id);
+    const signedArtifact = signedProduct?.artifacts?.find(artifact =>
+      artifact.platform === platformFormat.platform && artifact.format === platformFormat.format
+    );
+    const installedVersion = state.osInstalledProducts[item.id]?.version;
+    if (!signedProduct?.version || !signedArtifact?.minimumOsVersion || !installedVersion) {
+      if (status) {
+        status.hidden = false;
+        status.textContent = 'Brightdesk cannot prepare the complete signed update plan for ' + item.name + '. Refresh installed status and check the signed catalogue again.';
+      }
+      return;
+    }
+    reviewLines.push(
+      item.name + ': ' + installedVersion + ' → ' + signedProduct.version
+      + ' · ' + platformFormat.label
+      + ' · Minimum OS ' + signedArtifact.minimumOsVersion
+    );
+  }
+
+  const approved = window.confirm(
+    'Review these signed Brightdesk updates before queuing them:\n\n'
+    + reviewLines.join('\n')
+    + '\n\nBrightdesk will download and verify the signed installer packages only. It will not install or restart these apps. You must open each installer separately and complete the operating-system steps.'
+  );
+  if (!approved) return;
+
+  const format = platformFormat.format;
+  let queued = 0;
+  for (const item of planned) {
+    try {
+      await window.brightdesk.enqueueProductOperation({
+        productId: item.id,
+        operation: 'update',
+        format
+      });
+      queued += 1;
+    } catch (error) {
+      if (status) {
+        status.hidden = false;
+        status.textContent = 'Queued ' + queued + ' update(s). ' + item.name + ': '
+          + (error.message || 'Could not queue this update.');
+      }
+    }
+  }
+
+  state.productOperationJobs = await window.brightdesk.listProductOperations();
+  renderProductOperationQueue();
+  if (status) {
+    status.hidden = false;
+    status.textContent = 'Queued ' + queued + ' verified update package(s). The operating-system installers still require your separate approval.';
+  }
+}
+
 function renderAppManager() {
   const grid = $('app-manager-grid'); grid.innerHTML = '';
   const homeView = state.view === 'home';
+  const managerPresentation = getAppManagerViewState({
+    view: state.view,
+    query: state.managerQuery,
+    filter: state.managerFilter,
+    sort: state.managerSort,
+    layout: state.managerView
+  });
+  const updateAvailableIds = catalog
+    .filter(item => hasSignedProductUpdate(item.id))
+    .map(item => item.id);
+  const filteredCatalog = sortAppCatalogue(filterAppCatalogue(catalog, {
+    query: managerPresentation.query,
+    filter: managerPresentation.filter,
+    suiteProductIds: state.installedApps,
+    installations: state.osInstalledProducts,
+    updateAvailableIds
+  }), {
+    sort: managerPresentation.sort,
+    suiteProductIds: state.installedApps,
+    installations: state.osInstalledProducts,
+    updateAvailableIds
+  });
+  $('manager-controls').hidden = !managerPresentation.controlsVisible;
+  grid.classList.toggle('manager-list-view', managerPresentation.layout === 'list');
+  $('app-manager-search').value = managerPresentation.query;
+  $('app-manager-filter').value = managerPresentation.filter;
+  $('app-manager-sort').value = managerPresentation.sort;
+  $('app-manager-grid-view').setAttribute('aria-pressed', String(managerPresentation.layout === 'grid'));
+  $('app-manager-list-view').setAttribute('aria-pressed', String(managerPresentation.layout === 'list'));
+  const updateAllTargets = catalog.filter(item => hasSignedProductUpdate(item.id));
+  $('queue-all-updates').hidden = homeView || updateAllTargets.length === 0;
+  const emptyState = $('app-manager-empty');
+  emptyState.hidden = filteredCatalog.length > 0;
+  emptyState.textContent = state.managerQuery || state.managerFilter !== 'all'
+    ? 'No products match the current search and filter.'
+    : 'No products are available in this view.';
   $('manager-title').textContent = homeView ? t('home.productsTitle') : (state.setupComplete ? t('manager.manageTitle') : t('manager.chooseTitle'));
   $('manager-description').textContent = homeView ? t('home.productsDescription') : (state.setupComplete ? t('manager.manageDesc') : t('manager.chooseDesc'));
   $('manager-note').textContent = t('manager.note');
   $('finish-app-setup').textContent = state.setupComplete ? t('manager.done') : t('manager.installSelected');
-  catalog.forEach(item => {
+  filteredCatalog.forEach(item => {
     const canInstall = item.availability === 'available';
     const selected = state.firstRunSelection.has(item.id);
     const isInstalled = installedApp(item.id);
+    const osInstallation = state.osInstalledProducts[item.id];
+    const isPortableAppImage = osInstallation?.source === 'linux-appimage-desktop-entry';
+    const updateAvailable = hasSignedProductUpdate(item.id);
+    const versionLabels = getAppManagerVersionLabels({
+      suiteVersion: item.moduleVersion,
+      installation: osInstallation,
+      updateAvailable,
+      latestVersion: state.releaseCatalogue?.releaseVersion
+    });
     const card = document.createElement('article'); card.className = 'app-card'; card.dataset.appId = item.id;
     const header = document.createElement('div'); header.className = 'app-card-header';
     const icon = document.createElement('img'); icon.className = 'app-icon-image app-card-app-icon'; icon.src = appIconPath(item); icon.alt = `${item.name} icon`; icon.width = 48; icon.height = 48;
@@ -488,6 +972,33 @@ function renderAppManager() {
     const stateChip = document.createElement('span'); stateChip.className = `app-status-chip ${!canInstall ? 'development' : (isInstalled ? 'installed' : 'available')}`;
     stateChip.textContent = !canInstall ? 'In development' : t(isInstalled ? 'manager.inWorkspace' : 'manager.notInstalled');
     heading.append(name, subtitle, stateChip);
+    if (osInstallation?.installed === true) {
+      const osChip = document.createElement('span');
+      osChip.className = isPortableAppImage ? 'app-status-chip os-portable' : 'app-status-chip os-installed';
+      osChip.textContent = isPortableAppImage
+        ? (osInstallation.version
+          ? `Portable AppImage registered · v${osInstallation.version}`
+          : 'Portable AppImage registered · version unknown')
+        : (versionLabels.installed || 'Installed on this device · version unknown');
+      heading.append(osChip);
+    }
+    if (updateAvailable) {
+      const updateChip = document.createElement('span');
+      updateChip.className = 'app-status-chip update-available';
+      updateChip.textContent = versionLabels.update || 'Update available';
+      heading.append(updateChip);
+    } else if (osInstallation?.installed === false) {
+      const osChip = document.createElement('span');
+      osChip.className = 'app-status-chip os-not-installed';
+      osChip.textContent = 'Not installed on this device';
+      heading.append(osChip);
+    } else if (osInstallation?.installed === null) {
+      const osChip = document.createElement('span');
+      osChip.className = 'app-status-chip os-unknown';
+      osChip.textContent = 'OS installation not confirmed';
+      osChip.title = 'Brightdesk could not confirm an operating-system installation record. Portable installations that are not registered with the operating system may still exist.';
+      heading.append(osChip);
+    }
     const menuWrap = document.createElement('div'); menuWrap.className = 'app-card-menu-wrap';
     const menuTrigger = document.createElement('button'); menuTrigger.type = 'button'; menuTrigger.className = 'app-card-menu-trigger'; menuTrigger.title = 'Product settings'; menuTrigger.setAttribute('aria-label', `More options for ${item.name}`); menuTrigger.setAttribute('aria-haspopup', 'menu'); menuTrigger.setAttribute('aria-expanded', 'false');
     const menuIcon = document.createElement('img'); menuIcon.src = 'assets/icons/more.svg'; menuIcon.alt = ''; menuIcon.setAttribute('aria-hidden', 'true'); menuTrigger.append(menuIcon);
@@ -509,7 +1020,7 @@ function renderAppManager() {
     menuWrap.append(menuTrigger, menu); header.append(icon, heading, menuWrap);
     const description = document.createElement('p'); description.textContent = item.description;
     const footer = document.createElement('div'); footer.className = 'app-card-footer app-card-actions';
-    const version = document.createElement('span'); version.className = 'module-version'; version.textContent = `Module ${item.moduleVersion}`;
+    const version = document.createElement('span'); version.className = 'module-version'; version.textContent = versionLabels.suite;
     footer.append(version);
     if (!canInstall) {
       const comingSoon = document.createElement('span'); comingSoon.className = 'app-state'; comingSoon.textContent = 'In development'; footer.append(comingSoon);
@@ -523,25 +1034,161 @@ function renderAppManager() {
     } else {
       if (isInstalled) {
         const open = document.createElement('button'); open.className = 'primary small-action app-install-action';
-        open.textContent = 'Open'; open.setAttribute('aria-label', `Open ${item.name}`);
+        open.textContent = 'Open in Suite'; open.setAttribute('aria-label', `Open ${item.name} in Brightdesk Suite`);
         open.addEventListener('click', async () => {
           try { await window.brightdesk.openApplication(item.id); }
           catch (error) { alert(error.message || `Could not open ${item.name}.`); }
         }); footer.append(open);
       }
+      if (osInstallation?.installed === true) {
+        const openInstalled = document.createElement('button');
+        openInstalled.type = 'button';
+        openInstalled.className = 'secondary small-action app-install-action';
+        openInstalled.textContent = isPortableAppImage ? 'Run AppImage' : 'Open installed app';
+        openInstalled.setAttribute('aria-label', isPortableAppImage
+          ? `Run portable Brightdesk ${item.name} AppImage`
+          : `Open installed Brightdesk ${item.name}`);
+        openInstalled.addEventListener('click', async () => {
+          openInstalled.disabled = true;
+          const status = $('release-catalogue-status');
+          try {
+            const result = await window.brightdesk.openInstalledProduct(item.id);
+            if (!result?.ok) throw new Error('The installed application could not be opened.');
+            if (status) {
+              status.hidden = false;
+              status.textContent = result.kind === 'linux-appimage'
+                ? `Launched the verified portable Brightdesk ${item.name} AppImage. It is not a DEB installation.`
+                : `Opened installed Brightdesk ${item.name}.`;
+            }
+          } catch (error) {
+            if (status) {
+              status.hidden = false;
+              status.textContent = error.message || `Could not open installed Brightdesk ${item.name}.`;
+            }
+          } finally {
+            openInstalled.disabled = false;
+          }
+        });
+        footer.append(openInstalled);
+      }
+
+      const canUninstallStandalone = osInstallation?.installed === true && (
+        (window.brightdesk.platform === 'win32'
+          && osInstallation.source === 'windows-uninstall-registry'
+          && typeof osInstallation.uninstallerPath === 'string')
+        || (window.brightdesk.platform === 'darwin'
+          && osInstallation.source === 'macos-app-bundle')
+        || (window.brightdesk.platform === 'linux'
+          && osInstallation.source === 'dpkg-deb-package'
+          && osInstallation.packageName === 'brightdesk-' + item.id)
+        || (window.brightdesk.platform === 'linux'
+          && osInstallation.source === 'linux-appimage-desktop-entry'
+          && typeof osInstallation.desktopFile === 'string')
+      );
+      if (canUninstallStandalone) {
+        const uninstall = document.createElement('button');
+        uninstall.type = 'button';
+        uninstall.className = 'secondary small-action app-install-action';
+        uninstall.textContent = isPortableAppImage ? 'Remove AppImage' : 'Uninstall from device';
+        uninstall.setAttribute('aria-label', uninstall.textContent + ' ' + item.name);
+        uninstall.disabled = state.productOperationJobs.some(job =>
+          job.productId === item.id && ['queued', 'running'].includes(job.state)
+        );
+        uninstall.addEventListener('click', async () => {
+          uninstall.disabled = true;
+          const status = $('release-catalogue-status');
+          if (status) {
+            status.hidden = false;
+            status.textContent = 'Adding ' + item.name + ' to the safe uninstall queue…';
+          }
+          try {
+            await window.brightdesk.enqueueProductOperation({ productId: item.id, operation: 'uninstall' });
+            state.productOperationJobs = await window.brightdesk.listProductOperations();
+            renderProductOperationQueue();
+            renderAppManager();
+            if (status) status.textContent = 'Queued the standalone ' + item.name + ' uninstall. Brightdesk will ask for confirmation before removing the application.';
+          } catch (error) {
+            uninstall.disabled = false;
+            if (status) {
+              status.hidden = false;
+              status.textContent = error.message || 'Brightdesk could not queue this uninstall.';
+            }
+          }
+        });
+        footer.append(uninstall);
+      }
+
       const action = document.createElement('button'); action.className = isInstalled ? 'secondary small-action app-install-action' : 'primary small-action app-install-action';
       action.textContent = t(isInstalled ? 'manager.remove' : 'manager.install');
       action.setAttribute('aria-label', `${t(isInstalled ? 'manager.remove' : 'manager.install')} ${item.name}`);
       action.addEventListener('click', () => toggleAppInstall(item.id)); footer.append(action);
+      if (state.releaseCatalogue?.accepted === true && supportsVerifiedInstallerDownload()) {
+        const downloadOptions = window.brightdesk.platform === 'linux'
+          ? [
+              { format: 'deb', label: updateAvailable ? 'Download DEB update' : 'Download DEB' },
+              { format: 'appimage', label: 'Download AppImage (portable)' }
+            ]
+          : [{ format: null, label: updateAvailable ? 'Download update' : 'Download installer' }];
+        const confirmedInstalled = osInstallation?.installed === true;
+        const availableDownloadOptions = confirmedInstalled
+          ? (updateAvailable ? downloadOptions.filter(option => option.format !== 'appimage') : [])
+          : downloadOptions;
+        const activeOperation = state.productOperationJobs.find(job =>
+          job.productId === item.id && ['queued', 'running'].includes(job.state)
+        );
+
+        availableDownloadOptions.forEach(option => {
+          const operation = confirmedInstalled && updateAvailable ? 'update' : 'install';
+          const queueButton = document.createElement('button');
+          queueButton.type = 'button';
+          queueButton.className = 'secondary small-action app-install-action';
+          queueButton.textContent = activeOperation
+            ? 'Operation queued'
+            : option.label.replace(/^Download/, 'Queue');
+          queueButton.disabled = Boolean(activeOperation);
+          queueButton.setAttribute('aria-label', queueButton.textContent + ' for ' + item.name);
+          queueButton.addEventListener('click', async () => {
+            const status = $('release-catalogue-status');
+            queueButton.disabled = true;
+            if (status) {
+              status.hidden = false;
+              status.textContent = 'Adding ' + item.name + ' to the verified installer queue…';
+            }
+            try {
+              await window.brightdesk.enqueueProductOperation({
+                productId: item.id,
+                operation,
+                format: option.format
+              });
+              state.productOperationJobs = await window.brightdesk.listProductOperations();
+              renderProductOperationQueue();
+              renderAppManager();
+              if (status) {
+                status.textContent = 'Queued ' + item.name + '. Brightdesk will verify the official package before offering it to the operating system.';
+              }
+            } catch (error) {
+              queueButton.disabled = false;
+              if (status) {
+                status.hidden = false;
+                status.textContent = error.message || 'Could not queue the Brightdesk installer operation.';
+              }
+            }
+          });
+          footer.append(queueButton);
+        });
+      }
     }
     card.append(header, description, footer); grid.append(card);
   });
+  renderProductOperationQueue();
 }
 function toggleAppInstall(id) {
   if (!installableCatalog.some(item => item.id === id) || launchAppId) return;
   if (installedApp(id)) {
     const product = catalog.find(item => item.id === id);
-    if (!window.confirm(`Remove ${product?.name || 'this product'} from the Suite? This only changes which bundled workspaces are available here. Its files and documents remain on this device.`)) return;
+    const confirmation = t('manager.removeConfirm')
+      .replace('{product}', t('apps.' + id));
+    if (!window.confirm(confirmation)) return;
     const selection = removeAppSelection(
       state.installedApps,
       state.hiddenProducts,
@@ -1066,6 +1713,49 @@ $('open-notifications').addEventListener('click',()=>{const panel=$('notificatio
 $('clear-notifications').addEventListener('click',clearNotifications);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('notification-panel').hidden){$('notification-panel').hidden=true;$('open-notifications').setAttribute('aria-expanded','false');}});
 $('manage-languages').addEventListener('click',openLanguageManager);
+$('refresh-app-status').addEventListener('click', async () => {
+  const button = $('refresh-app-status');
+  const status = $('release-catalogue-status');
+  button.disabled = true;
+  try {
+    const installations = await refreshInstalledProductStates();
+    const installedCount = installations.filter(item => item.installed === true).length;
+    const unknownCount = installations.filter(item => item.installed === null).length;
+    const notInstalledCount = installations.filter(item => item.installed === false).length;
+    if (status) {
+      status.hidden = false;
+      status.textContent = `Checked the operating-system records: ${installedCount} confirmed installed, ${notInstalledCount} confirmed not installed, ${unknownCount} unknown. Unknown can include portable installations that are not registered with the operating system.`;
+    }
+  } catch (error) {
+    if (status) {
+      status.hidden = false;
+      status.textContent = error.message || 'The operating-system installation status could not be refreshed.';
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
+$('app-manager-search').addEventListener('input', event => {
+  state.managerQuery = event.target.value;
+  renderAppManager();
+});
+$('app-manager-filter').addEventListener('change', event => {
+  state.managerFilter = event.target.value;
+  renderAppManager();
+});
+$('app-manager-sort').addEventListener('change', event => {
+  state.managerSort = event.target.value;
+  renderAppManager();
+});
+$('app-manager-grid-view').addEventListener('click', () => {
+  state.managerView = 'grid';
+  renderAppManager();
+});
+$('app-manager-list-view').addEventListener('click', () => {
+  state.managerView = 'list';
+  renderAppManager();
+});
+$('queue-all-updates').addEventListener('click', prepareAllSignedUpdates);
 $('display-language').addEventListener('change',event=>changeDisplayLanguage(event.target.value));
 $('proofing-language').addEventListener('change',event=>changeProofingLanguage(event.target.value));
 $('dictionary-search').addEventListener('input',renderAvailableDictionaryCatalogue);
@@ -1090,8 +1780,52 @@ $('lists-rename').addEventListener('click',renameCurrentList);
 $('lists-delete').addEventListener('click',deleteCurrentList);
 $('lists-column-type').addEventListener('change',()=>{$('lists-column-options-wrap').hidden=$('lists-column-type').value!=='choice';});
 $('export-button').addEventListener('click',exportCurrent);$('open-button').addEventListener('click',openFile);$('save-project').addEventListener('click',saveProject);
-$('updates-button').addEventListener('click',async()=>{const msg=$('update-message');msg.hidden=false;msg.textContent=t('common.updateChecking');try{const r=await window.brightdesk.checkForUpdates();if(!r?.ok)msg.textContent=r?.message||'Update checks are not configured yet.';}catch(e){msg.textContent=`Update check failed: ${e.message}`;}});
+$('updates-button').addEventListener('click', async () => {
+  const button = $('updates-button');
+  const status = $('release-catalogue-status');
+  button.disabled = true;
+  status.hidden = false;
+  status.textContent = 'Checking the official Brightdesk signed release catalogue…';
+  try {
+    const result = await window.brightdesk.checkReleaseCatalogue();
+    state.releaseCatalogue = result?.accepted === true ? result : null;
+    if (state.view === 'manager') renderAppManager();
+    if (result?.status === 'not-configured') {
+      status.textContent = 'Signed release checks are not active in this build yet. Brightdesk must first approve and pin its public signing key.';
+    } else if (result?.status === 'update-available') {
+      status.textContent = `Brightdesk ${result.releaseVersion} is available. The verified catalogue lists ${result.repositoryCount} repositories and ${result.artifactCount} installers. Verified installer downloads are available below. Installation still requires you to open the installer yourself.`;
+    } else if (result?.status === 'current') {
+      status.textContent = `Brightdesk ${result.releaseVersion} is current. The signed catalogue covers ${result.repositoryCount} repositories and ${result.artifactCount} installers.`;
+    } else {
+      status.textContent = result?.message || 'The signed release catalogue could not be checked.';
+    }
+  } catch (error) {
+    status.textContent = error.message || 'The signed release catalogue could not be checked.';
+  } finally {
+    button.disabled = false;
+  }
+});
 window.brightdesk.onUpdateState?.(handleUpdateState);
+window.brightdesk.onProductOperationState?.(snapshot => {
+  if (Array.isArray(snapshot?.jobs)) {
+    const previousRemovalResults = new Map(state.productOperationJobs
+      .filter(job => job.operation === 'uninstall' && job.state === 'completed')
+      .map(job => [job.id, Boolean(job.result?.uninstalled || job.result?.packageRemoved || job.result?.registeredPathRemoved)]));
+    state.productOperationJobs = snapshot.jobs;
+    renderProductOperationQueue();
+    const newNativeRemoval = state.productOperationJobs.some(job =>
+      job.operation === 'uninstall'
+      && job.state === 'completed'
+      && (job.result?.uninstalled || job.result?.packageRemoved || job.result?.registeredPathRemoved)
+      && !previousRemovalResults.get(job.id)
+    );
+    if (newNativeRemoval) {
+      refreshInstalledProductStates({ rerender: false })
+        .then(() => { if (state.view === 'manager') renderAppManager(); })
+        .catch(error => console.warn('Brightdesk could not refresh installation state after uninstall.', error));
+    }
+  }
+});
 loadLocal();
 (async()=>{
   try {
@@ -1100,5 +1834,15 @@ loadLocal();
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
+  if (!launchAppId) {
+    try { await refreshInstalledProductStates({ rerender: false }); }
+    catch(error) { console.warn('Operating-system installation status could not be loaded.',error); }
+  }
+  try {
+    const operations = await window.brightdesk.listProductOperations?.();
+    if (Array.isArray(operations)) state.productOperationJobs = operations;
+  } catch (error) {
+    console.warn('Brightdesk local product-operation history could not be read.', error);
+  }
   render();
 })();

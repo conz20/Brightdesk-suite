@@ -306,11 +306,17 @@ test('Suite product management labels workspace inclusion instead of implying na
   const root = path.join(__dirname, '..');
   const app = fs.readFileSync(path.join(root, 'src', 'app.js'), 'utf8');
   const en = JSON.parse(fs.readFileSync(path.join(root, 'src', 'languages', 'en-AU.json'), 'utf8')).translations;
-  assert.doesNotMatch(app, /Available to install|Uninstall/);
+  assert.doesNotMatch(app, /Available to install/);
+  assert.match(app, /canUninstallStandalone/);
+  assert.match(app, /Uninstall from device/);
+  assert.match(app, /Remove AppImage/);
+  assert.ok(app.includes("t(isInstalled ? 'manager.remove' : 'manager.install')"));
   assert.match(app, /t\(isInstalled \? 'manager\.inWorkspace' : 'manager\.notInstalled'\)/);
   assert.equal(en['manager.install'], 'Add to Suite');
   assert.equal(en['manager.remove'], 'Remove from Suite');
-  assert.equal(en['manager.installSelected'], 'Add selected apps');
+  assert.equal(en['manager.installSelected'], 'Add selected apps to Suite');
+  assert.match(en['manager.note'], /Brightdesk Suite is permanently free/);
+  assert.match(en['manager.note'], /No account, membership, subscription, trial or payment is required/);
 });
 
 test('standalone product runtimes share protected language and dictionary resources', () => {
@@ -324,3 +330,85 @@ test('standalone product runtimes share protected language and dictionary resour
   assert.match(main, /function languagePackDirectory\(\)[\s\S]*?sharedResourcesDirectory\(\), 'language-packs'/);
   assert.match(main, /fsNative\.constants\.COPYFILE_EXCL/);
 });
+
+test('all bundled languages promise permanent free use without an account, membership or payment', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const requiredPhrases = {
+    'en-AU': ['permanently free', 'no account', 'membership', 'subscription', 'trial', 'payment', 'ten apps'],
+    'de-DE': ['dauerhaft kostenlos', 'Konto', 'Mitgliedschaft', 'Abonnement', 'Testversion', 'Zahlung', 'zehn Apps'],
+    'fr-FR': ['gratuite de façon permanente', 'aucun compte', 'adhésion', 'abonnement', 'essai', 'paiement', 'dix applications'],
+    'es-ES': ['gratis de forma permanente', 'no se necesita cuenta', 'membresía', 'suscripción', 'período de prueba', 'pago', 'diez aplicaciones']
+  };
+
+  for (const [code, phrases] of Object.entries(requiredPhrases)) {
+    const pack = JSON.parse(fs.readFileSync(
+      path.join(root, 'src', 'languages', code + '.json'),
+      'utf8'
+    ));
+    const note = pack.translations['manager.note'];
+    assert.equal(typeof note, 'string', code + ' must include the free-use explanation');
+    for (const phrase of phrases) {
+      assert.ok(note.toLowerCase().includes(phrase.toLowerCase()),
+        code + ' is missing required wording: ' + phrase);
+    }
+  }
+});
+
+test('public Suite copy clearly states permanent free use without accounts, membership or payment', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const terms = fs.readFileSync(path.join(root, 'TERMS_AND_CONDITIONS.txt'), 'utf8');
+  const termsPage = fs.readFileSync(path.join(root, 'src', 'terms.html'), 'utf8');
+  const installerWelcome = fs.readFileSync(path.join(root, 'installer', 'mac-welcome.txt'), 'utf8');
+
+  assert.match(readme, /Brightdesk Suite is permanently free/i);
+  assert.match(readme, /No account, membership, subscription, trial or payment is required/i);
+  assert.match(terms, /No membership, account registration, sign-in or payment is required/i);
+  assert.match(terms, /does not require an account, membership or sign-in/i);
+  assert.match(termsPage, /No membership, account, payment/i);
+  assert.match(installerWelcome, /No membership, account, payment/i);
+});
+
+test('README explains how installer completion is checked without overstating success', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+  assert.match(readme, /Check installation/);
+  assert.match(readme, /stable product version exactly matches the signed package version/i);
+  assert.match(readme, /missing, unreadable or different version stays unconfirmed/i);
+  assert.match(readme, /simply running the portable file is not described as an installation/i);
+});
+
+test('README explains version and native installer-type checks before confirming installation', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+  assert.match(readme, /native installation type matches the selected installer/i);
+  assert.match(readme, /stable product version exactly matches the signed package version/i);
+});
+
+test('removing a product from Suite is clearly not an operating-system uninstall in every bundled language', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const app = fs.readFileSync(path.join(root, 'src', 'app.js'), 'utf8');
+  const expected = {
+    'en-AU': /does not uninstall the desktop application or delete its files or documents/i,
+    'de-DE': /Desktop-Anwendung wird dadurch nicht deinstalliert/i,
+    'es-ES': /No desinstala la aplicación de escritorio/i,
+    'fr-FR': /n’est pas désinstallée/i
+  };
+  for (const [code, pattern] of Object.entries(expected)) {
+    const file = path.join(root, 'src', 'languages', code + '.json');
+    const translations = JSON.parse(fs.readFileSync(file, 'utf8')).translations;
+    assert.match(translations['manager.removeConfirm'], /\{product\}/);
+    assert.match(translations['manager.removeConfirm'], pattern, code + ' must distinguish Suite removal from desktop uninstall');
+  }
+  assert.match(app, /t\('manager\.removeConfirm'\)/);
+  assert.match(app, /\.replace\('\{product\}', t\('apps\.' \+ id\)\)/);
+});
+

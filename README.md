@@ -4,6 +4,8 @@
 
 Brightdesk is an independent, local-first desktop productivity suite. It uses original product names, code, interface design and artwork. It is not affiliated with Microsoft, Adobe or ArtCraft.
 
+**Brightdesk Suite is permanently free.** No account, membership, subscription, trial or payment is required. All ten products are included; there are no paid tiers or locked paid features.
+
 ## Brightdesk identity
 
 Brightdesk has its own original visual identity: a geometric four-panel mark, a distinctive wordmark, a deep-navy foundation and a cyan-to-violet accent gradient. The identity is recognisable across the Suite and all ten products.
@@ -30,7 +32,7 @@ The top bar reads **Your apps**. The product grid is headed **Your products** wi
 
 The live Home, Apps and Files screens now use the same **76 px solid-navy rail** shown in the artwork. Product workspaces retain the wider contextual Switch product sidebar. The artwork’s main area retains a 34 px Home heading, 38 px circular Notifications and Settings controls, and 240 px product cards with 16 px column and 18 px row gaps. The grid presents five cards per row at this size and adapts to fewer columns on narrower screens.
 
-Home opens to the ten-product grid. Apps opens product management. Files provides local Open file and Save project actions. Product settings let users hide or restore an enabled product. Hiding a product removes it from the contextual navigation shown in the **Switch product** sidebar, but does not uninstall the product, remove local files or remove it from the Suite.
+Home opens to the ten-product grid. Apps opens product management. Files provides local Open file and Save project actions. Product settings let users hide or restore an enabled product. Hiding a product removes it from the contextual navigation shown in the **Switch product** sidebar, but does not uninstall the product, remove local files or remove it from the Suite. **Remove from Suite** only changes which bundled workspaces are available; it does not uninstall a separately installed desktop app or delete its files or documents.
 
 The Home artwork is the approved visual reference for the running Suite Home experience. Keep the live Home, Apps and Files rail aligned with this design.
 
@@ -92,6 +94,16 @@ Brightdesk is written as one word with a capital **B** in normal text. Keep the 
 Do not add products, alter approved product names, introduce unrelated visual marks, or place Suite branding inside the Home artwork. The Suite identity and the ten product identities work together as one original Brightdesk family.
 
 
+## Signed release catalogue
+
+Brightdesk Suite's trusted main process uses the canonical Brightdesk Release Tools v1 release manifest: the Suite and ten approved products, with six platform artifacts for each target. The exact manifest bytes must be authenticated by the detached Ed25519 signature before package metadata is accepted. The shared verifier is pinned from Brightdesk Common-Libs; the Suite must bundle only the reviewed public key. Signing remains in Brightdesk Release Tools and its protected owner-approved GitHub Actions workflow.
+
+Each signed installer also includes a minimum operating-system version in its artifact record. Before queueing, downloading or opening a package, the main process checks the signed requirement against Electron's actual host OS version. Devices below the minimum, or devices whose OS version cannot be verified, are blocked.
+
+After you open a verified installer, the Apps manager provides a **Check installation** action. It refreshes the operating-system records and confirms the package only when the detected native installation type matches the selected installer and the stable product version exactly matches the signed package version. A missing, unreadable or different version stays unconfirmed. Portable AppImages are handled separately: Brightdesk confirms one only when a desktop entry registers the matching signed AppImage; simply running the portable file is not described as an installation.
+
+The Apps manager now has a main-process-only signed release-catalogue check, a persistent anti-replay record and verified package downloads for the current computer: Windows x64 NSIS EXE, macOS universal PKG, and Linux x64 DEB or portable AppImage. The Suite selects the package from the accepted signed manifest, downloads it in the main process, checks the exact signed byte size and SHA-256, and saves it in Downloads > Brightdesk Verified Installers. It never runs packages automatically. A separate Open installer action re-verifies the saved package and asks for confirmation before handing it to the operating system; the Linux AppImage action is labelled Run AppImage because it is portable. Opening or running a package does not prove that an OS-managed installation succeeded. The Apps manager checks native OS installation records separately from Suite workspace membership and shows Installed on this device only when those records confirm the product. Open installed app rechecks native state before launch; Open in Suite remains a separate workspace action. Missing/unknown DEB or AppImage registration is not labelled as absent when a portable or non-standard copy may exist. The draft owner-gated collector also stages exactly 66 real installers from the three platform build outputs, pins an immutable Release Tools revision, runs its tests, generates and audits the canonical v1 manifest, signs the exact manifest bytes, then verifies the signature with the Suite's own bundled public-key allow-list and rechecks every installer size and SHA-256. The customer public-key allow-list remains empty until the owner approves and pins a production key, so catalogue checks and downloads are not enabled in the current build. No App credentials or signing secrets are provisioned by this change. Standalone uninstall handlers are implemented for Windows NSIS, macOS application bundles, Linux DEB packages and user-registered AppImages. They require explicit confirmation, target only the registered application, and preserve customer documents/settings. Real-device Windows/macOS/Linux acceptance and data-preservation verification remain outstanding; native repair is not yet implemented. See [the signed release trust boundary](docs/RELEASE_MANIFEST_TRUST.md).
+
 ## GitHub-only build and release automation
 
 Brightdesk development, tests, installer builds, artifact verification and release preparation run on GitHub-hosted GitHub Actions runners. The Suite release pipeline uses GitHub-hosted Linux for preparation and collection, plus GitHub-hosted Linux, Windows and macOS runners for their matching platform builds. It does not require the owner's MacBook, another personal computer, WSL or a self-hosted runner.
@@ -121,3 +133,24 @@ The Suite and its embedded product workspaces use the exact Node.js **26.14.0 LT
 The Suite's Node-API module is generated from the root `rust/` workspace by `scripts/build-native.js` and written to `native/brightdesk_engine.node`. For macOS, the build combines the ARM64 and x64 Rust outputs into the universal module used by the Suite installer. Architecture-labelled `.node` copies inside the ten embedded product snapshots are generated outputs, not product source or Suite installer inputs. Keep the Rust source, Cargo manifests and lockfiles in version control, and regenerate native modules on the GitHub-hosted build runner rather than storing nested binary outputs in Git.
 
 The automated screenshot capture and screenshot-evidence helpers remain in `src/` for GitHub CI and regression tests. They load only when the explicit screenshot-test environment flag is enabled and are excluded from customer installer packages.
+
+
+## Internal product-operation queue development
+
+The Suite source contains a bounded, on-device queue for preparing signed product installers and updates for the ten approved Brightdesk products. It supports per-product progress, cancellation, retry and a local history of the latest 50 operations. Interrupted operations are restored as failed and can be retried; they are never recorded as successful.
+
+A queued install or update currently prepares and verifies the official package only. Opening the saved installer is a separate action that requires customer confirmation. Brightdesk does not claim that installation has completed until the operating-system installation detector confirms it. The queue does not automatically install or restart applications. Standalone uninstall is available through a separate, confirmed OS-removal queue for supported registered installations; it does not remove the bundled Suite workspace or purge customer documents. Native repair remains unavailable until its data-preserving recovery handlers are implemented and tested.
+
+This work is part of a draft development change and is not part of the current customer release.
+
+
+## Signed minimum operating-system requirements
+
+Every artifact in the canonical signed release manifest carries an explicit numeric minimum OS version. The owner supplies separate Windows, macOS and Linux-kernel values when manually dispatching the protected release workflow; no baseline is silently guessed. The Suite checks the signed value before queueing or downloading a package and checks it again before opening the installer. It fails closed when the host version cannot be read or compared. On Linux, the declared value is a kernel-version baseline. These requirements are metadata in the signed manifest and are not a second release catalogue.
+
+
+## Signed minimum operating-system requirements
+
+Each installer entry in the canonical signed release manifest includes a numeric minimum OS version. The owner supplies separate Windows, macOS and Linux-kernel versions when manually dispatching the protected release workflow; there are no guessed defaults. The Suite compares the signed requirement with the actual host OS before queueing or downloading a package and again before opening it. If the OS version cannot be verified or is below the signed requirement, the installer is blocked. Linux's value is a kernel-version baseline, not a distribution name.
+
+These requirements are part of the single signed manifest, not a second release catalogue. The current customer release has no signed production catalogue enabled.

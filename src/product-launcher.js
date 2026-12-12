@@ -6,16 +6,16 @@ const os = require('node:os');
 const { spawn } = require('node:child_process');
 
 const PRODUCT_MANIFEST = Object.freeze({
-  pages: Object.freeze({ name: 'Pages', bundleId: 'org.brightdesk.pages', desktopFile: 'org.brightdesk.pages.desktop', iconAsset: 'pages.svg', startMenuShortcut: 'Brightdesk Pages.lnk' }),
-  sheets: Object.freeze({ name: 'Sheets', bundleId: 'org.brightdesk.sheets', desktopFile: 'org.brightdesk.sheets.desktop', iconAsset: 'sheets.svg', startMenuShortcut: 'Brightdesk Sheets.lnk' }),
-  slides: Object.freeze({ name: 'Decks', bundleId: 'org.brightdesk.slides', desktopFile: 'org.brightdesk.slides.desktop', iconAsset: 'decks.svg', startMenuShortcut: 'Brightdesk Decks.lnk' }),
-  notes: Object.freeze({ name: 'Notes', bundleId: 'org.brightdesk.notes', desktopFile: 'org.brightdesk.notes.desktop', iconAsset: 'notes.svg', startMenuShortcut: 'Brightdesk Notes.lnk' }),
-  database: Object.freeze({ name: 'Database', bundleId: 'org.brightdesk.database', desktopFile: 'org.brightdesk.database.desktop', iconAsset: 'database.svg', startMenuShortcut: 'Brightdesk Database.lnk' }),
-  forms: Object.freeze({ name: 'Forms', bundleId: 'org.brightdesk.forms', desktopFile: 'org.brightdesk.forms.desktop', iconAsset: 'forms.svg', startMenuShortcut: 'Brightdesk Forms.lnk' }),
-  lists: Object.freeze({ name: 'Lists', bundleId: 'org.brightdesk.lists', desktopFile: 'org.brightdesk.lists.desktop', iconAsset: 'lists.svg', startMenuShortcut: 'Brightdesk Lists.lnk' }),
-  planner: Object.freeze({ name: 'Planner', bundleId: 'org.brightdesk.planner', desktopFile: 'org.brightdesk.planner.desktop', iconAsset: 'planner.svg', startMenuShortcut: 'Brightdesk Planner.lnk' }),
-  todo: Object.freeze({ name: 'To Do', bundleId: 'org.brightdesk.todo', desktopFile: 'org.brightdesk.todo.desktop', iconAsset: 'to-do.svg', startMenuShortcut: 'Brightdesk To Do.lnk' }),
-  loop: Object.freeze({ name: 'Workspace', bundleId: 'org.brightdesk.loop', desktopFile: 'org.brightdesk.loop.desktop', iconAsset: 'workspace.svg', startMenuShortcut: 'Brightdesk Workspace.lnk' })
+  pages: Object.freeze({ name: 'Pages', bundleId: 'org.brightdesk.pages', desktopFile: 'org.brightdesk.pages.desktop', iconAsset: 'pages.svg', startMenuShortcut: 'Brightdesk Pages.lnk', linuxPackageName: 'brightdesk-pages' }),
+  sheets: Object.freeze({ name: 'Sheets', bundleId: 'org.brightdesk.sheets', desktopFile: 'org.brightdesk.sheets.desktop', iconAsset: 'sheets.svg', startMenuShortcut: 'Brightdesk Sheets.lnk', linuxPackageName: 'brightdesk-sheets' }),
+  slides: Object.freeze({ name: 'Decks', bundleId: 'org.brightdesk.slides', desktopFile: 'org.brightdesk.slides.desktop', iconAsset: 'decks.svg', startMenuShortcut: 'Brightdesk Decks.lnk', linuxPackageName: 'brightdesk-decks' }),
+  notes: Object.freeze({ name: 'Notes', bundleId: 'org.brightdesk.notes', desktopFile: 'org.brightdesk.notes.desktop', iconAsset: 'notes.svg', startMenuShortcut: 'Brightdesk Notes.lnk', linuxPackageName: 'brightdesk-notes' }),
+  database: Object.freeze({ name: 'Database', bundleId: 'org.brightdesk.database', desktopFile: 'org.brightdesk.database.desktop', iconAsset: 'database.svg', startMenuShortcut: 'Brightdesk Database.lnk', linuxPackageName: 'brightdesk-database' }),
+  forms: Object.freeze({ name: 'Forms', bundleId: 'org.brightdesk.forms', desktopFile: 'org.brightdesk.forms.desktop', iconAsset: 'forms.svg', startMenuShortcut: 'Brightdesk Forms.lnk', linuxPackageName: 'brightdesk-forms' }),
+  lists: Object.freeze({ name: 'Lists', bundleId: 'org.brightdesk.lists', desktopFile: 'org.brightdesk.lists.desktop', iconAsset: 'lists.svg', startMenuShortcut: 'Brightdesk Lists.lnk', linuxPackageName: 'brightdesk-lists' }),
+  planner: Object.freeze({ name: 'Planner', bundleId: 'org.brightdesk.planner', desktopFile: 'org.brightdesk.planner.desktop', iconAsset: 'planner.svg', startMenuShortcut: 'Brightdesk Planner.lnk', linuxPackageName: 'brightdesk-planner' }),
+  todo: Object.freeze({ name: 'To Do', bundleId: 'org.brightdesk.todo', desktopFile: 'org.brightdesk.todo.desktop', iconAsset: 'to-do.svg', startMenuShortcut: 'Brightdesk To Do.lnk', linuxPackageName: 'brightdesk-to-do' }),
+  loop: Object.freeze({ name: 'Workspace', bundleId: 'org.brightdesk.loop', desktopFile: 'org.brightdesk.loop.desktop', iconAsset: 'workspace.svg', startMenuShortcut: 'Brightdesk Workspace.lnk', linuxPackageName: 'brightdesk-workspace' })
 });
 
 function productNotInstalledError(entry, platform) {
@@ -54,7 +54,9 @@ function buildProductLaunchRequest(applicationId, options = {}) {
     const common = env.ProgramData || env.PROGRAMDATA || 'C:\\ProgramData';
     const candidates = uniquePaths([
       winPath.join(roaming, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Brightdesk', entry.startMenuShortcut),
-      winPath.join(common, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Brightdesk', entry.startMenuShortcut)
+      winPath.join(roaming, 'Microsoft', 'Windows', 'Start Menu', 'Programs', entry.startMenuShortcut),
+      winPath.join(common, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Brightdesk', entry.startMenuShortcut),
+      winPath.join(common, 'Microsoft', 'Windows', 'Start Menu', 'Programs', entry.startMenuShortcut)
     ]);
     const shortcut = candidates.find(candidate => exists(candidate));
     if (!shortcut) throw productNotInstalledError(entry, platform);
@@ -67,6 +69,28 @@ function buildProductLaunchRequest(applicationId, options = {}) {
 
   if (platform === 'linux') {
     const posixPath = path.posix;
+    if (options.appImagePath) {
+      if (!posixPath.isAbsolute(options.appImagePath)
+        || !options.appImagePath.toLowerCase().endsWith('.appimage')) {
+        throw new Error('The installed AppImage path is invalid.');
+      }
+      const lstat = options.lstat || fs.lstatSync;
+      let metadata;
+      try {
+        metadata = lstat(options.appImagePath);
+      } catch {
+        throw productNotInstalledError(entry, platform);
+      }
+      if (metadata.isSymbolicLink() || !metadata.isFile() || (metadata.mode & 0o111) === 0) {
+        throw new Error('The registered Brightdesk AppImage is not an executable file.');
+      }
+      return {
+        command: options.appImagePath,
+        args: [],
+        kind: 'linux-appimage'
+      };
+    }
+
     const dataHome = env.XDG_DATA_HOME || posixPath.join(homeDir, '.local', 'share');
     const applicationDirectories = uniquePaths([
       posixPath.join(dataHome, 'applications'),

@@ -660,3 +660,130 @@ body.suite-navigation .main {
     margin: 0 6px 0 0;
   }
 }
+
+.release-catalogue-status{margin:14px 0 2px;padding:12px 14px;border:1px solid #e4e5ef;border-radius:9px;background:#fff;color:#55596c;font-size:12px;line-height:1.55}
+.release-catalogue-status[hidden]{display:none}
+#updates-button:disabled{opacity:.65;cursor:wait}
+
+.app-status-chip.os-installed{background:#edf7f0;color:#28784b;border:1px solid #d5ebdc}
+
+.app-status-chip.os-unknown{background:#f4f5f8;color:#696d7a;border:1px solid #e2e4e9}
+.app-status-chip.os-not-installed{background:#fdf2f1;color:#94534c;border:1px solid #f3ddda}
+
+.app-status-chip.os-portable{background:#f2f3fc;color:#575f91;border:1px solid #dedff2}
+
+/* Brightdesk Apps manager search, filters and customer-selectable catalogue layout. */
+.manager-controls{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:15px 0 10px}
+.manager-search-field,.manager-filter-field,.manager-sort-field{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:600;color:#555b70}
+.manager-search-field{flex:1 1 260px;min-width:190px}
+.manager-filter-field{flex:0 1 220px;min-width:170px}
+.manager-sort-field{display:flex;flex:0 1 190px;flex-direction:column;gap:5px;min-width:160px;font-size:11px;font-weight:600;color:#555b70}
+.manager-search-field input,.manager-filter-field select,.manager-sort-field select{width:100%;min-height:37px;padding:8px 10px;border:1px solid #d9dce6;border-radius:6px;background:#fff;color:#303449;font:inherit;font-weight:400}
+.manager-search-field input:focus,.manager-filter-field select:focus,.manager-sort-field select:focus,.manager-view-switch button:focus-visible{outline:2px solid var(--bd-accent);outline-offset:2px}
+.manager-view-switch{display:flex;gap:6px}
+.manager-view-switch button{min-height:37px;padding:7px 13px}
+.manager-view-switch button[aria-pressed="true"]{background:#ecebff;border-color:#c9c6f5;color:#35316f;font-weight:650}
+.manager-empty{margin:18px 0;padding:20px;border:1px dashed #d9dce6;border-radius:8px;color:#74788a;text-align:center;font-size:12px}
+.manager-grid.manager-list-view{display:flex;flex-direction:column}
+.manager-list-view .app-card{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.5fr);align-items:center;min-height:0}
+.manager-list-view .app-card-header{grid-column:1;grid-row:1}
+.manager-list-view .app-card>p{grid-column:1;min-height:0}
+.manager-list-view .app-card-footer{grid-column:2;grid-row:1/span 2;justify-content:flex-end;flex-wrap:wrap;border-top:0;padding-top:0}
+@media(max-width:720px){
+  .manager-controls{align-items:stretch}
+  .manager-search-field,.manager-filter-field,.manager-sort-field{flex:1 1 100%}
+  .manager-view-switch{justify-content:flex-start}
+  .manager-list-view .app-card{grid-template-columns:minmax(0,1fr)}
+  .manager-list-view .app-card-header,.manager-list-view .app-card>p,.manager-list-view .app-card-footer{grid-column:1;grid-row:auto}
+  .manager-list-view .app-card-footer{justify-content:flex-start;border-top:1px solid #f0f1f5;padding-top:9px}
+}
+
+
+/* Local Brightdesk product-operation queue and installer progress. */
+.product-operation-panel {
+  margin: 18px 0 8px;
+  padding: 18px;
+  border: 1px solid var(--bd-ui-line, #e1e6ef);
+  border-radius: 13px;
+  background: #fff;
+}
+.product-operation-panel-heading h3 {
+  margin: 0 0 5px;
+  color: var(--bd-ui-ink, #27364d);
+  font-size: 14px;
+}
+.product-operation-panel-heading p {
+  margin: 0;
+  color: var(--bd-ui-muted, #68758a);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.product-operation-list {
+  display: grid;
+  gap: 9px;
+  margin-top: 14px;
+}
+.product-operation-row {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--bd-ui-line, #e1e6ef);
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+.product-operation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.product-operation-heading b {
+  color: var(--bd-ui-ink, #27364d);
+  font-size: 12px;
+}
+.product-operation-state {
+  color: var(--bd-ui-muted, #68758a);
+  font-size: 10px;
+  font-weight: 650;
+}
+.product-operation-state.state-failed { color: #9b4848; }
+.product-operation-state.state-completed { color: #28784b; }
+.product-operation-detail {
+  margin: 5px 0 0;
+  color: var(--bd-ui-muted, #68758a);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.product-operation-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.product-operation-progress progress {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 8px;
+  accent-color: var(--bd-accent, #5b57d9);
+}
+.product-operation-progress span {
+  flex: 0 0 38px;
+  color: var(--bd-ui-muted, #68758a);
+  font-size: 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.product-operation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 10px;
+}
+#queue-all-updates { margin-left: auto; }
+@media (max-width: 720px) {
+  #queue-all-updates { width: 100%; margin-left: 0; }
+  .product-operation-panel { padding: 13px; }
+}

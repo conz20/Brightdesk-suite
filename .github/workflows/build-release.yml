@@ -3,6 +3,18 @@ name: Build and verify Brightdesk installers
 on:
   workflow_dispatch:
     inputs:
+      minimum_windows_version:
+        description: 'Owner-approved minimum Windows version (numeric OS version)'
+        type: string
+        required: true
+      minimum_macos_version:
+        description: 'Owner-approved minimum macOS version (numeric OS version)'
+        type: string
+        required: true
+      minimum_linux_kernel_version:
+        description: 'Owner-approved minimum Linux kernel version (numeric OS version)'
+        type: string
+        required: true
       publish_release:
         description: 'Publish a GitHub Release after all installers pass verification'
         type: boolean
@@ -173,11 +185,17 @@ jobs:
           retention-days: 14
 
   collect:
-    name: Collect verified installers
+    name: Collect, audit and sign verified installers
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.actor == github.repository_owner &&
+      github.ref == 'refs/heads/main'
     needs: [prepare, build]
+    permissions:
+      contents: read
     # Collect artifacts on GitHub-hosted Linux; no local runner is required.
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     outputs:
       version: ${{ steps.release-version.outputs.version }}
     steps:
@@ -210,6 +228,28 @@ jobs:
           name: brightdesk-macOS
           path: release/macOS
 
+      - name: Create short-lived read-only Release Tools token
+        id: release-tools-token
+        env:
+          BRIGHTDESK_RELEASE_TOOLS_APP_ID: ${{ secrets.BRIGHTDESK_RELEASE_TOOLS_APP_ID }}
+          BRIGHTDESK_RELEASE_TOOLS_APP_PRIVATE_KEY: ${{ secrets.BRIGHTDESK_RELEASE_TOOLS_APP_PRIVATE_KEY }}
+        run: node scripts/create-release-tools-token.js
+
+      - name: Check out the pinned private Release Tools source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Release-Tools
+          ref: a76d206f73fdf63823e96333f32668e134c04cdb
+          token: ${{ steps.release-tools-token.outputs.token }}
+          path: .release-tools
+          persist-credentials: false
+
+      - name: Verify pinned Release Tools source and tests
+        run: |
+          node --check .release-tools/scripts/release-manifest-builder.mjs
+          node --check .release-tools/scripts/sign-release-manifest.mjs
+          node --test .release-tools/test/*.test.mjs
+
       - name: Preserve the committed dependency lock in release metadata
         run: |
           mkdir -p release/build-metadata
@@ -221,6 +261,43 @@ jobs:
         run: |
           VERSION="$(node -p "require('./package.json').version")"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Stage exactly 66 actual installer files
+        env:
+          BRIGHTDESK_RELEASE_VERSION: ${{ steps.release-version.outputs.version }}
+          BRIGHTDESK_RELEASE_SOURCE_COMMIT: ${{ github.sha }}
+          BRIGHTDESK_MINIMUM_WINDOWS_VERSION: ${{ inputs.minimum_windows_version }}
+          BRIGHTDESK_MINIMUM_MACOS_VERSION: ${{ inputs.minimum_macos_version }}
+          BRIGHTDESK_MINIMUM_LINUX_VERSION: ${{ inputs.minimum_linux_kernel_version }}
+        run: |
+          node scripts/prepare-signed-release.js "$GITHUB_WORKSPACE/release" "$BRIGHTDESK_RELEASE_VERSION" "$BRIGHTDESK_RELEASE_SOURCE_COMMIT"
+
+      - name: Generate and audit the canonical Release Tools v1 manifest
+        run: |
+          node .release-tools/scripts/release-manifest-builder.mjs \
+            release/.brightdesk-manifest-work/manifest-input.json \
+            release/.brightdesk-manifest-work/artifacts \
+            release/build-metadata/brightdesk-release-manifest.json
+
+      - name: Sign the audited release manifest
+        env:
+          BRIGHTDESK_RELEASE_SIGNING_PRIVATE_KEY: ${{ secrets.BRIGHTDESK_RELEASE_SIGNING_PRIVATE_KEY }}
+          BRIGHTDESK_RELEASE_SIGNING_KEY_ID: ${{ secrets.BRIGHTDESK_RELEASE_SIGNING_KEY_ID }}
+        run: |
+          node .release-tools/scripts/sign-release-manifest.mjs \
+            release/build-metadata/brightdesk-release-manifest.json \
+            release/build-metadata/brightdesk-release-manifest.json.sig
+
+      - name: Remove temporary manifest staging copies
+        if: always()
+        run: rm -rf -- release/.brightdesk-manifest-work
+
+      - name: Verify signature with the Suite's pinned public key and re-audit all 66 files
+        run: |
+          node scripts/verify-release-signature-consumer.js \
+            release/build-metadata/brightdesk-release-manifest.json \
+            release/build-metadata/brightdesk-release-manifest.json.sig \
+            "$GITHUB_WORKSPACE/release"
 
       - name: Upload complete Brightdesk installer bundle
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

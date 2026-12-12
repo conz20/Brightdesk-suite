@@ -25,7 +25,8 @@ test('Apps shows one suite-level sidebar entry instead of repeating the ten prod
 });
 test('removing an app from the Suite requires confirmation and does not delete local documents', () => {
   const app = read('src/app.js');
-  assert.match(app, /window\.confirm\(`Remove \$\{product\?\.name \|\| 'this product'\} from the Suite/);
+  assert.ok(app.includes("t('manager.removeConfirm')"));
+  assert.ok(app.includes(".replace('{product}', t('apps.' + id))"));
   assert.match(app, /removeAppSelection\(/);
   assert.doesNotMatch(app, /delete state\.docs/);
 });

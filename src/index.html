@@ -346,12 +346,57 @@
         </div>
         <div class="settings-actions">
           <button class="secondary settings-action" id="manage-languages" type="button">Languages &amp; dictionaries</button>
-          <button class="secondary settings-action" id="updates-button" type="button">Check for updates</button>
+          <button class="secondary settings-action" id="refresh-app-status" type="button">Refresh installed status</button>
+          <button class="secondary settings-action" id="updates-button" type="button">Check signed releases</button>
           <button class="secondary settings-action" id="update-settings-button" type="button">Update settings</button>
         </div>
       </div>
       <div class="manager-hero"><div><div class="eyebrow" data-i18n="manager.eyebrow">MY APPS</div><h2 id="manager-title">Choose the apps you need</h2><p id="manager-description">Manage the applications available on this computer.</p></div></div>
+      <div class="release-catalogue-status" id="release-catalogue-status" role="status" aria-live="polite" hidden></div>
+      <div class="manager-controls" id="manager-controls" role="group" aria-label="Find and organise Brightdesk products">
+        <label class="manager-search-field" for="app-manager-search">
+          <span>Search products</span>
+          <input id="app-manager-search" type="search" placeholder="Search by product name or description" autocomplete="off">
+        </label>
+        <label class="manager-filter-field" for="app-manager-filter">
+          <span>Show</span>
+          <select id="app-manager-filter">
+            <option value="all">All products</option>
+            <option value="in-suite">In Suite</option>
+            <option value="standalone-installed">Standalone installed</option>
+            <option value="updates-available">Updates available</option>
+            <option value="not-installed">Confirmed not installed</option>
+            <option value="unknown">Installation not confirmed</option>
+          </select>
+        </label>
+        <label class="manager-sort-field" for="app-manager-sort">
+          <span>Sort</span>
+          <select id="app-manager-sort">
+            <option value="default">Recommended</option>
+            <option value="name-asc">Name: A to Z</option>
+            <option value="name-desc">Name: Z to A</option>
+            <option value="in-suite-first">In Suite first</option>
+            <option value="installed-first">Installed on device first</option>
+            <option value="updates-first">Updates first</option>
+          </select>
+        </label>
+        <button class="secondary settings-action" id="queue-all-updates" type="button" hidden>Prepare all updates</button>
+        <div class="manager-view-switch" role="group" aria-label="Product layout">
+          <button class="secondary" id="app-manager-grid-view" type="button" aria-pressed="true">Cards</button>
+          <button class="secondary" id="app-manager-list-view" type="button" aria-pressed="false">List</button>
+        </div>
+      </div>
       <div class="manager-grid" id="app-manager-grid"></div>
+      <p class="manager-empty" id="app-manager-empty" role="status" hidden>No products match the current search and filter.</p>
+      <section class="product-operation-panel" id="product-operation-panel" aria-labelledby="product-operation-title" hidden>
+        <div class="product-operation-panel-heading">
+          <div>
+            <h3 id="product-operation-title">Installer activity</h3>
+            <p>Packages are checked against the signed Brightdesk release. Opening an installer is a separate step and does not confirm installation.</p>
+          </div>
+        </div>
+        <div class="product-operation-list" id="product-operation-list" role="list"></div>
+      </section>
       <div class="manager-bottom"><p id="manager-note">Choose one or more apps. Your documents stay on this device, even if you remove an app from your workspace.</p><button class="primary" id="finish-app-setup" data-i18n="manager.done">Done</button></div>
     </section>
     <section class="files-manager" id="files-manager" hidden>
@@ -439,6 +484,8 @@
   <script src="i18n.js"></script>
   <script src="update-settings.js"></script>
   <script src="app-setup-policy.js"></script>
+  <script src="app-manager-filter.js"></script>
+  <script src="product-operation-install-confirmation.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
