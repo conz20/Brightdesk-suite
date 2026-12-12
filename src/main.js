@@ -218,13 +218,13 @@ async function executeNativeProductUninstall(job, reportProgress) {
   const remaining = after.find(item => item.applicationId === job.productId);
   const registeredPathRemoved = result.registeredPathRemoved === true;
   const uninstalled = remaining?.installed === false;
-  if (!uninstalled && !packageRemoved) {
+  if (!uninstalled && !packageRemoved && !registeredPathRemoved) {
     throw new Error('The operating system has not confirmed removal of the Brightdesk application. Its files and documents have not been touched by Brightdesk.');
   }
 
   reportProgress(100, uninstalled
     ? 'Standalone application removed; user data preserved'
-    : 'DEB package removed; checking for other registered copies');
+    : packageRemoved ? 'DEB package removed; checking for other registered copies' : 'Registered AppImage removed; checking for other installations');
   return {
     applicationId: job.productId,
     uninstalled,
