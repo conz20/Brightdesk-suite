@@ -71,6 +71,8 @@ test('Linux detection confirms AppImage only from a matching desktop entry and e
     architecture: 'x64',
     homeDir,
     fileSystem,
+    env: {},
+    verifyAppImage: async ({ applicationId, filePath: candidate }) => applicationId === 'pages' && candidate === imagePath,
     execFile: missingPackageQuery()
   });
   const pages = result.find(item => item.applicationId === 'pages');
@@ -81,6 +83,36 @@ test('Linux detection confirms AppImage only from a matching desktop entry and e
 
   const sheets = result.find(item => item.applicationId === 'sheets');
   assert.equal(sheets.installed, null);
+});
+
+test('Linux AppImage remains unknown when its bytes do not match the accepted signed release', async () => {
+  const homeDir = '/home/tester';
+  const desktopPath = path.join(homeDir, '.local', 'share', 'applications', 'org.brightdesk.pages.desktop');
+  const imagePath = path.join(homeDir, 'Applications', 'Brightdesk Pages.AppImage');
+  const fileSystem = {
+    lstat: async filePath => {
+      if (filePath === desktopPath) return { isFile: () => true, isSymbolicLink: () => false, size: 256 };
+      if (filePath === imagePath) return { isFile: () => true, isSymbolicLink: () => false, size: 1024, mode: 0o100755 };
+      const error = new Error('not found'); error.code = 'ENOENT'; throw error;
+    },
+    readFile: async () => [
+      '[Desktop Entry]',
+      'Type=Application',
+      'Name=Brightdesk Pages',
+      'Exec="/home/tester/Applications/Brightdesk Pages.AppImage" %U'
+    ].join('\n')
+  };
+  const result = await detectLinuxInstallations({
+    architecture: 'x64',
+    homeDir,
+    fileSystem,
+    env: {},
+    verifyAppImage: async () => false,
+    execFile: missingPackageQuery()
+  });
+  const pages = result.find(item => item.applicationId === 'pages');
+  assert.equal(pages.installed, null);
+  assert.equal(pages.reason, 'appimage-does-not-match-signed-release');
 });
 
 test('Linux detection does not trust desktop entries that point to missing, symlinked or non-executable files', async () => {
@@ -115,6 +147,8 @@ test('Linux detection does not trust desktop entries that point to missing, syml
       architecture: 'x64',
       homeDir,
       fileSystem,
+      env: {},
+      verifyAppImage: async () => true,
       execFile: missingPackageQuery()
     });
     const pages = result.find(item => item.applicationId === 'pages');
