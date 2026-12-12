@@ -1528,6 +1528,7 @@ $('app-manager-list-view').addEventListener('click', () => {
   state.managerView = 'list';
   renderAppManager();
 });
+$('queue-all-updates').addEventListener('click', prepareAllSignedUpdates);
 $('display-language').addEventListener('change',event=>changeDisplayLanguage(event.target.value));
 $('proofing-language').addEventListener('change',event=>changeProofingLanguage(event.target.value));
 $('dictionary-search').addEventListener('input',renderAvailableDictionaryCatalogue);
@@ -1578,6 +1579,12 @@ $('updates-button').addEventListener('click', async () => {
   }
 });
 window.brightdesk.onUpdateState?.(handleUpdateState);
+window.brightdesk.onProductOperationState?.(snapshot => {
+  if (Array.isArray(snapshot?.jobs)) {
+    state.productOperationJobs = snapshot.jobs;
+    renderProductOperationQueue();
+  }
+});
 loadLocal();
 (async()=>{
   try {
@@ -1589,6 +1596,12 @@ loadLocal();
   if (!launchAppId) {
     try { await refreshInstalledProductStates({ rerender: false }); }
     catch(error) { console.warn('Operating-system installation status could not be loaded.',error); }
+  }
+  try {
+    const operations = await window.brightdesk.listProductOperations?.();
+    if (Array.isArray(operations)) state.productOperationJobs = operations;
+  } catch (error) {
+    console.warn('Brightdesk local product-operation history could not be read.', error);
   }
   render();
 })();
