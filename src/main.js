@@ -104,7 +104,7 @@ async function verifyRegisteredAppImage({ applicationId, filePath } = {}) {
   let handle;
   try {
     const before = await fs.lstat(filePath);
-    if (before.isSymbolicLink() || !before.isFile() || before.size !== installer.sizeBytes) {
+    if (before.isSymbolicLink() || !before.isFile() || before.size !== installer.sizeBytes || (before.mode & 0o111) === 0) {
       return false;
     }
 
@@ -115,6 +115,7 @@ async function verifyRegisteredAppImage({ applicationId, filePath } = {}) {
       || opened.dev !== before.dev
       || opened.ino !== before.ino
       || opened.size !== before.size
+      || (opened.mode & 0o111) === 0
       || opened.mtimeMs !== before.mtimeMs
       || opened.ctimeMs !== before.ctimeMs) {
       return false;
