@@ -10,6 +10,7 @@ const {
   compareStableReleaseVersions,
   createReleaseAssetUrl
 } = require('./release-manifest-trust');
+const { parseVersionParts } = require('./minimum-os-compatibility');
 
 const MAX_INSTALLER_BYTES = 4 * 1024 * 1024 * 1024;
 const MAX_REDIRECTS = 2;
@@ -79,6 +80,9 @@ function validateVerifiedInstaller(installer) {
   if (typeof installer.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(installer.sha256)) {
     throw new TypeError('A valid signed installer SHA-256 digest is required.');
   }
+  if (!parseVersionParts(installer.minimumOsVersion)) {
+    throw new TypeError('A valid signed minimum operating-system version is required.');
+  }
 
   const specification = APPROVED_PACKAGE_FORMATS.get(installer.platform)?.get(installer.format);
   if (!specification || !installer.file.toLowerCase().endsWith(specification.extension.toLowerCase())) {
@@ -98,6 +102,7 @@ function validateVerifiedInstaller(installer) {
     file: installer.file,
     sizeBytes: installer.sizeBytes,
     sha256: installer.sha256.toLowerCase(),
+    minimumOsVersion: installer.minimumOsVersion.trim(),
     downloadUrl: expectedUrl
   });
 }
