@@ -84,6 +84,7 @@ module.exports = {
     installLocation: '/Applications'
   },
   linux: {
+    packageName: 'brightdesk-' + appSlug.toLowerCase(),
     icon: `${appIcons[appId]}.svg`,
     syncDesktopName: true,
     target: ['AppImage', 'deb'],
