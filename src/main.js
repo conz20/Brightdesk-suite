@@ -107,7 +107,7 @@ let lastProductOperationHistoryWrite = 0;
 
 function queryDebPackageRemoval(packageName) {
   return new Promise((resolve, reject) => {
-    childExecFile('dpkg-query', ['-W', '-f=\${Status}\\t\${Version}\\n', packageName], {
+    childExecFile('dpkg-query', ['-W', '-f=${Status}\\t${Version}\\n', packageName], {
       encoding: 'utf8',
       windowsHide: true,
       timeout: 10000,
