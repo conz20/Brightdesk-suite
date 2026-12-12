@@ -3,6 +3,18 @@ name: Build and verify Brightdesk installers
 on:
   workflow_dispatch:
     inputs:
+      minimum_windows_version:
+        description: 'Owner-approved minimum Windows version (numeric OS version)'
+        type: string
+        required: true
+      minimum_macos_version:
+        description: 'Owner-approved minimum macOS version (numeric OS version)'
+        type: string
+        required: true
+      minimum_linux_kernel_version:
+        description: 'Owner-approved minimum Linux kernel version (numeric OS version)'
+        type: string
+        required: true
       publish_release:
         description: 'Publish a GitHub Release after all installers pass verification'
         type: boolean
@@ -254,6 +266,9 @@ jobs:
         env:
           BRIGHTDESK_RELEASE_VERSION: ${{ steps.release-version.outputs.version }}
           BRIGHTDESK_RELEASE_SOURCE_COMMIT: ${{ github.sha }}
+          BRIGHTDESK_MINIMUM_WINDOWS_VERSION: ${{ inputs.minimum_windows_version }}
+          BRIGHTDESK_MINIMUM_MACOS_VERSION: ${{ inputs.minimum_macos_version }}
+          BRIGHTDESK_MINIMUM_LINUX_VERSION: ${{ inputs.minimum_linux_kernel_version }}
         run: |
           node scripts/prepare-signed-release.js "$GITHUB_WORKSPACE/release" "$BRIGHTDESK_RELEASE_VERSION" "$BRIGHTDESK_RELEASE_SOURCE_COMMIT"
 
