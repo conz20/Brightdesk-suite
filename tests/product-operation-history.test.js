@@ -40,6 +40,7 @@ test('writes only bounded local lifecycle metadata and reads it back', async t =
       sizeBytes: 1234,
       sha256: 'a'.repeat(64),
       format: 'nsis',
+      minimumOsVersion: '10.0.19045',
       verified: true,
       installationConfirmed: false,
       filePath: '/private/user/path/installer.exe'
@@ -51,6 +52,7 @@ test('writes only bounded local lifecycle metadata and reads it back', async t =
   assert.equal(restored.length, 1);
   assert.equal(restored[0].productId, 'pages');
   assert.equal(restored[0].result.verified, true);
+  assert.equal(restored[0].result.minimumOsVersion, '10.0.19045');
   assert.equal(Object.hasOwn(restored[0].result, 'filePath'), false);
 });
 
