@@ -652,6 +652,7 @@ function renderProductOperationQueue() {
             throw new Error('The saved package could not be verified before opening.');
           }
           if (result.cancelled) {
+            open.disabled = false;
             if (status) status.textContent = 'The verified package remains saved. You chose not to open it.';
           } else if (result.opened) {
             state.openedInstallerJobIds.add(job.id);
@@ -908,12 +909,16 @@ function renderAppManager() {
               { format: 'appimage', label: 'Download AppImage (portable)' }
             ]
           : [{ format: null, label: updateAvailable ? 'Download update' : 'Download installer' }];
+        const confirmedInstalled = osInstallation?.installed === true;
+        const availableDownloadOptions = confirmedInstalled
+          ? (updateAvailable ? downloadOptions.filter(option => option.format !== 'appimage') : [])
+          : downloadOptions;
         const activeOperation = state.productOperationJobs.find(job =>
           job.productId === item.id && ['queued', 'running'].includes(job.state)
         );
 
-        downloadOptions.forEach(option => {
-          const operation = updateAvailable && option.format !== 'appimage' ? 'update' : 'install';
+        availableDownloadOptions.forEach(option => {
+          const operation = confirmedInstalled && updateAvailable ? 'update' : 'install';
           const queueButton = document.createElement('button');
           queueButton.type = 'button';
           queueButton.className = 'secondary small-action app-install-action';
