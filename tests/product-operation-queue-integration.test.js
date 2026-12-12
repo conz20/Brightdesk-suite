@@ -171,7 +171,7 @@ test('installation completion requires the native record type expected by the si
 test('signed minimum OS is checked before every installer download and hand-off', () => {
   const main = read('src/main.js');
   assert.ok(main.includes('function assertInstallerMinimumOs(installer)'));
-  assert.match(main, /process\\.getSystemVersion\\(\\)/);
+  assert.ok(main.includes('process.getSystemVersion()'));
 
   const queue = main.slice(main.indexOf('execute: async'), main.indexOf('onChange:', main.indexOf('execute: async')));
   assert.ok(queue.indexOf('assertInstallerMinimumOs(installer)') < queue.indexOf('downloadVerifiedInstaller('));
