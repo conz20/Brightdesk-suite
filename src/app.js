@@ -801,15 +801,48 @@ async function prepareAllSignedUpdates() {
     return;
   }
 
-  const names = planned.map(item => item.name).join('\n');
+  const platformFormat = {
+    win32: { platform: 'windows-x64', format: 'nsis', label: 'Windows NSIS EXE' },
+    darwin: { platform: 'macos-universal', format: 'pkg', label: 'macOS universal PKG' },
+    linux: { platform: 'linux-x64', format: 'deb', label: 'Linux DEB' }
+  }[window.brightdesk.platform];
+  if (!platformFormat) {
+    if (status) {
+      status.hidden = false;
+      status.textContent = 'Prepare All Updates is not available for this operating system.';
+    }
+    return;
+  }
+
+  const reviewLines = [];
+  for (const item of planned) {
+    const signedProduct = state.releaseCatalogue?.products?.find(record => record.applicationId === item.id);
+    const signedArtifact = signedProduct?.artifacts?.find(artifact =>
+      artifact.platform === platformFormat.platform && artifact.format === platformFormat.format
+    );
+    const installedVersion = state.osInstalledProducts[item.id]?.version;
+    if (!signedProduct?.version || !signedArtifact?.minimumOsVersion || !installedVersion) {
+      if (status) {
+        status.hidden = false;
+        status.textContent = 'Brightdesk cannot prepare the complete signed update plan for ' + item.name + '. Refresh installed status and check the signed catalogue again.';
+      }
+      return;
+    }
+    reviewLines.push(
+      item.name + ': ' + installedVersion + ' → ' + signedProduct.version
+      + ' · ' + platformFormat.label
+      + ' · Minimum OS ' + signedArtifact.minimumOsVersion
+    );
+  }
+
   const approved = window.confirm(
-    'Prepare verified Brightdesk updates for these products?\n\n'
-    + names
+    'Review these signed Brightdesk updates before queuing them:\n\n'
+    + reviewLines.join('\n')
     + '\n\nBrightdesk will download and verify the signed installer packages only. It will not install or restart these apps. You must open each installer separately and complete the operating-system steps.'
   );
   if (!approved) return;
 
-  const format = window.brightdesk.platform === 'linux' ? 'deb' : null;
+  const format = platformFormat.format;
   let queued = 0;
   for (const item of planned) {
     try {
