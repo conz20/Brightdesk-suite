@@ -86,22 +86,27 @@ function sha256File(filePath, label) {
   }
 }
 
+function artifactFileArchitecture(target) {
+  if (target.platform !== 'linux') return target.architecture;
+  return target.format === 'AppImage' ? 'x86_64' : 'amd64';
+}
+
 function expectedArtifactFileName(productId, target, version) {
   const slug = PRODUCT_FILE_SLUGS[productId];
   const linuxLowercase = target.platform === 'linux'
     && !(productId === 'suite' && target.format === 'AppImage');
   const prefix = linuxLowercase ? 'brightdesk-' + slug.toLowerCase() : 'Brightdesk-' + slug;
-  return prefix + '-' + version + '-' + target.architecture + '.' + target.format;
+  return prefix + '-' + version + '-' + artifactFileArchitecture(target) + '.' + target.format;
 }
 
 function findArtifactFile(directory, productId, target, version) {
   requireRegularDirectory(directory, productId + ' build output');
   const expected = expectedArtifactFileName(productId, target, version);
   const suffix = ('.' + target.format).toLowerCase();
-  const architectureMarker = '-' + target.architecture + '.' + target.format;
+  const architectureMarker = '-' + artifactFileArchitecture(target) + '.' + target.format;
   const markerIndex = expected.lastIndexOf(architectureMarker);
   if (markerIndex < 0) {
-    throw new Error('The expected ' + productId + ' package name does not contain its declared architecture.');
+    throw new Error('The expected ' + productId + ' package name does not contain its declared file architecture.');
   }
   const versionPrefix = (expected.slice(0, markerIndex) + '-').toLowerCase();
   const matchingEntries = fs.readdirSync(directory, { withFileTypes: true }).filter(entry => {
