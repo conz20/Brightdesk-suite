@@ -27,6 +27,22 @@ function installer(bytes, overrides = {}) {
   };
 }
 
+
+function appImageInstaller(bytes) {
+  const filename = 'Brightdesk-Pages-0.2.0-x64.AppImage';
+  return {
+    applicationId: 'pages',
+    repository: 'Brightdesk-Pages',
+    version: VERSION,
+    platform: 'linux-x64',
+    format: 'appimage',
+    file: filename,
+    sizeBytes: bytes.length,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    downloadUrl: createReleaseAssetUrl(VERSION, filename)
+  };
+}
+
 async function temporaryDirectory(t) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-installer-download-'));
   t.after(() => fs.rm(directory, { recursive: true, force: true }));
@@ -217,4 +233,38 @@ test('rejects unsafe filenames and non-stable or oversized package metadata', as
     );
   }
   assert.deepEqual(await fs.readdir(directory), []);
+});
+
+
+test('downloads a Linux AppImage and saves it with executable permissions after hash verification', async t => {
+  const directory = await temporaryDirectory(t);
+  const bytes = Buffer.from('brightdesk portable AppImage package');
+  const result = await downloadVerifiedInstaller({
+    installer: appImageInstaller(bytes),
+    destinationDirectory: directory,
+    fetchImpl: redirectingFetch(bytes)
+  });
+
+  assert.equal(result.format, 'appimage');
+  assert.equal(result.verified, true);
+  const metadata = await fs.stat(result.filePath);
+  assert.equal(metadata.isFile(), true);
+  assert.notEqual(metadata.mode & 0o111, 0);
+  assert.equal(await fs.readFile(result.filePath, 'utf8'), bytes.toString('utf8'));
+});
+
+test('reuses a valid AppImage only after rechecking its digest and executable mode', async t => {
+  const directory = await temporaryDirectory(t);
+  const bytes = Buffer.from('brightdesk portable AppImage package');
+  const filePath = path.join(directory, 'Brightdesk-Pages-0.2.0-x64.AppImage');
+  await fs.writeFile(filePath, bytes, { mode: 0o700 });
+
+  const result = await downloadVerifiedInstaller({
+    installer: appImageInstaller(bytes),
+    destinationDirectory: directory,
+    fetchImpl: async () => { throw new Error('No download should be required.'); }
+  });
+
+  assert.equal(result.alreadyDownloaded, true);
+  assert.notEqual((await fs.stat(filePath)).mode & 0o111, 0);
 });
