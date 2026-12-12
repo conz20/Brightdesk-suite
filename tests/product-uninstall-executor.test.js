@@ -128,7 +128,7 @@ test('Linux AppImage uninstall verifies and trashes the user-owned image plus it
     'Name=Brightdesk Pages',
     'Exec="' + image + '" %U',
     ''
-  ].join('\\n'));
+  ].join('\n'));
   const trashed = [];
   const result = await executeProductUninstallPlan({
     applicationId: 'pages',
@@ -187,7 +187,7 @@ test('Linux AppImage uninstall refuses a desktop entry that points to a differen
     'Name=Brightdesk Pages',
     'Exec="' + differentImage + '" %U',
     ''
-  ].join('\\n'));
+  ].join('\n'));
   const trashed = [];
 
   await assert.rejects(executeProductUninstallPlan({
