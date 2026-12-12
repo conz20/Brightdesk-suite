@@ -22,6 +22,7 @@ function installer(bytes, overrides = {}) {
     file: FILE,
     sizeBytes: bytes.length,
     sha256: createHash('sha256').update(bytes).digest('hex'),
+    minimumOsVersion: '10.0.19045',
     downloadUrl: createReleaseAssetUrl(VERSION, FILE),
     ...overrides
   };
