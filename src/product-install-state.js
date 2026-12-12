@@ -128,7 +128,7 @@ function matchingWindowsEntry(entries, productName) {
     entry.displayName === exactName
     && typeof entry.uninstallString === 'string'
     && entry.uninstallString.length > 0
-    && (!entry.publisher || entry.publisher === 'Brightdesk')
+    && entry.publisher === 'Brightdesk'
   );
 
   if (matches.length === 0) return null;
@@ -168,7 +168,7 @@ async function detectWindowsInstallations({ execFile = defaultExecFile } = {}) {
       return makeUnknownResult(applicationId, entry.name, 'windows-uninstall-registry', 'registry-unavailable');
     }
     const match = matchingWindowsEntry(entries, entry.name);
-    if (!match) return makeUnknownResult(applicationId, entry.name, 'windows-uninstall-registry', 'no-registration-found');
+    if (!match) return resultFor(applicationId, entry.name, false, null, 'windows-uninstall-registry', { reason: 'no-registration-found' });
     return resultFor(applicationId, entry.name, true, match.displayVersion, 'windows-uninstall-registry', {
       installLocation: match.installLocation || null,
       uninstallerPath: parseWindowsUninstallerPath(match, entry.name)
