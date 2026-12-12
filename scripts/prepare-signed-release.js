@@ -51,7 +51,7 @@ function validateMinimumOsVersion(value, platformLabel) {
   if (typeof value !== 'string'
     || value.trim().length === 0
     || value.trim().length > 80
-    || !/^(0|[1-9]\\d*)(?:\\.(0|[1-9]\\d*)){0,3}$/.test(value.trim())) {
+    || !/^(0|[1-9]\d*)(?:\.(0|[1-9]\d*)){0,3}$/.test(value.trim())) {
     throw new TypeError('An explicit numeric minimum ' + platformLabel + ' version is required.');
   }
   return value.trim();
