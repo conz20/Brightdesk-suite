@@ -80,7 +80,7 @@ function resolveProductUninstallPlan(applicationId, installation, {
 
   if (platform === 'linux') {
     if (installation.source === 'dpkg-deb-package') {
-      const expectedPackage = 'brightdesk-' + applicationId;
+      const expectedPackage = entry.linuxPackageName;
       if (installation.packageName !== expectedPackage) {
         fail('The registered Linux package name does not match this Brightdesk product.');
       }
