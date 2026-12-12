@@ -19,15 +19,25 @@ const APPROVED_PRODUCT_RELEASE_TARGETS = Object.freeze({
   loop: 'Brightdesk-Workspace'
 });
 
-function resolveInstallerPlatform(platform, architecture) {
+function resolveInstallerPlatform(platform, architecture, requestedFormat = null) {
   if (platform === 'win32' && architecture === 'x64') {
+    if (requestedFormat && requestedFormat !== 'nsis') {
+      fail('The requested installer format is not available for Windows.');
+    }
     return Object.freeze({ platform: 'windows-x64', format: 'nsis' });
   }
   if (platform === 'darwin' && ['x64', 'arm64'].includes(architecture)) {
+    if (requestedFormat && requestedFormat !== 'pkg') {
+      fail('The requested installer format is not available for macOS.');
+    }
     return Object.freeze({ platform: 'macos-universal', format: 'pkg' });
   }
   if (platform === 'linux' && architecture === 'x64') {
-    return Object.freeze({ platform: 'linux-x64', format: 'deb' });
+    const format = requestedFormat || 'deb';
+    if (!['deb', 'appimage'].includes(format)) {
+      fail('Choose an approved Linux DEB or AppImage package.');
+    }
+    return Object.freeze({ platform: 'linux-x64', format });
   }
   fail('A verified Brightdesk installer is not available for this operating system and architecture.');
 }
@@ -312,7 +322,7 @@ function createReleaseCatalogueClient({
     });
   }
 
-  function getVerifiedInstaller(applicationId, platform, architecture) {
+  function getVerifiedInstaller(applicationId, platform, architecture, requestedFormat = null) {
     if (!latestVerifiedRelease?.manifest || !latestVerifiedRelease.releaseVersion) {
       fail('Check the signed release catalogue successfully before requesting a product installer.');
     }
@@ -320,7 +330,7 @@ function createReleaseCatalogueClient({
     const repositoryName = APPROVED_PRODUCT_RELEASE_TARGETS[applicationId];
     if (!repositoryName) fail('Only an approved Brightdesk product can be downloaded from the release catalogue.');
 
-    const selected = resolveInstallerPlatform(platform, architecture);
+    const selected = resolveInstallerPlatform(platform, architecture, requestedFormat);
     const repositories = latestVerifiedRelease.manifest.repositories.filter(item => item.name === repositoryName);
     if (repositories.length !== 1) fail('The verified catalogue does not contain exactly one record for this Brightdesk product.');
 
