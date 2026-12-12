@@ -313,6 +313,19 @@ test('returns only the signed installer for the requested product and local plat
 
   const checked = await client.checkForLatestRelease();
   assert.equal(checked.accepted, true);
+  const pagesRelease = checked.products.find(item => item.applicationId === 'pages');
+  assert.equal(pagesRelease.version, '0.2.0');
+  assert.deepEqual(
+    pagesRelease.artifacts.map(item => [item.platform, item.format, item.minimumOsVersion]),
+    [
+      ['windows-x64', 'nsis', '10.0.19045'],
+      ['macos-universal', 'dmg', '13.0.0'],
+      ['macos-universal', 'pkg', '13.0.0'],
+      ['macos-universal', 'zip', '13.0.0'],
+      ['linux-x64', 'appimage', '6.1.0'],
+      ['linux-x64', 'deb', '6.1.0']
+    ]
+  );
 
   const windows = client.getVerifiedInstaller('pages', 'win32', 'x64');
   assert.equal(windows.applicationId, 'pages');
