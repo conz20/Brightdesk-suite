@@ -68,13 +68,20 @@ test('Apps uses the queue for installer preparation, cancellation and retry', ()
   assert.doesNotMatch(app, /window\.brightdesk\.downloadProductInstaller\(/);
 });
 
-test('Update All requires an explicit customer decision and only prepares verified packages', () => {
+test('Update All reviews signed versions, package formats and minimum OS before customer approval', () => {
   const app = read('src/app.js');
+  const client = read('src/release-catalogue-client.js');
   assert.match(app, /function prepareAllSignedUpdates\(\)/);
   assert.match(app, /window\.confirm\(/);
+  assert.match(app, /Review these signed Brightdesk updates before queuing them/);
+  assert.match(app, /installedVersion \+ ' → ' \+ signedProduct\.version/);
+  assert.match(app, /signedArtifact\.minimumOsVersion/);
+  assert.match(app, /platformFormat\.label/);
   assert.match(app, /It will not install or restart these apps/);
   assert.match(app, /operation:\s*'update'/);
   assert.match(app, /queue-all-updates/);
+  assert.match(client, /applicationId:/);
+  assert.match(client, /minimumOsVersion: artifact\.minimumOsVersion/);
 });
 
 test('opening a queued package remains a separate confirmed OS hand-off', () => {
@@ -86,6 +93,22 @@ test('opening a queued package remains a separate confirmed OS hand-off', () => 
   assert.match(main, /dialog\.showMessageBox\(target/);
   assert.match(main, /assertInstallerMinimumOs\(installer\)/);
   assert.match(main, /installationConfirmed:\s*false/);
+});
+
+test('direct download and installer-open IPC recheck the signed OS baseline', () => {
+  const main = read('src/main.js');
+  const download = main.slice(
+    main.indexOf("ipcMain.handle('apps:download-installer'"),
+    main.indexOf("ipcMain.handle('apps:open-installer'")
+  );
+  const open = main.slice(
+    main.indexOf("ipcMain.handle('apps:open-installer'"),
+    main.indexOf("ipcMain.handle('apps:operation-list'")
+  );
+  assert.ok(download.indexOf('assertInstallerMinimumOs(installer)') >= 0);
+  assert.ok(download.indexOf('assertInstallerMinimumOs(installer)') < download.indexOf('downloadVerifiedInstaller({'));
+  assert.ok(open.indexOf('assertInstallerMinimumOs(installer)') >= 0);
+  assert.ok(open.indexOf('assertInstallerMinimumOs(installer)') < open.indexOf('openVerifiedInstaller({'));
 });
 
 test('operation history remains local, bounded and excludes installer file paths', () => {
