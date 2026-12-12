@@ -82,6 +82,72 @@ const releaseCatalogueClient = createReleaseCatalogueClient({
   store: releaseCatalogueStore
 });
 const verifiedInstallerDirectory = path.join(app.getPath('downloads'), 'Brightdesk Verified Installers');
+async function verifyRegisteredAppImage({ applicationId, filePath } = {}) {
+  let installer;
+  try {
+    installer = releaseCatalogueClient.getVerifiedInstaller(
+      applicationId,
+      process.platform,
+      process.arch,
+      'appimage'
+    );
+  } catch {
+    return false;
+  }
+
+  if (typeof filePath !== 'string'
+    || path.basename(filePath) !== installer.file
+    || !path.isAbsolute(filePath)) {
+    return false;
+  }
+
+  let handle;
+  try {
+    const before = await fs.lstat(filePath);
+    if (before.isSymbolicLink() || !before.isFile() || before.size !== installer.sizeBytes) {
+      return false;
+    }
+
+    const flags = fsNative.constants.O_RDONLY | (fsNative.constants.O_NOFOLLOW || 0);
+    handle = await fs.open(filePath, flags);
+    const opened = await handle.stat();
+    if (!opened.isFile()
+      || opened.dev !== before.dev
+      || opened.ino !== before.ino
+      || opened.size !== before.size
+      || opened.mtimeMs !== before.mtimeMs
+      || opened.ctimeMs !== before.ctimeMs) {
+      return false;
+    }
+
+    const hash = crypto.createHash('sha256');
+    let totalBytes = 0;
+    for await (const chunk of handle.createReadStream({ autoClose: false })) {
+      totalBytes += chunk.length;
+      if (totalBytes > installer.sizeBytes) return false;
+      hash.update(chunk);
+    }
+
+    const after = await handle.stat();
+    if (after.dev !== opened.dev
+      || after.ino !== opened.ino
+      || after.size !== opened.size
+      || after.mtimeMs !== opened.mtimeMs
+      || after.ctimeMs !== opened.ctimeMs
+      || totalBytes !== installer.sizeBytes) {
+      return false;
+    }
+
+    return hash.digest('hex') === installer.sha256;
+  } catch {
+    return false;
+  } finally {
+    if (handle) {
+      try { await handle.close(); } catch {}
+    }
+  }
+}
+
 const defaultUpdateSettings = DEFAULT_UPDATE_SETTINGS;
 
 async function readUpdateSettings() {
@@ -178,7 +244,8 @@ ipcMain.handle('apps:installed-state', async event => {
     platform: process.platform,
     architecture: process.arch,
     homeDir: app.getPath('home'),
-    env: process.env
+    env: process.env,
+    verifyAppImage: verifyRegisteredAppImage
   });
 });
 ipcMain.handle('apps:open-installed', async (event, requestedApplicationId) => {
@@ -190,7 +257,8 @@ ipcMain.handle('apps:open-installed', async (event, requestedApplicationId) => {
     platform: process.platform,
     architecture: process.arch,
     homeDir: app.getPath('home'),
-    env: process.env
+    env: process.env,
+    verifyAppImage: verifyRegisteredAppImage
   });
   const installation = installations.find(item => item.applicationId === requestedApplicationId);
   if (installation?.installed !== true) {
