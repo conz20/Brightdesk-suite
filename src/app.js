@@ -469,6 +469,29 @@ function renderGenericWorkspace() {
   editor.oninput = () => { doc.html = editor.innerHTML; persist(); };
 }
 
+function compareStableVersions(left, right) {
+  const stable = value => typeof value === 'string' && /^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/.test(value);
+  if (!stable(left) || !stable(right)) return null;
+  const a = left.split('.').map(Number);
+  const b = right.split('.').map(Number);
+  for (let index = 0; index < 3; index += 1) {
+    if (a[index] > b[index]) return 1;
+    if (a[index] < b[index]) return -1;
+  }
+  return 0;
+}
+
+function hasSignedProductUpdate(applicationId) {
+  const installation = state.osInstalledProducts[applicationId];
+  const latest = state.releaseCatalogue?.accepted === true
+    ? state.releaseCatalogue.releaseVersion
+    : null;
+  if (installation?.installed !== true
+    || installation.source === 'linux-appimage-desktop-entry'
+    || !installation.version) return false;
+  return compareStableVersions(latest, installation.version) === 1;
+}
+
 function supportsVerifiedInstallerDownload() {
   const platform = window.brightdesk.platform;
   const architecture = window.brightdesk.architecture;
@@ -517,6 +540,12 @@ function renderAppManager() {
         ? `Installed on this device · ${osInstallation.version}`
         : 'Installed on this device';
       heading.append(osChip);
+    }
+    if (hasSignedProductUpdate(item.id)) {
+      const updateChip = document.createElement('span');
+      updateChip.className = 'app-status-chip update-available';
+      updateChip.textContent = 'Update available';
+      heading.append(updateChip);
     } else if (osInstallation?.installed === false) {
       const osChip = document.createElement('span');
       osChip.className = 'app-status-chip os-not-installed';
@@ -575,12 +604,13 @@ function renderAppManager() {
       action.setAttribute('aria-label', `${t(isInstalled ? 'manager.remove' : 'manager.install')} ${item.name}`);
       action.addEventListener('click', () => toggleAppInstall(item.id)); footer.append(action);
       if (state.releaseCatalogue?.accepted === true && supportsVerifiedInstallerDownload()) {
+        const updateAvailable = hasSignedProductUpdate(item.id);
         const downloadOptions = window.brightdesk.platform === 'linux'
           ? [
-              { format: 'deb', label: 'Download DEB', openLabel: 'Open DEB installer' },
+              { format: 'deb', label: updateAvailable ? 'Download DEB update' : 'Download DEB', openLabel: updateAvailable ? 'Open DEB update installer' : 'Open DEB installer' },
               { format: 'appimage', label: 'Download AppImage (portable)', openLabel: 'Run AppImage' }
             ]
-          : [{ format: null, label: 'Download installer', openLabel: 'Open installer' }];
+          : [{ format: null, label: updateAvailable ? 'Download update' : 'Download installer', openLabel: updateAvailable ? 'Open update installer' : 'Open installer' }];
 
         downloadOptions.forEach(option => {
           const downloadKey = item.id + ':' + (option.format || 'default');
