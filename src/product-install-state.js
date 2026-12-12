@@ -238,9 +238,207 @@ async function detectMacInstallations({
   }));
 }
 
-async function detectLinuxInstallations({ execFile = defaultExecFile } = {}) {
+function parseLinuxDesktopEntry(contents) {
+  const values = Object.create(null);
+  let inDesktopEntry = false;
+
+  for (const rawLine of String(contents || '').split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+
+    const section = /^\[([^\]]+)\]$/.exec(line);
+    if (section) {
+      inDesktopEntry = section[1] === 'Desktop Entry';
+      continue;
+    }
+    if (!inDesktopEntry) continue;
+
+    const separator = line.indexOf('=');
+    if (separator <= 0) continue;
+    const key = line.slice(0, separator).trim();
+    if (!Object.hasOwn(values, key)) {
+      values[key] = line.slice(separator + 1).trim();
+    }
+  }
+
+  const command = values.Exec || '';
+  let execPath = null;
+
+  if (command.startsWith('"')) {
+    let parsed = '';
+    let escaped = false;
+    let closed = false;
+
+    for (let index = 1; index < command.length; index += 1) {
+      const character = command[index];
+      if (escaped) {
+        parsed += character;
+        escaped = false;
+      } else if (character === '\\') {
+        escaped = true;
+      } else if (character === '"') {
+        closed = true;
+        break;
+      } else {
+        parsed += character;
+      }
+    }
+    if (closed && !escaped) execPath = parsed;
+  } else {
+    const firstToken = command.split(/\s+/, 1)[0];
+    execPath = firstToken || null;
+  }
+
+  return Object.freeze({
+    type: values.Type || null,
+    name: values.Name || null,
+    execPath,
+    version: values['X-Brightdesk-Version'] || null
+  });
+}
+
+async function findLinuxAppImageRegistration({
+  applicationId,
+  entry,
+  homeDir,
+  env,
+  fileSystem,
+  verifyAppImage
+}) {
+  const home = homeDir || env.HOME || '';
+  const dataHome = env.XDG_DATA_HOME || path.join(home, '.local', 'share');
+  const applicationDirectories = [...new Set([
+    path.join(dataHome, 'applications'),
+    path.join(home, '.local', 'share', 'applications'),
+    '/usr/local/share/applications',
+    '/usr/share/applications'
+  ])];
+  let unreadableRegistration = false;
+
+  for (const directory of applicationDirectories) {
+    const desktopPath = path.join(directory, entry.desktopFile);
+    let desktopStat;
+
+    try {
+      desktopStat = await fileSystem.lstat(desktopPath);
+    } catch (error) {
+      if (error.code === 'ENOENT') continue;
+      unreadableRegistration = true;
+      continue;
+    }
+
+    if (desktopStat.isSymbolicLink()
+      || !desktopStat.isFile()
+      || !Number.isSafeInteger(desktopStat.size)
+      || desktopStat.size <= 0
+      || desktopStat.size > 64 * 1024) {
+      unreadableRegistration = true;
+      continue;
+    }
+
+    let desktopContents;
+    try {
+      desktopContents = await fileSystem.readFile(desktopPath, 'utf8');
+    } catch {
+      unreadableRegistration = true;
+      continue;
+    }
+
+    const desktop = parseLinuxDesktopEntry(desktopContents);
+    if (desktop.type !== 'Application'
+      || desktop.name !== 'Brightdesk ' + entry.name
+      || typeof desktop.execPath !== 'string'
+      || !path.isAbsolute(desktop.execPath)
+      || !desktop.execPath.toLowerCase().endsWith('.appimage')) {
+      unreadableRegistration = true;
+      continue;
+    }
+
+    let imageStat;
+    try {
+      imageStat = await fileSystem.lstat(desktop.execPath);
+    } catch {
+      unreadableRegistration = true;
+      continue;
+    }
+
+    if (imageStat.isSymbolicLink()
+      || !imageStat.isFile()
+      || !Number.isSafeInteger(imageStat.size)
+      || imageStat.size <= 0
+      || imageStat.size > 4 * 1024 * 1024 * 1024
+      || (imageStat.mode & 0o111) === 0) {
+      unreadableRegistration = true;
+      continue;
+    }
+
+    if (typeof verifyAppImage !== 'function') {
+      return makeUnknownResult(
+        applicationId,
+        entry.name,
+        'linux-appimage-desktop-entry',
+        'signed-appimage-verifier-unavailable'
+      );
+    }
+
+    let signedPackage;
+    try {
+      signedPackage = await verifyAppImage({
+        applicationId,
+        filePath: desktop.execPath
+      });
+    } catch {
+      signedPackage = false;
+    }
+
+    const verified = signedPackage === true || signedPackage?.verified === true;
+    if (!verified) {
+      return makeUnknownResult(
+        applicationId,
+        entry.name,
+        'linux-appimage-desktop-entry',
+        'appimage-does-not-match-signed-release'
+      );
+    }
+
+    const signedVersion = signedPackage && typeof signedPackage === 'object'
+      ? signedPackage.version
+      : null;
+
+    return resultFor(
+      applicationId,
+      entry.name,
+      true,
+      signedVersion,
+      'linux-appimage-desktop-entry',
+      {
+        installLocation: desktop.execPath,
+        desktopFile: desktopPath
+      }
+    );
+  }
+
+  return makeUnknownResult(
+    applicationId,
+    entry.name,
+    'linux-appimage-desktop-entry',
+    unreadableRegistration
+      ? 'appimage-desktop-registration-unreadable'
+      : 'no-appimage-desktop-registration'
+  );
+}
+
+async function detectLinuxInstallations({
+  execFile = defaultExecFile,
+  fileSystem = require('node:fs/promises'),
+  homeDir,
+  env = process.env,
+  verifyAppImage
+} = {}) {
   return Promise.all(Object.entries(PRODUCT_MANIFEST).map(async ([applicationId, entry]) => {
     const packageName = 'brightdesk-' + applicationId;
+    let packageQueryReason = null;
+
     try {
       const output = await execute(execFile, 'dpkg-query', [
         '-W',
@@ -249,28 +447,51 @@ async function detectLinuxInstallations({ execFile = defaultExecFile } = {}) {
       ]);
       const status = parseDpkgPackageStatus(output);
       if (status.installed === true) {
-        return resultFor(applicationId, entry.name, true, status.version, 'dpkg-deb-package', { packageName });
+        return resultFor(
+          applicationId,
+          entry.name,
+          true,
+          status.version,
+          'dpkg-deb-package',
+          { packageName }
+        );
       }
-      return makeUnknownResult(applicationId, entry.name, 'dpkg-deb-package',
-        status.installed === false ? 'deb-not-installed-portable-copy-possible' : 'package-state-incomplete');
+      packageQueryReason = 'deb-not-registered';
     } catch (error) {
       if (error.code === 'ENOENT') {
-        return makeUnknownResult(applicationId, entry.name, 'dpkg-deb-package', 'dpkg-query-unavailable');
+        packageQueryReason = 'dpkg-query-unavailable';
+      } else if (error.code === 1 || /no packages found matching/i.test(error.stderr || '')) {
+        packageQueryReason = 'deb-not-registered';
+      } else {
+        packageQueryReason = 'package-query-failed';
       }
-      if (error.code === 1 || /no packages found matching/i.test(error.stderr || '')) {
-        // Missing DEB registration does not exclude an AppImage or portable install.
-        return makeUnknownResult(applicationId, entry.name, 'dpkg-deb-package', 'deb-not-installed-portable-copy-possible');
-      }
-      return makeUnknownResult(applicationId, entry.name, 'dpkg-deb-package', 'package-query-failed');
     }
+
+    const appImage = await findLinuxAppImageRegistration({
+      applicationId,
+      entry,
+      homeDir,
+      env,
+      fileSystem,
+      verifyAppImage
+    });
+    if (appImage.installed === true) return appImage;
+
+    return makeUnknownResult(
+      applicationId,
+      entry.name,
+      'linux-install-record',
+      appImage.reason || packageQueryReason || 'installation-not-confirmed'
+    );
   }));
 }
-
 async function detectProductInstallations({
   platform = process.platform,
   architecture = process.arch,
   homeDir,
   fileSystem,
+  env = process.env,
+  verifyAppImage,
   execFile = defaultExecFile
 } = {}) {
   if (platform === 'win32' && architecture === 'x64') {
@@ -280,7 +501,7 @@ async function detectProductInstallations({
     return detectMacInstallations({ homeDir, fileSystem, execFile });
   }
   if (platform === 'linux' && architecture === 'x64') {
-    return detectLinuxInstallations({ execFile });
+    return detectLinuxInstallations({ execFile, fileSystem, homeDir, env, verifyAppImage });
   }
 
   return Object.entries(PRODUCT_MANIFEST).map(([applicationId, entry]) =>
@@ -297,6 +518,5 @@ module.exports = {
   detectLinuxInstallations,
   detectProductInstallations,
   detectWindowsInstallations,
-  detectMacInstallations,
-  detectLinuxInstallations
+  detectMacInstallations
 };
