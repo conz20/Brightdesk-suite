@@ -15,6 +15,9 @@ test('the main process queues only the ten approved install and update package o
   assert.match(main, /supportedApplications\.has\(productId\)/);
   assert.match(main, /!\['install', 'update'\]\.includes\(operation\)/);
   assert.match(main, /getVerifiedInstaller\(/);
+  assert.match(main, /assertMinimumOsCompatibility/);
+  assert.match(main, /process\.getSystemVersion\(\)/);
+  assert.match(main, /assertInstallerMinimumOs\(installer\)/);
   assert.match(main, /downloadVerifiedInstaller\(\{[\s\S]*?signal,[\s\S]*?onProgress:/);
   assert.match(main, /Repair and uninstall are not enabled/);
 });
@@ -67,6 +70,7 @@ test('opening a queued package remains a separate confirmed OS hand-off', () => 
   assert.match(app, /installation is not yet confirmed/);
   assert.match(main, /openVerifiedInstaller\(\{/);
   assert.match(main, /dialog\.showMessageBox\(target/);
+  assert.match(main, /assertInstallerMinimumOs\(installer\)/);
   assert.match(main, /installationConfirmed:\s*false/);
 });
 
