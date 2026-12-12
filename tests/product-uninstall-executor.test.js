@@ -1,0 +1,143 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const { EventEmitter } = require('node:events');
+const { executeProductUninstallPlan } = require('../src/product-uninstall-executor');
+
+function fakeChild(code = 0) {
+  const child = new EventEmitter();
+  child.unref = () => {};
+  queueMicrotask(() => child.emit('close', code, null));
+  return child;
+}
+
+async function tempDirectory(t) {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-uninstall-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  return directory;
+}
+
+test('Windows uninstall uses only the exact registered uninstaller with no shell', async () => {
+  const calls = [];
+  const plan = {
+    applicationId: 'pages',
+    action: 'run-windows-uninstaller',
+    uninstallerPath: 'C:\\Program Files\\Brightdesk Pages\\Uninstall Brightdesk Pages.exe',
+    installLocation: 'C:\\Program Files\\Brightdesk Pages',
+    removesUserData: false
+  };
+  const fileSystem = {
+    lstat: async () => ({ isSymbolicLink: () => false, isFile: () => true })
+  };
+  const result = await executeProductUninstallPlan(plan, {
+    fileSystem,
+    spawnProcess: (executable, args, options) => {
+      calls.push({ executable, args, options });
+      return fakeChild(0);
+    }
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.userDataPreserved, true);
+  assert.deepEqual(calls, [{
+    executable: plan.uninstallerPath,
+    args: [],
+    options: { shell: false, windowsHide: false, stdio: 'ignore' }
+  }]);
+});
+
+test('macOS uninstall verifies the bundle identifier and moves only the app bundle to Trash', async () => {
+  const directory = await tempDirectory(test);
+  const bundle = path.join(directory, 'Brightdesk Pages.app');
+  const info = path.join(bundle, 'Contents', 'Info.plist');
+  await fs.mkdir(path.dirname(info), { recursive: true });
+  await fs.writeFile(info, '<plist/>');
+  const trashed = [];
+  const result = await executeProductUninstallPlan({
+    applicationId: 'pages',
+    action: 'move-macos-app-bundle-to-trash',
+    installLocation: bundle,
+    bundleId: 'org.brightdesk.pages',
+    removesUserData: false
+  }, {
+    fileSystem: fs,
+    execFile: (_command, _args, _options, callback) => callback(null, 'org.brightdesk.pages\n', ''),
+    trashItem: async filePath => { trashed.push(filePath); }
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(trashed, [bundle]);
+});
+
+test('Linux DEB uninstall calls pkexec and dpkg with a fixed non-shell argument list', async () => {
+  const calls = [];
+  const result = await executeProductUninstallPlan({
+    applicationId: 'pages',
+    action: 'remove-linux-deb-package',
+    packageName: 'brightdesk-pages',
+    removesUserData: false
+  }, {
+    spawnProcess: (executable, args, options) => {
+      calls.push({ executable, args, options });
+      return fakeChild(0);
+    }
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(calls, [{
+    executable: '/usr/bin/pkexec',
+    args: ['/usr/bin/dpkg', '--remove', '--', 'brightdesk-pages'],
+    options: { shell: false, windowsHide: true, stdio: 'ignore' }
+  }]);
+});
+
+test('Linux AppImage uninstall verifies and trashes the user-owned image plus its desktop entry', async t => {
+  const directory = await tempDirectory(t);
+  const image = path.join(directory, 'Brightdesk-Pages.AppImage');
+  const desktopDirectory = path.join(directory, '.local', 'share', 'applications');
+  const desktop = path.join(desktopDirectory, 'org.brightdesk.pages.desktop');
+  await fs.mkdir(desktopDirectory, { recursive: true });
+  await fs.writeFile(image, 'signed appimage');
+  await fs.writeFile(desktop, '[Desktop Entry]\n');
+  const trashed = [];
+  const result = await executeProductUninstallPlan({
+    applicationId: 'pages',
+    action: 'move-linux-appimage-to-trash',
+    installLocation: image,
+    desktopFile: desktop,
+    removesUserData: false
+  }, {
+    fileSystem: fs,
+    verifyAppImage: async () => true,
+    trashItem: async filePath => { trashed.push(filePath); }
+  });
+
+  assert.equal(result.ok, true);
+  assert.ok(trashed.includes(image));
+  assert.equal(await fs.stat(desktop).then(() => false, () => true), true);
+  assert.equal(result.userDataPreserved, true);
+});
+
+test('rejects symbolic-link targets and refuses commands that fail', async t => {
+  const directory = await tempDirectory(t);
+  const target = path.join(directory, 'real.exe');
+  const link = path.join(directory, 'linked.exe');
+  await fs.writeFile(target, 'app');
+  await fs.symlink(target, link);
+
+  await assert.rejects(executeProductUninstallPlan({
+    applicationId: 'pages',
+    action: 'run-windows-uninstaller',
+    uninstallerPath: link,
+    installLocation: directory,
+    removesUserData: false
+  }, { fileSystem: fs, spawnProcess: () => fakeChild(1) }), /symbolic link/i);
+
+  await assert.rejects(executeProductUninstallPlan({
+    applicationId: 'pages',
+    action: 'remove-linux-deb-package',
+    packageName: 'brightdesk-pages',
+    removesUserData: false
+  }, { spawnProcess: () => fakeChild(1) }), /exit code 1/i);
+});
