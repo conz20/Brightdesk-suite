@@ -124,7 +124,11 @@ async function executeProductUninstallPlan(plan, {
       !== winPath.resolve(plan.installLocation).toLowerCase()) {
       throw new Error('The registered Windows uninstaller is outside the Brightdesk product folder.');
     }
+    const product = PRODUCT_MANIFEST[plan.applicationId];
+    if (!product) throw new Error('Unsupported Brightdesk product uninstall request.');
+    const applicationExecutable = winPath.join(plan.installLocation, 'Brightdesk ' + product.name + '.exe');
     await runProcess(spawnProcess, plan.uninstallerPath, [], { windowsHide: false });
+    await assertPathIsAbsent(fileSystem, applicationExecutable, 'application executable');
     return Object.freeze({
       ok: true,
       applicationId: plan.applicationId,
@@ -132,6 +136,7 @@ async function executeProductUninstallPlan(plan, {
       action: plan.action,
       installationConfirmed: false,
       requiresNativeRefresh: true,
+      registeredPathRemoved: true,
       userDataPreserved: true
     });
   }
@@ -148,6 +153,7 @@ async function executeProductUninstallPlan(plan, {
       throw new Error('The macOS application bundle identifier does not match this Brightdesk product.');
     }
     await trashItem(plan.installLocation);
+    await assertPathIsAbsent(fileSystem, plan.installLocation, 'application bundle');
     return Object.freeze({
       ok: true,
       applicationId: plan.applicationId,
@@ -155,6 +161,7 @@ async function executeProductUninstallPlan(plan, {
       action: plan.action,
       installationConfirmed: false,
       requiresNativeRefresh: true,
+      registeredPathRemoved: true,
       userDataPreserved: true
     });
   }
