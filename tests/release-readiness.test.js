@@ -34,20 +34,78 @@ test('release preflight treats all ten approved apps as release-ready implementa
   assert.match(check.detail, /pages, sheets, slides, notes, database, forms, lists, planner, todo, loop/);
 });
 
-test('artifact verification requires all expected installer formats and writes SHA-256 sums', () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-release-'));
+const SUITE_RELEASE_FILES = Object.freeze({
+  win: Object.freeze([
+    'Brightdesk-Office-Suite-1.0.0-x64.exe',
+    'Brightdesk-Windows-TERMS_AND_CONDITIONS.txt',
+    'Brightdesk-Windows-LICENSE.txt',
+    'Brightdesk-Windows-THIRD_PARTY_NOTICES.md'
+  ]),
+  mac: Object.freeze([
+    'Brightdesk-Office-Suite-1.0.0-universal.dmg',
+    'Brightdesk-Office-Suite-1.0.0-universal.pkg',
+    'Brightdesk-Office-Suite-1.0.0-universal.zip',
+    'Brightdesk-macOS-TERMS_AND_CONDITIONS.txt',
+    'Brightdesk-macOS-LICENSE.txt',
+    'Brightdesk-macOS-THIRD_PARTY_NOTICES.md'
+  ]),
+  linux: Object.freeze([
+    'Brightdesk-Office-Suite-1.0.0-x86_64.AppImage',
+    'brightdesk-office-suite-1.0.0-amd64.deb',
+    'Brightdesk-Install-Linux.sh',
+    'Brightdesk-Linux-TERMS_AND_CONDITIONS.txt',
+    'Brightdesk-Linux-LICENSE.txt',
+    'Brightdesk-Linux-THIRD_PARTY_NOTICES.md'
+  ])
+});
+
+test('Suite release artifact verification accepts only the exact versioned filenames on every platform', () => {
+  for (const platform of ['win', 'mac', 'linux']) {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-release-'));
+    try {
+      for (const file of SUITE_RELEASE_FILES[platform]) {
+        fs.writeFileSync(path.join(directory, file), 'fixture:' + platform + ':' + file);
+      }
+      const result = verifyArtifacts({ directory, platform, version: '1.0.0' });
+      assert.equal(result.platform, platform);
+      assert.equal(result.files.length, SUITE_RELEASE_FILES[platform].length);
+      assert.deepEqual(result.files.map(row => path.basename(row.file)).sort(), [...SUITE_RELEASE_FILES[platform]].sort());
+      assert.match(fs.readFileSync(result.checksumFile, 'utf8'), /[a-f0-9]{64}/);
+    } finally {
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
+  }
+});
+
+test('Suite release artifact verification rejects missing or wrongly named package files', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-release-invalid-'));
   try {
-    fs.writeFileSync(path.join(directory, 'Brightdesk-1.0.0.dmg'), 'mac-disk-image');
-    fs.writeFileSync(path.join(directory, 'Brightdesk-1.0.0.zip'), 'mac-archive');
-    fs.writeFileSync(path.join(directory, 'Brightdesk-1.0.0.pkg'), 'mac-installer');
-    assert.throws(() => verifyArtifacts({ directory, platform: 'mac' }), /Missing expected/);
-    fs.writeFileSync(path.join(directory, 'Brightdesk-macOS-TERMS_AND_CONDITIONS.txt'), 'agreement');
-    fs.writeFileSync(path.join(directory, 'Brightdesk-macOS-LICENSE.txt'), 'MIT');
-    fs.writeFileSync(path.join(directory, 'Brightdesk-macOS-THIRD_PARTY_NOTICES.md'), 'notices');
-    const result = verifyArtifacts({ directory, platform: 'mac' });
-    assert.equal(result.files.length, 6);
-    assert.match(result.checksumFile, /Brightdesk-SHA256SUMS-MAC\.txt$/);
-    assert.match(fs.readFileSync(result.checksumFile, 'utf8'), /[a-f0-9]{64}/);
+    for (const file of SUITE_RELEASE_FILES.mac) {
+      fs.writeFileSync(path.join(directory, file), 'fixture:' + file);
+    }
+    fs.renameSync(
+      path.join(directory, 'Brightdesk-Office-Suite-1.0.0-universal.dmg'),
+      path.join(directory, 'Brightdesk-Pages-1.0.0-universal.dmg')
+    );
+    assert.throws(
+      () => verifyArtifacts({ directory, platform: 'mac', version: '1.0.0' }),
+      /exact expected file name|missing expected mac release artifact/i
+    );
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('Suite release artifact verification rejects a missing package format', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-release-missing-'));
+  try {
+    for (const file of SUITE_RELEASE_FILES.mac.filter(name => !name.endsWith('.pkg'))) {
+      fs.writeFileSync(path.join(directory, file), 'fixture:' + file);
+    }
+    assert.throws(
+      () => verifyArtifacts({ directory, platform: 'mac', version: '1.0.0' }),
+      /missing expected mac release artifact/i
+    );
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
