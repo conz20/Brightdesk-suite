@@ -697,3 +697,93 @@ body.suite-navigation .main {
   .manager-list-view .app-card-header,.manager-list-view .app-card>p,.manager-list-view .app-card-footer{grid-column:1;grid-row:auto}
   .manager-list-view .app-card-footer{justify-content:flex-start;border-top:1px solid #f0f1f5;padding-top:9px}
 }
+
+
+/* Local Brightdesk product-operation queue and installer progress. */
+.product-operation-panel {
+  margin: 18px 0 8px;
+  padding: 18px;
+  border: 1px solid var(--bd-ui-line, #e1e6ef);
+  border-radius: 13px;
+  background: #fff;
+}
+.product-operation-panel-heading h3 {
+  margin: 0 0 5px;
+  color: var(--bd-ui-ink, #27364d);
+  font-size: 14px;
+}
+.product-operation-panel-heading p {
+  margin: 0;
+  color: var(--bd-ui-muted, #68758a);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.product-operation-list {
+  display: grid;
+  gap: 9px;
+  margin-top: 14px;
+}
+.product-operation-row {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--bd-ui-line, #e1e6ef);
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+.product-operation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.product-operation-heading b {
+  color: var(--bd-ui-ink, #27364d);
+  font-size: 12px;
+}
+.product-operation-state {
+  color: var(--bd-ui-muted, #68758a);
+  font-size: 10px;
+  font-weight: 650;
+}
+.product-operation-state.state-failed { color: #9b4848; }
+.product-operation-state.state-completed { color: #28784b; }
+.product-operation-detail {
+  margin: 5px 0 0;
+  color: var(--bd-ui-muted, #68758a);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.product-operation-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.product-operation-progress progress {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 8px;
+  accent-color: var(--bd-accent, #5b57d9);
+}
+.product-operation-progress span {
+  flex: 0 0 38px;
+  color: var(--bd-ui-muted, #68758a);
+  font-size: 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.product-operation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 10px;
+}
+#queue-all-updates { margin-left: auto; }
+@media (max-width: 720px) {
+  #queue-all-updates { width: 100%; margin-left: 0; }
+  .product-operation-panel { padding: 13px; }
+}
