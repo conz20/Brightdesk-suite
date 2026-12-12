@@ -140,3 +140,8 @@ The Suite source contains a bounded, on-device queue for preparing signed produc
 A queued install or update currently prepares and verifies the official package only. Opening the saved installer is a separate action that requires customer confirmation. Brightdesk does not claim that installation has completed until the operating-system installation detector confirms it. The queue does not automatically install or restart applications. Repair and uninstall operations remain unavailable until their data-preserving Windows, macOS and Linux handlers are implemented and tested.
 
 This work is part of a draft development change and is not part of the current customer release.
+
+
+## Signed minimum operating-system requirements
+
+Every artifact in the canonical signed release manifest carries an explicit numeric minimum OS version. The owner supplies separate Windows, macOS and Linux-kernel values when manually dispatching the protected release workflow; no baseline is silently guessed. The Suite checks the signed value before queueing or downloading a package and checks it again before opening the installer. It fails closed when the host version cannot be read or compared. On Linux, the declared value is a kernel-version baseline. These requirements are metadata in the signed manifest and are not a second release catalogue.
