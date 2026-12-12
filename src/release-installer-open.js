@@ -44,6 +44,7 @@ async function openVerifiedInstaller({
       installationConfirmed: false,
       filename: downloaded.filename,
       version: downloaded.version,
+      format: downloaded.format,
       filePath: downloaded.filePath
     });
   }
@@ -62,6 +63,7 @@ async function openVerifiedInstaller({
     installationConfirmed: false,
     filename: downloaded.filename,
     version: downloaded.version,
+    format: downloaded.format,
     filePath: downloaded.filePath
   });
 }
