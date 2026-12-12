@@ -23,7 +23,8 @@ function normaliseError(error) {
 function createProductOperationQueue({
   execute,
   maxConcurrent = 2,
-  onChange = () => {}
+  onChange = () => {},
+  initialJobs = []
 } = {}) {
   if (typeof execute !== 'function') {
     throw operationError('A product operation executor is required.');
@@ -42,6 +43,33 @@ function createProductOperationQueue({
   const runningProducts = new Set();
   const idleWaiters = new Set();
   let nextJobNumber = 1;
+
+  for (const saved of Array.isArray(initialJobs) ? initialJobs : []) {
+    if (!saved || typeof saved.id !== 'string'
+      || typeof saved.productId !== 'string'
+      || !APPROVED_PRODUCT_IDS.has(saved.productId)
+      || !SUPPORTED_OPERATIONS.has(saved.operation)
+      || !['queued', 'running', 'completed', 'failed', 'cancelled'].includes(saved.state)) continue;
+    const match = /-(\d+)$/.exec(saved.id);
+    if (match) nextJobNumber = Math.max(nextJobNumber, Number(match[1]) + 1);
+    const interrupted = saved.state === 'queued' || saved.state === 'running';
+    jobs.set(saved.id, {
+      id: saved.id,
+      productId: saved.productId,
+      operation: saved.operation,
+      format: saved.format ?? null,
+      state: interrupted ? 'failed' : saved.state,
+      progress: Number.isFinite(saved.progress) ? Math.max(0, Math.min(100, saved.progress)) : 0,
+      detail: interrupted ? 'Interrupted' : (typeof saved.detail === 'string' ? saved.detail : ''),
+      attempts: Number.isSafeInteger(saved.attempts) && saved.attempts >= 0 ? saved.attempts : 0,
+      cancelRequested: false,
+      error: interrupted
+        ? 'This operation was interrupted when Brightdesk closed. Retry it to continue.'
+        : (typeof saved.error === 'string' ? saved.error : null),
+      result: saved.result ?? null,
+      controller: null
+    });
+  }
 
   function snapshot(job) {
     return Object.freeze({
