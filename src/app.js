@@ -1799,18 +1799,18 @@ $('updates-button').addEventListener('click', async () => {
 window.brightdesk.onUpdateState?.(handleUpdateState);
 window.brightdesk.onProductOperationState?.(snapshot => {
   if (Array.isArray(snapshot?.jobs)) {
-    const previouslyUninstalled = new Set(state.productOperationJobs
-      .filter(job => job.operation === 'uninstall' && job.state === 'completed' && job.result?.uninstalled === true)
-      .map(job => job.id));
+    const previousRemovalResults = new Map(state.productOperationJobs
+      .filter(job => job.operation === 'uninstall' && job.state === 'completed')
+      .map(job => [job.id, Boolean(job.result?.uninstalled || job.result?.packageRemoved || job.result?.registeredPathRemoved)]));
     state.productOperationJobs = snapshot.jobs;
     renderProductOperationQueue();
-    const newlyUninstalled = state.productOperationJobs.some(job =>
+    const newNativeRemoval = state.productOperationJobs.some(job =>
       job.operation === 'uninstall'
       && job.state === 'completed'
-      && job.result?.uninstalled === true
-      && !previouslyUninstalled.has(job.id)
+      && (job.result?.uninstalled || job.result?.packageRemoved || job.result?.registeredPathRemoved)
+      && !previousRemovalResults.get(job.id)
     );
-    if (newlyUninstalled) {
+    if (newNativeRemoval) {
       refreshInstalledProductStates({ rerender: false })
         .then(() => { if (state.view === 'manager') renderAppManager(); })
         .catch(error => console.warn('Brightdesk could not refresh installation state after uninstall.', error));
