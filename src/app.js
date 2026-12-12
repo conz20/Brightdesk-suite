@@ -617,11 +617,16 @@ function renderProductOperationQueue() {
           ? 'The registered DEB package was removed. Brightdesk could not rule out a separate portable or non-standard copy. Documents and personal files were not selected for removal.'
           : 'The registered DEB package was removed. No other registered installation remains. Documents and personal files were not selected for removal.');
     } else if (job.state === 'completed' && job.result?.registeredPathRemoved === true) {
+      const removedTarget = job.result.action === 'move-macos-app-bundle-to-trash'
+        ? 'The registered macOS Brightdesk app bundle was moved to Trash.'
+        : job.result.action === 'run-windows-uninstaller'
+          ? 'The registered Windows Brightdesk application executable was removed by its NSIS uninstaller.'
+          : 'The registered AppImage and its desktop entry were removed.';
       detail.textContent = job.result.anotherInstallationRemains === true
-        ? 'The registered standalone application was removed from its original operating-system location. Another Brightdesk installation remains registered. Documents and personal files remain untouched.'
+        ? removedTarget + ' Another Brightdesk installation remains registered. Documents and personal files remain untouched.'
         : (job.result.installationStatusUnconfirmed === true
-          ? 'The registered standalone application was removed from its original operating-system location. Brightdesk could not rule out another unregistered copy. Documents and personal files remain untouched.'
-          : 'The registered AppImage and its desktop entry were removed. No other registered installation remains. Documents and personal files remain untouched.');
+          ? removedTarget + ' Brightdesk could not rule out another unregistered copy. Documents and personal files remain untouched.'
+          : removedTarget + ' No other registered installation remains. Documents and personal files remain untouched.');
     } else if (job.state === 'completed' && job.result?.uninstalled === true) {
       detail.textContent = 'The standalone Brightdesk application was removed from the operating system. Brightdesk did not remove your documents or personal files.';
     } else if (job.state === 'completed' && job.result?.verified === true) {
