@@ -213,6 +213,8 @@ async function executeProductUninstallPlan(plan, {
       '.' + posix.basename(plan.desktopFile) + '.brightdesk-uninstall-' + crypto.randomUUID()
     );
     await fileSystem.rename(plan.desktopFile, temporaryDesktopPath);
+    let appImageRemoved = false;
+    let desktopEntryCleanupPending = false;
     try {
       const movedDesktopContents = await readRegularTextNoFollow(fileSystem, temporaryDesktopPath);
       if (movedDesktopContents !== desktopContents) {
@@ -220,14 +222,32 @@ async function executeProductUninstallPlan(plan, {
       }
       await trashItem(plan.installLocation);
       await assertPathIsAbsent(fileSystem, plan.installLocation, 'AppImage');
-      await fileSystem.unlink(temporaryDesktopPath);
-      await assertPathIsAbsent(fileSystem, temporaryDesktopPath, 'temporary desktop registration');
-    } catch (error) {
+      appImageRemoved = true;
+
       try {
-        await fileSystem.lstat(temporaryDesktopPath);
-        await fileSystem.rename(temporaryDesktopPath, plan.desktopFile);
-      } catch {}
-      throw error;
+        await fileSystem.unlink(temporaryDesktopPath);
+        await assertPathIsAbsent(fileSystem, temporaryDesktopPath, 'temporary desktop registration');
+      } catch (cleanupError) {
+        // The AppImage is already gone. Never restore a desktop entry that points
+        // to the removed image; keep any leftover entry hidden and report cleanup.
+        desktopEntryCleanupPending = true;
+        try {
+          await trashItem(temporaryDesktopPath);
+          await assertPathIsAbsent(fileSystem, temporaryDesktopPath, 'temporary desktop registration');
+          desktopEntryCleanupPending = false;
+        } catch {
+          // The uniquely named temporary entry remains hidden from desktop menus.
+        }
+      }
+    } catch (error) {
+      if (!appImageRemoved) {
+        try {
+          await fileSystem.lstat(temporaryDesktopPath);
+          await fileSystem.rename(temporaryDesktopPath, plan.desktopFile);
+        } catch {}
+        throw error;
+      }
+      desktopEntryCleanupPending = true;
     }
     return Object.freeze({
       ok: true,
@@ -237,6 +257,7 @@ async function executeProductUninstallPlan(plan, {
       installationConfirmed: false,
       requiresNativeRefresh: true,
       registeredPathRemoved: true,
+      desktopEntryCleanupPending,
       userDataPreserved: true
     });
   }
