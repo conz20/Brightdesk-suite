@@ -150,6 +150,23 @@ async function executeNativeProductUninstall(job, reportProgress) {
     throw cancelled;
   }
 
+  const refreshedInstallations = await detectProductInstallations({
+    platform: process.platform,
+    architecture: process.arch,
+    homeDir: app.getPath('home'),
+    env: process.env,
+    verifyAppImage: verifyRegisteredAppImage
+  });
+  const refreshedInstallation = refreshedInstallations.find(item => item.applicationId === job.productId);
+  const refreshedPlan = resolveProductUninstallPlan(job.productId, refreshedInstallation, {
+    platform: process.platform,
+    homeDir: app.getPath('home'),
+    env: process.env
+  });
+  if (JSON.stringify(refreshedPlan) !== JSON.stringify(plan)) {
+    throw new Error('The registered Brightdesk installation changed while the confirmation dialog was open. Refresh installation status and try again.');
+  }
+
   reportProgress(10, 'Rechecking the registered Brightdesk installation');
   const result = await executeProductUninstallPlan(plan, {
     spawnProcess: childSpawn,
