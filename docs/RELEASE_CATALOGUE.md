@@ -108,7 +108,7 @@ After the Suite and all ten standalone products have been built, run:
 npm run release:catalogue:prepare
 ```
 
-The builder supports both the local combined `release/` layout and the GitHub collector layout with separate `release/Windows`, `release/macOS` and `release/Linux` folders. It accepts the separated layout only when all three platform folders are present. The builder checks the exact versioned file name for every expected package, refuses missing or duplicate packages, rejects symbolic links and non-regular files, and calculates the actual file size and SHA-256 digest from each installer. It also calculates the SHA-256 digest of the exact root `package-lock.json` and records the full source revision supplied by GitHub Actions.
+The builder supports both the local combined `release/` layout and the GitHub collector layout with separate `release/Windows`, `release/macOS` and `release/Linux` folders. It accepts the separated layout only when all three platform folders are present. The builder checks the exact versioned file name for every expected package, refuses missing or duplicate packages, rejects symbolic links and non-regular files, and calculates the actual file size and SHA-256 digest from each installer. It also calculates the SHA-256 digest of the exact root `package-lock.json` and records the full source revision supplied by GitHub Actions. The collector hashes the lockfile in place and does not copy the raw lockfile into the public installer asset directory.
 
 The builder requires these values to be supplied by the release job rather than guessing minimum supported operating-system versions:
 
