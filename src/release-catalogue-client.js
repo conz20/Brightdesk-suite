@@ -316,8 +316,14 @@ function createReleaseCatalogueClient({
       artifactCount: verification.artifactCount,
       products: verification.manifest.repositories.map(repository => Object.freeze({
         name: repository.name,
+        applicationId: Object.keys(APPROVED_PRODUCT_RELEASE_TARGETS)
+          .find(id => APPROVED_PRODUCT_RELEASE_TARGETS[id] === repository.name) || null,
         version: repository.version,
-        artifacts: repository.artifacts.length
+        artifacts: Object.freeze(repository.artifacts.map(artifact => Object.freeze({
+          platform: artifact.platform,
+          format: artifact.format,
+          minimumOsVersion: artifact.minimumOsVersion
+        })))
       }))
     });
   }
