@@ -164,3 +164,42 @@ test('rejects symbolic-link targets and refuses commands that fail', async t => 
     removesUserData: false
   }, { spawnProcess: () => fakeChild(1) }), /exit code 1/i);
 });
+
+
+test('Linux AppImage uninstall refuses a desktop entry that points to a different file', async t => {
+  const directory = await tempDirectory(t);
+  const image = path.join(directory, 'Brightdesk-Pages.AppImage');
+  const differentImage = path.join(directory, 'Different-App.AppImage');
+  const desktopDirectory = path.join(directory, '.local', 'share', 'applications');
+  const desktop = path.join(desktopDirectory, 'org.brightdesk.pages.desktop');
+  await fs.mkdir(desktopDirectory, { recursive: true });
+  await fs.writeFile(image, 'signed appimage');
+  await fs.writeFile(differentImage, 'a different application');
+  await fs.writeFile(desktop, [
+    '[Desktop Entry]',
+    'Type=Application',
+    'Name=Brightdesk Pages',
+    'Exec="' + differentImage + '" %U',
+    ''
+  ].join('\\n'));
+  const trashed = [];
+
+  await assert.rejects(executeProductUninstallPlan({
+    applicationId: 'pages',
+    action: 'move-linux-appimage-to-trash',
+    installLocation: image,
+    desktopFile: desktop,
+    removesUserData: false
+  }, {
+    fileSystem: fs,
+    verifyAppImage: async () => ({ verified: true, version: '0.2.0' }),
+    trashItem: async filePath => {
+      trashed.push(filePath);
+      await fs.unlink(filePath);
+    }
+  }), /desktop entry.*does not point to the registered AppImage/i);
+
+  assert.deepEqual(trashed, []);
+  assert.equal(await fs.readFile(image, 'utf8'), 'signed appimage');
+  assert.equal((await fs.readFile(desktop, 'utf8')).includes(differentImage), true);
+});

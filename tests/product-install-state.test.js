@@ -177,3 +177,38 @@ test('unsupported platform architectures remain unknown rather than falsely not 
   assert.equal(result.length, 10);
   assert.ok(result.every(item => item.installed === null));
 });
+
+
+test('Linux confirms a DEB has been removed only when dpkg reports configuration files remaining', async () => {
+  const execFile = (_file, args, _options, callback) => {
+    if (args[args.length - 1] === 'brightdesk-pages') {
+      callback(null, 'deinstall ok config-files\\t0.2.0\\n', '');
+    } else {
+      const error = new Error('package not installed');
+      error.code = 1;
+      error.stderr = 'no packages found matching';
+      callback(error, '', error.stderr);
+    }
+  };
+  const noDesktopFiles = {
+    lstat: async () => {
+      const error = new Error('not found');
+      error.code = 'ENOENT';
+      throw error;
+    },
+    readFile: async () => { throw new Error('No desktop file should be read.'); }
+  };
+
+  const result = await detectProductInstallations({
+    platform: 'linux',
+    architecture: 'x64',
+    homeDir: '/home/example',
+    env: {},
+    fileSystem: noDesktopFiles,
+    verifyAppImage: async () => false,
+    execFile
+  });
+  const pages = result.find(item => item.applicationId === 'pages');
+  assert.equal(pages.installed, false);
+  assert.equal(pages.reason, 'no-registered-installation-found');
+});
