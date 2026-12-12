@@ -10,6 +10,12 @@ const {
   verifyBrightdeskReleaseManifest
 } = require('../src/release-manifest-trust');
 
+const MINIMUM_OS_BY_PLATFORM = {
+  'windows-x64': '10.0.19045',
+  'macos-universal': '13.0.0',
+  'linux-x64': '6.1.0'
+};
+
 const FORMATS = [
   { platform: 'windows-x64', format: 'nsis', extension: '.exe' },
   { platform: 'macos-universal', format: 'dmg', extension: '.dmg' },
@@ -36,7 +42,8 @@ function makeManifest(sourceMode = 'product-source') {
         format: format.format,
         file: target.name + '-' + format.platform + '-' + format.format + format.extension,
         sizeBytes: 1024 + targetIndex + formatIndex,
-        sha256: (targetIndex + formatIndex + 1).toString(16).padStart(64, '0')
+        sha256: (targetIndex + formatIndex + 1).toString(16).padStart(64, '0'),
+        minimumOsVersion: MINIMUM_OS_BY_PLATFORM[format.platform]
       }))
     }))
   };
@@ -182,6 +189,27 @@ test('rejects incomplete, duplicated, unsafe or incorrectly hashed artifact reco
     manifest => { manifest.repositories[0].artifacts[0].file = '../escape.exe'; },
     manifest => { manifest.repositories[0].artifacts[0].sizeBytes = 0; },
     manifest => { manifest.repositories[0].artifacts[0].sha256 = 'not-a-hash'; }
+  ];
+  for (const change of changes) {
+    const manifest = makeManifest();
+    change(manifest);
+    const fixture = signedFixture(manifest);
+    assert.throws(() => verifyBrightdeskReleaseManifest({
+      manifestBytes: fixture.manifestBytes,
+      signatureBytes: fixture.signatureBytes,
+      trustedKeys: fixture.trustedKeys
+    }), error => error.code === 'BRIGHTDESK_RELEASE_MANIFEST_INVALID');
+  }
+});
+
+test('rejects missing, malformed or inconsistent signed minimum OS versions', () => {
+  const changes = [
+    manifest => { delete manifest.repositories[0].artifacts[0].minimumOsVersion; },
+    manifest => { manifest.repositories[0].artifacts[0].minimumOsVersion = ''; },
+    manifest => { manifest.repositories[0].artifacts[0].minimumOsVersion = 'Windows 10'; },
+    manifest => { manifest.repositories[0].artifacts[0].minimumOsVersion = '01.0'; },
+    manifest => { manifest.repositories[0].artifacts[0].minimumOsVersion = '10.0.0.0.1'; },
+    manifest => { manifest.repositories[1].artifacts[0].minimumOsVersion = '10.0.19045.1'; }
   ];
   for (const change of changes) {
     const manifest = makeManifest();
