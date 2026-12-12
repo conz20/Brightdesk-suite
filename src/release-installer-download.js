@@ -364,6 +364,7 @@ async function downloadVerifiedInstaller({
       sizeBytes: trustedInstaller.sizeBytes,
       sha256: actualSha256,
       format: trustedInstaller.format,
+      minimumOsVersion: trustedInstaller.minimumOsVersion,
       verified: true
     });
   } catch (error) {
