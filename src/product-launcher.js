@@ -74,10 +74,10 @@ function buildProductLaunchRequest(applicationId, options = {}) {
         || !options.appImagePath.toLowerCase().endsWith('.appimage')) {
         throw new Error('The installed AppImage path is invalid.');
       }
-      const stat = options.stat || fs.statSync;
+      const lstat = options.lstat || fs.lstatSync;
       let metadata;
       try {
-        metadata = stat(options.appImagePath);
+        metadata = lstat(options.appImagePath);
       } catch {
         throw productNotInstalledError(entry, platform);
       }
