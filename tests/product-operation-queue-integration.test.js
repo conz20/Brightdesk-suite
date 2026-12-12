@@ -87,3 +87,23 @@ test('operation history remains local, bounded and excludes installer file paths
   assert.equal(Object.hasOwn(saved.result, 'filePath'), false);
   assert.equal(saved.result.filename, 'Brightdesk-Pages.exe');
 });
+
+test('Apps can verify an opened installer against a fresh operating-system installation record', () => {
+  const app = read('src/app.js');
+  const html = read('src/index.html');
+  assert.match(app, /getProductOperationInstallConfirmation\(job, installation\)/);
+  assert.match(app, /Check installation/);
+  assert.match(app, /refreshInstalledProductStates\(\{ rerender: false \}\)/);
+  assert.match(app, /installationConfirmation === 'confirmed'/);
+  assert.match(app, /installationConfirmation === 'different-version'/);
+  assert.match(app, /installation is not yet confirmed/);
+  assert.match(html, /product-operation-install-confirmation\.js/);
+});
+
+test('an installer hand-off never claims completion without an exact version match', () => {
+  const app = read('src/app.js');
+  assert.match(app, /The operating system reports Brightdesk .* matches this signed package/);
+  assert.match(app, /does not match this signed package/);
+  assert.match(app, /Brightdesk cannot confirm that this package was installed/);
+  assert.match(app, /finish the operating-system installer, then check again/i);
+});

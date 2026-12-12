@@ -30,6 +30,7 @@ const launchAppId = window.brightdesk.launchAppId || null;
 const catalog = fullCatalog;
 const { resolveAppSetup, removeAppSelection, setProductVisibility, getNavigationProducts } = window.BrightdeskAppSetupPolicy;
 const { filterAppCatalogue, sortAppCatalogue, getAppManagerVersionLabels, getAppManagerViewState } = window.BrightdeskAppManagerFilter;
+const { getProductOperationInstallConfirmation } = window.BrightdeskProductOperationInstallConfirmation;
 const installableCatalog = catalog.filter(item => item.availability === 'available');
 const state = {
   app: launchAppId || 'pages', view: 'workspace', docs: structuredClone(defaults),
@@ -555,22 +556,61 @@ function renderProductOperationQueue() {
     heading.className = 'product-operation-heading';
     const title = document.createElement('b');
     title.textContent = productOperationLabel(job);
+    const installation = state.osInstalledProducts[job.productId];
+    const installationConfirmation = getProductOperationInstallConfirmation(job, installation);
+    const installerWasOpened = state.openedInstallerJobIds.has(job.id);
+    const item = catalog.find(product => product.id === job.productId);
+    const productName = item?.name || ('Brightdesk ' + job.productId);
     const stateLabel = document.createElement('span');
     stateLabel.className = 'product-operation-state state-' + job.state;
-    stateLabel.textContent = job.state === 'completed' && job.result?.verified === true
-      ? 'Verified · ready to open'
-      : job.state === 'queued' ? 'Queued'
+    if (job.state === 'completed' && job.result?.verified === true) {
+      if (installationConfirmation === 'confirmed') {
+        stateLabel.textContent = job.result.format === 'appimage'
+          && installation?.source === 'linux-appimage-desktop-entry'
+          ? 'Portable AppImage confirmed'
+          : 'Installation confirmed';
+      } else if (installationConfirmation === 'different-version') {
+        stateLabel.textContent = 'Different version detected';
+      } else if (installationConfirmation === 'installed-version-unknown') {
+        stateLabel.textContent = 'Installed · version unknown';
+      } else if (installerWasOpened && installationConfirmation === 'not-installed') {
+        stateLabel.textContent = 'Not detected yet';
+      } else if (installerWasOpened) {
+        stateLabel.textContent = 'Check installation status';
+      } else {
+        stateLabel.textContent = 'Verified · ready to open';
+      }
+    } else {
+      stateLabel.textContent = job.state === 'queued' ? 'Queued'
         : job.state === 'running' ? 'In progress'
           : job.state === 'failed' ? 'Failed'
             : job.state === 'cancelled' ? 'Cancelled'
               : job.state;
+    }
     heading.append(title, stateLabel);
 
     const detail = document.createElement('p');
     detail.className = 'product-operation-detail';
-    detail.textContent = job.state === 'completed' && job.result?.verified === true
-      ? (job.result.filename + ' was checked against the signed release. Opening it is a separate, customer-approved step; installation is not yet confirmed.')
-      : (job.error || job.detail || 'Waiting');
+    if (job.state === 'completed' && job.result?.verified === true) {
+      if (installationConfirmation === 'confirmed') {
+        detail.textContent = job.result.format === 'appimage'
+          && installation?.source === 'linux-appimage-desktop-entry'
+          ? 'Brightdesk confirmed that the registered portable AppImage matches the signed package version.'
+          : 'The operating system reports Brightdesk ' + productName + ' v' + job.result.version + '. Its version matches this signed package.';
+      } else if (installationConfirmation === 'different-version') {
+        detail.textContent = 'An operating-system installation exists, but its recorded version does not match this signed package. Brightdesk has not marked this package as installed.';
+      } else if (installationConfirmation === 'installed-version-unknown') {
+        detail.textContent = 'An operating-system installation exists, but its version could not be read. Brightdesk cannot confirm that this package was installed.';
+      } else if (installerWasOpened && installationConfirmation === 'not-installed') {
+        detail.textContent = 'No matching installation record has appeared yet. Finish the operating-system installer, then check again.';
+      } else if (installerWasOpened) {
+        detail.textContent = 'Brightdesk could not confirm an operating-system installation. Some portable or unregistered copies may not appear in its records.';
+      } else {
+        detail.textContent = job.result.filename + ' was checked against the signed release. Opening it is a separate, customer-approved step; installation is not yet confirmed.';
+      }
+    } else {
+      detail.textContent = job.error || job.detail || 'Waiting';
+    }
 
     row.append(heading, detail);
 
@@ -634,7 +674,51 @@ function renderProductOperationQueue() {
       actions.append(retry);
     } else if (job.state === 'completed'
       && job.result?.verified === true
-      && !state.openedInstallerJobIds.has(job.id)) {
+      && installationConfirmation !== 'confirmed'
+      && installerWasOpened) {
+      const check = document.createElement('button');
+      check.type = 'button';
+      check.className = 'secondary small-action';
+      check.textContent = 'Check installation';
+      check.addEventListener('click', async () => {
+        check.disabled = true;
+        const status = $('release-catalogue-status');
+        if (status) {
+          status.hidden = false;
+          status.textContent = 'Checking the operating-system installation record for Brightdesk ' + productName + '…';
+        }
+        try {
+          await refreshInstalledProductStates({ rerender: false });
+          const latestInstallation = state.osInstalledProducts[job.productId];
+          const latestConfirmation = getProductOperationInstallConfirmation(job, latestInstallation);
+          renderAppManager();
+          if (!status) return;
+          if (latestConfirmation === 'confirmed') {
+            status.textContent = 'Installation confirmed. Brightdesk ' + productName + ' v' + job.result.version + ' matches the signed package.';
+          } else if (latestConfirmation === 'different-version') {
+            status.textContent = 'An installation was detected, but its recorded version does not match this signed package. No completion claim was made.';
+          } else if (latestConfirmation === 'installed-version-unknown') {
+            status.textContent = 'An installation was detected, but the operating system did not provide its version. Brightdesk cannot match it to this package.';
+          } else if (latestConfirmation === 'not-installed') {
+            status.textContent = 'The operating system has not reported this product as installed yet. Finish the installer, then check again.';
+          } else if (latestConfirmation === 'package-version-unknown') {
+            status.textContent = 'The signed package version could not be compared. Brightdesk has not confirmed installation.';
+          } else {
+            status.textContent = 'Installation status is still unknown. Portable or unregistered copies may not appear in operating-system records.';
+          }
+        } catch (error) {
+          check.disabled = false;
+          if (status) {
+            status.hidden = false;
+            status.textContent = error.message || 'The operating-system installation status could not be refreshed.';
+          }
+        }
+      });
+      actions.append(check);
+    } else if (job.state === 'completed'
+      && job.result?.verified === true
+      && installationConfirmation !== 'confirmed'
+      && !installerWasOpened) {
       const open = document.createElement('button');
       open.type = 'button';
       open.className = 'primary small-action';
