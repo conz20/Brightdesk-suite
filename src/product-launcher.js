@@ -81,7 +81,7 @@ function buildProductLaunchRequest(applicationId, options = {}) {
       } catch {
         throw productNotInstalledError(entry, platform);
       }
-      if (!metadata.isFile() || (metadata.mode & 0o111) === 0) {
+      if (metadata.isSymbolicLink() || !metadata.isFile() || (metadata.mode & 0o111) === 0) {
         throw new Error('The registered Brightdesk AppImage is not an executable file.');
       }
       return {
