@@ -73,6 +73,7 @@ function resolveProductUninstallPlan(applicationId, installation, {
       applicationId,
       action: 'move-macos-app-bundle-to-trash',
       installLocation: bundlePath,
+      bundleId: product.bundleId,
       removesUserData: false
     });
   }
