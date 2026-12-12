@@ -142,9 +142,12 @@ function validateArtifact(artifact, productId, releaseVersion, seenArtifacts, se
 
   const slug = PRODUCT_FILE_SLUGS[productId];
   const prefix = artifact.platform === 'linux' ? `brightdesk-${slug.toLowerCase()}` : `Brightdesk-${slug}`;
+  const fileArchitecture = artifact.platform === 'linux'
+    ? artifact.format === 'AppImage' ? 'x86_64' : 'amd64'
+    : artifact.architecture;
   const expectedFileName = productId === 'suite' && artifact.platform === 'linux' && artifact.format === 'AppImage'
-    ? `Brightdesk-${slug}-${releaseVersion}-${artifact.architecture}.AppImage`
-    : `${prefix}-${releaseVersion}-${artifact.architecture}.${artifact.format}`;
+    ? `Brightdesk-${slug}-${releaseVersion}-${fileArchitecture}.AppImage`
+    : `${prefix}-${releaseVersion}-${fileArchitecture}.${artifact.format}`;
   if (artifact.fileName !== expectedFileName) {
     throw new Error('The package file name does not match its product and platform target.');
   }
