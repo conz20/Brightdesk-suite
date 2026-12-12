@@ -503,6 +503,7 @@ test('manual release collector prepares an unsigned review catalogue outside pub
   assert.ok(bundleUploadIndex > catalogueUploadIndex);
 
   const publish = workflow.split('  publish-release:')[1];
-  assert.match(publish, /files: release\\/\\*\\*\\/\\*/);
-  assert.doesNotMatch(publish, /brightdesk-release-catalogue|runner\\.temp/);
+  assert.ok(publish.includes('files: release/**/**'));
+  assert.ok(!publish.includes('brightdesk-release-catalogue'));
+  assert.ok(!publish.includes('runner.temp'));
 });
