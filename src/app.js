@@ -29,7 +29,7 @@ const fullCatalog = window.BrightdeskAppCatalog || [];
 const launchAppId = window.brightdesk.launchAppId || null;
 const catalog = fullCatalog;
 const { resolveAppSetup, removeAppSelection, setProductVisibility, getNavigationProducts } = window.BrightdeskAppSetupPolicy;
-const { filterAppCatalogue } = window.BrightdeskAppManagerFilter;
+const { filterAppCatalogue, getAppManagerVersionLabels } = window.BrightdeskAppManagerFilter;
 const installableCatalog = catalog.filter(item => item.availability === 'available');
 const state = {
   app: launchAppId || 'pages', view: 'workspace', docs: structuredClone(defaults),
@@ -556,6 +556,15 @@ function renderAppManager() {
     const canInstall = item.availability === 'available';
     const selected = state.firstRunSelection.has(item.id);
     const isInstalled = installedApp(item.id);
+    const osInstallation = state.osInstalledProducts[item.id];
+    const isPortableAppImage = osInstallation?.source === 'linux-appimage-desktop-entry';
+    const updateAvailable = hasSignedProductUpdate(item.id);
+    const versionLabels = getAppManagerVersionLabels({
+      suiteVersion: item.moduleVersion,
+      installation: osInstallation,
+      updateAvailable,
+      latestVersion: state.releaseCatalogue?.releaseVersion
+    });
     const card = document.createElement('article'); card.className = 'app-card'; card.dataset.appId = item.id;
     const header = document.createElement('div'); header.className = 'app-card-header';
     const icon = document.createElement('img'); icon.className = 'app-icon-image app-card-app-icon'; icon.src = appIconPath(item); icon.alt = `${item.name} icon`; icon.width = 48; icon.height = 48;
@@ -565,24 +574,20 @@ function renderAppManager() {
     const stateChip = document.createElement('span'); stateChip.className = `app-status-chip ${!canInstall ? 'development' : (isInstalled ? 'installed' : 'available')}`;
     stateChip.textContent = !canInstall ? 'In development' : t(isInstalled ? 'manager.inWorkspace' : 'manager.notInstalled');
     heading.append(name, subtitle, stateChip);
-    const osInstallation = state.osInstalledProducts[item.id];
-    const isPortableAppImage = osInstallation?.source === 'linux-appimage-desktop-entry';
     if (osInstallation?.installed === true) {
       const osChip = document.createElement('span');
       osChip.className = isPortableAppImage ? 'app-status-chip os-portable' : 'app-status-chip os-installed';
       osChip.textContent = isPortableAppImage
         ? (osInstallation.version
-          ? `Portable AppImage registered · ${osInstallation.version}`
-          : 'Portable AppImage registered')
-        : (osInstallation.version
-          ? `Installed on this device · ${osInstallation.version}`
-          : 'Installed on this device');
+          ? `Portable AppImage registered · v${osInstallation.version}`
+          : 'Portable AppImage registered · version unknown')
+        : (versionLabels.installed || 'Installed on this device · version unknown');
       heading.append(osChip);
     }
-    if (hasSignedProductUpdate(item.id)) {
+    if (updateAvailable) {
       const updateChip = document.createElement('span');
       updateChip.className = 'app-status-chip update-available';
-      updateChip.textContent = 'Update available';
+      updateChip.textContent = versionLabels.update || 'Update available';
       heading.append(updateChip);
     } else if (osInstallation?.installed === false) {
       const osChip = document.createElement('span');
@@ -617,7 +622,7 @@ function renderAppManager() {
     menuWrap.append(menuTrigger, menu); header.append(icon, heading, menuWrap);
     const description = document.createElement('p'); description.textContent = item.description;
     const footer = document.createElement('div'); footer.className = 'app-card-footer app-card-actions';
-    const version = document.createElement('span'); version.className = 'module-version'; version.textContent = `Module ${item.moduleVersion}`;
+    const version = document.createElement('span'); version.className = 'module-version'; version.textContent = versionLabels.suite;
     footer.append(version);
     if (!canInstall) {
       const comingSoon = document.createElement('span'); comingSoon.className = 'app-state'; comingSoon.textContent = 'In development'; footer.append(comingSoon);
@@ -673,7 +678,6 @@ function renderAppManager() {
       action.setAttribute('aria-label', `${t(isInstalled ? 'manager.remove' : 'manager.install')} ${item.name}`);
       action.addEventListener('click', () => toggleAppInstall(item.id)); footer.append(action);
       if (state.releaseCatalogue?.accepted === true && supportsVerifiedInstallerDownload()) {
-        const updateAvailable = hasSignedProductUpdate(item.id);
         const downloadOptions = window.brightdesk.platform === 'linux'
           ? [
               { format: 'deb', label: updateAvailable ? 'Download DEB update' : 'Download DEB', openLabel: updateAvailable ? 'Open DEB update installer' : 'Open DEB installer' },

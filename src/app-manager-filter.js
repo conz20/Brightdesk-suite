@@ -61,5 +61,35 @@
     });
   }
 
-  return Object.freeze({ filterAppCatalogue });
+  function stableVersion(value) {
+    return typeof value === 'string'
+      && /^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/.test(value);
+  }
+
+  function getAppManagerVersionLabels({
+    suiteVersion,
+    installation = null,
+    updateAvailable = false,
+    latestVersion = null
+  } = {}) {
+    const suite = stableVersion(suiteVersion)
+      ? `Included with Suite · v${suiteVersion}`
+      : 'Included with Suite';
+    const installed = installation?.installed === true
+      ? (stableVersion(installation.version)
+        ? `Installed on this device · v${installation.version}`
+        : 'Installed on this device · version unknown')
+      : null;
+    const update = updateAvailable === true
+      && installation?.installed === true
+      && stableVersion(installation.version)
+      ? (stableVersion(latestVersion)
+        ? `Update available · v${latestVersion}`
+        : 'Update available')
+      : null;
+
+    return Object.freeze({ suite, installed, update });
+  }
+
+  return Object.freeze({ filterAppCatalogue, getAppManagerVersionLabels });
 });
