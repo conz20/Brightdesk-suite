@@ -48,7 +48,7 @@ async function assertRegularEntry(fileSystem, filePath, kind, pathApi = path) {
     throw new TypeError('The registered Brightdesk ' + kind + ' path is invalid.');
   }
   const info = await fileSystem.lstat(filePath);
-  if (info.isSymbolicLink() || (kind === 'bundle' ? !info.isDirectory() : !info.isFile())) {
+  if (info.isSymbolicLink() || (kind === 'bundle' || kind === 'install folder' ? !info.isDirectory() : !info.isFile())) {
     throw new Error('The registered Brightdesk ' + kind + ' is not a regular non-symbolic-link entry.');
   }
   return info;
