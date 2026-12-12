@@ -49,6 +49,29 @@ test('Windows uninstall uses only the exact registered uninstaller with no shell
   }]);
 });
 
+test('Windows uninstall refuses a symbolic-link installation directory', async () => {
+  const plan = {
+    applicationId: 'pages',
+    action: 'run-windows-uninstaller',
+    uninstallerPath: 'C:\\Program Files\\Brightdesk Pages\\Uninstall Brightdesk Pages.exe',
+    installLocation: 'C:\\Program Files\\Brightdesk Pages',
+    removesUserData: false
+  };
+  const fileSystem = {
+    lstat: async filePath => ({
+      isSymbolicLink: () => filePath.toLowerCase().endsWith('brightdesk pages'),
+      isFile: () => filePath.toLowerCase().endsWith('.exe'),
+      isDirectory: () => filePath.toLowerCase().endsWith('brightdesk pages')
+    })
+  };
+  let spawned = false;
+  await assert.rejects(executeProductUninstallPlan(plan, {
+    fileSystem,
+    spawnProcess: () => { spawned = true; return fakeChild(0); }
+  }), /symbolic link/i);
+  assert.equal(spawned, false);
+});
+
 test('macOS uninstall verifies the bundle identifier and moves only the app bundle to Trash', async t => {
   const directory = await tempDirectory(t);
   const bundle = path.join(directory, 'Brightdesk Pages.app');
