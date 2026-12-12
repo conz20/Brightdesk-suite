@@ -17,7 +17,7 @@ function safeText(value, maximum = 300) {
 function safeResult(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const result = {};
-  for (const key of ['version', 'filename', 'sha256', 'format', 'stage']) {
+  for (const key of ['version', 'filename', 'sha256', 'format', 'stage', 'minimumOsVersion']) {
     if (typeof value[key] === 'string') result[key] = safeText(value[key], key === 'filename' ? 180 : 200);
   }
   for (const key of ['sizeBytes', 'verified', 'installationConfirmed']) {
