@@ -78,3 +78,32 @@ test('electron-builder standalone configuration maps every approved app to its o
     delete require.cache[configPath];
   }
 });
+
+test('standalone Linux package names use the same canonical slugs as the OS detector', () => {
+  const configPath = path.join(root, 'electron-builder.app.config.js');
+  const expected = {
+    pages: 'brightdesk-pages',
+    sheets: 'brightdesk-sheets',
+    slides: 'brightdesk-decks',
+    notes: 'brightdesk-notes',
+    database: 'brightdesk-database',
+    forms: 'brightdesk-forms',
+    lists: 'brightdesk-lists',
+    planner: 'brightdesk-planner',
+    todo: 'brightdesk-to-do',
+    loop: 'brightdesk-workspace'
+  };
+  const previousAppId = process.env.BRIGHTDESK_APP_ID;
+  try {
+    for (const [appId, packageName] of Object.entries(expected)) {
+      process.env.BRIGHTDESK_APP_ID = appId;
+      delete require.cache[configPath];
+      const config = require(configPath);
+      assert.equal(config.linux.packageName, packageName, appId);
+    }
+  } finally {
+    delete require.cache[configPath];
+    if (previousAppId === undefined) delete process.env.BRIGHTDESK_APP_ID;
+    else process.env.BRIGHTDESK_APP_ID = previousAppId;
+  }
+});
