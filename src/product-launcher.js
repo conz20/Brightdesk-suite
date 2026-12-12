@@ -69,6 +69,28 @@ function buildProductLaunchRequest(applicationId, options = {}) {
 
   if (platform === 'linux') {
     const posixPath = path.posix;
+    if (options.appImagePath) {
+      if (!posixPath.isAbsolute(options.appImagePath)
+        || !options.appImagePath.toLowerCase().endsWith('.appimage')) {
+        throw new Error('The installed AppImage path is invalid.');
+      }
+      const stat = options.stat || fs.statSync;
+      let metadata;
+      try {
+        metadata = stat(options.appImagePath);
+      } catch {
+        throw productNotInstalledError(entry, platform);
+      }
+      if (!metadata.isFile() || (metadata.mode & 0o111) === 0) {
+        throw new Error('The registered Brightdesk AppImage is not an executable file.');
+      }
+      return {
+        command: options.appImagePath,
+        args: [],
+        kind: 'linux-appimage'
+      };
+    }
+
     const dataHome = env.XDG_DATA_HOME || posixPath.join(homeDir, '.local', 'share');
     const applicationDirectories = uniquePaths([
       posixPath.join(dataHome, 'applications'),
