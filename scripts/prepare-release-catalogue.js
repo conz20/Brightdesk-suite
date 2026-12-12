@@ -25,6 +25,7 @@ const PRODUCT_FILE_SLUGS = Object.freeze({
 });
 
 const MINIMUM_OS_KEYS = Object.freeze(['windows', 'macos', 'linux']);
+const PLATFORM_DIRECTORY_NAMES = Object.freeze({ windows: 'Windows', macos: 'macOS', linux: 'Linux' });
 const OFFICIAL_RELEASE_BASE = 'https://github.com/conz20/Brightdesk-suite/releases/download/';
 
 function requireRegularDirectory(directory, label) {
@@ -156,6 +157,31 @@ function validateMinimumOsVersions(value) {
   });
 }
 
+function resolvePlatformDirectories(releaseRoot) {
+  const present = Object.fromEntries(
+    Object.entries(PLATFORM_DIRECTORY_NAMES).map(([platform, folder]) => [
+      platform,
+      fs.existsSync(path.join(releaseRoot, folder))
+    ])
+  );
+  const presentCount = Object.values(present).filter(Boolean).length;
+  if (presentCount > 0 && presentCount !== MINIMUM_OS_KEYS.length) {
+    throw new Error('The collected release must contain all three platform output folders: Windows, macOS and Linux.');
+  }
+
+  const separated = presentCount === MINIMUM_OS_KEYS.length;
+  const directories = Object.fromEntries(
+    Object.entries(PLATFORM_DIRECTORY_NAMES).map(([platform, folder]) => [
+      platform,
+      separated ? path.join(releaseRoot, folder) : releaseRoot
+    ])
+  );
+  for (const [platform, directory] of Object.entries(directories)) {
+    requireRegularDirectory(directory, platform + ' platform release output');
+  }
+  return Object.freeze(directories);
+}
+
 function readPackageVersion(rootDir) {
   const packagePath = path.join(rootDir, 'package.json');
   const opened = openRegularFile(packagePath, 'package.json');
@@ -188,13 +214,14 @@ function buildReleaseCataloguePayload({
   const lockDigest = sha256File(lockPath, 'package-lock.json').sha256;
   const releaseRoot = path.join(root, 'release');
   requireRegularDirectory(releaseRoot, 'release output');
+  const platformDirectories = resolvePlatformDirectories(releaseRoot);
 
   const releases = PRODUCT_IDS.map(productId => {
-    const directory = productId === 'suite'
-      ? releaseRoot
-      : path.join(releaseRoot, 'apps', productId);
-
     const artifacts = REQUIRED_ARTIFACTS.map(target => {
+      const platformRoot = platformDirectories[target.platform];
+      const directory = productId === 'suite'
+        ? platformRoot
+        : path.join(platformRoot, 'apps', productId);
       const filePath = findArtifactFile(directory, productId, target, version);
       const file = sha256File(filePath, productId + ' ' + target.platform + ' ' + target.format + ' installer');
       const fileName = path.basename(filePath);
@@ -264,7 +291,9 @@ if (require.main === module) {
         linux: process.env.BRIGHTDESK_MINIMUM_LINUX_VERSION
       }
     });
-    const outputPath = writeUnsignedCataloguePayload(payload, { rootDir });
+    const requestedOutputPath = process.env.BRIGHTDESK_CATALOGUE_OUTPUT;
+    const outputOptions = requestedOutputPath ? { rootDir, outputPath: requestedOutputPath } : { rootDir };
+    const outputPath = writeUnsignedCataloguePayload(payload, outputOptions);
     console.log('Prepared an unsigned release catalogue: ' + outputPath);
     console.log('Verified ' + payload.releases.length + ' release targets and ' + (payload.releases.length * REQUIRED_ARTIFACTS.length) + ' installer packages.');
     console.log('The payload is not signed or published. Do not use it for customer updates until the approved production signing and release gates are complete.');
