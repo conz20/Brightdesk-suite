@@ -178,7 +178,7 @@ function createProductOperationQueue({
 
   function enqueue({ productId, operation } = {}) {
     if (typeof productId !== 'string' || !APPROVED_PRODUCT_IDS.has(productId)) {
-      throw operationError('Only an approved Brightdesk product can be queued.');
+      throw operationError('Only an approved product in the Brightdesk catalogue can be queued.');
     }
     if (typeof operation !== 'string' || !SUPPORTED_OPERATIONS.has(operation)) {
       throw operationError('The requested Brightdesk product operation is not supported.');
