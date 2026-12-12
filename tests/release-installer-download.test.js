@@ -28,6 +28,26 @@ function installer(bytes, overrides = {}) {
 }
 
 
+function redirectingAppImageFetch(bytes, filename) {
+  const assetUrl = createReleaseAssetUrl(VERSION, filename);
+  const redirectUrl = 'https://release-assets.githubusercontent.com/brightdesk/' + filename;
+  return async url => {
+    if (String(url) === assetUrl) {
+      return new Response(null, {
+        status: 302,
+        headers: { location: redirectUrl }
+      });
+    }
+    if (String(url) === redirectUrl) {
+      return new Response(bytes, {
+        status: 200,
+        headers: { 'content-length': String(bytes.length) }
+      });
+    }
+    throw new Error('Unexpected AppImage test URL: ' + url);
+  };
+}
+
 function appImageInstaller(bytes) {
   const filename = 'Brightdesk-Pages-0.2.0-x64.AppImage';
   return {
@@ -242,7 +262,7 @@ test('downloads a Linux AppImage and saves it with executable permissions after 
   const result = await downloadVerifiedInstaller({
     installer: appImageInstaller(bytes),
     destinationDirectory: directory,
-    fetchImpl: redirectingFetch(bytes)
+    fetchImpl: redirectingAppImageFetch(bytes, 'Brightdesk-Pages-0.2.0-x64.AppImage')
   });
 
   assert.equal(result.format, 'appimage');
