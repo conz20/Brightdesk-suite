@@ -289,7 +289,7 @@ test('App Manager does not label a removed AppImage registration as a complete d
   const renderEnd = app.indexOf('function prepareAllSignedUpdates', renderStart);
   const render = app.slice(renderStart, renderEnd);
   assert.ok(render.indexOf("job.result?.registeredPathRemoved === true") < render.indexOf("job.result?.uninstalled === true"));
-  assert.ok(render.includes('Registered AppImage removed · other copies unconfirmed'));
+  assert.ok(render.includes('Registered application removed · other copies unconfirmed'));
   assert.ok(render.includes('could not rule out another unregistered copy'));
   assert.ok(render.includes('DEB package removed · other copies unconfirmed'));
 });
