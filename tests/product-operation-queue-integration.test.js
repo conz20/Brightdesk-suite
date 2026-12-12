@@ -1,0 +1,82 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
+
+test('the main process queues only the ten approved install and update package operations', () => {
+  const main = read('src/main.js');
+  assert.match(main, /createProductOperationQueue\(\{/);
+  assert.match(main, /maxConcurrent:\s*2/);
+  assert.match(main, /supportedApplications\.has\(productId\)/);
+  assert.match(main, /!\['install', 'update'\]\.includes\(operation\)/);
+  assert.match(main, /getVerifiedInstaller\(/);
+  assert.match(main, /downloadVerifiedInstaller\(\{[\s\S]*?signal,[\s\S]*?onProgress:/);
+  assert.match(main, /Repair and uninstall are not enabled/);
+});
+
+test('queue state changes are delivered through authorised Suite renderer windows only', () => {
+  const main = read('src/main.js');
+  assert.match(main, /if \(!senderIsMain\(event\)\) throw new Error\('Invalid sender\.'\)/);
+  assert.match(main, /for \(const contents of authorizedApplicationWindows\)/);
+  assert.match(main, /contents\.send\('apps:operation-state', \{ jobs \}\)/);
+  assert.match(main, /apps:operation-enqueue/);
+  assert.match(main, /apps:operation-cancel/);
+  assert.match(main, /apps:operation-retry/);
+  assert.match(main, /apps:operation-list/);
+});
+
+test('the isolated preload exposes only fixed product-operation controls and state events', () => {
+  const preload = read('src/preload.js');
+  assert.match(preload, /enqueueProductOperation:\s*request\s*=>\s*ipcRenderer\.invoke\('apps:operation-enqueue',\s*request\)/);
+  assert.match(preload, /cancelProductOperation:\s*jobId\s*=>\s*ipcRenderer\.invoke\('apps:operation-cancel',\s*jobId\)/);
+  assert.match(preload, /retryProductOperation:\s*jobId\s*=>\s*ipcRenderer\.invoke\('apps:operation-retry',\s*jobId\)/);
+  assert.match(preload, /listProductOperations:\s*\(\)\s*=>\s*ipcRenderer\.invoke\('apps:operation-list'\)/);
+  assert.match(preload, /onProductOperationState/);
+  assert.doesNotMatch(preload, /enqueueProductOperation:\s*\([^)]*(url|filename|sha256|sizeBytes)/i);
+});
+
+test('Apps uses the queue for installer preparation, cancellation and retry', () => {
+  const app = read('src/app.js');
+  assert.match(app, /window\.brightdesk\.enqueueProductOperation\(\{/);
+  assert.match(app, /window\.brightdesk\.cancelProductOperation\(job\.id\)/);
+  assert.match(app, /window\.brightdesk\.retryProductOperation\(job\.id\)/);
+  assert.match(app, /window\.brightdesk\.listProductOperations\(\)/);
+  assert.match(app, /onProductOperationState/);
+  assert.match(app, /product-operation-panel/);
+  assert.doesNotMatch(app, /window\.brightdesk\.downloadProductInstaller\(/);
+});
+
+test('Update All requires an explicit customer decision and only prepares verified packages', () => {
+  const app = read('src/app.js');
+  assert.match(app, /function prepareAllSignedUpdates\(\)/);
+  assert.match(app, /window\.confirm\(/);
+  assert.match(app, /It will not install or restart these apps/);
+  assert.match(app, /operation:\s*'update'/);
+  assert.match(app, /queue-all-updates/);
+});
+
+test('opening a queued package remains a separate confirmed OS hand-off', () => {
+  const app = read('src/app.js');
+  const main = read('src/main.js');
+  assert.match(app, /window\.brightdesk\.openProductInstaller\(job\.productId,\s*job\.result\.format\)/);
+  assert.match(app, /installation is not yet confirmed/);
+  assert.match(main, /openVerifiedInstaller\(\{/);
+  assert.match(main, /dialog\.showMessageBox\(target/);
+  assert.match(main, /installationConfirmed:\s*false/);
+});
+
+test('operation history remains local, bounded and excludes installer file paths', () => {
+  const main = read('src/main.js');
+  const history = read('src/product-operation-history.js');
+  assert.match(main, /app\.getPath\('userData'\), 'product-operation-history\.json'/);
+  assert.match(main, /readProductOperationHistory/);
+  assert.match(main, /writeProductOperationHistory/);
+  assert.match(history, /MAX_HISTORY_ITEMS = 50/);
+  assert.match(history, /schemaVersion: 1/);
+  assert.doesNotMatch(history, /filePath/);
+});
