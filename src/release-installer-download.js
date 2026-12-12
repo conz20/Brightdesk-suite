@@ -218,7 +218,7 @@ async function verifyExistingInstaller(filePath, installer) {
       fail('An existing installer file does not match the signed manifest. Brightdesk will not overwrite it.');
     }
     if (installer.format === 'appimage' && (after.mode & 0o111) === 0) {
-      await fs.chmod(filePath, 0o700);
+      await handle.chmod(0o700);
     }
 
     return Object.freeze({
