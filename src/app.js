@@ -547,12 +547,17 @@ function renderAppManager() {
     stateChip.textContent = !canInstall ? 'In development' : t(isInstalled ? 'manager.inWorkspace' : 'manager.notInstalled');
     heading.append(name, subtitle, stateChip);
     const osInstallation = state.osInstalledProducts[item.id];
+    const isPortableAppImage = osInstallation?.source === 'linux-appimage-desktop-entry';
     if (osInstallation?.installed === true) {
       const osChip = document.createElement('span');
-      osChip.className = 'app-status-chip os-installed';
-      osChip.textContent = osInstallation.version
-        ? `Installed on this device · ${osInstallation.version}`
-        : 'Installed on this device';
+      osChip.className = isPortableAppImage ? 'app-status-chip os-portable' : 'app-status-chip os-installed';
+      osChip.textContent = isPortableAppImage
+        ? (osInstallation.version
+          ? `Portable AppImage registered · ${osInstallation.version}`
+          : 'Portable AppImage registered')
+        : (osInstallation.version
+          ? `Installed on this device · ${osInstallation.version}`
+          : 'Installed on this device');
       heading.append(osChip);
     }
     if (hasSignedProductUpdate(item.id)) {
@@ -612,6 +617,37 @@ function renderAppManager() {
           try { await window.brightdesk.openApplication(item.id); }
           catch (error) { alert(error.message || `Could not open ${item.name}.`); }
         }); footer.append(open);
+      }
+      if (osInstallation?.installed === true) {
+        const openInstalled = document.createElement('button');
+        openInstalled.type = 'button';
+        openInstalled.className = 'secondary small-action app-install-action';
+        openInstalled.textContent = isPortableAppImage ? 'Run AppImage' : 'Open installed app';
+        openInstalled.setAttribute('aria-label', isPortableAppImage
+          ? `Run portable Brightdesk ${item.name} AppImage`
+          : `Open installed Brightdesk ${item.name}`);
+        openInstalled.addEventListener('click', async () => {
+          openInstalled.disabled = true;
+          const status = $('release-catalogue-status');
+          try {
+            const result = await window.brightdesk.openInstalledProduct(item.id);
+            if (!result?.ok) throw new Error('The installed application could not be opened.');
+            if (status) {
+              status.hidden = false;
+              status.textContent = result.kind === 'linux-appimage'
+                ? `Launched the verified portable Brightdesk ${item.name} AppImage. It is not a DEB installation.`
+                : `Opened installed Brightdesk ${item.name}.`;
+            }
+          } catch (error) {
+            if (status) {
+              status.hidden = false;
+              status.textContent = error.message || `Could not open installed Brightdesk ${item.name}.`;
+            }
+          } finally {
+            openInstalled.disabled = false;
+          }
+        });
+        footer.append(openInstalled);
       }
       const action = document.createElement('button'); action.className = isInstalled ? 'secondary small-action app-install-action' : 'primary small-action app-install-action';
       action.textContent = t(isInstalled ? 'manager.remove' : 'manager.install');
