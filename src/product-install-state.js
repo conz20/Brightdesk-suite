@@ -457,7 +457,7 @@ async function detectLinuxInstallations({
   verifyAppImage
 } = {}) {
   return Promise.all(Object.entries(PRODUCT_MANIFEST).map(async ([applicationId, entry]) => {
-    const packageName = 'brightdesk-' + applicationId;
+    const packageName = entry.linuxPackageName;
     let packageQueryReason = null;
 
     try {
