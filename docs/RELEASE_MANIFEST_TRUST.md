@@ -95,3 +95,12 @@ The main process returns confirmed installed or unknown for the current supporte
 The Suite draft stages downloads in the customer's Downloads folder, checks the package's full SHA-256 and exact size against the signed manifest, and hands off only after explicit customer confirmation. AppImages are launched directly without a shell and remain portable rather than DEB-installed. It does not elevate privileges or claim that the OS installer succeeded. Installer completion detection, native updates, repair, uninstall, rollback and user-data-preservation acceptance still require platform-specific native adapters and tests. Normal uninstall must preserve documents and settings. The ten product repositories do not need duplicate private signing keys or independent signed catalogues.
 
 Do not expose this module through renderer globals, do not fetch from third-party hosts, and do not bundle Brightdesk-AI.
+
+
+## Signed minimum operating-system requirements
+
+Each of the 66 signed artifact records includes a required `minimumOsVersion` value. The field is a numeric dotted OS version with one to four components. All six artifacts for a platform and all eleven release targets must use the same minimum value for that platform.
+
+The protected owner-only release workflow requires three explicit inputs: minimum Windows version, minimum macOS version, and minimum Linux kernel version. It supplies those values to the 66-file staging step, which puts the platform value into every artifact input. The Release Tools builder and auditor reject missing, malformed or inconsistent values before signing. No customer minimum is inferred or filled with a default.
+
+The Suite checks the signed value in the trusted main process before a product package is queued, before any verified download is started, and again before the saved package is opened. Windows and macOS use Electron's host OS version; Linux uses the kernel version returned by Electron. A missing or incomparable host version fails closed. This is an installer compatibility gate; it does not confirm that an installation has completed.
