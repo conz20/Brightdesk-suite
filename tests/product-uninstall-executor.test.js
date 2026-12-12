@@ -169,6 +169,65 @@ test('Linux AppImage uninstall verifies and trashes the user-owned image plus it
   assert.equal(result.userDataPreserved, true);
 });
 
+test('does not restore a broken AppImage menu when hidden desktop cleanup fails after Trash succeeds', async t => {
+  const directory = await tempDirectory(t);
+  const image = path.join(directory, 'Brightdesk-Pages.AppImage');
+  const desktopDirectory = path.join(directory, '.local', 'share', 'applications');
+  const desktop = path.join(desktopDirectory, 'org.brightdesk.pages.desktop');
+  await fs.mkdir(desktopDirectory, { recursive: true });
+  await fs.writeFile(image, 'signed appimage');
+  await fs.writeFile(desktop, [
+    '[Desktop Entry]',
+    'Type=Application',
+    'Name=Brightdesk Pages',
+    'Exec="' + image + '" %U',
+    ''
+  ].join('\n'));
+
+  const fileSystem = {
+    lstat: filePath => fs.lstat(filePath),
+    open: (filePath, flags) => fs.open(filePath, flags),
+    rename: (source, destination) => fs.rename(source, destination),
+    unlink: async filePath => {
+      if (path.basename(filePath).includes('.brightdesk-uninstall-')) {
+        const error = new Error('cleanup denied');
+        error.code = 'EACCES';
+        throw error;
+      }
+      return fs.unlink(filePath);
+    }
+  };
+  const trashed = [];
+  const result = await executeProductUninstallPlan({
+    applicationId: 'pages',
+    action: 'move-linux-appimage-to-trash',
+    installLocation: image,
+    desktopFile: desktop,
+    removesUserData: false
+  }, {
+    fileSystem,
+    verifyAppImage: async () => ({ verified: true, version: '0.2.0' }),
+    trashItem: async filePath => {
+      trashed.push(filePath);
+      if (path.basename(filePath).includes('.brightdesk-uninstall-')) {
+        const error = new Error('Trash cleanup denied');
+        error.code = 'EACCES';
+        throw error;
+      }
+      await fs.unlink(filePath);
+    }
+  });
+
+  assert.equal(result.registeredPathRemoved, true);
+  assert.equal(result.desktopEntryCleanupPending, true);
+  await assert.rejects(fs.lstat(image), { code: 'ENOENT' });
+  await assert.rejects(fs.lstat(desktop), { code: 'ENOENT' });
+  const remaining = await fs.readdir(desktopDirectory);
+  assert.equal(remaining.length, 1);
+  assert.match(remaining[0], /\.brightdesk-uninstall-/);
+  assert.equal(trashed.length, 2);
+});
+
 test('rejects symbolic-link targets and refuses commands that fail', async t => {
   const directory = await tempDirectory(t);
   const target = path.join(directory, 'real.exe');
