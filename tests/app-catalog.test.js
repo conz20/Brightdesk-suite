@@ -310,7 +310,7 @@ test('Suite product management labels workspace inclusion instead of implying na
   assert.match(app, /canUninstallStandalone/);
   assert.match(app, /Uninstall from device/);
   assert.match(app, /Remove AppImage/);
-  assert.match(app, /Remove from Suite/);
+  assert.ok(app.includes("t(isInstalled ? 'manager.remove' : 'manager.install')"));
   assert.match(app, /t\(isInstalled \? 'manager\.inWorkspace' : 'manager\.notInstalled'\)/);
   assert.equal(en['manager.install'], 'Add to Suite');
   assert.equal(en['manager.remove'], 'Remove from Suite');
