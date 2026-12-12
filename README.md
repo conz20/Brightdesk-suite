@@ -121,3 +121,7 @@ The Suite and its embedded product workspaces use the exact Node.js **26.14.0 LT
 The Suite's Node-API module is generated from the root `rust/` workspace by `scripts/build-native.js` and written to `native/brightdesk_engine.node`. For macOS, the build combines the ARM64 and x64 Rust outputs into the universal module used by the Suite installer. Architecture-labelled `.node` copies inside the ten embedded product snapshots are generated outputs, not product source or Suite installer inputs. Keep the Rust source, Cargo manifests and lockfiles in version control, and regenerate native modules on the GitHub-hosted build runner rather than storing nested binary outputs in Git.
 
 The automated screenshot capture and screenshot-evidence helpers remain in `src/` for GitHub CI and regression tests. They load only when the explicit screenshot-test environment flag is enabled and are excluded from customer installer packages.
+
+## Internal application lifecycle development
+
+The Suite source contains an internal product-operation queue foundation for install, update, repair and uninstall workflows. It is not yet connected to the customer-facing Apps manager and does not itself perform or confirm operating-system installation, repair or removal. Customer-facing installer actions remain subject to the verified release and explicit operating-system hand-off flows.
