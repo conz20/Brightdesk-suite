@@ -45,7 +45,7 @@ test('Apps shows Suite membership and OS installation as separate states', () =>
   assert.match(app, /OS installation not confirmed/);
   assert.match(app, /portable installations that are not registered/);
   assert.match(app, /open\.textContent = 'Open in Suite'/);
-  assert.match(app, /openInstalled\.textContent = 'Open installed app'/);
+  assert.ok(app.includes("openInstalled.textContent = isPortableAppImage ? 'Run AppImage' : 'Open installed app'"));
   assert.match(app, /window\.brightdesk\.openInstalledProduct\(item\.id\)/);
   assert.match(html, /id="refresh-app-status"/);
 });
