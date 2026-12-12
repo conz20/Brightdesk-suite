@@ -124,4 +124,4 @@ The automated screenshot capture and screenshot-evidence helpers remain in `src/
 
 ## Microsoft open-source reuse
 
-Brightdesk's portfolio-wide record of selected Microsoft-published source, product destinations, licence notices, runtime-integration boundaries and screened alternatives is maintained in [the Microsoft open-source reuse register](docs/MICROSOFT_OPEN_SOURCE_REUSE_REGISTER.md). Product-local source maps record the actual files preserved in each product. A source snapshot is not a completed or verified runtime feature.
+Brightdesk's portfolio-wide record of selected Microsoft-published source, product destinations, source provenance, runtime-integration boundaries and screened alternatives is maintained in [the Microsoft open-source reuse register](docs/MICROSOFT_OPEN_SOURCE_REUSE_REGISTER.md). Product-local source maps record the actual files preserved in each product. A source snapshot is not a completed or verified runtime feature.
