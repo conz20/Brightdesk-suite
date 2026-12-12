@@ -349,6 +349,7 @@ function createReleaseCatalogueClient({
       file: artifact.file,
       sizeBytes: artifact.sizeBytes,
       sha256: artifact.sha256,
+      minimumOsVersion: artifact.minimumOsVersion,
       downloadUrl: createReleaseAssetUrl(latestVerifiedRelease.releaseVersion, artifact.file)
     });
   }
