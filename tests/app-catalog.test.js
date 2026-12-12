@@ -351,3 +351,20 @@ test('all bundled languages promise permanent free use without an account, membe
     }
   }
 });
+
+test('public Suite copy clearly states permanent free use without accounts, membership or payment', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const terms = fs.readFileSync(path.join(root, 'TERMS_AND_CONDITIONS.txt'), 'utf8');
+  const termsPage = fs.readFileSync(path.join(root, 'src', 'terms.html'), 'utf8');
+  const installerWelcome = fs.readFileSync(path.join(root, 'installer', 'mac-welcome.txt'), 'utf8');
+
+  assert.match(readme, /Brightdesk Suite is permanently free/i);
+  assert.match(readme, /No account, membership, subscription, trial or payment is required/i);
+  assert.match(terms, /No membership, account registration, sign-in or payment is required/i);
+  assert.match(terms, /does not require an account, membership or sign-in/i);
+  assert.match(termsPage, /No membership, account, payment/i);
+  assert.match(installerWelcome, /No membership, account, payment/i);
+});

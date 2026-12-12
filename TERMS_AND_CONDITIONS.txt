@@ -4,13 +4,13 @@ Version 1.0 | 1 November 2026
 PLEASE READ BEFORE INSTALLING OR FIRST USING BRIGHTDESK
 
 1. FREE AND OPEN-SOURCE SOFTWARE
-Brightdesk is provided free of charge. No activation code, product key, serial number, paid subscription or account registration is required to install or use it. The Brightdesk source code is licensed under the MIT License supplied with the software. The MIT License governs your rights to use, copy, modify and distribute the source code and covered software. These Terms do not take away rights granted by that licence.
+Brightdesk is provided free of charge. No membership, account registration, sign-in or payment is required to install or use it. No activation code, product key, serial number or paid subscription is required either. The Brightdesk source code is licensed under the MIT License supplied with the software. The MIT License governs your rights to use, copy, modify and distribute the source code and covered software. These Terms do not take away rights granted by that licence.
 
 2. ACCEPTANCE
 By selecting “Yes, I agree” you confirm that you have read and accept these Terms for your use of the Brightdesk application. If you select “No, I do not agree”, close the installer or application; installation or first use will not continue. You can review these Terms again at any time in the installed Brightdesk application folder.
 
 3. YOUR FILES AND DATA
-Brightdesk is designed to store your work locally on your device. You are responsible for keeping suitable backups of important documents and for checking exported files before relying on them. Some optional functions, such as checking for software updates, may contact online services when configured. Brightdesk does not require an online account to use its core local features.
+Brightdesk is designed to store your work locally on your device. You are responsible for keeping suitable backups of important documents and for checking exported files before relying on them. Some optional functions, such as checking for software updates, may contact online services when configured. Brightdesk does not require an account, membership or sign-in to use its core local features.
 
 4. THIRD-PARTY SOFTWARE AND CONTENT
 Brightdesk may include or use third-party open-source software, fonts, dictionaries and language resources. Those components remain subject to their own licence terms and notices. The included THIRD_PARTY_NOTICES.md and resource-specific notices identify applicable terms where available. If a third-party licence conflicts with these Terms, that third-party licence governs that component.

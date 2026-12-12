@@ -4,6 +4,8 @@
 
 Brightdesk is an independent, local-first desktop productivity suite. It uses original product names, code, interface design and artwork. It is not affiliated with Microsoft, Adobe or ArtCraft.
 
+**Brightdesk Suite is permanently free.** No account, membership, subscription, trial or payment is required. All ten products are included; there are no paid tiers or locked paid features.
+
 ## Brightdesk identity
 
 Brightdesk has its own original visual identity: a geometric four-panel mark, a distinctive wordmark, a deep-navy foundation and a cyan-to-violet accent gradient. The identity is recognisable across the Suite and all ten products.
