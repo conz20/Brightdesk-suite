@@ -49,8 +49,8 @@ test('Windows uninstall uses only the exact registered uninstaller with no shell
   }]);
 });
 
-test('macOS uninstall verifies the bundle identifier and moves only the app bundle to Trash', async () => {
-  const directory = await tempDirectory(test);
+test('macOS uninstall verifies the bundle identifier and moves only the app bundle to Trash', async t => {
+  const directory = await tempDirectory(t);
   const bundle = path.join(directory, 'Brightdesk Pages.app');
   const info = path.join(bundle, 'Contents', 'Info.plist');
   await fs.mkdir(path.dirname(info), { recursive: true });
