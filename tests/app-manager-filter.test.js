@@ -73,3 +73,17 @@ test('returns an unchanged copy for recommended order and rejects invalid sort m
   assert.notEqual(sortAppCatalogue(products), products);
   assert.deepEqual(sortAppCatalogue(products, { sort: 'unknown-sort' }), []);
 });
+test('Home clears Apps filters and remains a full card grid', () => {
+  assert.deepEqual(
+    getAppManagerViewState({ view: 'home', query: 'Pages', filter: 'updates-available', sort: 'name-desc', layout: 'list' }),
+    { query: '', filter: 'all', sort: 'default', layout: 'grid', controlsVisible: false }
+  );
+});
+
+test('Apps view retains its selected search, filter, sort and layout', () => {
+  assert.deepEqual(
+    getAppManagerViewState({ view: 'manager', query: 'Pages', filter: 'in-suite', sort: 'name-asc', layout: 'list' }),
+    { query: 'Pages', filter: 'in-suite', sort: 'name-asc', layout: 'list', controlsVisible: true }
+  );
+});
+
