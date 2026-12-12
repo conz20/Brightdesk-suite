@@ -35,7 +35,8 @@ function makeManifest(version) {
         format: artifact.format,
         file: target.name + '-' + version + '-' + artifact.format + artifact.extension,
         sizeBytes: 1024 + index + artifactIndex,
-        sha256: (index + artifactIndex + 1).toString(16).padStart(64, '0')
+        sha256: (index + artifactIndex + 1).toString(16).padStart(64, '0'),
+        minimumOsVersion: artifact.platform === 'windows-x64' ? '10.0.19045' : artifact.platform === 'macos-universal' ? '13.0.0' : '6.1.0'
       }))
     }))
   };
