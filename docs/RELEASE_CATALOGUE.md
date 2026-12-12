@@ -102,13 +102,13 @@ The schema is the structural contract for editors and external tooling. The Java
 
 ## Building the unsigned catalogue payload
 
-After the Suite and all ten standalone products have been built into the normal `release/` output folders, run:
+After the Suite and all ten standalone products have been built, run:
 
 ```sh
 npm run release:catalogue:prepare
 ```
 
-The builder checks the exact versioned file name for every expected package, refuses missing or duplicate packages, rejects symbolic links and non-regular files, and calculates the actual file size and SHA-256 digest from each installer. It also calculates the SHA-256 digest of the exact root `package-lock.json` and records the full source revision supplied by GitHub Actions.
+The builder supports both the local combined `release/` layout and the GitHub collector layout with separate `release/Windows`, `release/macOS` and `release/Linux` folders. It accepts the separated layout only when all three platform folders are present. The builder checks the exact versioned file name for every expected package, refuses missing or duplicate packages, rejects symbolic links and non-regular files, and calculates the actual file size and SHA-256 digest from each installer. It also calculates the SHA-256 digest of the exact root `package-lock.json` and records the full source revision supplied by GitHub Actions.
 
 The builder requires these values to be supplied by the release job rather than guessing minimum supported operating-system versions:
 
@@ -118,3 +118,11 @@ The builder requires these values to be supplied by the release job rather than 
 - `BRIGHTDESK_MINIMUM_LINUX_VERSION`.
 
 The result is written to `release/brightdesk-release-catalogue.payload.json`. It is **unsigned**: this step does not create a signature, access a private key, publish a GitHub release, or enable customer update actions. The payload must still pass the separately approved production signing and release process before it can be trusted by customers.
+
+## Manual GitHub release collection
+
+The manual `Build and verify Brightdesk installers` workflow now asks for the minimum supported Windows, macOS and Linux versions as explicit inputs. After downloading the three verified platform build artifacts, its collector prepares the catalogue from those separated folders.
+
+The unsigned payload is uploaded as a separate, 14-day GitHub Actions review artifact. It is written under the runner's temporary directory, outside `release/`, so it is not included in the complete installer bundle or in the public release assets. The existing public release step still publishes only the verified installer bundle and remains behind its explicit `publish_release` input, which defaults to `false`.
+
+This review artifact is not a signed release catalogue. Production signing, public-key pinning and customer update delivery remain separate approval gates.
