@@ -35,6 +35,9 @@ const { TRUSTED_RELEASE_KEYS } = require('./release-trusted-keys');
 const { downloadVerifiedInstaller } = require('./release-installer-download');
 const { openVerifiedInstaller } = require('./release-installer-open');
 const { detectProductInstallations } = require('./product-install-state');
+const { createProductOperationQueue } = require('./product-operation-queue');
+const { readProductOperationHistory, writeProductOperationHistory } = require('./product-operation-history');
+const { compareStableReleaseVersions } = require('./release-manifest-trust');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -82,6 +85,88 @@ const releaseCatalogueClient = createReleaseCatalogueClient({
   store: releaseCatalogueStore
 });
 const verifiedInstallerDirectory = path.join(app.getPath('downloads'), 'Brightdesk Verified Installers');
+
+const productOperationHistoryPath = path.join(app.getPath('userData'), 'product-operation-history.json');
+const restoredProductOperationHistory = readProductOperationHistory(productOperationHistoryPath);
+let lastProductOperationHistoryWrite = 0;
+
+const productOperationQueue = createProductOperationQueue({
+  maxConcurrent: 2,
+  initialJobs: restoredProductOperationHistory,
+  execute: async (job, { signal, reportProgress }) => {
+    if (!['install', 'update'].includes(job.operation)) {
+      throw new Error('Repair and uninstall are not enabled until their data-preserving platform handlers are available.');
+    }
+
+    reportProgress(5, 'Checking the signed Brightdesk release catalogue');
+    const installer = releaseCatalogueClient.getVerifiedInstaller(
+      job.productId,
+      process.platform,
+      process.arch,
+      job.format
+    );
+
+    if (job.operation === 'update') {
+      const installations = await detectProductInstallations({
+        platform: process.platform,
+        architecture: process.arch,
+        homeDir: app.getPath('home'),
+        env: process.env,
+        verifyAppImage: verifyRegisteredAppImage
+      });
+      const installed = installations.find(item => item.applicationId === job.productId);
+      if (installed?.installed !== true || !installed.version) {
+        throw new Error('Brightdesk cannot confirm the installed version. Refresh installation status before preparing an update.');
+      }
+      if (compareStableReleaseVersions(installer.version, installed.version) !== 1) {
+        throw new Error('No newer signed Brightdesk version is available for this product.');
+      }
+    }
+
+    reportProgress(10, 'Downloading the signed installer from Brightdesk GitHub releases');
+    const downloaded = await downloadVerifiedInstaller({
+      installer,
+      destinationDirectory: verifiedInstallerDirectory,
+      signal,
+      onProgress: progress => {
+        const percent = 10 + Math.floor(progress.percent * 0.8);
+        reportProgress(percent, 'Downloading and verifying · '
+          + progress.downloadedBytes.toLocaleString('en') + ' of '
+          + progress.totalBytes.toLocaleString('en') + ' bytes');
+      }
+    });
+
+    reportProgress(95, 'Signed package verified and saved');
+    return {
+      applicationId: downloaded.applicationId,
+      version: downloaded.version,
+      filename: downloaded.filename,
+      sizeBytes: downloaded.sizeBytes,
+      sha256: downloaded.sha256,
+      format: downloaded.format,
+      verified: true,
+      stage: 'installer-ready',
+      installationConfirmed: false
+    };
+  },
+  onChange: (job, jobs) => {
+    const now = Date.now();
+    const terminal = ['completed', 'failed', 'cancelled'].includes(job.state);
+    if (terminal || now - lastProductOperationHistoryWrite >= 1000) {
+      lastProductOperationHistoryWrite = now;
+      try {
+        writeProductOperationHistory(productOperationHistoryPath, jobs);
+      } catch (error) {
+        console.warn('Brightdesk local operation history could not be saved.', error);
+      }
+    }
+    for (const contents of authorizedApplicationWindows) {
+      if (!contents.isDestroyed()) {
+        contents.send('apps:operation-state', { jobs });
+      }
+    }
+  }
+});
 async function verifyRegisteredAppImage({ applicationId, filePath } = {}) {
   let installer;
   try {
