@@ -353,7 +353,29 @@
       </div>
       <div class="manager-hero"><div><div class="eyebrow" data-i18n="manager.eyebrow">MY APPS</div><h2 id="manager-title">Choose the apps you need</h2><p id="manager-description">Manage the applications available on this computer.</p></div></div>
       <div class="release-catalogue-status" id="release-catalogue-status" role="status" aria-live="polite" hidden></div>
+      <div class="manager-controls" role="group" aria-label="Find and organise Brightdesk products">
+        <label class="manager-search-field" for="app-manager-search">
+          <span>Search products</span>
+          <input id="app-manager-search" type="search" placeholder="Search by product name or description" autocomplete="off">
+        </label>
+        <label class="manager-filter-field" for="app-manager-filter">
+          <span>Show</span>
+          <select id="app-manager-filter">
+            <option value="all">All products</option>
+            <option value="in-suite">In Suite</option>
+            <option value="standalone-installed">Standalone installed</option>
+            <option value="updates-available">Updates available</option>
+            <option value="not-installed">Confirmed not installed</option>
+            <option value="unknown">Installation not confirmed</option>
+          </select>
+        </label>
+        <div class="manager-view-switch" role="group" aria-label="Product layout">
+          <button class="secondary" id="app-manager-grid-view" type="button" aria-pressed="true">Cards</button>
+          <button class="secondary" id="app-manager-list-view" type="button" aria-pressed="false">List</button>
+        </div>
+      </div>
       <div class="manager-grid" id="app-manager-grid"></div>
+      <p class="manager-empty" id="app-manager-empty" role="status" hidden>No products match the current search and filter.</p>
       <div class="manager-bottom"><p id="manager-note">Choose one or more apps. Your documents stay on this device, even if you remove an app from your workspace.</p><button class="primary" id="finish-app-setup" data-i18n="manager.done">Done</button></div>
     </section>
     <section class="files-manager" id="files-manager" hidden>
@@ -441,6 +463,7 @@
   <script src="i18n.js"></script>
   <script src="update-settings.js"></script>
   <script src="app-setup-policy.js"></script>
+  <script src="app-manager-filter.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
