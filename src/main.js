@@ -230,6 +230,7 @@ async function executeNativeProductUninstall(job, reportProgress) {
     uninstalled,
     packageRemoved,
     registeredPathRemoved,
+    desktopEntryCleanupPending: result.desktopEntryCleanupPending === true,
     anotherInstallationRemains: remaining?.installed === true,
     installationStatusUnconfirmed: remaining?.installed === null,
     action: result.action,
