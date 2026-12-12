@@ -482,6 +482,74 @@ ipcMain.handle('apps:open-installer', async (event, requestedApplicationId, requ
     format: result.format
   };
 });
+ipcMain.handle('apps:operation-list', event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product operations.');
+  return productOperationQueue.list();
+});
+
+ipcMain.handle('apps:operation-enqueue', async (event, request) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product operations.');
+  if (!request || typeof request !== 'object' || Array.isArray(request)
+    || Object.keys(request).some(key => !['productId', 'operation', 'format'].includes(key))) {
+    throw new TypeError('A valid Brightdesk product operation request is required.');
+  }
+  const { productId, operation, format = null } = request;
+  if (!supportedApplications.has(productId)) {
+    throw new Error('Only the ten approved Brightdesk products can be queued.');
+  }
+  if (!['install', 'update'].includes(operation)) {
+    throw new Error('Only verified installer preparation and signed updates are available in this queue.');
+  }
+  if (operation === 'update') {
+    const candidate = releaseCatalogueClient.getVerifiedInstaller(
+      productId,
+      process.platform,
+      process.arch,
+      format
+    );
+    const installations = await detectProductInstallations({
+      platform: process.platform,
+      architecture: process.arch,
+      homeDir: app.getPath('home'),
+      env: process.env,
+      verifyAppImage: verifyRegisteredAppImage
+    });
+    const installed = installations.find(item => item.applicationId === productId);
+    if (installed?.installed !== true || !installed.version) {
+      throw new Error('Brightdesk cannot confirm the installed version. Refresh installation status before preparing an update.');
+    }
+    if (compareStableReleaseVersions(candidate.version, installed.version) !== 1) {
+      throw new Error('No newer signed Brightdesk version is available for this product.');
+    }
+  } else {
+    // Resolve the signed installer here, before the job enters the queue, so
+    // invalid products, formats or missing releases never appear as queued work.
+    releaseCatalogueClient.getVerifiedInstaller(
+      productId,
+      process.platform,
+      process.arch,
+      format
+    );
+  }
+  return productOperationQueue.enqueue({ productId, operation, format });
+});
+
+ipcMain.handle('apps:operation-cancel', (event, jobId) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product operations.');
+  if (typeof jobId !== 'string') throw new TypeError('A Brightdesk operation ID is required.');
+  return { cancelled: productOperationQueue.cancel(jobId), jobs: productOperationQueue.list() };
+});
+
+ipcMain.handle('apps:operation-retry', (event, jobId) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product operations.');
+  if (typeof jobId !== 'string') throw new TypeError('A Brightdesk operation ID is required.');
+  return productOperationQueue.retry(jobId);
+});
+
 ipcMain.handle('native:engine-info', event => {
   if (!senderIsMain(event)) throw new Error('Unauthorized native engine request.');
   return nativeEngine.engineInfo();
