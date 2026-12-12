@@ -46,7 +46,9 @@ test('Open installer and Run AppImage remain customer-confirmed OS hand-offs', (
   assert.match(main, /buttons: isAppImage \? \['Run AppImage', 'Cancel'\] : \['Open installer', 'Cancel'\]/);
   assert.match(main, /defaultId: 1/);
   assert.match(main, /cancelId: 1/);
-  assert.match(main, /openPath: filePath => shell\.openPath\(filePath\)/);
+  assert.ok(main.includes('if (!isAppImage) return shell.openPath(filePath);'));
+  assert.ok(main.includes("platform: 'linux'"));
+  assert.ok(main.includes('appImagePath: filePath'));
   assert.match(preload, /openProductInstaller:\s*\(applicationId,\s*format\s*=\s*null\)/);
   assert.match(app, /openInstaller\.textContent = option\.openLabel/);
   assert.match(app, /Brightdesk has not yet confirmed installation/);
