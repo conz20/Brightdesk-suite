@@ -20,6 +20,7 @@ test('the main process queues only the ten approved install and update package o
   assert.match(main, /assertInstallerMinimumOs\(installer\)/);
   assert.match(main, /downloadVerifiedInstaller\(\{[\s\S]*?signal,[\s\S]*?onProgress:/);
   assert.match(main, /executeNativeProductUninstall/);
+  assert.match(main, /resolveProductUninstallPlan/);
   assert.match(main, /Repair is not enabled until its data-preserving platform recovery handler is available/);
 });
 
@@ -36,6 +37,32 @@ test('signed minimum OS requirements are enforced before package downloads and O
   assert.ok(main.includes('assertInstallerMinimumOs(installer)'));
   assert.ok(main.includes('minimumOsVersion: downloaded.minimumOsVersion'));
 });;
+
+test('native uninstall is confirmed, revalidated and checked again after OS removal', () => {
+  const main = read('src/main.js');
+  const helperStart = main.indexOf('async function executeNativeProductUninstall');
+  const helperEnd = main.indexOf('const productOperationQueue', helperStart);
+  const helper = main.slice(helperStart, helperEnd);
+  assert.ok(helper.includes('resolveProductUninstallPlan'));
+  assert.ok(helper.includes("buttons: ['Uninstall application', 'Cancel']"));
+  assert.ok(helper.includes('defaultId: 1'));
+  assert.ok(helper.includes('cancelId: 1'));
+  assert.ok(helper.includes('BRIGHTDESK_USER_CANCELLED'));
+  assert.ok(helper.includes('JSON.stringify(refreshedPlan) !== JSON.stringify(plan)'));
+  assert.ok(helper.indexOf('executeProductUninstallPlan(plan') > helper.indexOf('dialog.showMessageBox'));
+  assert.ok(helper.indexOf('detectProductInstallations({', helper.indexOf('executeProductUninstallPlan(plan')) > 0);
+  assert.ok(helper.includes('remaining?.installed !== false'));
+  assert.ok(helper.includes('userDataPreserved: true'));
+});
+
+test('Apps exposes standalone uninstall separately from Suite workspace removal', () => {
+  const app = read('src/app.js');
+  assert.ok(app.includes("const canUninstallStandalone = osInstallation?.installed === true"));
+  assert.ok(app.includes("uninstall.textContent = isPortableAppImage ? 'Remove AppImage' : 'Uninstall from device'"));
+  assert.ok(app.includes("enqueueProductOperation({ productId: item.id, operation: 'uninstall' })"));
+  assert.ok(app.includes("action.addEventListener('click', () => toggleAppInstall(item.id))"));
+  assert.ok(app.includes('job.result?.uninstalled === true'));
+});
 
 test('queue state changes are delivered through authorised Suite renderer windows only', () => {
   const main = read('src/main.js');
