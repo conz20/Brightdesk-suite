@@ -173,14 +173,37 @@ test('does not cancel an uninstall after its native removal action has started',
   });
 
   const job = queue.enqueue({ productId: 'pages', operation: 'uninstall' });
-  assert.equal(job.cancellable, false);
+  assert.equal(job.cancellable, false, 'the queue starts immediately when capacity is available');
   await started.promise;
+  assert.equal(queue.get(job.id).cancellable, false);
   assert.equal(queue.cancel(job.id), false);
 
   gate.resolve();
   await queue.whenIdle();
   assert.equal(queue.get(job.id).state, 'completed');
   assert.equal(queue.get(job.id).result.uninstalled, true);
+});
+
+test('a queued uninstall can be cancelled before native removal begins', async () => {
+  const blocker = deferred();
+  const started = deferred();
+  const queue = createProductOperationQueue({
+    maxConcurrent: 1,
+    execute: async job => {
+      if (job.productId === 'pages') await blocker.promise;
+      if (job.productId === 'sheets') started.resolve();
+    }
+  });
+
+  queue.enqueue({ productId: 'pages', operation: 'install' });
+  const uninstall = queue.enqueue({ productId: 'sheets', operation: 'uninstall' });
+  assert.equal(uninstall.cancellable, true);
+  assert.equal(queue.cancel(uninstall.id), true);
+  blocker.resolve();
+  await queue.whenIdle();
+
+  assert.equal(queue.get(uninstall.id).state, 'cancelled');
+  assert.equal(queue.get(uninstall.id).attempts, 0);
 });
 
 test('cancels a queued operation without starting it', async () => {
