@@ -38,6 +38,7 @@ const { detectProductInstallations } = require('./product-install-state');
 const { createProductOperationQueue } = require('./product-operation-queue');
 const { readProductOperationHistory, writeProductOperationHistory } = require('./product-operation-history');
 const { compareStableReleaseVersions } = require('./release-manifest-trust');
+const { assertMinimumOsCompatibility } = require('./minimum-os-compatibility');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -86,6 +87,17 @@ const releaseCatalogueClient = createReleaseCatalogueClient({
 });
 const verifiedInstallerDirectory = path.join(app.getPath('downloads'), 'Brightdesk Verified Installers');
 
+function assertInstallerMinimumOs(installer) {
+  const currentVersion = typeof process.getSystemVersion === 'function'
+    ? process.getSystemVersion()
+    : '';
+  return assertMinimumOsCompatibility({
+    platform: process.platform,
+    currentVersion,
+    minimumOsVersion: installer?.minimumOsVersion
+  });
+}
+
 const productOperationHistoryPath = path.join(app.getPath('userData'), 'product-operation-history.json');
 const restoredProductOperationHistory = readProductOperationHistory(productOperationHistoryPath);
 let lastProductOperationHistoryWrite = 0;
@@ -105,6 +117,7 @@ const productOperationQueue = createProductOperationQueue({
       process.arch,
       job.format
     );
+    assertInstallerMinimumOs(installer);
 
     const installations = await detectProductInstallations({
       platform: process.platform,
@@ -147,6 +160,7 @@ const productOperationQueue = createProductOperationQueue({
       sizeBytes: downloaded.sizeBytes,
       sha256: downloaded.sha256,
       format: downloaded.format,
+      minimumOsVersion: downloaded.minimumOsVersion,
       verified: true,
       stage: 'installer-ready',
       installationConfirmed: false
@@ -408,6 +422,7 @@ ipcMain.handle('apps:download-installer', async (event, requestedApplicationId, 
     process.arch,
     requestedFormat
   );
+  assertInstallerMinimumOs(installer);
   const result = await downloadVerifiedInstaller({
     installer,
     destinationDirectory: verifiedInstallerDirectory
@@ -421,6 +436,7 @@ ipcMain.handle('apps:download-installer', async (event, requestedApplicationId, 
     sizeBytes: result.sizeBytes,
     sha256: result.sha256,
     format: result.format,
+    minimumOsVersion: result.minimumOsVersion,
     verified: result.verified
   };
 });
@@ -435,6 +451,7 @@ ipcMain.handle('apps:open-installer', async (event, requestedApplicationId, requ
     process.arch,
     requestedFormat
   );
+  assertInstallerMinimumOs(installer);
   const isAppImage = installer.format === 'appimage';
   const result = await openVerifiedInstaller({
     installer,
@@ -482,7 +499,8 @@ ipcMain.handle('apps:open-installer', async (event, requestedApplicationId, requ
     installationConfirmed: false,
     filename: result.filename,
     version: result.version,
-    format: result.format
+    format: result.format,
+    minimumOsVersion: installer.minimumOsVersion
   };
 });
 ipcMain.handle('apps:operation-list', event => {
@@ -512,6 +530,7 @@ ipcMain.handle('apps:operation-enqueue', async (event, request) => {
       process.arch,
       format
     );
+    assertInstallerMinimumOs(candidate);
     const installations = await detectProductInstallations({
       platform: process.platform,
       architecture: process.arch,
@@ -529,12 +548,13 @@ ipcMain.handle('apps:operation-enqueue', async (event, request) => {
   } else {
     // Resolve signed package metadata before queueing. Confirmed installations
     // must use the update path rather than being presented with a fresh install.
-    releaseCatalogueClient.getVerifiedInstaller(
+    const candidate = releaseCatalogueClient.getVerifiedInstaller(
       productId,
       process.platform,
       process.arch,
       format
     );
+    assertInstallerMinimumOs(candidate);
     const installations = await detectProductInstallations({
       platform: process.platform,
       architecture: process.arch,
