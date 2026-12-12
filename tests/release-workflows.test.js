@@ -490,10 +490,10 @@ test('manual release collector prepares an unsigned review catalogue outside pub
   }
 
   const collect = workflow.split('  collect:')[1].split('  publish-release:')[0];
-  assert.match(collect, /BRIGHTDESK_MINIMUM_WINDOWS_VERSION: \\${\\{ inputs\\.minimum_windows_os_version \\}\\}/);
-  assert.match(collect, /BRIGHTDESK_MINIMUM_MACOS_VERSION: \\${\\{ inputs\\.minimum_macos_os_version \\}\\}/);
-  assert.match(collect, /BRIGHTDESK_MINIMUM_LINUX_VERSION: \\${\\{ inputs\\.minimum_linux_os_version \\}\\}/);
-  assert.match(collect, /BRIGHTDESK_CATALOGUE_OUTPUT: \\${\\{ runner\\.temp \\}\\//);
+  assert.ok(collect.includes('BRIGHTDESK_MINIMUM_WINDOWS_VERSION: ' + '$' + '{{ inputs.minimum_windows_os_version }}'));
+  assert.ok(collect.includes('BRIGHTDESK_MINIMUM_MACOS_VERSION: ' + '$' + '{{ inputs.minimum_macos_os_version }}'));
+  assert.ok(collect.includes('BRIGHTDESK_MINIMUM_LINUX_VERSION: ' + '$' + '{{ inputs.minimum_linux_os_version }}'));
+  assert.ok(collect.includes('BRIGHTDESK_CATALOGUE_OUTPUT: ' + '$' + '{{ runner.temp }}/'));
   assert.ok(collect.includes('npm run release:catalogue:prepare'));
 
   const prepareIndex = collect.indexOf('name: Prepare unsigned release catalogue payload');
