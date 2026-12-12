@@ -222,11 +222,6 @@ jobs:
           name: brightdesk-macOS
           path: release/macOS
 
-      - name: Preserve the committed dependency lock in release metadata
-        run: |
-          mkdir -p release/build-metadata
-          cp package-lock.json release/build-metadata/package-lock.json
-
       - name: Prepare unsigned release catalogue payload
         env:
           BRIGHTDESK_MINIMUM_WINDOWS_VERSION: ${{ inputs.minimum_windows_os_version }}
