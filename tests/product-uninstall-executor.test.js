@@ -122,7 +122,13 @@ test('Linux AppImage uninstall verifies and trashes the user-owned image plus it
   const desktop = path.join(desktopDirectory, 'org.brightdesk.pages.desktop');
   await fs.mkdir(desktopDirectory, { recursive: true });
   await fs.writeFile(image, 'signed appimage');
-  await fs.writeFile(desktop, '[Desktop Entry]\n');
+  await fs.writeFile(desktop, [
+    '[Desktop Entry]',
+    'Type=Application',
+    'Name=Brightdesk Pages',
+    'Exec="' + image + '" %U',
+    ''
+  ].join('\\n'));
   const trashed = [];
   const result = await executeProductUninstallPlan({
     applicationId: 'pages',
