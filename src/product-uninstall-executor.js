@@ -49,7 +49,7 @@ async function assertRegularEntry(fileSystem, filePath, kind, pathApi = path) {
   }
   const info = await fileSystem.lstat(filePath);
   if (info.isSymbolicLink() || (kind === 'bundle' || kind === 'install folder' ? !info.isDirectory() : !info.isFile())) {
-    throw new Error('The registered Brightdesk ' + kind + ' is not a regular non-symbolic-link entry.');
+    throw new Error('The registered Brightdesk ' + kind + ' is not a regular entry or is a symbolic link.');
   }
   return info;
 }
