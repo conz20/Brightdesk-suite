@@ -163,3 +163,29 @@ test('a failed native launch returns an actionable not-installed result', async 
     error.code === 'PRODUCT_NOT_INSTALLED' && /Install it with its Brightdesk product installer/i.test(error.message)
   );
 });
+
+
+test('Linux launches a confirmed AppImage path directly instead of rereading its desktop entry', () => {
+  const appImagePath = '/home/tester/Applications/Brightdesk Pages.AppImage';
+  const request = buildProductLaunchRequest('pages', {
+    platform: 'linux',
+    homeDir: '/home/tester',
+    appImagePath,
+    stat: candidate => {
+      assert.equal(candidate, appImagePath);
+      return { isFile: () => true, mode: 0o100755 };
+    }
+  });
+
+  assert.equal(request.command, appImagePath);
+  assert.deepEqual(request.args, []);
+  assert.equal(request.kind, 'linux-appimage');
+});
+
+test('Linux refuses to launch an AppImage path that is not executable', () => {
+  assert.throws(() => buildProductLaunchRequest('pages', {
+    platform: 'linux',
+    appImagePath: '/home/tester/Applications/Brightdesk Pages.AppImage',
+    stat: () => ({ isFile: () => true, mode: 0o100644 })
+  }), /not an executable file/i);
+});
