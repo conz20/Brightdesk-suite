@@ -143,6 +143,20 @@ test('cancels a queued operation without starting it', async () => {
   assert.equal(queue.get(queued.id).state, 'cancelled');
 });
 
+test('cancelling before the executor starts prevents it from running', async () => {
+  let executed = false;
+  const queue = createProductOperationQueue({
+    execute: async () => { executed = true; }
+  });
+
+  const job = queue.enqueue({ productId: 'pages', operation: 'install' });
+  assert.equal(queue.cancel(job.id), true);
+  await queue.whenIdle();
+
+  assert.equal(executed, false);
+  assert.equal(queue.get(job.id).state, 'cancelled');
+});
+
 test('aborts a running operation and records it as cancelled', async () => {
   let started;
   const didStart = deferred();
