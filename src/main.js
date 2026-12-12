@@ -369,7 +369,20 @@ ipcMain.handle('apps:open-installer', async (event, requestedApplicationId, requ
       });
       return answer.response === 0;
     },
-    openPath: filePath => shell.openPath(filePath)
+    openPath: async filePath => {
+      if (!isAppImage) return shell.openPath(filePath);
+      try {
+        await launchProduct(requestedApplicationId, {
+          platform: 'linux',
+          env: process.env,
+          homeDir: app.getPath('home'),
+          appImagePath: filePath
+        });
+        return '';
+      } catch (error) {
+        return error.message || 'The verified AppImage could not be started.';
+      }
+    }
   });
 
   return {
