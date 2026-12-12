@@ -21,7 +21,7 @@ function collectFiles(directory) {
 
 function expectedArtifactNames(platform, version = packageConfig.version) {
   if (!PACKAGE_SUFFIXES[platform]) throw new Error(`Unsupported platform: ${platform}`);
-  if (typeof version !== 'string' || !/^\\d+\\.\\d+\\.\\d+$/.test(version)) {
+  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+$/.test(version)) {
     throw new Error('A stable Brightdesk release version is required.');
   }
 
@@ -113,7 +113,7 @@ function verifyArtifacts({ directory, platform, version = packageConfig.version 
     };
   });
   const checksumFile = path.join(directory, `Brightdesk-SHA256SUMS-${platform.toUpperCase()}.txt`);
-  fs.writeFileSync(checksumFile, `${rows.map(row => `${row.sha256}  ${row.file}`).join('\\n')}\\n`);
+  fs.writeFileSync(checksumFile, `${rows.map(row => `${row.sha256}  ${row.file}`).join('\n')}\n`);
   return { platform, files: rows, checksumFile };
 }
 
