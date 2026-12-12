@@ -572,10 +572,10 @@ function renderProductOperationQueue() {
           : 'DEB package removed');
     } else if (job.state === 'completed' && job.result?.registeredPathRemoved === true) {
       stateLabel.textContent = job.result.anotherInstallationRemains === true
-        ? 'Registered AppImage removed · another install remains'
+        ? 'Registered application removed · another install remains'
         : (job.result.installationStatusUnconfirmed === true
-          ? 'Registered AppImage removed · other copies unconfirmed'
-          : 'Registered AppImage removed');
+          ? 'Registered application removed · other copies unconfirmed'
+          : 'Registered application removed');
     } else if (job.state === 'completed' && job.result?.uninstalled === true) {
       stateLabel.textContent = 'Uninstalled';
     } else if (job.state === 'completed' && job.result?.verified === true) {
@@ -618,9 +618,9 @@ function renderProductOperationQueue() {
           : 'The registered DEB package was removed. No other registered installation remains. Documents and personal files were not selected for removal.');
     } else if (job.state === 'completed' && job.result?.registeredPathRemoved === true) {
       detail.textContent = job.result.anotherInstallationRemains === true
-        ? 'The registered AppImage was moved to Trash. Another Brightdesk installation remains registered. Documents and personal files remain untouched.'
+        ? 'The registered standalone application was removed from its original operating-system location. Another Brightdesk installation remains registered. Documents and personal files remain untouched.'
         : (job.result.installationStatusUnconfirmed === true
-          ? 'The registered AppImage and its desktop entry were removed. Brightdesk could not rule out another unregistered copy. Documents and personal files remain untouched.'
+          ? 'The registered standalone application was removed from its original operating-system location. Brightdesk could not rule out another unregistered copy. Documents and personal files remain untouched.'
           : 'The registered AppImage and its desktop entry were removed. No other registered installation remains. Documents and personal files remain untouched.');
     } else if (job.state === 'completed' && job.result?.uninstalled === true) {
       detail.textContent = 'The standalone Brightdesk application was removed from the operating system. Brightdesk did not remove your documents or personal files.';
