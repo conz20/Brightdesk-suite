@@ -139,7 +139,9 @@ async function verifyRegisteredAppImage({ applicationId, filePath } = {}) {
       return false;
     }
 
-    return hash.digest('hex') === installer.sha256;
+    return hash.digest('hex') === installer.sha256
+      ? Object.freeze({ verified: true, version: installer.version })
+      : false;
   } catch {
     return false;
   } finally {
