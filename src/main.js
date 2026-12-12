@@ -730,6 +730,10 @@ ipcMain.handle('apps:operation-cancel', (event, jobId) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product operations.');
   if (typeof jobId !== 'string') throw new TypeError('A Brightdesk operation ID is required.');
+  const job = productOperationQueue.get(jobId);
+  if (job?.operation === 'uninstall' && job.state === 'running') {
+    throw new Error('An operating-system uninstall has started. Cancel it in the operating-system confirmation dialog before it begins.');
+  }
   return { cancelled: productOperationQueue.cancel(jobId), jobs: productOperationQueue.list() };
 });
 
