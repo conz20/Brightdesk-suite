@@ -85,8 +85,20 @@ test('Apps only offers an update when the signed release is newer than a confirm
   assert.match(app, /function compareStableVersions/);
   assert.match(app, /function hasSignedProductUpdate/);
   assert.match(app, /compareStableVersions\(latest, installation\.version\) === 1/);
-  assert.match(app, /updateChip\.textContent = 'Update available'/);
+  assert.match(app, /updateChip\.textContent = versionLabels\.update \|\| 'Update available'/);
   assert.match(app, /label: updateAvailable \? 'Download DEB update' : 'Download DEB'/);
   assert.match(app, /label: updateAvailable \? 'Download update' : 'Download installer'/);
   assert.match(app, /installation\.source === 'linux-appimage-desktop-entry'/);
+});
+
+
+test('App Manager exposes stable product sorting without changing installation state', () => {
+  const app = source('src/app.js');
+  const html = source('src/index.html');
+  assert.match(app, /sortAppCatalogue\(filterAppCatalogue/);
+  assert.match(app, /app-manager-sort.*addEventListener/);
+  assert.match(html, /id="app-manager-sort"/);
+  assert.match(html, /value="in-suite-first"/);
+  assert.match(html, /value="installed-first"/);
+  assert.match(html, /value="updates-first"/);
 });
