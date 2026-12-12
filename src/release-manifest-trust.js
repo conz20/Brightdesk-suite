@@ -32,6 +32,7 @@ const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|[0-9
 const STABLE_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const SHA1 = /^[a-f0-9]{40}$/i;
 const SHA256 = /^[a-f0-9]{64}$/i;
+const MINIMUM_OS_VERSION = /^(0|[1-9]\\d*)(?:\\.(0|[1-9]\\d*)){0,3}$/;
 const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 
 class BrightdeskReleaseManifestError extends Error {
@@ -96,6 +97,7 @@ function validateReleaseManifestV1(manifest) {
 
   const seenRepositories = new Set();
   const seenFilenames = new Set();
+  const minimumOsByPlatform = new Map();
   let artifactCount = 0;
   let productBuildMode = null;
   let suiteBuildCommit = null;
@@ -150,7 +152,7 @@ function validateReleaseManifestV1(manifest) {
 
     const seenArtifactTypes = new Set();
     for (const artifact of repository.artifacts) {
-      exactKeys(artifact, ['platform', 'format', 'file', 'sizeBytes', 'sha256'], 'Artifact entry');
+      exactKeys(artifact, ['platform', 'format', 'file', 'sizeBytes', 'sha256', 'minimumOsVersion'], 'Artifact entry');
       const key = artifact.platform + '/' + artifact.format;
       const required = ARTIFACTS.get(key);
       if (!required || seenArtifactTypes.has(key)) {
@@ -166,6 +168,18 @@ function validateReleaseManifestV1(manifest) {
       if (typeof artifact.sha256 !== 'string' || !SHA256.test(artifact.sha256)) {
         invalid(repository.name + ' contains an invalid SHA-256 digest.');
       }
+      if (typeof artifact.minimumOsVersion !== 'string'
+        || artifact.minimumOsVersion.trim().length === 0
+        || artifact.minimumOsVersion.trim().length > 80
+        || !MINIMUM_OS_VERSION.test(artifact.minimumOsVersion.trim())) {
+        invalid(repository.name + ' contains a missing or invalid minimum operating-system version.');
+      }
+      const minimumOsVersion = artifact.minimumOsVersion.trim();
+      const previousMinimum = minimumOsByPlatform.get(artifact.platform);
+      if (previousMinimum && previousMinimum !== minimumOsVersion) {
+        invalid('All ' + artifact.platform + ' artifacts must use the same minimum operating-system version.');
+      }
+      minimumOsByPlatform.set(artifact.platform, minimumOsVersion);
       seenFilenames.add(artifact.file);
       artifactCount += 1;
     }
