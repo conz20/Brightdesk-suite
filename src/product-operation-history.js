@@ -20,7 +20,7 @@ function safeResult(value) {
   for (const key of ['version', 'filename', 'sha256', 'format', 'stage', 'minimumOsVersion']) {
     if (typeof value[key] === 'string') result[key] = safeText(value[key], key === 'filename' ? 180 : 200);
   }
-  for (const key of ['sizeBytes', 'verified', 'installationConfirmed', 'uninstalled', 'userDataPreserved', 'packageRemoved', 'registeredPathRemoved', 'anotherInstallationRemains', 'installationStatusUnconfirmed']) {
+  for (const key of ['sizeBytes', 'verified', 'installationConfirmed', 'uninstalled', 'userDataPreserved', 'packageRemoved', 'registeredPathRemoved', 'desktopEntryCleanupPending', 'anotherInstallationRemains', 'installationStatusUnconfirmed']) {
     if (typeof value[key] === 'number' || typeof value[key] === 'boolean') result[key] = value[key];
   }
   return Object.keys(result).length ? Object.freeze(result) : null;
