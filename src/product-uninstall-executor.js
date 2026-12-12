@@ -136,8 +136,10 @@ async function executeProductUninstallPlan(plan, {
     if (typeof trashItem !== 'function') throw new TypeError('The operating-system Trash service is unavailable.');
     await assertRegularEntry(fileSystem, plan.installLocation, 'AppImage');
     await assertRegularEntry(fileSystem, plan.desktopFile, 'desktop registration');
-    if (typeof verifyAppImage !== 'function'
-      || await verifyAppImage({ applicationId: plan.applicationId, filePath: plan.installLocation }) !== true) {
+    const verification = typeof verifyAppImage === 'function'
+      ? await verifyAppImage({ applicationId: plan.applicationId, filePath: plan.installLocation })
+      : false;
+    if (!(verification === true || verification?.verified === true)) {
       throw new Error('Brightdesk could not re-verify the signed portable AppImage before uninstall.');
     }
 
