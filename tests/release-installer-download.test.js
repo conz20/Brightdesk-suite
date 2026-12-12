@@ -357,6 +357,7 @@ test('downloads a Linux AppImage and saves it with executable permissions after 
   });
 
   assert.equal(result.format, 'appimage');
+  assert.equal(result.minimumOsVersion, '6.1.0');
   assert.equal(result.verified, true);
   assert.equal(result.minimumOsVersion, '6.1.0');
   const metadata = await fs.stat(result.filePath);
