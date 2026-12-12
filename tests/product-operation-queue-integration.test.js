@@ -72,11 +72,18 @@ test('opening a queued package remains a separate confirmed OS hand-off', () => 
 
 test('operation history remains local, bounded and excludes installer file paths', () => {
   const main = read('src/main.js');
-  const history = read('src/product-operation-history.js');
+  const history = require('../src/product-operation-history');
   assert.match(main, /app\.getPath\('userData'\), 'product-operation-history\.json'/);
   assert.match(main, /readProductOperationHistory/);
   assert.match(main, /writeProductOperationHistory/);
-  assert.match(history, /MAX_HISTORY_ITEMS = 50/);
-  assert.match(history, /schemaVersion: 1/);
-  assert.doesNotMatch(history, /filePath/);
+  assert.equal(history.MAX_HISTORY_ITEMS, 50);
+  const saved = history.sanitiseHistoryItem({
+    id: 'brightdesk-operation-test',
+    productId: 'pages',
+    operation: 'install',
+    state: 'completed',
+    result: { verified: true, filePath: '/private/installer.exe', filename: 'Brightdesk-Pages.exe' }
+  });
+  assert.equal(Object.hasOwn(saved.result, 'filePath'), false);
+  assert.equal(saved.result.filename, 'Brightdesk-Pages.exe');
 });
