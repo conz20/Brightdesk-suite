@@ -125,8 +125,9 @@ test('platform release artifacts remain in separate folders and release lock met
   assert.ok(workflow.includes('name: Check out the exact release source'));
   assert.ok(workflow.includes('ref: ${{ github.sha }}'));
   assert.ok(workflow.includes('node-version: 26.14.0'));
-  assert.ok(workflow.includes('name: Preserve the committed dependency lock in release metadata'));
-  assert.ok(workflow.includes('cp package-lock.json release/build-metadata/package-lock.json'));
+  assert.ok(workflow.includes('npm run release:catalogue:prepare'));
+  assert.ok(!workflow.includes('release/build-metadata/package-lock.json'));
+  assert.ok(!workflow.includes('mkdir -p release/build-metadata'));
   assert.match(workflow, /files: release\/\*\*\/\*/);
   assert.doesNotMatch(workflow, /merge-multiple: true/);
   const prepare = read('scripts/prepare-release-assets.js');
