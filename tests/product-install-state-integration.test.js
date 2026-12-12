@@ -39,6 +39,8 @@ test('Apps shows Suite membership and OS installation as separate states', () =>
   assert.match(app, /stateChip\.textContent = !canInstall \? 'In development' : t\(isInstalled \? 'manager\.inWorkspace' : 'manager\.notInstalled'\)/);
   assert.match(app, /state\.osInstalledProducts\[item\.id\]/);
   assert.match(app, /Installed on this device/);
+  assert.match(app, /Portable AppImage registered/);
+  assert.match(app, /openInstalled\.textContent = isPortableAppImage \? 'Run AppImage' : 'Open installed app'/);
   assert.match(app, /Not installed on this device/);
   assert.match(app, /OS installation not confirmed/);
   assert.match(app, /portable installations that are not registered/);
