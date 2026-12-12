@@ -124,4 +124,4 @@ The automated screenshot capture and screenshot-evidence helpers remain in `src/
 
 ## Internal application lifecycle development
 
-The Suite source contains an internal product-operation queue foundation for install, update, repair and uninstall workflows. It is not yet connected to the customer-facing Apps manager and does not itself perform or confirm operating-system installation, repair or removal. Customer-facing installer actions remain subject to the verified release and explicit operating-system hand-off flows.
+The Suite source contains an internal product-operation queue foundation for install, update, repair and uninstall workflows. It is not yet connected to the customer-facing Apps manager and does not itself perform or confirm operating-system installation, repair or removal. This internal queue does not change the installer or update behaviour of the current customer release.
