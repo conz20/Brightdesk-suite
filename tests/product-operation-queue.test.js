@@ -161,6 +161,28 @@ test('reports monotonic progress and immutable snapshots', async () => {
   assert.ok(Object.isFrozen(completed));
 });
 
+test('does not cancel an uninstall after its native removal action has started', async () => {
+  const gate = deferred();
+  const started = deferred();
+  const queue = createProductOperationQueue({
+    execute: async () => {
+      started.resolve();
+      await gate.promise;
+      return { uninstalled: true };
+    }
+  });
+
+  const job = queue.enqueue({ productId: 'pages', operation: 'uninstall' });
+  assert.equal(job.cancellable, false);
+  await started.promise;
+  assert.equal(queue.cancel(job.id), false);
+
+  gate.resolve();
+  await queue.whenIdle();
+  assert.equal(queue.get(job.id).state, 'completed');
+  assert.equal(queue.get(job.id).result.uninstalled, true);
+});
+
 test('cancels a queued operation without starting it', async () => {
   const gate = deferred();
   const started = [];
