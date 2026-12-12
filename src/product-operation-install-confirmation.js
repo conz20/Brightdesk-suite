@@ -1,6 +1,6 @@
 'use strict';
 
-const STABLE_VERSION = /^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/;
+const STABLE_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 function isStableVersion(value) {
   return typeof value === 'string' && STABLE_VERSION.test(value);
