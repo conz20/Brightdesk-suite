@@ -473,9 +473,18 @@ function compareStableVersions(left, right) {
   const parse = value => {
     if (typeof value !== 'string') return null;
     const parts = value.split('.');
-    if (parts.length !== 3 || parts.some(part => !/^(0|[1-9][0-9]*)$/.test(part))) return null;
-    const numbers = parts.map(Number);
-    return numbers.every(Number.isSafeInteger) ? numbers : null;
+    if (parts.length !== 3) return null;
+    const numbers = [];
+    for (const part of parts) {
+      if (part.length === 0 || (part.length > 1 && part[0] === '0')) return null;
+      for (const character of part) {
+        if (character < '0' || character > '9') return null;
+      }
+      const number = Number(part);
+      if (!Number.isSafeInteger(number)) return null;
+      numbers.push(number);
+    }
+    return numbers;
   };
   const a = parse(left);
   const b = parse(right);
