@@ -30,9 +30,12 @@ const APPROVED_PRODUCTS = Object.freeze({
   loop: 'Brightdesk-Workspace'
 });
 const APPROVED_PACKAGE_FORMATS = new Map([
-  ['windows-x64', { format: 'nsis', extension: '.exe' }],
-  ['macos-universal', { format: 'pkg', extension: '.pkg' }],
-  ['linux-x64', { format: 'deb', extension: '.deb' }]
+  ['windows-x64', new Map([['nsis', { extension: '.exe' }]])],
+  ['macos-universal', new Map([['pkg', { extension: '.pkg' }]])],
+  ['linux-x64', new Map([
+    ['deb', { extension: '.deb' }],
+    ['appimage', { extension: '.AppImage' }]
+  ])]
 ]);
 
 function fail(message) {
@@ -77,10 +80,8 @@ function validateVerifiedInstaller(installer) {
     throw new TypeError('A valid signed installer SHA-256 digest is required.');
   }
 
-  const specification = APPROVED_PACKAGE_FORMATS.get(installer.platform);
-  if (!specification
-    || installer.format !== specification.format
-    || !installer.file.toLowerCase().endsWith(specification.extension)) {
+  const specification = APPROVED_PACKAGE_FORMATS.get(installer.platform)?.get(installer.format);
+  if (!specification || !installer.file.toLowerCase().endsWith(specification.extension.toLowerCase())) {
     throw new TypeError('The signed installer format is not approved for this platform.');
   }
 
@@ -216,6 +217,9 @@ async function verifyExistingInstaller(filePath, installer) {
     if (sha256 !== installer.sha256) {
       fail('An existing installer file does not match the signed manifest. Brightdesk will not overwrite it.');
     }
+    if (installer.format === 'appimage' && (after.mode & 0o111) === 0) {
+      await fs.chmod(filePath, 0o700);
+    }
 
     return Object.freeze({
       applicationId: installer.applicationId,
@@ -303,6 +307,9 @@ async function downloadVerifiedInstaller({
     const actualSha256 = hash.digest('hex');
     if (actualSha256 !== trustedInstaller.sha256) {
       fail('The downloaded installer SHA-256 does not match the signed manifest.');
+    }
+    if (trustedInstaller.format === 'appimage') {
+      await handle.chmod(0o700);
     }
 
     await handle.close();
