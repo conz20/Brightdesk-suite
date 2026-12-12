@@ -84,7 +84,18 @@ module.exports = {
     installLocation: '/Applications'
   },
   linux: {
-    packageName: 'brightdesk-' + appSlug.toLowerCase(),
+    packageName: ({
+      pages: 'brightdesk-pages',
+      sheets: 'brightdesk-sheets',
+      slides: 'brightdesk-decks',
+      notes: 'brightdesk-notes',
+      database: 'brightdesk-database',
+      forms: 'brightdesk-forms',
+      lists: 'brightdesk-lists',
+      planner: 'brightdesk-planner',
+      todo: 'brightdesk-to-do',
+      loop: 'brightdesk-workspace'
+    })[appId],
     icon: `${appIcons[appId]}.svg`,
     syncDesktopName: true,
     target: ['AppImage', 'deb'],
