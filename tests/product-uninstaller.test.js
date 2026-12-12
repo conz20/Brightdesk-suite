@@ -51,6 +51,28 @@ test('macOS uninstall moves only the exact Brightdesk app bundle from Applicatio
   }), { platform: 'darwin', homeDir: '/Users/example' }), /Applications or your user Applications/i);
 });
 
+test('Linux DEB uninstall uses the canonical customer-facing package slug for every product', () => {
+  const packages = {
+    pages: 'brightdesk-pages',
+    sheets: 'brightdesk-sheets',
+    slides: 'brightdesk-decks',
+    notes: 'brightdesk-notes',
+    database: 'brightdesk-database',
+    forms: 'brightdesk-forms',
+    lists: 'brightdesk-lists',
+    planner: 'brightdesk-planner',
+    todo: 'brightdesk-to-do',
+    loop: 'brightdesk-workspace'
+  };
+  for (const [applicationId, packageName] of Object.entries(packages)) {
+    const plan = resolveProductUninstallPlan(applicationId, installation(applicationId, {
+      source: 'dpkg-deb-package',
+      packageName
+    }), { platform: 'linux', homeDir: '/home/example' });
+    assert.equal(plan.packageName, packageName, applicationId);
+  }
+});
+
 test('Linux DEB uninstall targets only the fixed Brightdesk package name', () => {
   const plan = resolveProductUninstallPlan('pages', installation('pages', {
     source: 'dpkg-deb-package',
