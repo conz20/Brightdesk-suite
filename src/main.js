@@ -35,7 +35,7 @@ const { createReleaseCatalogueClient } = require('./release-catalogue-client');
 const { TRUSTED_RELEASE_KEYS } = require('./release-trusted-keys');
 const { downloadVerifiedInstaller } = require('./release-installer-download');
 const { openVerifiedInstaller } = require('./release-installer-open');
-const { detectProductInstallations } = require('./product-install-state');
+const { detectProductInstallations, parseDpkgPackageStatus } = require('./product-install-state');
 const { createProductOperationQueue } = require('./product-operation-queue');
 const { readProductOperationHistory, writeProductOperationHistory } = require('./product-operation-history');
 const { compareStableReleaseVersions } = require('./release-manifest-trust');
@@ -104,6 +104,28 @@ function assertInstallerMinimumOs(installer) {
 const productOperationHistoryPath = path.join(app.getPath('userData'), 'product-operation-history.json');
 const restoredProductOperationHistory = readProductOperationHistory(productOperationHistoryPath);
 let lastProductOperationHistoryWrite = 0;
+
+function queryDebPackageRemoval(packageName) {
+  return new Promise((resolve, reject) => {
+    childExecFile('dpkg-query', ['-W', '-f=\${Status}\\t\${Version}\\n', packageName], {
+      encoding: 'utf8',
+      windowsHide: true,
+      timeout: 10000,
+      maxBuffer: 256 * 1024,
+      shell: false
+    }, (error, stdout, stderr) => {
+      if (error) {
+        if (error.code === 1 || /no packages found matching/i.test(stderr || '')) {
+          resolve({ installed: false, version: null });
+          return;
+        }
+        reject(new Error('Brightdesk could not verify the removed DEB package: ' + (error.message || 'package query failed')));
+        return;
+      }
+      resolve(parseDpkgPackageStatus(stdout));
+    });
+  });
+}
 
 async function executeNativeProductUninstall(job, reportProgress) {
   const installations = await detectProductInstallations({
@@ -176,6 +198,15 @@ async function executeNativeProductUninstall(job, reportProgress) {
     verifyAppImage: verifyRegisteredAppImage
   });
 
+  let packageRemoved = false;
+  if (plan.action === 'remove-linux-deb-package') {
+    const packageStatus = await queryDebPackageRemoval(plan.packageName);
+    if (packageStatus.installed !== false) {
+      throw new Error('The Linux package manager has not confirmed removal of ' + plan.packageName + '.');
+    }
+    packageRemoved = true;
+  }
+
   reportProgress(85, 'Checking the operating-system installation record');
   const after = await detectProductInstallations({
     platform: process.platform,
@@ -185,22 +216,26 @@ async function executeNativeProductUninstall(job, reportProgress) {
     verifyAppImage: verifyRegisteredAppImage
   });
   const remaining = after.find(item => item.applicationId === job.productId);
-  const nativeRemovalConfirmed = remaining?.installed === false
-    || (result.action === 'move-linux-appimage-to-trash'
-      && result.registeredPathRemoved === true
-      && remaining?.installed !== true);
-  if (!nativeRemovalConfirmed) {
-    throw new Error('The operating system has not confirmed that Brightdesk ' + product.name
-      + ' was removed. Its files and documents have not been touched by Brightdesk recovery.');
+  const registeredPathRemoved = result.registeredPathRemoved === true;
+  const uninstalled = remaining?.installed === false
+    || (registeredPathRemoved && remaining?.installed !== true);
+  if (!uninstalled && !packageRemoved) {
+    throw new Error('The operating system has not confirmed removal of the Brightdesk application. Its files and documents have not been touched by Brightdesk.');
   }
 
-  reportProgress(100, 'Standalone application removed; user data preserved');
+  reportProgress(100, uninstalled
+    ? 'Standalone application removed; user data preserved'
+    : 'DEB package removed; checking for other registered copies');
   return {
     applicationId: job.productId,
-    uninstalled: true,
+    uninstalled,
+    packageRemoved,
+    registeredPathRemoved,
+    anotherInstallationRemains: remaining?.installed === true,
+    installationStatusUnconfirmed: remaining?.installed === null,
     action: result.action,
     userDataPreserved: true,
-    installationConfirmed: true
+    installationConfirmed: uninstalled
   };
 }
 
