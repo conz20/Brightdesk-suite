@@ -470,17 +470,22 @@ function renderGenericWorkspace() {
 }
 
 function compareStableVersions(left, right) {
-  const stable = value => typeof value === 'string' && /^(0|[1-9]\d*)\\.(0|[1-9]\d*)\\.(0|[1-9]\d*)$/.test(value);
-  if (!stable(left) || !stable(right)) return null;
-  const a = left.split('.').map(Number);
-  const b = right.split('.').map(Number);
+  const parse = value => {
+    if (typeof value !== 'string') return null;
+    const parts = value.split('.');
+    if (parts.length !== 3 || parts.some(part => !/^(0|[1-9][0-9]*)$/.test(part))) return null;
+    const numbers = parts.map(Number);
+    return numbers.every(Number.isSafeInteger) ? numbers : null;
+  };
+  const a = parse(left);
+  const b = parse(right);
+  if (!a || !b) return null;
   for (let index = 0; index < 3; index += 1) {
     if (a[index] > b[index]) return 1;
     if (a[index] < b[index]) return -1;
   }
   return 0;
 }
-
 function hasSignedProductUpdate(applicationId) {
   const installation = state.osInstalledProducts[applicationId];
   const latest = state.releaseCatalogue?.accepted === true
