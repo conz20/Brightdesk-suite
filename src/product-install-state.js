@@ -497,6 +497,12 @@ async function detectLinuxInstallations({
       verifyAppImage
     });
     if (appImage.installed === true) return appImage;
+    if (packageQueryReason === 'deb-not-registered'
+      && appImage.reason === 'no-appimage-desktop-registration') {
+      return resultFor(applicationId, entry.name, false, null, 'linux-install-record', {
+        reason: 'no-registered-installation-found'
+      });
+    }
 
     return makeUnknownResult(
       applicationId,
