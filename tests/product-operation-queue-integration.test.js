@@ -267,3 +267,14 @@ test('standalone AppImage uninstall is complete only after its registered paths 
   assert.match(executor, /assertPathIsAbsent\(fileSystem, temporaryDesktopPath, 'temporary desktop registration'\)/);
   assert.match(main, /result\.action === 'move-linux-appimage-to-trash'[\s\S]*?result\.registeredPathRemoved === true[\s\S]*?remaining\?\.installed !== true/);
 });
+
+test('App Manager does not label a removed AppImage registration as a complete device uninstall', () => {
+  const app = read('src/app.js');
+  const renderStart = app.indexOf('function renderProductOperationQueue');
+  const renderEnd = app.indexOf('function prepareAllSignedUpdates', renderStart);
+  const render = app.slice(renderStart, renderEnd);
+  assert.ok(render.indexOf("job.result?.registeredPathRemoved === true") < render.indexOf("job.result?.uninstalled === true"));
+  assert.ok(render.includes('Registered AppImage removed · other copies unconfirmed'));
+  assert.ok(render.includes('could not rule out another unregistered copy'));
+  assert.ok(render.includes('DEB package removed · other copies unconfirmed'));
+});
