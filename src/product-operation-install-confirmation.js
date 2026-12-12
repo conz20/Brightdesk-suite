@@ -17,8 +17,14 @@ function getProductOperationInstallConfirmation(job, installation) {
     return installation?.installed === false ? 'not-installed' : 'unknown';
   }
 
-  if (job.result.format === 'appimage'
-    && installation.source !== 'linux-appimage-desktop-entry') {
+  const expectedInstallationSource = {
+    nsis: 'windows-uninstall-registry',
+    pkg: 'macos-app-bundle',
+    deb: 'dpkg-deb-package',
+    appimage: 'linux-appimage-desktop-entry'
+  }[job.result.format];
+  if (expectedInstallationSource
+    && installation.source !== expectedInstallationSource) {
     return 'different-installation-type';
   }
   if (!isStableVersion(job.result.version)) return 'package-version-unknown';

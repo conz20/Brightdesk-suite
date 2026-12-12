@@ -69,28 +69,48 @@ test('does not compare versions for failed, queued or unverified operations', ()
   assert.equal(getProductOperationInstallConfirmation(tampered, installation), 'not-applicable');
 });
 
-test('confirms an AppImage only when the OS record identifies the signed portable AppImage', () => {
-  const job = completedJob();
-  job.result.format = 'appimage';
-  assert.equal(
-    getProductOperationInstallConfirmation(job, {
-      installed: true,
-      version: '0.2.0',
-      source: 'linux-appimage-desktop-entry'
-    }),
-    'confirmed'
-  );
+test('requires the matching native installation type for every supported installer', () => {
+  const matchingSources = [
+    ['nsis', 'windows-uninstall-registry'],
+    ['pkg', 'macos-app-bundle'],
+    ['deb', 'dpkg-deb-package'],
+    ['appimage', 'linux-appimage-desktop-entry']
+  ];
+
+  for (const [format, source] of matchingSources) {
+    const job = completedJob();
+    job.result.format = format;
+    assert.equal(
+      getProductOperationInstallConfirmation(job, {
+        installed: true,
+        version: '0.2.0',
+        source
+      }),
+      'confirmed',
+      format + ' should be confirmed only by its matching native installation record'
+    );
+  }
 });
 
-test('does not treat a DEB installation as registration of a separate AppImage', () => {
-  const job = completedJob();
-  job.result.format = 'appimage';
-  assert.equal(
-    getProductOperationInstallConfirmation(job, {
-      installed: true,
-      version: '0.2.0',
-      source: 'dpkg-deb-package'
-    }),
-    'different-installation-type'
-  );
+test('does not treat a different installer type as confirmation of the prepared package', () => {
+  const mismatchedSources = [
+    ['nsis', 'macos-app-bundle'],
+    ['pkg', 'windows-uninstall-registry'],
+    ['deb', 'linux-appimage-desktop-entry'],
+    ['appimage', 'dpkg-deb-package']
+  ];
+
+  for (const [format, source] of mismatchedSources) {
+    const job = completedJob();
+    job.result.format = format;
+    assert.equal(
+      getProductOperationInstallConfirmation(job, {
+        installed: true,
+        version: '0.2.0',
+        source
+      }),
+      'different-installation-type',
+      format + ' must not match a different native package type'
+    );
+  }
 });

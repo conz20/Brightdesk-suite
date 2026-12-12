@@ -115,3 +115,13 @@ test('portable AppImage checks report registration instead of claiming an OS ins
   assert.match(app, /Running an AppImage does not install or register a desktop application/);
   assert.match(app, /does not register this portable AppImage/);
 });
+
+test('installation completion requires the native record type expected by the signed installer format', () => {
+  const helper = read('src/product-operation-install-confirmation.js');
+  assert.match(helper, /nsis:\s*'windows-uninstall-registry'/);
+  assert.match(helper, /pkg:\s*'macos-app-bundle'/);
+  assert.match(helper, /deb:\s*'dpkg-deb-package'/);
+  assert.match(helper, /appimage:\s*'linux-appimage-desktop-entry'/);
+  assert.match(helper, /expectedInstallationSource/);
+  assert.match(app, /different package type/);
+});

@@ -602,7 +602,9 @@ function renderProductOperationQueue() {
           ? 'Brightdesk confirmed that the registered portable AppImage matches the signed package version.'
           : 'The operating system reports Brightdesk ' + productName + ' v' + job.result.version + '. Its version matches this signed package.';
       } else if (installationConfirmation === 'different-installation-type') {
-        detail.textContent = 'A DEB installation is present, but it does not register this portable AppImage. The AppImage remains a separate file that can be run without installation.';
+        detail.textContent = job.result.format === 'appimage'
+          ? 'A DEB installation is present, but it does not register this portable AppImage. The AppImage remains a separate file that can be run without installation.'
+          : 'The operating system reports a Brightdesk installation from a different package type. It does not confirm this signed ' + String(job.result.format || 'installer').toUpperCase() + ' package.';
       } else if (installationConfirmation === 'different-version') {
         detail.textContent = 'An operating-system installation exists, but its recorded version does not match this signed package. Brightdesk has not marked this package as installed.';
       } else if (installationConfirmation === 'installed-version-unknown') {
@@ -706,7 +708,9 @@ function renderProductOperationQueue() {
           if (latestConfirmation === 'confirmed') {
             status.textContent = 'Installation confirmed. Brightdesk ' + productName + ' v' + job.result.version + ' matches the signed package.';
           } else if (latestConfirmation === 'different-installation-type') {
-            status.textContent = 'A DEB installation exists, but it does not register this portable AppImage. Running the AppImage does not install it.';
+            status.textContent = job.result.format === 'appimage'
+              ? 'A DEB installation exists, but it does not register this portable AppImage. Running the AppImage does not install it.'
+              : 'The operating system reports a different Brightdesk package type. It does not confirm this signed ' + String(job.result.format || 'installer').toUpperCase() + ' package.';
           } else if (latestConfirmation === 'different-version') {
             status.textContent = 'An installation was detected, but its recorded version does not match this signed package. No completion claim was made.';
           } else if (latestConfirmation === 'installed-version-unknown') {
