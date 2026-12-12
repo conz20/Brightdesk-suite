@@ -26,6 +26,16 @@ contextBridge.exposeInMainWorld('brightdesk', {
   openInstalledProduct: (applicationId) => ipcRenderer.invoke('apps:open-installed', applicationId),
   downloadProductInstaller: (applicationId, format = null) => ipcRenderer.invoke('apps:download-installer', applicationId, format),
   openProductInstaller: (applicationId, format = null) => ipcRenderer.invoke('apps:open-installer', applicationId, format),
+  listProductOperations: () => ipcRenderer.invoke('apps:operation-list'),
+  enqueueProductOperation: request => ipcRenderer.invoke('apps:operation-enqueue', request),
+  cancelProductOperation: jobId => ipcRenderer.invoke('apps:operation-cancel', jobId),
+  retryProductOperation: jobId => ipcRenderer.invoke('apps:operation-retry', jobId),
+  onProductOperationState: callback => {
+    if (typeof callback !== 'function') return () => {};
+    const listener = (_event, value) => callback(value);
+    ipcRenderer.on('apps:operation-state', listener);
+    return () => ipcRenderer.removeListener('apps:operation-state', listener);
+  },
   platform: process.platform,
   architecture: process.arch,
   version: ipcRenderer.sendSync('app:version-sync'),
