@@ -73,3 +73,15 @@ test('installed app launch and native-state detection remain main-process only',
   assert.match(app, /openInstalled\.textContent = 'Open installed app'/);
   assert.match(app, /open\.textContent = 'Open in Suite'/);
 });
+
+
+test('Apps only offers an update when the signed release is newer than a confirmed native install', () => {
+  const app = source('src/app.js');
+  assert.match(app, /function compareStableVersions/);
+  assert.match(app, /function hasSignedProductUpdate/);
+  assert.match(app, /compareStableVersions\(latest, installation\.version\) === 1/);
+  assert.match(app, /updateChip\.textContent = 'Update available'/);
+  assert.match(app, /label: updateAvailable \? 'Download DEB update' : 'Download DEB'/);
+  assert.match(app, /label: updateAvailable \? 'Download update' : 'Download installer'/);
+  assert.match(app, /installation\.source === 'linux-appimage-desktop-entry'/);
+});
