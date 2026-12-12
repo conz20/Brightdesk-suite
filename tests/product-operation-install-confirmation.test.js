@@ -13,32 +13,32 @@ function completedJob(version = '0.2.0') {
 
 test('confirms only an installed version that exactly matches the verified package', () => {
   assert.equal(
-    getProductOperationInstallConfirmation(completedJob(), { installed: true, version: '0.2.0' }),
+    getProductOperationInstallConfirmation(completedJob(), { installed: true, version: '0.2.0', source: 'windows-uninstall-registry' }),
     'confirmed'
   );
 });
 
 test('does not confirm an older or newer installed version as this package', () => {
   assert.equal(
-    getProductOperationInstallConfirmation(completedJob(), { installed: true, version: '0.1.0' }),
+    getProductOperationInstallConfirmation(completedJob(), { installed: true, version: '0.1.0', source: 'windows-uninstall-registry' }),
     'different-version'
   );
   assert.equal(
-    getProductOperationInstallConfirmation(completedJob(), { installed: true, version: '0.3.0' }),
+    getProductOperationInstallConfirmation(completedJob(), { installed: true, version: '0.3.0', source: 'windows-uninstall-registry' }),
     'different-version'
   );
 });
 
 test('keeps confirmed installation with an unreadable OS version unconfirmed', () => {
   assert.equal(
-    getProductOperationInstallConfirmation(completedJob(), { installed: true, version: null }),
+    getProductOperationInstallConfirmation(completedJob(), { installed: true, version: null, source: 'windows-uninstall-registry' }),
     'installed-version-unknown'
   );
 });
 
 test('does not claim installation when the OS explicitly reports that it is absent', () => {
   assert.equal(
-    getProductOperationInstallConfirmation(completedJob(), { installed: false, version: null }),
+    getProductOperationInstallConfirmation(completedJob(), { installed: false, version: null, source: 'windows-uninstall-registry' }),
     'not-installed'
   );
 });
@@ -50,20 +50,20 @@ test('does not turn missing or unknown OS records into a positive installation c
 
 test('rejects malformed, prerelease and missing package versions', () => {
   assert.equal(
-    getProductOperationInstallConfirmation(completedJob('0.2.0-beta.1'), { installed: true, version: '0.2.0' }),
+    getProductOperationInstallConfirmation(completedJob('0.2.0-beta.1'), { installed: true, version: '0.2.0', source: 'windows-uninstall-registry' }),
     'package-version-unknown'
   );
   assert.equal(
-    getProductOperationInstallConfirmation(completedJob(null), { installed: true, version: '0.2.0' }),
+    getProductOperationInstallConfirmation(completedJob(null), { installed: true, version: '0.2.0', source: 'windows-uninstall-registry' }),
     'package-version-unknown'
   );
 });
 
 test('does not compare versions for failed, queued or unverified operations', () => {
-  const queued = { state: 'queued', result: { verified: true, version: '0.2.0' } };
-  const failed = { state: 'failed', result: { verified: true, version: '0.2.0' } };
-  const tampered = { state: 'completed', result: { verified: false, version: '0.2.0' } };
-  const installation = { installed: true, version: '0.2.0' };
+  const queued = { state: 'queued', result: { verified: true, version: '0.2.0', source: 'windows-uninstall-registry' } };
+  const failed = { state: 'failed', result: { verified: true, version: '0.2.0', source: 'windows-uninstall-registry' } };
+  const tampered = { state: 'completed', result: { verified: false, version: '0.2.0', source: 'windows-uninstall-registry' } };
+  const installation = { installed: true, version: '0.2.0', source: 'windows-uninstall-registry' };
   assert.equal(getProductOperationInstallConfirmation(queued, installation), 'not-applicable');
   assert.equal(getProductOperationInstallConfirmation(failed, installation), 'not-applicable');
   assert.equal(getProductOperationInstallConfirmation(tampered, installation), 'not-applicable');
