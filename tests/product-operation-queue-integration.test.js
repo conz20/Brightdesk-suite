@@ -8,7 +8,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
 
-test('the main process queues only the ten approved install and update package operations', () => {
+test('the main process queues only the ten approved install, update and uninstall operations', () => {
   const main = read('src/main.js');
   assert.match(main, /createProductOperationQueue\(\{/);
   assert.match(main, /maxConcurrent:\s*2/);
@@ -98,7 +98,7 @@ test('native uninstall uses the fixed OS targets and never the Suite workspace r
   assert.ok(app.includes('const canUninstallStandalone = osInstallation?.installed === true'));
   assert.ok(app.includes("uninstall.textContent = isPortableAppImage ? 'Remove AppImage' : 'Uninstall from device'"));
   assert.ok(app.includes("action.addEventListener('click', () => toggleAppInstall(item.id))"));
-  assert.ok(plan.includes('brightdesk-' + applicationId'));
+  assert.ok(plan.includes("'brightdesk-' + applicationId"));
   assert.ok(plan.includes('remove-linux-deb-package'));
   assert.ok(plan.includes('move-macos-app-bundle-to-trash'));
   assert.ok(plan.includes('move-linux-appimage-to-trash'));
