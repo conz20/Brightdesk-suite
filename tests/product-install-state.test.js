@@ -105,7 +105,7 @@ test('Linux detection checks the package name emitted by each product build', as
   assert.equal(pages.version, '0.2.0');
   const sheets = result.find(item => item.applicationId === 'sheets');
   assert.equal(sheets.installed, null);
-  assert.equal(sheets.reason, 'deb-not-installed-portable-copy-possible');
+  assert.equal(sheets.reason, 'no-appimage-desktop-registration');
   assert.ok(seen.includes('brightdesk-pages'));
   assert.ok(seen.includes('brightdesk-todo'));
 });
