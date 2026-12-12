@@ -669,3 +669,5 @@ body.suite-navigation .main {
 
 .app-status-chip.os-unknown{background:#f4f5f8;color:#696d7a;border:1px solid #e2e4e9}
 .app-status-chip.os-not-installed{background:#fdf2f1;color:#94534c;border:1px solid #f3ddda}
+
+.app-status-chip.os-portable{background:#f2f3fc;color:#575f91;border:1px solid #dedff2}
