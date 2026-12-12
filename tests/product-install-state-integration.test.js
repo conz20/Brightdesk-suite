@@ -29,7 +29,7 @@ test('Linux AppImage launch uses the exact executable path confirmed by native d
   const main = read('src/main.js');
   const launcher = read('src/product-launcher.js');
   assert.match(main, /installation\.source === 'linux-appimage-desktop-entry'[\s\S]{0,140}launchOptions\.appImagePath = installation\.installLocation/);
-  assert.match(launcher, /options\.appImagePath[\s\S]{0,180}options\.stat \\|\\| fs\.statSync/);
+  assert.match(launcher, /options\.appImagePath[\s\S]{0,180}options\.lstat \\|\\| fs\.lstatSync/);
   assert.match(launcher, /kind: 'linux-appimage'/);
 });
 
