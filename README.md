@@ -127,3 +127,12 @@ The Suite and its embedded product workspaces use the exact Node.js **26.14.0 LT
 The Suite's Node-API module is generated from the root `rust/` workspace by `scripts/build-native.js` and written to `native/brightdesk_engine.node`. For macOS, the build combines the ARM64 and x64 Rust outputs into the universal module used by the Suite installer. Architecture-labelled `.node` copies inside the ten embedded product snapshots are generated outputs, not product source or Suite installer inputs. Keep the Rust source, Cargo manifests and lockfiles in version control, and regenerate native modules on the GitHub-hosted build runner rather than storing nested binary outputs in Git.
 
 The automated screenshot capture and screenshot-evidence helpers remain in `src/` for GitHub CI and regression tests. They load only when the explicit screenshot-test environment flag is enabled and are excluded from customer installer packages.
+
+
+## Internal product-operation queue development
+
+The Suite source contains a bounded, on-device queue for preparing signed product installers and updates for the ten approved Brightdesk products. It supports per-product progress, cancellation, retry and a local history of the latest 50 operations. Interrupted operations are restored as failed and can be retried; they are never recorded as successful.
+
+A queued install or update currently prepares and verifies the official package only. Opening the saved installer is a separate action that requires customer confirmation. Brightdesk does not claim that installation has completed until the operating-system installation detector confirms it. The queue does not automatically install or restart applications. Repair and uninstall operations remain unavailable until their data-preserving Windows, macOS and Linux handlers are implemented and tested.
+
+This work is part of a draft development change and is not part of the current customer release.
