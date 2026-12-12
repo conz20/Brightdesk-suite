@@ -179,10 +179,10 @@ test('unsupported platform architectures remain unknown rather than falsely not 
 });
 
 
-test('Linux confirms a DEB has been removed only when dpkg reports configuration files remaining', async () => {
+test('Linux records a removed DEB but keeps overall installation unknown without AppImage registration', async () => {
   const execFile = (_file, args, _options, callback) => {
     if (args[args.length - 1] === 'brightdesk-pages') {
-      callback(null, 'deinstall ok config-files\\t0.2.0\\n', '');
+      callback(null, 'deinstall ok config-files\t0.2.0\n', '');
     } else {
       const error = new Error('package not installed');
       error.code = 1;
@@ -208,7 +208,11 @@ test('Linux confirms a DEB has been removed only when dpkg reports configuration
     verifyAppImage: async () => false,
     execFile
   });
+  assert.deepEqual(
+    parseDpkgPackageStatus('deinstall ok config-files\t0.2.0\n'),
+    { installed: false, version: '0.2.0' }
+  );
   const pages = result.find(item => item.applicationId === 'pages');
-  assert.equal(pages.installed, false);
-  assert.equal(pages.reason, 'no-registered-installation-found');
+  assert.equal(pages.installed, null);
+  assert.equal(pages.reason, 'no-appimage-desktop-registration');
 });
