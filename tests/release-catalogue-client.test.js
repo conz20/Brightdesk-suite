@@ -333,6 +333,11 @@ test('returns only the signed installer for the requested product and local plat
   assert.equal(linux.repository, 'Brightdesk-To-Do');
   assert.equal(linux.platform, 'linux-x64');
   assert.equal(linux.format, 'deb');
+  const appImage = client.getVerifiedInstaller('todo', 'linux', 'x64', 'appimage');
+  assert.equal(appImage.repository, 'Brightdesk-To-Do');
+  assert.equal(appImage.platform, 'linux-x64');
+  assert.equal(appImage.format, 'appimage');
+  assert.match(appImage.file, /\\.AppImage$/i);
 });
 
 test('refuses unknown products and unsupported operating-system architectures', async t => {
