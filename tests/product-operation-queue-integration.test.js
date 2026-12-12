@@ -22,6 +22,20 @@ test('the main process queues only the ten approved install and update package o
   assert.match(main, /Repair and uninstall are not enabled/);
 });
 
+test('signed minimum OS requirements are enforced before package downloads and OS hand-off', () => {
+  const main = read('src/main.js');
+  const trust = read('src/release-manifest-trust.js');
+  const catalogue = read('src/release-catalogue-client.js');
+  const downloader = read('src/release-installer-download.js');
+  assert.match(trust, /minimumOsVersion/);
+  assert.match(catalogue, /minimumOsVersion:\\s*artifact\\.minimumOsVersion/);
+  assert.match(downloader, /parseVersionParts\\(installer\\.minimumOsVersion\\)/);
+  assert.match(main, /process\\.getSystemVersion\\(\\)/);
+  assert.match(main, /assertMinimumOsCompatibility/);
+  assert.match(main, /assertInstallerMinimumOs\\(installer\\)/);
+  assert.match(main, /minimumOsVersion: downloaded\\.minimumOsVersion/);
+});
+
 test('queue state changes are delivered through authorised Suite renderer windows only', () => {
   const main = read('src/main.js');
   assert.match(main, /if \(!senderIsMain\(event\)\) throw new Error\('Invalid sender\.'\)/);
