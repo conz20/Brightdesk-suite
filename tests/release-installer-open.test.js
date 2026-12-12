@@ -65,6 +65,27 @@ function fetchAsset(bytes) {
   };
 }
 
+function fetchAppImageAsset(bytes) {
+  const filename = 'Brightdesk-Pages-0.2.0-x64.AppImage';
+  const assetUrl = createReleaseAssetUrl('0.2.0', filename);
+  const redirectUrl = 'https://release-assets.githubusercontent.com/verified/' + filename;
+  return async url => {
+    if (String(url) === assetUrl) {
+      return new Response(null, {
+        status: 302,
+        headers: { location: redirectUrl }
+      });
+    }
+    if (String(url) === redirectUrl) {
+      return new Response(bytes, {
+        status: 200,
+        headers: { 'content-length': String(bytes.length) }
+      });
+    }
+    throw new Error('Unexpected AppImage URL: ' + url);
+  };
+}
+
 test('downloads and verifies the installer, asks for confirmation, then opens only after approval', async t => {
   const root = await directory(t);
   const bytes = Buffer.from('verified Brightdesk installer');
@@ -74,7 +95,7 @@ test('downloads and verifies the installer, asks for confirmation, then opens on
   const result = await openVerifiedInstaller({
     installer: installer(bytes),
     destinationDirectory: root,
-    fetchImpl: fetchAsset(bytes),
+    fetchImpl: fetchAppImageAsset(bytes),
     confirmOpen: async details => {
       confirmationCount += 1;
       assert.equal(details.filename, FILE);
