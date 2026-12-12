@@ -394,7 +394,7 @@ test('removing a product from Suite is clearly not an operating-system uninstall
   const app = fs.readFileSync(path.join(root, 'src', 'app.js'), 'utf8');
   const expected = {
     'en-AU': /does not uninstall the desktop application or delete its files or documents/i,
-    'de-DE': /Desktop-Anwendung nicht deinstalliert/i,
+    'de-DE': /Desktop-Anwendung dadurch nicht deinstalliert/i,
     'es-ES': /No desinstala la aplicación de escritorio/i,
     'fr-FR': /n’est pas désinstallée/i
   };

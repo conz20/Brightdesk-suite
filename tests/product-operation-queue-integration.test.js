@@ -144,3 +144,21 @@ test('installation completion requires the native record type expected by the si
   const app = read('src/app.js');
   assert.match(app, /different package type/);
 });
+
+test('signed minimum OS is checked before every installer download and hand-off', () => {
+  const main = read('src/main.js');
+  assert.match(main, /function assertInstallerMinimumOs\\(installer\\)/);
+  assert.match(main, /process\\.getSystemVersion\\(\\)/);
+
+  const queue = main.slice(main.indexOf('execute: async'), main.indexOf('onChange:', main.indexOf('execute: async')));
+  assert.ok(queue.indexOf('assertInstallerMinimumOs(installer)') < queue.indexOf('downloadVerifiedInstaller('));
+
+  const directDownload = main.slice(main.indexOf("ipcMain.handle('apps:download-installer'"), main.indexOf("ipcMain.handle('apps:open-installer'"));
+  assert.ok(directDownload.indexOf('assertInstallerMinimumOs(installer)') < directDownload.indexOf('downloadVerifiedInstaller('));
+
+  const openInstaller = main.slice(main.indexOf("ipcMain.handle('apps:open-installer'"), main.indexOf("ipcMain.handle('apps:operation-list'"));
+  assert.ok(openInstaller.indexOf('assertInstallerMinimumOs(installer)') < openInstaller.indexOf('openVerifiedInstaller('));
+
+  const enqueue = main.slice(main.indexOf("ipcMain.handle('apps:operation-enqueue'"), main.indexOf("ipcMain.handle('apps:operation-cancel'"));
+  assert.match(enqueue, /assertInstallerMinimumOs\\(candidate\\)/);
+});

@@ -86,3 +86,23 @@ test('accepts only one to four numeric dotted version components', () => {
     assert.equal(parseVersionParts(value), null);
   }
 });
+
+test('accepts a hyphenated Linux kernel suffix but rejects arbitrary trailing version text', () => {
+  assert.deepEqual(parseVersionParts('6.8.0-52-generic', { allowSuffix: true }), [6, 8, 0]);
+  for (const value of ['6.8.0garbage', '6.8.0+ubuntu', '6.8.0 (custom)', '6.8.0-']) {
+    assert.equal(parseVersionParts(value, { allowSuffix: true }), null);
+  }
+});
+
+test('does not accept Linux kernel suffixes for Windows or macOS host versions', () => {
+  for (const platform of ['win32', 'darwin']) {
+    const result = checkMinimumOsCompatibility({
+      platform,
+      currentVersion: '10.0.22631-garbage',
+      minimumOsVersion: platform === 'win32' ? '10.0.19045' : '13.0'
+    });
+    assert.equal(result.compatible, false);
+    assert.equal(result.comparable, false);
+    assert.equal(result.reason, 'version-unavailable-or-invalid');
+  }
+});

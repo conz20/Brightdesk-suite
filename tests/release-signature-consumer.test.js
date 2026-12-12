@@ -31,7 +31,12 @@ async function signedBundle(t) {
         format: artifact.format,
         file: filename,
         sizeBytes: bytes.length,
-        sha256: createHash('sha256').update(bytes).digest('hex')
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+        minimumOsVersion: ({
+          'windows-x64': '10.0.19045',
+          'macos-universal': '13.0.0',
+          'linux-x64': '6.1.0'
+        })[artifact.platform]
       });
     }
     repositories.push({

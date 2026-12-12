@@ -7,14 +7,15 @@ const PLATFORM_DETAILS = Object.freeze({
 });
 
 const MINIMUM_VERSION = /^(0|[1-9]\d*)(?:\.(0|[1-9]\d*)){0,3}$/;
-const CURRENT_VERSION_PREFIX = /^(0|[1-9]\d*)(?:\.(0|[1-9]\d*)){0,3}/;
+const CURRENT_VERSION = /^((?:0|[1-9]\\d*)(?:\\.(?:0|[1-9]\\d*)){0,3})(?:-[A-Za-z0-9][A-Za-z0-9._+-]*)?$/;
 
 function parseVersionParts(value, { allowSuffix = false } = {}) {
   if (typeof value !== 'string' || value.trim().length === 0 || value.length > 80) return null;
   const text = value.trim();
-  const match = (allowSuffix ? CURRENT_VERSION_PREFIX : MINIMUM_VERSION).exec(text);
+  const match = allowSuffix ? CURRENT_VERSION.exec(text) : MINIMUM_VERSION.exec(text);
   if (!match || (!allowSuffix && match[0] !== text)) return null;
-  const parts = match[0].split('.').map(Number);
+  const numericVersion = allowSuffix ? match[1] : match[0];
+  const parts = numericVersion.split('.').map(Number);
   if (parts.some(part => !Number.isSafeInteger(part))) return null;
   return parts;
 }
@@ -48,7 +49,7 @@ function checkMinimumOsCompatibility({
   }
 
   const required = parseVersionParts(minimumOsVersion);
-  const current = parseVersionParts(currentVersion, { allowSuffix: true });
+  const current = parseVersionParts(currentVersion, { allowSuffix: platform === 'linux' });
   if (!required || !current) {
     return Object.freeze({
       compatible: false,

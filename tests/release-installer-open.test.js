@@ -21,6 +21,7 @@ function installer(bytes) {
     file: FILE,
     sizeBytes: bytes.length,
     sha256: createHash('sha256').update(bytes).digest('hex'),
+    minimumOsVersion: '10.0.19045',
     downloadUrl: createReleaseAssetUrl('0.2.0', FILE)
   };
 }
@@ -37,6 +38,7 @@ function appImageInstaller(bytes) {
     file: filename,
     sizeBytes: bytes.length,
     sha256: createHash('sha256').update(bytes).digest('hex'),
+    minimumOsVersion: '6.1.0',
     downloadUrl: createReleaseAssetUrl('0.2.0', filename)
   };
 }
