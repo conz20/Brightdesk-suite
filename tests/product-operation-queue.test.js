@@ -68,6 +68,27 @@ test('retains the requested package format in snapshots and across retries', asy
   assert.throws(() => queue.enqueue({ productId: 'pages', operation: 'install', format: 'zip' }), /format/i);
 });
 
+test('retains the requested installer format on a queued job and retry', async () => {
+  let attempts = 0;
+  const queue = createProductOperationQueue({
+    execute: async job => {
+      attempts += 1;
+      if (attempts === 1) throw new Error('Temporary download failure');
+      return { format: job.format };
+    }
+  });
+
+  const job = queue.enqueue({ productId: 'pages', operation: 'install', format: 'nsis' });
+  assert.equal(job.format, 'nsis');
+  await queue.whenIdle();
+  queue.retry(job.id);
+  await queue.whenIdle();
+
+  assert.equal(queue.get(job.id).format, 'nsis');
+  assert.deepEqual(queue.get(job.id).result, { format: 'nsis' });
+  assert.throws(() => queue.enqueue({ productId: 'sheets', operation: 'install', format: 'zip' }), /format/i);
+});
+
 test('rejects a second active lifecycle operation for the same product', async () => {
   const gate = deferred();
   const queue = createProductOperationQueue({ execute: () => gate.promise });
