@@ -7,7 +7,7 @@ const PLATFORM_DETAILS = Object.freeze({
 });
 
 const MINIMUM_VERSION = /^(0|[1-9]\d*)(?:\.(0|[1-9]\d*)){0,3}$/;
-const CURRENT_VERSION = /^((?:0|[1-9]\\d*)(?:\\.(?:0|[1-9]\\d*)){0,3})(?:-[A-Za-z0-9][A-Za-z0-9._+-]*)?$/;
+const CURRENT_VERSION = /^((?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){0,3})(?:-[A-Za-z0-9][A-Za-z0-9._+-]*)?$/;
 
 function parseVersionParts(value, { allowSuffix = false } = {}) {
   if (typeof value !== 'string' || value.trim().length === 0 || value.length > 80) return null;
