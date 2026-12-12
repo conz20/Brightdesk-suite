@@ -107,3 +107,11 @@ test('an installer hand-off never claims completion without an exact version mat
   assert.match(app, /Brightdesk cannot confirm that this package was installed/);
   assert.match(app, /finish the operating-system installer, then check again/i);
 });
+
+test('portable AppImage checks report registration instead of claiming an OS installation', () => {
+  const app = read('src/app.js');
+  assert.match(app, /Check AppImage registration/);
+  assert.match(app, /different-installation-type/);
+  assert.match(app, /Running an AppImage does not install or register a desktop application/);
+  assert.match(app, /does not register this portable AppImage/);
+});

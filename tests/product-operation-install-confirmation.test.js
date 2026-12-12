@@ -68,3 +68,29 @@ test('does not compare versions for failed, queued or unverified operations', ()
   assert.equal(getProductOperationInstallConfirmation(failed, installation), 'not-applicable');
   assert.equal(getProductOperationInstallConfirmation(tampered, installation), 'not-applicable');
 });
+
+test('confirms an AppImage only when the OS record identifies the signed portable AppImage', () => {
+  const job = completedJob();
+  job.result.format = 'appimage';
+  assert.equal(
+    getProductOperationInstallConfirmation(job, {
+      installed: true,
+      version: '0.2.0',
+      source: 'linux-appimage-desktop-entry'
+    }),
+    'confirmed'
+  );
+});
+
+test('does not treat a DEB installation as registration of a separate AppImage', () => {
+  const job = completedJob();
+  job.result.format = 'appimage';
+  assert.equal(
+    getProductOperationInstallConfirmation(job, {
+      installed: true,
+      version: '0.2.0',
+      source: 'dpkg-deb-package'
+    }),
+    'different-installation-type'
+  );
+});

@@ -17,6 +17,10 @@ function getProductOperationInstallConfirmation(job, installation) {
     return installation?.installed === false ? 'not-installed' : 'unknown';
   }
 
+  if (job.result.format === 'appimage'
+    && installation.source !== 'linux-appimage-desktop-entry') {
+    return 'different-installation-type';
+  }
   if (!isStableVersion(job.result.version)) return 'package-version-unknown';
   if (!isStableVersion(installation.version)) return 'installed-version-unknown';
   return installation.version === job.result.version ? 'confirmed' : 'different-version';

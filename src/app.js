@@ -569,10 +569,14 @@ function renderProductOperationQueue() {
           && installation?.source === 'linux-appimage-desktop-entry'
           ? 'Portable AppImage confirmed'
           : 'Installation confirmed';
+      } else if (installationConfirmation === 'different-installation-type') {
+        stateLabel.textContent = 'Different installation type';
       } else if (installationConfirmation === 'different-version') {
         stateLabel.textContent = 'Different version detected';
       } else if (installationConfirmation === 'installed-version-unknown') {
         stateLabel.textContent = 'Installed · version unknown';
+      } else if (installerWasOpened && job.result.format === 'appimage') {
+        stateLabel.textContent = 'AppImage registration not confirmed';
       } else if (installerWasOpened && installationConfirmation === 'not-installed') {
         stateLabel.textContent = 'Not detected yet';
       } else if (installerWasOpened) {
@@ -597,10 +601,14 @@ function renderProductOperationQueue() {
           && installation?.source === 'linux-appimage-desktop-entry'
           ? 'Brightdesk confirmed that the registered portable AppImage matches the signed package version.'
           : 'The operating system reports Brightdesk ' + productName + ' v' + job.result.version + '. Its version matches this signed package.';
+      } else if (installationConfirmation === 'different-installation-type') {
+        detail.textContent = 'A DEB installation is present, but it does not register this portable AppImage. The AppImage remains a separate file that can be run without installation.';
       } else if (installationConfirmation === 'different-version') {
         detail.textContent = 'An operating-system installation exists, but its recorded version does not match this signed package. Brightdesk has not marked this package as installed.';
       } else if (installationConfirmation === 'installed-version-unknown') {
         detail.textContent = 'An operating-system installation exists, but its version could not be read. Brightdesk cannot confirm that this package was installed.';
+      } else if (installerWasOpened && job.result.format === 'appimage') {
+        detail.textContent = 'Running an AppImage does not install or register a desktop application. Brightdesk can confirm it only when a desktop entry points to the signed portable file.';
       } else if (installerWasOpened && installationConfirmation === 'not-installed') {
         detail.textContent = 'No matching installation record has appeared yet. Finish the operating-system installer, then check again.';
       } else if (installerWasOpened) {
@@ -679,7 +687,9 @@ function renderProductOperationQueue() {
       const check = document.createElement('button');
       check.type = 'button';
       check.className = 'secondary small-action';
-      check.textContent = 'Check installation';
+      check.textContent = job.result.format === 'appimage'
+        ? 'Check AppImage registration'
+        : 'Check installation';
       check.addEventListener('click', async () => {
         check.disabled = true;
         const status = $('release-catalogue-status');
@@ -695,6 +705,8 @@ function renderProductOperationQueue() {
           if (!status) return;
           if (latestConfirmation === 'confirmed') {
             status.textContent = 'Installation confirmed. Brightdesk ' + productName + ' v' + job.result.version + ' matches the signed package.';
+          } else if (latestConfirmation === 'different-installation-type') {
+            status.textContent = 'A DEB installation exists, but it does not register this portable AppImage. Running the AppImage does not install it.';
           } else if (latestConfirmation === 'different-version') {
             status.textContent = 'An installation was detected, but its recorded version does not match this signed package. No completion claim was made.';
           } else if (latestConfirmation === 'installed-version-unknown') {
@@ -703,6 +715,8 @@ function renderProductOperationQueue() {
             status.textContent = 'The operating system has not reported this product as installed yet. Finish the installer, then check again.';
           } else if (latestConfirmation === 'package-version-unknown') {
             status.textContent = 'The signed package version could not be compared. Brightdesk has not confirmed installation.';
+          } else if (job.result.format === 'appimage') {
+            status.textContent = 'No matching AppImage desktop registration was found. The portable file can still be run from its saved location; no installation claim was made.';
           } else {
             status.textContent = 'Installation status is still unknown. Portable or unregistered copies may not appear in operating-system records.';
           }
