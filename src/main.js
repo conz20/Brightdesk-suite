@@ -198,11 +198,15 @@ ipcMain.handle('apps:open-installed', async (event, requestedApplicationId) => {
       + ' is not confirmed as installed on this device. Refresh the installation status after completing its installer.');
   }
 
-  return launchProduct(requestedApplicationId, {
+  const launchOptions = {
     platform: process.platform,
     env: process.env,
     homeDir: app.getPath('home')
-  });
+  };
+  if (installation.source === 'linux-appimage-desktop-entry') {
+    launchOptions.appImagePath = installation.installLocation;
+  }
+  return launchProduct(requestedApplicationId, launchOptions);
 });
 
 ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
