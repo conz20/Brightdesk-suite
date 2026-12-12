@@ -571,11 +571,13 @@ function renderProductOperationQueue() {
           ? 'DEB package removed · other copies unconfirmed'
           : 'DEB package removed');
     } else if (job.state === 'completed' && job.result?.registeredPathRemoved === true) {
-      stateLabel.textContent = job.result.anotherInstallationRemains === true
-        ? 'Registered application removed · another install remains'
-        : (job.result.installationStatusUnconfirmed === true
-          ? 'Registered application removed · other copies unconfirmed'
-          : 'Registered application removed');
+      stateLabel.textContent = job.result.desktopEntryCleanupPending === true
+        ? 'AppImage removed · hidden menu cleanup pending'
+        : job.result.anotherInstallationRemains === true
+          ? 'Registered application removed · another install remains'
+          : (job.result.installationStatusUnconfirmed === true
+            ? 'Registered application removed · other copies unconfirmed'
+            : 'Registered application removed');
     } else if (job.state === 'completed' && job.result?.uninstalled === true) {
       stateLabel.textContent = 'Uninstalled';
     } else if (job.state === 'completed' && job.result?.verified === true) {
@@ -622,11 +624,13 @@ function renderProductOperationQueue() {
         : job.result.action === 'run-windows-uninstaller'
           ? 'The registered Windows Brightdesk application executable was removed by its NSIS uninstaller.'
           : 'The registered AppImage and its desktop entry were removed.';
-      detail.textContent = job.result.anotherInstallationRemains === true
-        ? removedTarget + ' Another Brightdesk installation remains registered. Documents and personal files remain untouched.'
-        : (job.result.installationStatusUnconfirmed === true
-          ? removedTarget + ' Brightdesk could not rule out another unregistered copy. Documents and personal files remain untouched.'
-          : removedTarget + ' No other registered installation remains. Documents and personal files remain untouched.');
+      detail.textContent = job.result.desktopEntryCleanupPending === true
+        ? 'The AppImage was moved to Trash. A hidden, inactive temporary desktop entry could not be cleaned up; Brightdesk did not restore a menu entry pointing to the removed image. Documents and personal files remain untouched.'
+        : job.result.anotherInstallationRemains === true
+          ? removedTarget + ' Another Brightdesk installation remains registered. Documents and personal files remain untouched.'
+          : (job.result.installationStatusUnconfirmed === true
+            ? removedTarget + ' Brightdesk could not rule out another unregistered copy. Documents and personal files remain untouched.'
+            : removedTarget + ' No other registered installation remains. Documents and personal files remain untouched.');
     } else if (job.state === 'completed' && job.result?.uninstalled === true) {
       detail.textContent = 'The standalone Brightdesk application was removed from the operating system. Brightdesk did not remove your documents or personal files.';
     } else if (job.state === 'completed' && job.result?.verified === true) {
