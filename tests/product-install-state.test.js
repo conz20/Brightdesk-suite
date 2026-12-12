@@ -14,6 +14,7 @@ const WINDOWS_REGISTRY = [
   '    DisplayName    REG_SZ    Brightdesk Pages',
   '    DisplayVersion REG_SZ    0.2.0',
   '    Publisher      REG_SZ    Brightdesk',
+  '    InstallLocation REG_SZ   C:\\\\Users\\\\Conz\\\\AppData\\\\Local\\\\Programs\\\\Brightdesk Pages',
   '    UninstallString REG_SZ   "C:\\\\Users\\\\Conz\\\\AppData\\\\Local\\\\Programs\\\\Brightdesk Pages\\\\Uninstall Brightdesk Pages.exe"',
   'HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Other',
   '    DisplayName    REG_SZ    Not Brightdesk Pages',
@@ -27,6 +28,7 @@ test('Windows registry parser recognises only exact Brightdesk publisher and pro
   assert.equal(entries.length, 2);
   assert.equal(entries[0].displayName, 'Brightdesk Pages');
   assert.equal(entries[0].publisher, 'Brightdesk');
+  assert.ok(entries[0].installLocation);
   assert.equal(entries[0].displayVersion, '0.2.0');
   assert.match(entries[0].uninstallString, /Uninstall Brightdesk Pages\.exe/);
 });
@@ -74,8 +76,9 @@ test('Windows detection maps registry DisplayName to all ten product IDs without
     { installed: true, version: '0.2.0', source: 'windows-uninstall-registry' }
   );
   const sheets = result.find(item => item.applicationId === 'sheets');
-  assert.equal(sheets.installed, null);
+  assert.equal(sheets.installed, false);
   assert.equal(sheets.reason, 'no-registration-found');
+  assert.equal(pages.uninstallerPath, 'C:\\Users\\Conz\\AppData\\Local\\Programs\\Brightdesk Pages\\Uninstall Brightdesk Pages.exe');
   assert.equal(calls.length, 3);
   assert.ok(calls.every(call => call.file === 'reg.exe'));
 });
