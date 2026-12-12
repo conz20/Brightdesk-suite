@@ -87,3 +87,27 @@ test('all ten standalone app installers use the same narrow file allow-list', ()
     else process.env.BRIGHTDESK_APP_ID = previousAppId;
   }
 });
+
+test('Windows NSIS uninstall is explicitly configured to preserve Suite and standalone app data', () => {
+  assert.equal(rootManifest.build.nsis.oneClick, false);
+  assert.equal(rootManifest.build.nsis.deleteAppDataOnUninstall, false);
+
+  const configPath = require.resolve('../electron-builder.app.config.js');
+  const previousAppId = process.env.BRIGHTDESK_APP_ID;
+  try {
+    for (const appId of approvedProducts) {
+      process.env.BRIGHTDESK_APP_ID = appId;
+      delete require.cache[configPath];
+      const config = require(configPath);
+      assert.equal(
+        config.nsis.deleteAppDataOnUninstall,
+        false,
+        appId + ' NSIS uninstall must preserve per-user app data'
+      );
+    }
+  } finally {
+    delete require.cache[configPath];
+    if (previousAppId === undefined) delete process.env.BRIGHTDESK_APP_ID;
+    else process.env.BRIGHTDESK_APP_ID = previousAppId;
+  }
+});
