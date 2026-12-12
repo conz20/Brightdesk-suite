@@ -171,7 +171,7 @@ test('Linux launches a confirmed AppImage path directly instead of rereading its
     platform: 'linux',
     homeDir: '/home/tester',
     appImagePath,
-    stat: candidate => {
+    lstat: candidate => {
       assert.equal(candidate, appImagePath);
       return { isFile: () => true, mode: 0o100755 };
     }
