@@ -43,8 +43,8 @@ function runFileQuery(execFile, executable, args) {
   });
 }
 
-async function assertRegularEntry(fileSystem, filePath, kind) {
-  if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) {
+async function assertRegularEntry(fileSystem, filePath, kind, pathApi = path) {
+  if (typeof filePath !== 'string' || !pathApi.isAbsolute(filePath)) {
     throw new TypeError('The registered Brightdesk ' + kind + ' path is invalid.');
   }
   const info = await fileSystem.lstat(filePath);
@@ -69,7 +69,8 @@ async function executeProductUninstallPlan(plan, {
   }
 
   if (plan.action === 'run-windows-uninstaller') {
-    await assertRegularEntry(fileSystem, plan.uninstallerPath, 'uninstaller');
+    await assertRegularEntry(fileSystem, plan.uninstallerPath, 'uninstaller', path.win32);
+    await assertRegularEntry(fileSystem, plan.installLocation, 'install folder', path.win32);
     const winPath = path.win32;
     if (winPath.dirname(winPath.resolve(plan.uninstallerPath)).toLowerCase()
       !== winPath.resolve(plan.installLocation).toLowerCase()) {
@@ -140,9 +141,10 @@ async function executeProductUninstallPlan(plan, {
       throw new Error('Brightdesk could not re-verify the signed portable AppImage before uninstall.');
     }
 
-    const temporaryDesktopPath = path.join(
-      path.dirname(plan.desktopFile),
-      '.' + path.basename(plan.desktopFile) + '.brightdesk-uninstall-' + crypto.randomUUID()
+    const posix = path.posix;
+    const temporaryDesktopPath = posix.join(
+      posix.dirname(plan.desktopFile),
+      '.' + posix.basename(plan.desktopFile) + '.brightdesk-uninstall-' + crypto.randomUUID()
     );
     await fileSystem.rename(plan.desktopFile, temporaryDesktopPath);
     try {
