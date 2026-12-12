@@ -145,3 +145,10 @@ This work is part of a draft development change and is not part of the current c
 ## Signed minimum operating-system requirements
 
 Every artifact in the canonical signed release manifest carries an explicit numeric minimum OS version. The owner supplies separate Windows, macOS and Linux-kernel values when manually dispatching the protected release workflow; no baseline is silently guessed. The Suite checks the signed value before queueing or downloading a package and checks it again before opening the installer. It fails closed when the host version cannot be read or compared. On Linux, the declared value is a kernel-version baseline. These requirements are metadata in the signed manifest and are not a second release catalogue.
+
+
+## Signed minimum operating-system requirements
+
+Each installer entry in the canonical signed release manifest includes a numeric minimum OS version. The owner supplies separate Windows, macOS and Linux-kernel versions when manually dispatching the protected release workflow; there are no guessed defaults. The Suite compares the signed requirement with the actual host OS before queueing or downloading a package and again before opening it. If the OS version cannot be verified or is below the signed requirement, the installer is blocked. Linux's value is a kernel-version baseline, not a distribution name.
+
+These requirements are part of the single signed manifest, not a second release catalogue. The current customer release has no signed production catalogue enabled.
