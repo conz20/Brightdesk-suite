@@ -181,7 +181,7 @@ function createProductOperationQueue({
       throw operationError('Only an approved product in the Brightdesk catalogue can be queued.');
     }
     if (typeof operation !== 'string' || !SUPPORTED_OPERATIONS.has(operation)) {
-      throw operationError('The requested Brightdesk product operation is not supported.');
+      throw operationError('Unsupported operation for this Brightdesk product.');
     }
     if (hasActiveOperation(productId)) {
       throw operationError('This Brightdesk product already has an active operation.');
