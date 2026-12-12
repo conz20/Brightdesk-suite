@@ -533,7 +533,8 @@ async function refreshInstalledProductStates({ rerender = true } = {}) {
 function productOperationLabel(job) {
   const item = catalog.find(product => product.id === job.productId);
   const productName = item?.name || ('Brightdesk ' + job.productId);
-  return productName + ' · ' + (job.operation === 'update' ? 'Update' : 'Install');
+  const action = job.operation === 'update' ? 'Update' : job.operation === 'uninstall' ? 'Uninstall' : job.operation === 'repair' ? 'Repair' : 'Install';
+  return productName + ' · ' + action;
 }
 
 function renderProductOperationQueue() {
@@ -563,7 +564,9 @@ function renderProductOperationQueue() {
     const productName = item?.name || ('Brightdesk ' + job.productId);
     const stateLabel = document.createElement('span');
     stateLabel.className = 'product-operation-state state-' + job.state;
-    if (job.state === 'completed' && job.result?.verified === true) {
+    if (job.state === 'completed' && job.result?.uninstalled === true) {
+      stateLabel.textContent = 'Uninstalled';
+    } else if (job.state === 'completed' && job.result?.verified === true) {
       if (installationConfirmation === 'confirmed') {
         stateLabel.textContent = job.result.format === 'appimage'
           && installation?.source === 'linux-appimage-desktop-entry'
@@ -595,7 +598,9 @@ function renderProductOperationQueue() {
 
     const detail = document.createElement('p');
     detail.className = 'product-operation-detail';
-    if (job.state === 'completed' && job.result?.verified === true) {
+    if (job.state === 'completed' && job.result?.uninstalled === true) {
+      detail.textContent = 'The standalone Brightdesk application was removed from the operating system. Brightdesk did not remove your documents or personal files.';
+    } else if (job.state === 'completed' && job.result?.verified === true) {
       if (installationConfirmation === 'confirmed') {
         detail.textContent = job.result.format === 'appimage'
           && installation?.source === 'linux-appimage-desktop-entry'
@@ -640,7 +645,7 @@ function renderProductOperationQueue() {
     const actions = document.createElement('div');
     actions.className = 'product-operation-actions';
 
-    if (job.state === 'queued' || job.state === 'running') {
+    if ((job.state === 'queued' || job.state === 'running') && job.cancellable !== false) {
       const cancel = document.createElement('button');
       cancel.type = 'button';
       cancel.className = 'secondary small-action';
@@ -1033,6 +1038,53 @@ function renderAppManager() {
         });
         footer.append(openInstalled);
       }
+
+      const canUninstallStandalone = osInstallation?.installed === true && (
+        (window.brightdesk.platform === 'win32'
+          && osInstallation.source === 'windows-uninstall-registry'
+          && typeof osInstallation.uninstallerPath === 'string')
+        || (window.brightdesk.platform === 'darwin'
+          && osInstallation.source === 'macos-app-bundle')
+        || (window.brightdesk.platform === 'linux'
+          && osInstallation.source === 'dpkg-deb-package'
+          && osInstallation.packageName === 'brightdesk-' + item.id)
+        || (window.brightdesk.platform === 'linux'
+          && osInstallation.source === 'linux-appimage-desktop-entry'
+          && typeof osInstallation.desktopFile === 'string')
+      );
+      if (canUninstallStandalone) {
+        const uninstall = document.createElement('button');
+        uninstall.type = 'button';
+        uninstall.className = 'secondary small-action app-install-action';
+        uninstall.textContent = isPortableAppImage ? 'Remove AppImage' : 'Uninstall from device';
+        uninstall.setAttribute('aria-label', uninstall.textContent + ' ' + item.name);
+        uninstall.disabled = state.productOperationJobs.some(job =>
+          job.productId === item.id && ['queued', 'running'].includes(job.state)
+        );
+        uninstall.addEventListener('click', async () => {
+          uninstall.disabled = true;
+          const status = $('release-catalogue-status');
+          if (status) {
+            status.hidden = false;
+            status.textContent = 'Adding ' + item.name + ' to the safe uninstall queue…';
+          }
+          try {
+            await window.brightdesk.enqueueProductOperation({ productId: item.id, operation: 'uninstall' });
+            state.productOperationJobs = await window.brightdesk.listProductOperations();
+            renderProductOperationQueue();
+            renderAppManager();
+            if (status) status.textContent = 'Queued the standalone ' + item.name + ' uninstall. Brightdesk will ask for confirmation before removing the application.';
+          } catch (error) {
+            uninstall.disabled = false;
+            if (status) {
+              status.hidden = false;
+              status.textContent = error.message || 'Brightdesk could not queue this uninstall.';
+            }
+          }
+        });
+        footer.append(uninstall);
+      }
+
       const action = document.createElement('button'); action.className = isInstalled ? 'secondary small-action app-install-action' : 'primary small-action app-install-action';
       action.textContent = t(isInstalled ? 'manager.remove' : 'manager.install');
       action.setAttribute('aria-label', `${t(isInstalled ? 'manager.remove' : 'manager.install')} ${item.name}`);
@@ -1723,8 +1775,22 @@ $('updates-button').addEventListener('click', async () => {
 window.brightdesk.onUpdateState?.(handleUpdateState);
 window.brightdesk.onProductOperationState?.(snapshot => {
   if (Array.isArray(snapshot?.jobs)) {
+    const previouslyUninstalled = new Set(state.productOperationJobs
+      .filter(job => job.operation === 'uninstall' && job.state === 'completed' && job.result?.uninstalled === true)
+      .map(job => job.id));
     state.productOperationJobs = snapshot.jobs;
     renderProductOperationQueue();
+    const newlyUninstalled = state.productOperationJobs.some(job =>
+      job.operation === 'uninstall'
+      && job.state === 'completed'
+      && job.result?.uninstalled === true
+      && !previouslyUninstalled.has(job.id)
+    );
+    if (newlyUninstalled) {
+      refreshInstalledProductStates({ rerender: false })
+        .then(() => { if (state.view === 'manager') renderAppManager(); })
+        .catch(error => console.warn('Brightdesk could not refresh installation state after uninstall.', error));
+    }
   }
 });
 loadLocal();
