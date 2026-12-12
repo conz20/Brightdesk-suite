@@ -59,6 +59,9 @@ async function assertRegularEntry(fileSystem, filePath, kind, pathApi = path) {
 
 async function readRegularTextNoFollow(fileSystem, filePath) {
   const before = await assertRegularEntry(fileSystem, filePath, 'desktop registration');
+  if (!Number.isSafeInteger(before.size) || before.size <= 0 || before.size > 64 * 1024) {
+    throw new Error('The registered Brightdesk desktop entry exceeds its safe read limit.');
+  }
   let handle;
   try {
     const flags = fsNative.constants.O_RDONLY | (fsNative.constants.O_NOFOLLOW || 0);
