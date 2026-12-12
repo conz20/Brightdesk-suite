@@ -186,6 +186,6 @@ test('Linux refuses to launch an AppImage path that is not executable', () => {
   assert.throws(() => buildProductLaunchRequest('pages', {
     platform: 'linux',
     appImagePath: '/home/tester/Applications/Brightdesk Pages.AppImage',
-    stat: () => ({ isFile: () => true, mode: 0o100644 })
+    lstat: () => ({ isFile: () => true, isSymbolicLink: () => false, mode: 0o100644 })
   }), /not an executable file/i);
 });
