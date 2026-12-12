@@ -171,9 +171,9 @@ test('Suite artifact verification ignores nested standalone product packages', (
     );
 
     for (const extension of ['dmg', 'pkg', 'zip']) {
-      fs.writeFileSync(path.join(directory, 'Brightdesk-Office-Suite-1.0.0.' + extension), 'suite-installer');
+      fs.writeFileSync(path.join(directory, 'Brightdesk-Office-Suite-1.0.0-universal.' + extension), 'suite-installer');
     }
-    const verified = verifyArtifacts({ directory, platform: 'mac' });
+    const verified = verifyArtifacts({ directory, platform: 'mac', version: '1.0.0' });
     assert.equal(verified.files.length, 6);
     assert.ok(verified.files.every(file => !file.file.startsWith('apps/')));
   } finally {
