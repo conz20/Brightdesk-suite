@@ -154,6 +154,7 @@ function createProductOperationQueue({
   function start(job) {
     const controller = new AbortController();
     job.controller = controller;
+    job.cancellable = job.operation !== 'uninstall';
     runningProducts.add(job.productId);
     job.attempts += 1;
     job.cancelRequested = false;
@@ -220,8 +221,6 @@ function createProductOperationQueue({
     if (format !== null && !['nsis', 'pkg', 'deb', 'appimage'].includes(format)) {
       throw operationError('The requested Brightdesk installer format is not supported.');
     }
-    if (format !== null && !['nsis', 'pkg', 'deb', 'appimage'].includes(format)) {
-      throw operationError('The requested Brightdesk installer format is not supported.');
     }
     if (hasActiveOperation(productId)) {
       throw operationError('This Brightdesk product already has an active operation.');
@@ -232,7 +231,7 @@ function createProductOperationQueue({
       productId,
       operation,
       format,
-      cancellable: operation !== 'uninstall',
+      cancellable: true,
       state: 'queued',
       progress: 0,
       detail: 'Waiting',
