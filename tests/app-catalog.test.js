@@ -374,7 +374,7 @@ test('README explains how installer completion is checked without overstating su
   const path = require('node:path');
   const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
   assert.match(readme, /Check installation/);
-  assert.match(readme, /detected stable product version exactly matches the signed package version/i);
+  assert.match(readme, /stable product version exactly matches the signed package version/i);
   assert.match(readme, /missing, unreadable or different version stays unconfirmed/i);
   assert.match(readme, /simply running the portable file is not described as an installation/i);
 });

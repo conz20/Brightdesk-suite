@@ -123,5 +123,6 @@ test('installation completion requires the native record type expected by the si
   assert.match(helper, /deb:\s*'dpkg-deb-package'/);
   assert.match(helper, /appimage:\s*'linux-appimage-desktop-entry'/);
   assert.match(helper, /expectedInstallationSource/);
+  const app = read('src/app.js');
   assert.match(app, /different package type/);
 });
