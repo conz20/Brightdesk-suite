@@ -9,6 +9,8 @@ const { prepareSignedReleaseInputs, RELEASE_TARGETS, RELEASE_ARTIFACTS } = requi
 
 const VERSION = '0.1.0';
 const COMMIT = '1234567890abcdef1234567890abcdef12345678';
+// Test-only fixture values; these are not customer support baselines.
+const TEST_MINIMUM_OS_VERSIONS = Object.freeze({ windows: '10.0.19045', macos: '13.0.0', linux: '6.1.0' });
 
 function artifactFilename(target, artifact) {
   const suffix = artifact.extension;
@@ -51,6 +53,7 @@ test('stages exactly 66 real installers and emits canonical v1 build provenance'
     releaseRoot,
     version: VERSION,
     commit: COMMIT,
+    minimumOsVersions: TEST_MINIMUM_OS_VERSIONS,
     createdAt: '2026-12-12T00:00:00.000Z'
   });
 
@@ -70,6 +73,9 @@ test('stages exactly 66 real installers and emits canonical v1 build provenance'
       commit: COMMIT
     });
     assert.equal(repository.artifacts.length, 6);
+    for (const artifact of repository.artifacts) {
+      assert.equal(artifact.minimumOsVersion, artifact.platform === 'windows-x64' ? TEST_MINIMUM_OS_VERSIONS.windows : artifact.platform === 'macos-universal' ? TEST_MINIMUM_OS_VERSIONS.macos : TEST_MINIMUM_OS_VERSIONS.linux);
+    }
   }
 
   const staged = await fs.readdir(result.artifactsDirectory);
@@ -83,6 +89,32 @@ test('stages exactly 66 real installers and emits canonical v1 build provenance'
   }
 });
 
+test('requires explicit numeric Windows macOS and Linux kernel minimums', async t => {
+  const releaseRoot = await fixture(t);
+  await assert.rejects(
+    prepareSignedReleaseInputs({ releaseRoot, version: VERSION, commit: COMMIT }),
+    /explicit minimum Windows, macOS and Linux versions are required/i
+  );
+  await assert.rejects(
+    prepareSignedReleaseInputs({
+      releaseRoot,
+      version: VERSION,
+      commit: COMMIT,
+      minimumOsVersions: { ...TEST_MINIMUM_OS_VERSIONS, linux: 'Ubuntu 22.04' }
+    }),
+    /explicit numeric minimum Linux kernel version/i
+  );
+  await assert.rejects(
+    prepareSignedReleaseInputs({
+      releaseRoot,
+      version: VERSION,
+      commit: COMMIT,
+      minimumOsVersions: { ...TEST_MINIMUM_OS_VERSIONS, extra: '1.0' }
+    }),
+    /explicit minimum Windows, macOS and Linux versions are required/i
+  );
+});
+
 test('rejects a missing installer instead of creating a manifest entry', async t => {
   const releaseRoot = await fixture(t);
   const target = RELEASE_TARGETS[2];
@@ -91,7 +123,7 @@ test('rejects a missing installer instead of creating a manifest entry', async t
   await fs.unlink(source);
 
   await assert.rejects(
-    prepareSignedReleaseInputs({ releaseRoot, version: VERSION, commit: COMMIT }),
+    prepareSignedReleaseInputs({ releaseRoot, version: VERSION, commit: COMMIT, minimumOsVersions: TEST_MINIMUM_OS_VERSIONS }),
     /expected exactly one matching installer.*found 0/i
   );
 });
@@ -105,7 +137,7 @@ test('rejects duplicated matching installer files instead of choosing one', asyn
   await fs.copyFile(path.join(directory, original), path.join(directory, original.replace('.exe', '-copy.exe')));
 
   await assert.rejects(
-    prepareSignedReleaseInputs({ releaseRoot, version: VERSION, commit: COMMIT }),
+    prepareSignedReleaseInputs({ releaseRoot, version: VERSION, commit: COMMIT, minimumOsVersions: TEST_MINIMUM_OS_VERSIONS }),
     /expected exactly one matching installer.*found 2/i
   );
 });
@@ -120,7 +152,7 @@ test('rejects symbolic links in the installer source tree', async t => {
   await fs.symlink(path.join(directory, artifactFilename(target, artifact)), link);
 
   await assert.rejects(
-    prepareSignedReleaseInputs({ releaseRoot, version: VERSION, commit: COMMIT }),
+    prepareSignedReleaseInputs({ releaseRoot, version: VERSION, commit: COMMIT, minimumOsVersions: TEST_MINIMUM_OS_VERSIONS }),
     /symbolic link/i
   );
 });
@@ -128,11 +160,11 @@ test('rejects symbolic links in the installer source tree', async t => {
 test('rejects untrusted source versions and incomplete source commit metadata', async t => {
   const releaseRoot = await fixture(t);
   await assert.rejects(
-    prepareSignedReleaseInputs({ releaseRoot, version: 'latest', commit: COMMIT }),
+    prepareSignedReleaseInputs({ releaseRoot, version: 'latest', commit: COMMIT, minimumOsVersions: TEST_MINIMUM_OS_VERSIONS }),
     /stable semantic version/i
   );
   await assert.rejects(
-    prepareSignedReleaseInputs({ releaseRoot, version: VERSION, commit: 'not-a-commit' }),
+    prepareSignedReleaseInputs({ releaseRoot, version: VERSION, commit: 'not-a-commit', minimumOsVersions: TEST_MINIMUM_OS_VERSIONS }),
     /40-character .*source commit/i
   );
 });
@@ -142,7 +174,7 @@ test('does not overwrite an existing release staging directory', async t => {
   const work = path.join(releaseRoot, '.brightdesk-manifest-work');
   await fs.mkdir(work);
   await assert.rejects(
-    prepareSignedReleaseInputs({ releaseRoot, version: VERSION, commit: COMMIT }),
+    prepareSignedReleaseInputs({ releaseRoot, version: VERSION, commit: COMMIT, minimumOsVersions: TEST_MINIMUM_OS_VERSIONS }),
     /already exists/i
   );
 });
@@ -154,6 +186,12 @@ test('owner-gated collector pins Release Tools, creates a repository-scoped toke
   assert.match(collect, /github\.ref == 'refs\/heads\/main'/);
   assert.match(collect, /BRIGHTDESK_RELEASE_TOOLS_APP_ID/);
   assert.match(collect, /BRIGHTDESK_RELEASE_TOOLS_APP_PRIVATE_KEY/);
+  assert.match(workflow, /minimum_windows_version/);
+  assert.match(workflow, /minimum_macos_version/);
+  assert.match(workflow, /minimum_linux_kernel_version/);
+  assert.match(collect, /BRIGHTDESK_MINIMUM_WINDOWS_VERSION/);
+  assert.match(collect, /BRIGHTDESK_MINIMUM_MACOS_VERSION/);
+  assert.match(collect, /BRIGHTDESK_MINIMUM_LINUX_VERSION/);
   assert.match(collect, /permissions:\s*contents: read/);
   assert.match(collect, /a76d206f73fdf63823e96333f32668e134c04cdb/);
   assert.match(collect, /node --test \.release-tools\/test\/\*\.test\.mjs/);
