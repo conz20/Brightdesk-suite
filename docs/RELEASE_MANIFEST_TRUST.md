@@ -104,3 +104,12 @@ Each of the 66 signed artifact records includes a required `minimumOsVersion` va
 The protected owner-only release workflow requires three explicit inputs: minimum Windows version, minimum macOS version, and minimum Linux kernel version. It supplies those values to the 66-file staging step, which puts the platform value into every artifact input. The Release Tools builder and auditor reject missing, malformed or inconsistent values before signing. No customer minimum is inferred or filled with a default.
 
 The Suite checks the signed value in the trusted main process before a product package is queued, before any verified download is started, and again before the saved package is opened. Windows and macOS use Electron's host OS version; Linux uses the kernel version returned by Electron. A missing or incomparable host version fails closed. This is an installer compatibility gate; it does not confirm that an installation has completed.
+
+
+## Signed minimum operating-system requirements
+
+The canonical Release Tools v1 schema requires a numeric dotted `minimumOsVersion` on every one of the 66 artifact records. Values contain one to four numeric components, for example `10.0.19045`. All artifacts for the same platform must use the same minimum value across all eleven targets. Missing, malformed or inconsistent values cause the builder, auditor and Suite consumer to reject the manifest.
+
+The owner supplies three explicit inputs to the protected manual release dispatch: minimum Windows version, minimum macOS version and minimum Linux kernel version. The Suite staging helper validates and writes those inputs into all artifacts before the canonical builder hashes them and the signing step signs the exact manifest bytes. No version is guessed or silently defaulted.
+
+At runtime the trusted Suite main process compares the signed requirement with the actual OS version reported by Electron before queueing, downloading or opening a package. Windows and macOS use the host OS version; Linux uses the kernel version. If the host version cannot be read or is below the signed minimum, the action fails closed. This gate does not itself confirm that installation completed.
