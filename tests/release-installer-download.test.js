@@ -101,6 +101,7 @@ test('downloads the official asset, verifies byte size and SHA-256, then exposes
   assert.equal(result.version, VERSION);
   assert.equal(result.sizeBytes, bytes.length);
   assert.equal(result.sha256, createHash('sha256').update(bytes).digest('hex'));
+  assert.equal(result.minimumOsVersion, '10.0.19045');
   assert.equal(await fs.readFile(result.filePath, 'utf8'), bytes.toString('utf8'));
   assert.equal(calls.length, 2);
   assert.equal(calls[0].options.redirect, 'manual');
