@@ -78,13 +78,17 @@ function verifyProductArtifacts({ directory = path.join(__dirname, '..', 'releas
     for (const extension of PRODUCT_ARTIFACTS[platform]) {
       const prefix = `${expectedPrefix(applicationId, platform)}-${version}-`.toLowerCase();
       const suffix = `.${extension}`.toLowerCase();
+      const fileArchitecture = platform === 'linux'
+        ? extension === 'AppImage' ? 'x86_64' : 'amd64'
+        : platform === 'mac' ? 'universal' : 'x64';
+      const expectedFileName = `${prefix}${fileArchitecture.toLowerCase()}${suffix}`;
       const matches = files.filter(file => {
         const name = path.basename(file).toLowerCase();
         return name.startsWith(prefix) && name.endsWith(suffix);
       });
 
       if (matches.length === 0) {
-        missing.push(`${applicationId}: missing .${extension}`);
+        missing.push(`${applicationId}: missing .${extension} (${expectedFileName})`);
         continue;
       }
       if (matches.length > 1) {
@@ -93,6 +97,10 @@ function verifyProductArtifacts({ directory = path.join(__dirname, '..', 'releas
       }
 
       const file = matches[0];
+      if (path.basename(file).toLowerCase() !== expectedFileName) {
+        missing.push(`${applicationId}: expected file name ${expectedFileName}, found ${path.basename(file)}`);
+        continue;
+      }
       const bytes = fs.statSync(file).size;
       if (bytes <= 0) throw new Error(`Empty product artifact for ${applicationId}: ${path.basename(file)}`);
       rows.push({
