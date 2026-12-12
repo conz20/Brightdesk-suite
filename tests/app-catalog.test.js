@@ -306,7 +306,11 @@ test('Suite product management labels workspace inclusion instead of implying na
   const root = path.join(__dirname, '..');
   const app = fs.readFileSync(path.join(root, 'src', 'app.js'), 'utf8');
   const en = JSON.parse(fs.readFileSync(path.join(root, 'src', 'languages', 'en-AU.json'), 'utf8')).translations;
-  assert.doesNotMatch(app, /Available to install|Uninstall/);
+  assert.doesNotMatch(app, /Available to install/);
+  assert.match(app, /canUninstallStandalone/);
+  assert.match(app, /Uninstall from device/);
+  assert.match(app, /Remove AppImage/);
+  assert.match(app, /Remove from Suite/);
   assert.match(app, /t\(isInstalled \? 'manager\.inWorkspace' : 'manager\.notInstalled'\)/);
   assert.equal(en['manager.install'], 'Add to Suite');
   assert.equal(en['manager.remove'], 'Remove from Suite');
