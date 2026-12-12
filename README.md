@@ -121,3 +121,7 @@ The Suite and its embedded product workspaces use the exact Node.js **26.14.0 LT
 The Suite's Node-API module is generated from the root `rust/` workspace by `scripts/build-native.js` and written to `native/brightdesk_engine.node`. For macOS, the build combines the ARM64 and x64 Rust outputs into the universal module used by the Suite installer. Architecture-labelled `.node` copies inside the ten embedded product snapshots are generated outputs, not product source or Suite installer inputs. Keep the Rust source, Cargo manifests and lockfiles in version control, and regenerate native modules on the GitHub-hosted build runner rather than storing nested binary outputs in Git.
 
 The automated screenshot capture and screenshot-evidence helpers remain in `src/` for GitHub CI and regression tests. They load only when the explicit screenshot-test environment flag is enabled and are excluded from customer installer packages.
+
+## Microsoft open-source reuse
+
+Brightdesk's portfolio-wide record of selected Microsoft-published source, product destinations, licence notices, runtime-integration boundaries and screened alternatives is maintained in [the Microsoft open-source reuse register](docs/MICROSOFT_OPEN_SOURCE_REUSE_REGISTER.md). Product-local source maps record the actual files preserved in each product. A source snapshot is not a completed or verified runtime feature.
