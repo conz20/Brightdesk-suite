@@ -238,8 +238,8 @@ async function detectMacInstallations({
         if (error.code === 'ENOENT') continue;
         return makeUnknownResult(applicationId, entry.name, 'macos-app-bundle', 'bundle-location-unreadable');
       }
-      if (metadata.isSymbolicLink() || !metadata.isDirectory()) continue;
       candidateSeen = true;
+      if (metadata.isSymbolicLink() || !metadata.isDirectory()) continue;
       const result = await readMacBundleVersion({
         applicationId,
         entry,
