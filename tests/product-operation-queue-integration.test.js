@@ -64,6 +64,47 @@ test('Apps exposes standalone uninstall separately from Suite workspace removal'
   assert.ok(app.includes('job.result?.uninstalled === true'));
 });
 
+test('standalone uninstall is preflighted, confirmed, revalidated and verified after removal', () => {
+  const main = read('src/main.js');
+  const app = read('src/app.js');
+  const uninstaller = read('src/product-uninstaller.js');
+  const executor = read('src/product-uninstall-executor.js');
+  const enqueue = main.slice(main.indexOf("ipcMain.handle('apps:operation-enqueue'"), main.indexOf("ipcMain.handle('apps:operation-cancel'"));
+  const helperStart = main.indexOf('async function executeNativeProductUninstall');
+  const helperEnd = main.indexOf('const productOperationQueue', helperStart);
+  const helper = main.slice(helperStart, helperEnd);
+
+  assert.ok(enqueue.includes("['install', 'update', 'uninstall']"));
+  assert.ok(enqueue.includes('resolveProductUninstallPlan'));
+  assert.ok(helper.includes("buttons: ['Uninstall application', 'Cancel']"));
+  assert.ok(helper.includes('defaultId: 1'));
+  assert.ok(helper.includes('cancelId: 1'));
+  assert.ok(helper.includes('BRIGHTDESK_USER_CANCELLED'));
+  assert.ok(helper.includes('JSON.stringify(refreshedPlan) !== JSON.stringify(plan)'));
+  assert.ok(helper.indexOf('executeProductUninstallPlan(plan') > helper.indexOf('dialog.showMessageBox'));
+  assert.ok(helper.indexOf('detectProductInstallations({', helper.indexOf('executeProductUninstallPlan(plan')) > 0);
+  assert.ok(helper.includes('remaining?.installed !== false'));
+  assert.ok(helper.includes('userDataPreserved: true'));
+  assert.ok(uninstaller.includes('bundleId: product.bundleId'));
+  assert.ok(executor.includes('/usr/bin/dpkg'));
+  assert.ok(executor.includes('shell: false'));
+  assert.ok(app.includes("operation: 'uninstall'"));
+  assert.ok(app.includes("job.result?.uninstalled === true"));
+});
+
+test('native uninstall uses the fixed OS targets and never the Suite workspace removal action', () => {
+  const app = read('src/app.js');
+  const plan = read('src/product-uninstaller.js');
+  assert.ok(app.includes('const canUninstallStandalone = osInstallation?.installed === true'));
+  assert.ok(app.includes("uninstall.textContent = isPortableAppImage ? 'Remove AppImage' : 'Uninstall from device'"));
+  assert.ok(app.includes("action.addEventListener('click', () => toggleAppInstall(item.id))"));
+  assert.ok(plan.includes('brightdesk-' + applicationId'));
+  assert.ok(plan.includes('remove-linux-deb-package'));
+  assert.ok(plan.includes('move-macos-app-bundle-to-trash'));
+  assert.ok(plan.includes('move-linux-appimage-to-trash'));
+  assert.ok(plan.includes('run-windows-uninstaller'));
+});
+
 test('queue state changes are delivered through authorised Suite renderer windows only', () => {
   const main = read('src/main.js');
   assert.match(main, /if \(!senderIsMain\(event\)\) throw new Error\('Invalid sender\.'\)/);
