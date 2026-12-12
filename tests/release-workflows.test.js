@@ -472,3 +472,37 @@ test('pull-request installer gates build and verify the Suite plus ten products 
     assert.doesNotMatch(workflow, /runs-on: self-hosted|contents: write|secrets\./, file + ' does not require private runners, write permission or secrets');
   }
 });
+
+
+test('manual release collector prepares an unsigned review catalogue outside public installer assets', () => {
+  const workflow = read('.github/workflows/build-release.yml');
+  for (const [name, input] of [
+    ['Windows', 'minimum_windows_os_version'],
+    ['macOS', 'minimum_macos_os_version'],
+    ['Linux', 'minimum_linux_os_version']
+  ]) {
+    const escaped = input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(
+      workflow,
+      new RegExp(escaped + ':\\s*\\n\\s*description:[^\\n]+\\n\\s*type: string\\n\\s*required: true'),
+      name + ' minimum OS version must be supplied explicitly'
+    );
+  }
+
+  const collect = workflow.split('  collect:')[1].split('  publish-release:')[0];
+  assert.match(collect, /BRIGHTDESK_MINIMUM_WINDOWS_VERSION: \\${\\{ inputs\\.minimum_windows_os_version \\}\\}/);
+  assert.match(collect, /BRIGHTDESK_MINIMUM_MACOS_VERSION: \\${\\{ inputs\\.minimum_macos_os_version \\}\\}/);
+  assert.match(collect, /BRIGHTDESK_MINIMUM_LINUX_VERSION: \\${\\{ inputs\\.minimum_linux_os_version \\}\\}/);
+  assert.match(collect, /BRIGHTDESK_CATALOGUE_OUTPUT: \\${\\{ runner\\.temp \\}\\//);
+  assert.ok(collect.includes('npm run release:catalogue:prepare'));
+
+  const prepareIndex = collect.indexOf('name: Prepare unsigned release catalogue payload');
+  const catalogueUploadIndex = collect.indexOf('name: Upload unsigned catalogue for review');
+  const bundleUploadIndex = collect.indexOf('name: Upload complete Brightdesk installer bundle');
+  assert.ok(prepareIndex >= 0 && catalogueUploadIndex > prepareIndex);
+  assert.ok(bundleUploadIndex > catalogueUploadIndex);
+
+  const publish = workflow.split('  publish-release:')[1];
+  assert.match(publish, /files: release\\/\\*\\*\\/\\*/);
+  assert.doesNotMatch(publish, /brightdesk-release-catalogue|runner\\.temp/);
+});
