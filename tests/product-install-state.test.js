@@ -95,9 +95,23 @@ test('Linux detection checks the package name emitted by each product build', as
     }
   };
 
+  const noDesktopFiles = {
+    lstat: async () => {
+      const error = new Error('not found');
+      error.code = 'ENOENT';
+      throw error;
+    },
+    readFile: async () => {
+      throw new Error('No desktop file should be read.');
+    }
+  };
   const result = await detectProductInstallations({
     platform: 'linux',
     architecture: 'x64',
+    homeDir: '/nonexistent/brightdesk-install-state-test',
+    env: {},
+    fileSystem: noDesktopFiles,
+    verifyAppImage: async () => false,
     execFile
   });
   const pages = result.find(item => item.applicationId === 'pages');
