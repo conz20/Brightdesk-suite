@@ -42,6 +42,7 @@ test('macOS uninstall moves only the exact Brightdesk app bundle from Applicatio
     installLocation: '/Applications/Brightdesk Pages.app'
   }), { platform: 'darwin', homeDir: '/Users/example' });
   assert.equal(plan.action, 'move-macos-app-bundle-to-trash');
+  assert.equal(plan.bundleId, 'org.brightdesk.pages');
   assert.equal(plan.removesUserData, false);
 
   assert.throws(() => resolveProductUninstallPlan('pages', installation('pages', {
