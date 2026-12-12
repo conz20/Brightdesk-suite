@@ -31,7 +31,7 @@ test('Windows uninstall uses only the exact registered uninstaller with no shell
     removesUserData: false
   };
   const fileSystem = {
-    lstat: async () => ({ isSymbolicLink: () => false, isFile: () => true })
+    lstat: async filePath => ({ isSymbolicLink: () => false, isFile: () => filePath.toLowerCase().endsWith('.exe'), isDirectory: () => filePath.toLowerCase().endsWith('brightdesk pages') })
   };
   const result = await executeProductUninstallPlan(plan, {
     fileSystem,
