@@ -250,8 +250,12 @@ async function detectMacInstallations({
       if (result?.installed === true) return result;
       if (result?.installed === null) return result;
     }
-    return makeUnknownResult(applicationId, entry.name, 'macos-app-bundle',
-      candidateSeen ? 'bundle-identity-mismatch' : 'no-standard-bundle-found');
+    if (candidateSeen) {
+      return makeUnknownResult(applicationId, entry.name, 'macos-app-bundle', 'bundle-identity-mismatch');
+    }
+    return resultFor(applicationId, entry.name, false, null, 'macos-app-bundle', {
+      reason: 'no-standard-bundle-found'
+    });
   }));
 }
 
