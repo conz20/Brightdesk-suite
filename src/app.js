@@ -566,6 +566,14 @@ function renderProductOperationQueue() {
     stateLabel.className = 'product-operation-state state-' + job.state;
     if (job.state === 'completed' && job.result?.uninstalled === true) {
       stateLabel.textContent = 'Uninstalled';
+    } else if (job.state === 'completed' && job.result?.packageRemoved === true) {
+      stateLabel.textContent = job.result.anotherInstallationRemains === true
+        ? 'DEB package removed · another install remains'
+        : 'DEB package removed · other copies unconfirmed';
+    } else if (job.state === 'completed' && job.result?.registeredPathRemoved === true) {
+      stateLabel.textContent = job.result.anotherInstallationRemains === true
+        ? 'Registered AppImage removed · another install remains'
+        : 'Registered AppImage removed · other copies unconfirmed';
     } else if (job.state === 'completed' && job.result?.verified === true) {
       if (installationConfirmation === 'confirmed') {
         stateLabel.textContent = job.result.format === 'appimage'
@@ -600,6 +608,14 @@ function renderProductOperationQueue() {
     detail.className = 'product-operation-detail';
     if (job.state === 'completed' && job.result?.uninstalled === true) {
       detail.textContent = 'The standalone Brightdesk application was removed from the operating system. Brightdesk did not remove your documents or personal files.';
+    } else if (job.state === 'completed' && job.result?.packageRemoved === true) {
+      detail.textContent = job.result.anotherInstallationRemains === true
+        ? 'The registered DEB package was removed. Another Brightdesk installation remains registered. Documents and personal files were not selected for removal.'
+        : 'The registered DEB package was removed. Brightdesk could not confirm whether a separate portable or non-standard copy remains. Documents and personal files were not selected for removal.';
+    } else if (job.state === 'completed' && job.result?.registeredPathRemoved === true) {
+      detail.textContent = job.result.anotherInstallationRemains === true
+        ? 'The registered AppImage was moved to Trash. Another Brightdesk installation remains registered. Documents and personal files remain untouched.'
+        : 'The registered AppImage and its desktop entry were removed. Brightdesk could not rule out another unregistered copy. Documents and personal files remain untouched.';
     } else if (job.state === 'completed' && job.result?.verified === true) {
       if (installationConfirmation === 'confirmed') {
         detail.textContent = job.result.format === 'appimage'
