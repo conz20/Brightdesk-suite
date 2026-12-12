@@ -47,6 +47,16 @@ function assertSafeFilename(filename) {
   }
 }
 
+function validateMinimumOsVersion(value, platformLabel) {
+  if (typeof value !== 'string'
+    || value.trim().length === 0
+    || value.trim().length > 80
+    || !/^(0|[1-9]\\d*)(?:\\.(0|[1-9]\\d*)){0,3}$/.test(value.trim())) {
+    throw new TypeError('An explicit numeric minimum ' + platformLabel + ' version is required.');
+  }
+  return value.trim();
+}
+
 function suitePrefix(artifact, version) {
   if (artifact.platform === 'linux-x64' && artifact.format === 'deb') {
     return 'brightdesk-office-suite-' + version + '-';
@@ -133,6 +143,7 @@ async function prepareSignedReleaseInputs({
   releaseRoot,
   version,
   commit,
+  minimumOsVersions,
   createdAt = new Date().toISOString()
 } = {}) {
   if (typeof releaseRoot !== 'string' || !path.isAbsolute(releaseRoot)) {
@@ -144,6 +155,15 @@ async function prepareSignedReleaseInputs({
   if (typeof commit !== 'string' || !COMMIT_SHA.test(commit)) {
     throw new TypeError('The exact 40-character Suite source commit is required for release provenance.');
   }
+  if (!minimumOsVersions || typeof minimumOsVersions !== 'object' || Array.isArray(minimumOsVersions)
+    || Object.keys(minimumOsVersions).sort().join(',') !== 'linux,macos,windows') {
+    throw new TypeError('Explicit minimum Windows, macOS and Linux versions are required.');
+  }
+  const minimumOsByPlatform = Object.freeze({
+    'windows-x64': validateMinimumOsVersion(minimumOsVersions.windows, 'Windows'),
+    'macos-universal': validateMinimumOsVersion(minimumOsVersions.macos, 'macOS'),
+    'linux-x64': validateMinimumOsVersion(minimumOsVersions.linux, 'Linux kernel')
+  });
   if (typeof createdAt !== 'string'
     || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(createdAt)
     || !Number.isFinite(Date.parse(createdAt))) {
@@ -193,7 +213,8 @@ async function prepareSignedReleaseInputs({
         artifacts.push({
           platform: artifact.platform,
           format: artifact.format,
-          file: selected.filename
+          file: selected.filename,
+          minimumOsVersion: minimumOsByPlatform[artifact.platform]
         });
       }
       repositories.push({
@@ -251,7 +272,12 @@ if (require.main === module) {
     prepareSignedReleaseInputs({
       releaseRoot: path.resolve(releaseRootArgument),
       version: versionArgument,
-      commit: commitArgument
+      commit: commitArgument,
+      minimumOsVersions: {
+        windows: process.env.BRIGHTDESK_MINIMUM_WINDOWS_VERSION,
+        macos: process.env.BRIGHTDESK_MINIMUM_MACOS_VERSION,
+        linux: process.env.BRIGHTDESK_MINIMUM_LINUX_VERSION
+      }
     }).then(result => {
       process.stdout.write(
         'Prepared ' + result.repositoryCount + ' Brightdesk release records and '
