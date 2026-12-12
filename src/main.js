@@ -9,6 +9,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const fsNative = require('node:fs');
 const fs = require('node:fs/promises');
+const { spawn: childSpawn, execFile: childExecFile } = require('node:child_process');
 
 if (process.env.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1') {
   const profileRoot = process.env.BRIGHTDESK_SCREENSHOT_TEST_DATA_DIR;
@@ -39,6 +40,8 @@ const { createProductOperationQueue } = require('./product-operation-queue');
 const { readProductOperationHistory, writeProductOperationHistory } = require('./product-operation-history');
 const { compareStableReleaseVersions } = require('./release-manifest-trust');
 const { assertMinimumOsCompatibility } = require('./minimum-os-compatibility');
+const { resolveProductUninstallPlan } = require('./product-uninstaller');
+const { executeProductUninstallPlan } = require('./product-uninstall-executor');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -102,12 +105,93 @@ const productOperationHistoryPath = path.join(app.getPath('userData'), 'product-
 const restoredProductOperationHistory = readProductOperationHistory(productOperationHistoryPath);
 let lastProductOperationHistoryWrite = 0;
 
+async function executeNativeProductUninstall(job, reportProgress) {
+  const installations = await detectProductInstallations({
+    platform: process.platform,
+    architecture: process.arch,
+    homeDir: app.getPath('home'),
+    env: process.env,
+    verifyAppImage: verifyRegisteredAppImage
+  });
+  const installation = installations.find(item => item.applicationId === job.productId);
+  const plan = resolveProductUninstallPlan(job.productId, installation, {
+    platform: process.platform,
+    homeDir: app.getPath('home'),
+    env: process.env
+  });
+  const product = PRODUCT_MANIFEST[job.productId];
+  const targetWindow = mainWindow && !mainWindow.isDestroyed()
+    ? mainWindow
+    : null;
+  const confirmationDetails = plan.action === 'run-windows-uninstaller'
+    ? 'Brightdesk will run the exact registered NSIS uninstaller inside the product installation folder. Your documents and personal files are not selected for removal. Windows may show its own confirmation or permission prompt.'
+    : plan.action === 'move-macos-app-bundle-to-trash'
+      ? 'Only the Brightdesk ' + product.name + '.app bundle in Applications will be moved to Trash. Documents, settings and other files are left in place.'
+      : plan.action === 'remove-linux-deb-package'
+        ? 'Brightdesk will ask the system package manager to remove only ' + plan.packageName + '. It will not purge configuration or remove your documents and personal files. Linux may ask for administrator approval.'
+        : 'Only the registered user-owned Brightdesk AppImage and its matching desktop-menu entry will be removed. The AppImage is moved to Trash; documents and settings remain in place.';
+
+  const options = {
+    type: 'warning',
+    title: 'Uninstall Brightdesk ' + product.name + '?',
+    message: 'Remove the standalone Brightdesk ' + product.name + ' application from this device?',
+    detail: confirmationDetails,
+    buttons: ['Uninstall application', 'Cancel'],
+    defaultId: 1,
+    cancelId: 1,
+    noLink: true
+  };
+  const answer = targetWindow
+    ? await dialog.showMessageBox(targetWindow, options)
+    : await dialog.showMessageBox(options);
+  if (answer.response !== 0) {
+    const cancelled = new Error('You chose not to uninstall Brightdesk ' + product.name + '.');
+    cancelled.code = 'BRIGHTDESK_USER_CANCELLED';
+    throw cancelled;
+  }
+
+  reportProgress(10, 'Rechecking the registered Brightdesk installation');
+  const result = await executeProductUninstallPlan(plan, {
+    spawnProcess: childSpawn,
+    execFile: childExecFile,
+    fileSystem: fs,
+    trashItem: filePath => shell.trashItem(filePath),
+    verifyAppImage: verifyRegisteredAppImage
+  });
+
+  reportProgress(85, 'Checking the operating-system installation record');
+  const after = await detectProductInstallations({
+    platform: process.platform,
+    architecture: process.arch,
+    homeDir: app.getPath('home'),
+    env: process.env,
+    verifyAppImage: verifyRegisteredAppImage
+  });
+  const remaining = after.find(item => item.applicationId === job.productId);
+  if (remaining?.installed !== false) {
+    throw new Error('The operating system has not confirmed that Brightdesk ' + product.name
+      + ' was removed. Its files and documents have not been touched by Brightdesk recovery.');
+  }
+
+  reportProgress(100, 'Standalone application removed; user data preserved');
+  return {
+    applicationId: job.productId,
+    uninstalled: true,
+    action: result.action,
+    userDataPreserved: true,
+    installationConfirmed: true
+  };
+}
+
 const productOperationQueue = createProductOperationQueue({
   maxConcurrent: 2,
   initialJobs: restoredProductOperationHistory,
   execute: async (job, { signal, reportProgress }) => {
+    if (job.operation === 'uninstall') {
+      return executeNativeProductUninstall(job, reportProgress);
+    }
     if (!['install', 'update'].includes(job.operation)) {
-      throw new Error('Repair and uninstall are not enabled until their data-preserving platform handlers are available.');
+      throw new Error('Repair is not enabled until its data-preserving platform recovery handler is available.');
     }
 
     reportProgress(5, 'Checking the signed Brightdesk release catalogue');
@@ -520,8 +604,25 @@ ipcMain.handle('apps:operation-enqueue', async (event, request) => {
   if (!supportedApplications.has(productId)) {
     throw new Error('Only the ten approved Brightdesk products can be queued.');
   }
-  if (!['install', 'update'].includes(operation)) {
-    throw new Error('Only verified installer preparation and signed updates are available in this queue.');
+  if (!['install', 'update', 'uninstall'].includes(operation)) {
+    throw new Error('This Brightdesk product operation is not available.');
+  }
+  if (operation === 'uninstall') {
+    if (format !== null) throw new TypeError('Native uninstall operations do not accept an installer format.');
+    const installations = await detectProductInstallations({
+      platform: process.platform,
+      architecture: process.arch,
+      homeDir: app.getPath('home'),
+      env: process.env,
+      verifyAppImage: verifyRegisteredAppImage
+    });
+    const installation = installations.find(item => item.applicationId === productId);
+    resolveProductUninstallPlan(productId, installation, {
+      platform: process.platform,
+      homeDir: app.getPath('home'),
+      env: process.env
+    });
+    return productOperationQueue.enqueue({ productId, operation: 'uninstall' });
   }
   if (operation === 'update') {
     const candidate = releaseCatalogueClient.getVerifiedInstaller(
