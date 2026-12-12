@@ -25,6 +25,14 @@ test('opening a separately installed product requires a fresh native installed-s
   assert.match(preload, /openInstalledProduct:\s*\(applicationId\)\s*=>\s*ipcRenderer\.invoke\('apps:open-installed',\s*applicationId\)/);
 });
 
+test('Linux AppImage launch uses the exact executable path confirmed by native detection', () => {
+  const main = read('src/main.js');
+  const launcher = read('src/product-launcher.js');
+  assert.match(main, /installation\.source === 'linux-appimage-desktop-entry'[\s\S]{0,140}launchOptions\.appImagePath = installation\.installLocation/);
+  assert.match(launcher, /options\.appImagePath[\s\S]{0,180}options\.stat \\|\\| fs\.statSync/);
+  assert.match(launcher, /kind: 'linux-appimage'/);
+});
+
 test('Apps shows Suite membership and OS installation as separate states', () => {
   const app = read('src/app.js');
   const html = read('src/index.html');
