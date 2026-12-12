@@ -21,7 +21,7 @@ Each entry must contain exactly six package records:
 | macOS | universal | DMG, PKG and ZIP |
 | Linux | x64 | AppImage and DEB |
 
-That is 66 packages across the Suite and ten products. This is the current approved build matrix, not a promise that unsupported processor builds exist. The resolver refuses Windows ARM64 and Linux ARM64 packages unless the build matrix is explicitly changed and retested.
+That is 66 packages across the Suite and ten products. This is the current approved build matrix, not a promise that unsupported processor builds exist. The resolver refuses Windows ARM64 and Linux ARM64 packages unless the build matrix is explicitly changed and retested. The catalogue records Linux architecture as the normalized value `x64`; electron-builder's actual package filenames use `x86_64` for AppImage and `amd64` for DEB. The builder and validator account for those filename labels without changing the device architecture recorded in the catalogue.
 
 The default customer-facing choice is the Windows EXE, macOS DMG or Linux AppImage. The macOS universal build supports both Intel and Apple Silicon. Linux DEB remains an explicit alternative for customers who want the Debian package.
 
