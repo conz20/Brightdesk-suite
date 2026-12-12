@@ -51,20 +51,25 @@ function artifactFileName(productId, target, version) {
   return 'brightdesk-' + slug.toLowerCase() + '-' + version + '-' + linuxFileArchitecture + '.' + target.format;
 }
 
-function createFixture() {
+function createFixture({ splitByPlatform = false } = {}) {
   const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-release-catalogue-'));
   const version = '0.1.0';
+  const releaseRoot = path.join(rootDir, 'release');
+  const platformFolders = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
   fs.writeFileSync(path.join(rootDir, 'package.json'), JSON.stringify({ version }));
   fs.writeFileSync(path.join(rootDir, 'package-lock.json'), '{"lockfileVersion":3}\n');
 
   const files = new Map();
   for (const productId of PRODUCT_IDS) {
-    const directory = productId === 'suite'
-      ? path.join(rootDir, 'release')
-      : path.join(rootDir, 'release', 'apps', productId);
-    fs.mkdirSync(directory, { recursive: true });
-
     for (const target of REQUIRED_ARTIFACTS) {
+      const platformRoot = splitByPlatform
+        ? path.join(releaseRoot, platformFolders[target.platform])
+        : releaseRoot;
+      const directory = productId === 'suite'
+        ? platformRoot
+        : path.join(platformRoot, 'apps', productId);
+      fs.mkdirSync(directory, { recursive: true });
+
       const fileName = artifactFileName(productId, target, version);
       const bytes = Buffer.from('fixture:' + productId + ':' + target.platform + ':' + target.format);
       const filePath = path.join(directory, fileName);
@@ -118,6 +123,40 @@ test('release catalogue builder creates a validated payload from all 66 built in
       }
     }
     assert.equal(Object.hasOwn(payload, 'signature'), false);
+  } finally {
+    fs.rmSync(fixture.rootDir, { recursive: true, force: true });
+  }
+});
+
+test('release catalogue builder collects the 66 packages from three platform folders', () => {
+  const fixture = createFixture({ splitByPlatform: true });
+  try {
+    const payload = buildReleaseCataloguePayload(options(fixture.rootDir));
+    const result = validateCatalogue(payload);
+    assert.equal(result.productCount, 11);
+    assert.equal(result.artifactCount, 66);
+    for (const release of payload.releases) {
+      for (const artifact of release.artifacts) {
+        const key = release.productId + ':' + artifact.platform + ':' + artifact.format;
+        const fixtureFile = fixture.files.get(key);
+        assert.equal(artifact.fileName, path.basename(fixtureFile.filePath));
+        assert.equal(artifact.bytes, fixtureFile.bytes.length);
+        assert.equal(artifact.sha256, crypto.createHash('sha256').update(fixtureFile.bytes).digest('hex'));
+      }
+    }
+  } finally {
+    fs.rmSync(fixture.rootDir, { recursive: true, force: true });
+  }
+});
+
+test('builder rejects a partially collected set of platform folders', () => {
+  const fixture = createFixture({ splitByPlatform: true });
+  try {
+    fs.rmSync(path.join(fixture.rootDir, 'release', 'macOS'), { recursive: true, force: true });
+    assert.throws(
+      () => buildReleaseCataloguePayload(options(fixture.rootDir)),
+      /all three platform output folders/i
+    );
   } finally {
     fs.rmSync(fixture.rootDir, { recursive: true, force: true });
   }
