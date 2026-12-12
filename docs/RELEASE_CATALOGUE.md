@@ -88,7 +88,7 @@ Do not describe update delivery as available until the remaining gates pass on o
 
 Changes to application or packaging inputs run dedicated GitHub-hosted installer checks on Windows, macOS and Linux. Each platform job builds the Suite installer, verifies its files and checksums, builds all ten standalone products, and verifies the product package matrix. These jobs are separate from the full manual release workflow and have read-only repository permissions.
 
-The Suite artifact verifier checks only files directly in the Suite release output directory. Standalone product artifacts are verified separately in their product-specific output folders, so one product's package cannot accidentally satisfy a missing Suite package check.
+The Suite artifact verifier checks only files directly in the Suite release output directory. Standalone product artifacts are verified separately in their product-specific output folders, so one product's package cannot accidentally satisfy a missing Suite package check. It also checks the exact versioned Suite package filenames for Windows x64, macOS universal and Linux x86_64/amd64 outputs before generating the Suite checksums.
 
 ## Platform acceptance checklist
 
