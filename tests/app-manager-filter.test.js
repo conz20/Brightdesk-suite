@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { filterAppCatalogue, sortAppCatalogue } = require('../src/app-manager-filter');
+const { filterAppCatalogue, sortAppCatalogue, getAppManagerViewState } = require('../src/app-manager-filter');
 
 const products = [
   { id: 'pages', name: 'Brightdesk Pages', subtitle: 'Documents and writing', description: 'Create reports.' },
