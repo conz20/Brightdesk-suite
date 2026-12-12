@@ -616,7 +616,7 @@ function renderProductOperationQueue() {
       } else if (installerWasOpened) {
         detail.textContent = 'Brightdesk could not confirm an operating-system installation. Some portable or unregistered copies may not appear in its records.';
       } else {
-        detail.textContent = job.result.filename + ' was checked against the signed release. Opening it is a separate, customer-approved step; installation is not yet confirmed.';
+        detail.textContent = job.result.filename + ' was checked against the signed release. Minimum requirement: ' + job.result.minimumOsVersion + '. Opening it is a separate, customer-approved step; installation is not yet confirmed.';
       }
     } else {
       detail.textContent = job.error || job.detail || 'Waiting';
