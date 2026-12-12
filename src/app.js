@@ -29,14 +29,14 @@ const fullCatalog = window.BrightdeskAppCatalog || [];
 const launchAppId = window.brightdesk.launchAppId || null;
 const catalog = fullCatalog;
 const { resolveAppSetup, removeAppSelection, setProductVisibility, getNavigationProducts } = window.BrightdeskAppSetupPolicy;
-const { filterAppCatalogue, getAppManagerVersionLabels } = window.BrightdeskAppManagerFilter;
+const { filterAppCatalogue, sortAppCatalogue, getAppManagerVersionLabels } = window.BrightdeskAppManagerFilter;
 const installableCatalog = catalog.filter(item => item.availability === 'available');
 const state = {
   app: launchAppId || 'pages', view: 'workspace', docs: structuredClone(defaults),
   todoView: 'my-day', todoQuery: '',
   selectedCell: { row: 0, col: 0 }, update: null, notifications: [], ribbonTab: 'home',
   installedApps: [], hiddenProducts: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
-  managerQuery: '', managerFilter: 'all', managerView: 'grid',
+  managerQuery: '', managerFilter: 'all', managerSort: 'default', managerView: 'grid',
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
@@ -531,16 +531,25 @@ async function refreshInstalledProductStates({ rerender = true } = {}) {
 function renderAppManager() {
   const grid = $('app-manager-grid'); grid.innerHTML = '';
   const homeView = state.view === 'home';
-  const filteredCatalog = filterAppCatalogue(catalog, {
+  const updateAvailableIds = catalog
+    .filter(item => hasSignedProductUpdate(item.id))
+    .map(item => item.id);
+  const filteredCatalog = sortAppCatalogue(filterAppCatalogue(catalog, {
     query: state.managerQuery,
     filter: state.managerFilter,
     suiteProductIds: state.installedApps,
     installations: state.osInstalledProducts,
-    updateAvailableIds: catalog.filter(item => hasSignedProductUpdate(item.id)).map(item => item.id)
+    updateAvailableIds
+  }), {
+    sort: state.managerSort,
+    suiteProductIds: state.installedApps,
+    installations: state.osInstalledProducts,
+    updateAvailableIds
   });
   grid.classList.toggle('manager-list-view', state.managerView === 'list');
   $('app-manager-search').value = state.managerQuery;
   $('app-manager-filter').value = state.managerFilter;
+  $('app-manager-sort').value = state.managerSort;
   $('app-manager-grid-view').setAttribute('aria-pressed', String(state.managerView === 'grid'));
   $('app-manager-list-view').setAttribute('aria-pressed', String(state.managerView === 'list'));
   const emptyState = $('app-manager-empty');
@@ -1326,6 +1335,10 @@ $('app-manager-search').addEventListener('input', event => {
 });
 $('app-manager-filter').addEventListener('change', event => {
   state.managerFilter = event.target.value;
+  renderAppManager();
+});
+$('app-manager-sort').addEventListener('change', event => {
+  state.managerSort = event.target.value;
   renderAppManager();
 });
 $('app-manager-grid-view').addEventListener('click', () => {

@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { filterAppCatalogue } = require('../src/app-manager-filter');
+const { filterAppCatalogue, sortAppCatalogue } = require('../src/app-manager-filter');
 
 const products = [
   { id: 'pages', name: 'Brightdesk Pages', subtitle: 'Documents and writing', description: 'Create reports.' },
@@ -46,4 +46,30 @@ test('products without an installation record remain in the unknown state', () =
 test('unsupported filters and invalid catalogues safely return no products', () => {
   assert.deepEqual(filterAppCatalogue(products, { ...options, filter: 'not-a-filter' }), []);
   assert.deepEqual(filterAppCatalogue(null, options), []);
+});
+
+
+test('sorts product names alphabetically in either direction without changing the source list', () => {
+  const input = [products[0], products[1], products[2]];
+  assert.deepEqual(sortAppCatalogue(input, { sort: 'name-asc' }).map(item => item.id), ['notes', 'pages', 'sheets']);
+  assert.deepEqual(sortAppCatalogue(input, { sort: 'name-desc' }).map(item => item.id), ['sheets', 'pages', 'notes']);
+  assert.deepEqual(input.map(item => item.id), ['pages', 'sheets', 'notes']);
+});
+
+test('prioritises Suite membership while preserving the original order of ties', () => {
+  assert.deepEqual(sortAppCatalogue(products, { sort: 'in-suite-first', suiteProductIds: ['pages', 'notes'] }).map(item => item.id), ['pages', 'notes', 'sheets']);
+});
+
+test('prioritises only confirmed standalone installations', () => {
+  assert.deepEqual(sortAppCatalogue(products, { sort: 'installed-first', installations: options.installations }).map(item => item.id), ['pages', 'sheets', 'notes']);
+});
+
+test('prioritises only confirmed signed updates', () => {
+  assert.deepEqual(sortAppCatalogue(products, { sort: 'updates-first', updateAvailableIds: ['pages'] }).map(item => item.id), ['pages', 'sheets', 'notes']);
+});
+
+test('returns an unchanged copy for recommended order and rejects invalid sort modes', () => {
+  assert.deepEqual(sortAppCatalogue(products, { sort: 'default' }), products);
+  assert.notEqual(sortAppCatalogue(products), products);
+  assert.deepEqual(sortAppCatalogue(products, { sort: 'unknown-sort' }), []);
 });

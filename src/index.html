@@ -369,6 +369,17 @@
             <option value="unknown">Installation not confirmed</option>
           </select>
         </label>
+        <label class="manager-sort-field" for="app-manager-sort">
+          <span>Sort</span>
+          <select id="app-manager-sort">
+            <option value="default">Recommended</option>
+            <option value="name-asc">Name: A to Z</option>
+            <option value="name-desc">Name: Z to A</option>
+            <option value="in-suite-first">In Suite first</option>
+            <option value="installed-first">Installed on device first</option>
+            <option value="updates-first">Updates first</option>
+          </select>
+        </label>
         <div class="manager-view-switch" role="group" aria-label="Product layout">
           <button class="secondary" id="app-manager-grid-view" type="button" aria-pressed="true">Cards</button>
           <button class="secondary" id="app-manager-list-view" type="button" aria-pressed="false">List</button>

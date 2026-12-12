@@ -674,11 +674,12 @@ body.suite-navigation .main {
 
 /* Brightdesk Apps manager search, filters and customer-selectable catalogue layout. */
 .manager-controls{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:15px 0 10px}
-.manager-search-field,.manager-filter-field{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:600;color:#555b70}
+.manager-search-field,.manager-filter-field,.manager-sort-field{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:600;color:#555b70}
 .manager-search-field{flex:1 1 260px;min-width:190px}
 .manager-filter-field{flex:0 1 220px;min-width:170px}
-.manager-search-field input,.manager-filter-field select{width:100%;min-height:37px;padding:8px 10px;border:1px solid #d9dce6;border-radius:6px;background:#fff;color:#303449;font:inherit;font-weight:400}
-.manager-search-field input:focus,.manager-filter-field select:focus,.manager-view-switch button:focus-visible{outline:2px solid var(--bd-accent);outline-offset:2px}
+.manager-sort-field{display:flex;flex:0 1 190px;flex-direction:column;gap:5px;min-width:160px;font-size:11px;font-weight:600;color:#555b70}
+.manager-search-field input,.manager-filter-field select,.manager-sort-field select{width:100%;min-height:37px;padding:8px 10px;border:1px solid #d9dce6;border-radius:6px;background:#fff;color:#303449;font:inherit;font-weight:400}
+.manager-search-field input:focus,.manager-filter-field select:focus,.manager-sort-field select:focus,.manager-view-switch button:focus-visible{outline:2px solid var(--bd-accent);outline-offset:2px}
 .manager-view-switch{display:flex;gap:6px}
 .manager-view-switch button{min-height:37px;padding:7px 13px}
 .manager-view-switch button[aria-pressed="true"]{background:#ecebff;border-color:#c9c6f5;color:#35316f;font-weight:650}
@@ -690,7 +691,7 @@ body.suite-navigation .main {
 .manager-list-view .app-card-footer{grid-column:2;grid-row:1/span 2;justify-content:flex-end;flex-wrap:wrap;border-top:0;padding-top:0}
 @media(max-width:720px){
   .manager-controls{align-items:stretch}
-  .manager-search-field,.manager-filter-field{flex:1 1 100%}
+  .manager-search-field,.manager-filter-field,.manager-sort-field{flex:1 1 100%}
   .manager-view-switch{justify-content:flex-start}
   .manager-list-view .app-card{grid-template-columns:minmax(0,1fr)}
   .manager-list-view .app-card-header,.manager-list-view .app-card>p,.manager-list-view .app-card-footer{grid-column:1;grid-row:auto}
