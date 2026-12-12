@@ -106,6 +106,22 @@ function resultFor(applicationId, name, installed, version, source, details = {}
   });
 }
 
+function parseWindowsUninstallerPath(entry, productName) {
+  if (!entry || typeof entry.uninstallString !== 'string'
+    || typeof entry.installLocation !== 'string'
+    || !path.win32.isAbsolute(entry.installLocation)) return null;
+
+  const match = /^\s*"([^"]+)"(?:\s.*)?$/.exec(entry.uninstallString.trim());
+  if (!match) return null;
+  const executable = path.win32.normalize(match[1]);
+  const expectedName = 'Uninstall Brightdesk ' + productName + '.exe';
+  if (!path.win32.isAbsolute(executable)
+    || path.win32.basename(executable).toLowerCase() !== expectedName.toLowerCase()
+    || path.win32.dirname(path.win32.resolve(executable)).toLowerCase()
+      !== path.win32.resolve(entry.installLocation).toLowerCase()) return null;
+  return path.win32.resolve(executable);
+}
+
 function matchingWindowsEntry(entries, productName) {
   const exactName = 'Brightdesk ' + productName;
   const matches = entries.filter(entry =>
@@ -154,7 +170,8 @@ async function detectWindowsInstallations({ execFile = defaultExecFile } = {}) {
     const match = matchingWindowsEntry(entries, entry.name);
     if (!match) return makeUnknownResult(applicationId, entry.name, 'windows-uninstall-registry', 'no-registration-found');
     return resultFor(applicationId, entry.name, true, match.displayVersion, 'windows-uninstall-registry', {
-      installLocation: match.installLocation || null
+      installLocation: match.installLocation || null,
+      uninstallerPath: parseWindowsUninstallerPath(match, entry.name)
     });
   });
 }
@@ -512,6 +529,7 @@ async function detectProductInstallations({
 module.exports = {
   WINDOWS_UNINSTALL_ROOTS,
   parseWindowsUninstallRegistry,
+  parseWindowsUninstallerPath,
   parseDpkgPackageStatus,
   parseLinuxDesktopEntry,
   findLinuxAppImageRegistration,
