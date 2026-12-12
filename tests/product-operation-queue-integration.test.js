@@ -259,13 +259,28 @@ test('signed minimum OS is checked before every installer download and hand-off'
   assert.ok(enqueue.includes('assertInstallerMinimumOs(candidate)'));
 });
 
-test('standalone AppImage uninstall is complete only after its registered paths are absent', () => {
+test('standalone AppImage uninstall verifies the exact registered desktop entry and removed paths', () => {
   const main = read('src/main.js');
   const executor = read('src/product-uninstall-executor.js');
   assert.match(executor, /registeredPathRemoved:\s*true/);
   assert.match(executor, /assertPathIsAbsent\(fileSystem, plan\.installLocation, 'AppImage'\)/);
   assert.match(executor, /assertPathIsAbsent\(fileSystem, temporaryDesktopPath, 'temporary desktop registration'\)/);
-  assert.match(main, /result\.action === 'move-linux-appimage-to-trash'[\s\S]*?result\.registeredPathRemoved === true[\s\S]*?remaining\?\.installed !== true/);
+  assert.match(executor, /desktop\.execPath/);
+  assert.match(executor, /The Brightdesk desktop entry does not point to the registered AppImage/);
+  assert.match(main, /registeredPathRemoved = result\.registeredPathRemoved === true/);
+  assert.match(main, /!uninstalled && !packageRemoved && !registeredPathRemoved/);
+});
+
+test('Linux DEB uninstall verifies the exact package removal without purging data', () => {
+  const main = read('src/main.js');
+  const executor = read('src/product-uninstall-executor.js');
+  assert.match(main, /function queryDebPackageRemoval\(packageName\)/);
+  assert.match(main, /childExecFile\('dpkg-query'/);
+  assert.match(main, /parseDpkgPackageStatus\(stdout\)/);
+  assert.match(main, /packageRemoved = true/);
+  assert.match(executor, /'--remove'/);
+  assert.doesNotMatch(executor, /'--purge'/);
+  assert.match(executor, /shell:\s*false/);
 });
 
 test('App Manager does not label a removed AppImage registration as a complete device uninstall', () => {
