@@ -256,6 +256,51 @@ test('rejects unsafe filenames and non-stable or oversized package metadata', as
 });
 
 
+test('reports byte progress while verifying and saving a signed installer', async t => {
+  const directory = await temporaryDirectory(t);
+  const bytes = Buffer.from('progress should be reported during the signed download');
+  const progress = [];
+
+  const result = await downloadVerifiedInstaller({
+    installer: installer(bytes),
+    destinationDirectory: directory,
+    fetchImpl: redirectingFetch(bytes),
+    onProgress: value => progress.push(value)
+  });
+
+  assert.equal(result.verified, true);
+  assert.ok(progress.length > 0);
+  assert.equal(progress.at(-1).downloadedBytes, bytes.length);
+  assert.equal(progress.at(-1).totalBytes, bytes.length);
+  assert.equal(progress.at(-1).percent, 100);
+});
+
+test('forwards cancellation to the official GitHub fetch request', async t => {
+  const directory = await temporaryDirectory(t);
+  const controller = new AbortController();
+  let requestSignal;
+
+  const pending = downloadVerifiedInstaller({
+    installer: installer(Buffer.from('installer')),
+    destinationDirectory: directory,
+    signal: controller.signal,
+    fetchImpl: async (_url, options) => new Promise((_resolve, reject) => {
+      requestSignal = options.signal;
+      requestSignal.addEventListener('abort', () => reject(new Error('download aborted')), { once: true });
+    })
+  });
+
+  for (let attempt = 0; attempt < 100 && !requestSignal; attempt += 1) {
+    await new Promise(resolve => setImmediate(resolve));
+  }
+  assert.ok(requestSignal, 'the download should reach the fetch stage');
+  controller.abort();
+
+  await assert.rejects(pending, /aborted/i);
+  assert.equal(requestSignal.aborted, true);
+  assert.deepEqual(await fs.readdir(directory), []);
+});
+
 test('downloads a Linux AppImage and saves it with executable permissions after hash verification', async t => {
   const directory = await temporaryDirectory(t);
   const bytes = Buffer.from('brightdesk portable AppImage package');
