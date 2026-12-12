@@ -224,7 +224,7 @@ async function executeNativeProductUninstall(job, reportProgress) {
 
   reportProgress(100, uninstalled
     ? 'Standalone application removed; user data preserved'
-    : packageRemoved ? 'DEB package removed; checking for other registered copies' : 'Registered AppImage removed; checking for other installations');
+    : packageRemoved ? 'DEB package removed; checking for other registered copies' : 'Registered application removed; checking for other installations');
   return {
     applicationId: job.productId,
     uninstalled,
