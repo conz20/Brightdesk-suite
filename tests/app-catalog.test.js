@@ -311,6 +311,8 @@ test('Suite product management labels workspace inclusion instead of implying na
   assert.equal(en['manager.install'], 'Add to Suite');
   assert.equal(en['manager.remove'], 'Remove from Suite');
   assert.equal(en['manager.installSelected'], 'Add selected apps to Suite');
+  assert.match(en['manager.note'], /Brightdesk Suite is permanently free/);
+  assert.match(en['manager.note'], /No account, membership, subscription, trial or payment is required/);
 });
 
 test('standalone product runtimes share protected language and dictionary resources', () => {
