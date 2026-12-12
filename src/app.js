@@ -470,7 +470,7 @@ function renderGenericWorkspace() {
 }
 
 function compareStableVersions(left, right) {
-  const stable = value => typeof value === 'string' && /^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/.test(value);
+  const stable = value => typeof value === 'string' && /^(0|[1-9]\d*)\\.(0|[1-9]\d*)\\.(0|[1-9]\d*)$/.test(value);
   if (!stable(left) || !stable(right)) return null;
   const a = left.split('.').map(Number);
   const b = right.split('.').map(Number);
