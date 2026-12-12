@@ -27,13 +27,13 @@ test('main process resolves every installer field from the accepted signed manif
 test('Linux Apps exposes DEB and AppImage while other platforms retain one native installer choice', () => {
   const app = source('src/app.js');
   assert.match(app, /state\.releaseCatalogue\?\.accepted === true && supportsVerifiedInstallerDownload\(\)/);
-  assert.match(app, /format: 'deb', label: 'Download DEB'/);
-  assert.match(app, /format: 'appimage', label: 'Download AppImage \(portable\)'/);
-  assert.match(app, /window\.brightdesk\.downloadProductInstaller\(item\.id,\s*option\.format\)/);
-  assert.match(app, /state\.downloadedInstallers\.has\(downloadKey\)/);
-  assert.match(app, /window\.brightdesk\.openProductInstaller\(item\.id,\s*option\.format\)/);
-  assert.match(app, /result\.format === 'appimage'/);
-  assert.match(app, /This is a portable AppImage/);
+  assert.ok(app.includes("format: 'deb', label: updateAvailable ? 'Download DEB update' : 'Download DEB'"));
+  assert.ok(app.includes("format: 'appimage', label: 'Download AppImage (portable)'"));
+  assert.ok(app.includes("window.brightdesk.downloadProductInstaller(item.id, option.format)"));
+  assert.ok(app.includes("state.downloadedInstallers.has(downloadKey)"));
+  assert.ok(app.includes("window.brightdesk.openProductInstaller(item.id, option.format)"));
+  assert.ok(app.includes("result.format === 'appimage'"));
+  assert.ok(app.includes("This is a portable AppImage."));
 });
 
 test('Open installer and Run AppImage remain customer-confirmed OS hand-offs', () => {
@@ -55,10 +55,13 @@ test('Open installer and Run AppImage remain customer-confirmed OS hand-offs', (
 test('platform and architecture availability remains limited to verified native formats', () => {
   const client = source('src/release-catalogue-client.js');
   const downloader = source('src/release-installer-download.js');
-  assert.match(client, /platform === 'win32' && architecture === 'x64'[\s\S]{0,120}windows-x64[\s\S]{0,80}nsis/);
-  assert.match(client, /platform === 'darwin' && \['x64', 'arm64'\]\.includes\(architecture\)[\s\S]{0,120}macos-universal[\s\S]{0,80}pkg/);
-  assert.match(client, /platform === 'linux' && architecture === 'x64'[\s\S]{0,140}linux-x64[\s\S]{0,160}appimage/);
-  assert.match(downloader, /\['appimage', \{ extension: '\.AppImage' \}\]/);
+  assert.ok(client.includes("platform === 'win32' && architecture === 'x64'"));
+  assert.ok(client.includes("platform: 'windows-x64', format: 'nsis'"));
+  assert.ok(client.includes("platform === 'darwin' && ['x64', 'arm64'].includes(architecture)"));
+  assert.ok(client.includes("platform: 'macos-universal', format: 'pkg'"));
+  assert.ok(client.includes("platform === 'linux' && architecture === 'x64'"));
+  assert.ok(client.includes("['deb', 'appimage']"));
+  assert.ok(downloader.includes("['appimage', { extension: '.AppImage' }]"));
 });
 
 test('installed app launch and native-state detection remain main-process only', () => {
@@ -70,7 +73,7 @@ test('installed app launch and native-state detection remain main-process only',
   assert.match(main, /installation\.source === 'linux-appimage-desktop-entry'[\s\S]{0,120}launchOptions\.appImagePath = installation\.installLocation/);
   assert.match(app, /Installed on this device/);
   assert.match(app, /OS installation not confirmed/);
-  assert.match(app, /openInstalled\.textContent = 'Open installed app'/);
+  assert.ok(app.includes("openInstalled.textContent = isPortableAppImage ? 'Run AppImage' : 'Open installed app'"));
   assert.match(app, /open\.textContent = 'Open in Suite'/);
 });
 
