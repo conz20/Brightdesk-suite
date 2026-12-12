@@ -52,8 +52,8 @@ test('native uninstall is confirmed, revalidated and checked again after OS remo
   assert.ok(helper.indexOf('executeProductUninstallPlan(plan') > helper.indexOf('dialog.showMessageBox'));
   assert.ok(helper.indexOf('detectProductInstallations({', helper.indexOf('executeProductUninstallPlan(plan')) > 0);
   assert.ok(helper.includes('const uninstalled = remaining?.installed === false'));
-  assert.ok(helper.includes('registeredPathRemoved && remaining?.installed !== true'));
-  assert.ok(helper.includes('if (!uninstalled && !packageRemoved)'));
+  assert.ok(helper.includes('const registeredPathRemoved = result.registeredPathRemoved === true'));
+  assert.ok(helper.includes('if (!uninstalled && !packageRemoved && !registeredPathRemoved)'));
   assert.ok(helper.includes('userDataPreserved: true'));
 });
 
@@ -86,8 +86,8 @@ test('standalone uninstall is preflighted, confirmed, revalidated and verified a
   assert.ok(helper.indexOf('executeProductUninstallPlan(plan') > helper.indexOf('dialog.showMessageBox'));
   assert.ok(helper.indexOf('detectProductInstallations({', helper.indexOf('executeProductUninstallPlan(plan')) > 0);
   assert.ok(helper.includes('const uninstalled = remaining?.installed === false'));
-  assert.ok(helper.includes('registeredPathRemoved && remaining?.installed !== true'));
-  assert.ok(helper.includes('if (!uninstalled && !packageRemoved)'));
+  assert.ok(helper.includes('const registeredPathRemoved = result.registeredPathRemoved === true'));
+  assert.ok(helper.includes('if (!uninstalled && !packageRemoved && !registeredPathRemoved)'));
   assert.ok(helper.includes('userDataPreserved: true'));
   assert.ok(uninstaller.includes('bundleId: product.bundleId'));
   assert.ok(executor.includes('/usr/bin/dpkg'));
