@@ -109,6 +109,14 @@ test('native uninstall uses the fixed OS targets and never the Suite workspace r
   assert.ok(plan.includes('run-windows-uninstaller'));
 });
 
+test('running OS uninstall cannot be cancelled through the queue IPC', () => {
+  const main = read('src/main.js');
+  const app = read('src/app.js');
+  assert.match(main, /job\?\.operation === 'uninstall' && job\.state === 'running'/);
+  assert.match(main, /An operating-system uninstall has started/);
+  assert.match(app, /job\.state === 'running' && job\.operation !== 'uninstall'/);
+});
+
 test('queue state changes are delivered through authorised Suite renderer windows only', () => {
   const main = read('src/main.js');
   assert.match(main, /if \(!senderIsMain\(event\)\) throw new Error\('Invalid sender\.'\)/);
