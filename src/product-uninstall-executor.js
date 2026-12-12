@@ -1,6 +1,9 @@
 'use strict';
 
 const fs = require('node:fs/promises');
+const fsNative = require('node:fs');
+const { PRODUCT_MANIFEST } = require('./product-launcher');
+const { parseLinuxDesktopEntry } = require('./product-install-state');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn: defaultSpawn, execFile: defaultExecFile } = require('node:child_process');
@@ -52,6 +55,38 @@ async function assertRegularEntry(fileSystem, filePath, kind, pathApi = path) {
     throw new Error('The registered Brightdesk ' + kind + ' is not a regular entry or is a symbolic link.');
   }
   return info;
+}
+
+async function readRegularTextNoFollow(fileSystem, filePath) {
+  const before = await assertRegularEntry(fileSystem, filePath, 'desktop registration');
+  let handle;
+  try {
+    const flags = fsNative.constants.O_RDONLY | (fsNative.constants.O_NOFOLLOW || 0);
+    handle = await fileSystem.open(filePath, flags);
+    const opened = await handle.stat();
+    if (!opened.isFile()
+      || opened.dev !== before.dev
+      || opened.ino !== before.ino
+      || opened.size !== before.size
+      || opened.mtimeMs !== before.mtimeMs
+      || opened.ctimeMs !== before.ctimeMs) {
+      throw new Error('The registered Brightdesk desktop entry changed while being checked.');
+    }
+    const contents = await handle.readFile({ encoding: 'utf8' });
+    const after = await handle.stat();
+    if (after.dev !== opened.dev
+      || after.ino !== opened.ino
+      || after.size !== opened.size
+      || after.mtimeMs !== opened.mtimeMs
+      || after.ctimeMs !== opened.ctimeMs) {
+      throw new Error('The registered Brightdesk desktop entry changed while being read.');
+    }
+    return contents;
+  } finally {
+    if (handle) {
+      try { await handle.close(); } catch {}
+    }
+  }
 }
 
 async function executeProductUninstallPlan(plan, {
@@ -135,7 +170,16 @@ async function executeProductUninstallPlan(plan, {
   if (plan.action === 'move-linux-appimage-to-trash') {
     if (typeof trashItem !== 'function') throw new TypeError('The operating-system Trash service is unavailable.');
     await assertRegularEntry(fileSystem, plan.installLocation, 'AppImage');
-    await assertRegularEntry(fileSystem, plan.desktopFile, 'desktop registration');
+    const desktopContents = await readRegularTextNoFollow(fileSystem, plan.desktopFile);
+    const desktop = parseLinuxDesktopEntry(desktopContents);
+    const product = PRODUCT_MANIFEST[plan.applicationId];
+    if (!product
+      || desktop.type !== 'Application'
+      || desktop.name !== 'Brightdesk ' + product.name
+      || typeof desktop.execPath !== 'string'
+      || path.posix.resolve(desktop.execPath) !== path.posix.resolve(plan.installLocation)) {
+      throw new Error('The Brightdesk desktop entry does not point to the registered AppImage.');
+    }
     const verification = typeof verifyAppImage === 'function'
       ? await verifyAppImage({ applicationId: plan.applicationId, filePath: plan.installLocation })
       : false;
