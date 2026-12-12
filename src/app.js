@@ -529,6 +529,210 @@ async function refreshInstalledProductStates({ rerender = true } = {}) {
   return installations;
 }
 
+function productOperationLabel(job) {
+  const item = catalog.find(product => product.id === job.productId);
+  const productName = item?.name || ('Brightdesk ' + job.productId);
+  return productName + ' · ' + (job.operation === 'update' ? 'Update' : 'Install');
+}
+
+function renderProductOperationQueue() {
+  const panel = $('product-operation-panel');
+  const host = $('product-operation-list');
+  if (!panel || !host) return;
+
+  const jobs = Array.isArray(state.productOperationJobs)
+    ? state.productOperationJobs.slice(-50).reverse()
+    : [];
+  panel.hidden = state.view !== 'manager' || jobs.length === 0;
+  host.replaceChildren();
+
+  jobs.forEach(job => {
+    const row = document.createElement('article');
+    row.className = 'product-operation-row';
+    row.dataset.operationId = job.id;
+
+    const heading = document.createElement('div');
+    heading.className = 'product-operation-heading';
+    const title = document.createElement('b');
+    title.textContent = productOperationLabel(job);
+    const stateLabel = document.createElement('span');
+    stateLabel.className = 'product-operation-state state-' + job.state;
+    stateLabel.textContent = job.state === 'completed' && job.result?.verified === true
+      ? 'Verified · ready to open'
+      : job.state === 'queued' ? 'Queued'
+        : job.state === 'running' ? 'In progress'
+          : job.state === 'failed' ? 'Failed'
+            : job.state === 'cancelled' ? 'Cancelled'
+              : job.state;
+    heading.append(title, stateLabel);
+
+    const detail = document.createElement('p');
+    detail.className = 'product-operation-detail';
+    detail.textContent = job.state === 'completed' && job.result?.verified === true
+      ? (job.result.filename + ' was checked against the signed release. Opening it is a separate, customer-approved step; installation is not yet confirmed.')
+      : (job.error || job.detail || 'Waiting');
+
+    row.append(heading, detail);
+
+    if (job.state === 'queued' || job.state === 'running') {
+      const progressWrap = document.createElement('div');
+      progressWrap.className = 'product-operation-progress';
+      const progress = document.createElement('progress');
+      progress.max = 100;
+      progress.value = Math.max(0, Math.min(100, Number(job.progress) || 0));
+      progress.setAttribute('aria-label', productOperationLabel(job) + ' progress');
+      const percent = document.createElement('span');
+      percent.textContent = progress.value + '%';
+      progressWrap.append(progress, percent);
+      row.append(progressWrap);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'product-operation-actions';
+
+    if (job.state === 'queued' || job.state === 'running') {
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'secondary small-action';
+      cancel.textContent = 'Cancel';
+      cancel.addEventListener('click', async () => {
+        cancel.disabled = true;
+        try {
+          await window.brightdesk.cancelProductOperation(job.id);
+          state.productOperationJobs = await window.brightdesk.listProductOperations();
+          renderProductOperationQueue();
+        } catch (error) {
+          cancel.disabled = false;
+          const status = $('release-catalogue-status');
+          if (status) {
+            status.hidden = false;
+            status.textContent = error.message || 'The queued operation could not be cancelled.';
+          }
+        }
+      });
+      actions.append(cancel);
+    } else if (job.state === 'failed' || job.state === 'cancelled') {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'secondary small-action';
+      retry.textContent = 'Retry';
+      retry.addEventListener('click', async () => {
+        retry.disabled = true;
+        try {
+          await window.brightdesk.retryProductOperation(job.id);
+          state.productOperationJobs = await window.brightdesk.listProductOperations();
+          renderProductOperationQueue();
+        } catch (error) {
+          retry.disabled = false;
+          const status = $('release-catalogue-status');
+          if (status) {
+            status.hidden = false;
+            status.textContent = error.message || 'The operation could not be retried.';
+          }
+        }
+      });
+      actions.append(retry);
+    } else if (job.state === 'completed'
+      && job.result?.verified === true
+      && !state.openedInstallerJobIds.has(job.id)) {
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'primary small-action';
+      open.textContent = job.result.format === 'appimage' ? 'Run AppImage' : 'Open installer';
+      open.addEventListener('click', async () => {
+        open.disabled = true;
+        const status = $('release-catalogue-status');
+        if (status) {
+          status.hidden = false;
+          status.textContent = 'Rechecking the saved package before asking your permission to open it…';
+        }
+        try {
+          const result = await window.brightdesk.openProductInstaller(job.productId, job.result.format);
+          if (!result?.ok || result.verified !== true) {
+            throw new Error('The saved package could not be verified before opening.');
+          }
+          if (result.cancelled) {
+            if (status) status.textContent = 'The verified package remains saved. You chose not to open it.';
+          } else if (result.opened) {
+            state.openedInstallerJobIds.add(job.id);
+            if (status) {
+              status.textContent = result.format === 'appimage'
+                ? 'The verified portable AppImage was launched. It is not a DEB installation.'
+                : 'The verified installer was opened. Complete its steps in your operating system, then refresh installed status. Brightdesk has not confirmed installation.';
+            }
+            renderProductOperationQueue();
+          } else {
+            throw new Error('The package did not open.');
+          }
+        } catch (error) {
+          open.disabled = false;
+          if (status) {
+            status.hidden = false;
+            status.textContent = error.message || 'The verified installer could not be opened.';
+          }
+        }
+      });
+      actions.append(open);
+    }
+
+    if (actions.childElementCount > 0) row.append(actions);
+    host.append(row);
+  });
+}
+
+async function prepareAllSignedUpdates() {
+  const updates = catalog.filter(item => hasSignedProductUpdate(item.id));
+  const busy = new Set(state.productOperationJobs
+    .filter(job => job.state === 'queued' || job.state === 'running')
+    .map(job => job.productId));
+  const planned = updates.filter(item => !busy.has(item.id));
+  const status = $('release-catalogue-status');
+
+  if (planned.length === 0) {
+    if (status) {
+      status.hidden = false;
+      status.textContent = updates.length === 0
+        ? 'There are no confirmed signed product updates for this device.'
+        : 'All available product updates are already in the operation queue.';
+    }
+    return;
+  }
+
+  const names = planned.map(item => item.name).join('\n');
+  const approved = window.confirm(
+    'Prepare verified Brightdesk updates for these products?\n\n'
+    + names
+    + '\n\nBrightdesk will download and verify the signed installer packages only. It will not install or restart these apps. You must open each installer separately and complete the operating-system steps.'
+  );
+  if (!approved) return;
+
+  const format = window.brightdesk.platform === 'linux' ? 'deb' : null;
+  let queued = 0;
+  for (const item of planned) {
+    try {
+      await window.brightdesk.enqueueProductOperation({
+        productId: item.id,
+        operation: 'update',
+        format
+      });
+      queued += 1;
+    } catch (error) {
+      if (status) {
+        status.hidden = false;
+        status.textContent = 'Queued ' + queued + ' update(s). ' + item.name + ': '
+          + (error.message || 'Could not queue this update.');
+      }
+    }
+  }
+
+  state.productOperationJobs = await window.brightdesk.listProductOperations();
+  renderProductOperationQueue();
+  if (status) {
+    status.hidden = false;
+    status.textContent = 'Queued ' + queued + ' verified update package(s). The operating-system installers still require your separate approval.';
+  }
+}
+
 function renderAppManager() {
   const grid = $('app-manager-grid'); grid.innerHTML = '';
   const homeView = state.view === 'home';
@@ -751,6 +955,7 @@ function renderAppManager() {
     }
     card.append(header, description, footer); grid.append(card);
   });
+  renderProductOperationQueue();
 }
 function toggleAppInstall(id) {
   if (!installableCatalog.some(item => item.id === id) || launchAppId) return;
