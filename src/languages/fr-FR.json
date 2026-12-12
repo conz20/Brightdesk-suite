@@ -161,6 +161,7 @@
     "language.allInstalled": "Tous les packs linguistiques de ce catalogue sont installés.",
     "common.words": "mots",
     "common.zoomIn": "Agrandir",
-    "common.zoomOut": "Réduire"
+    "common.zoomOut": "Réduire",
+    "manager.removeConfirm": "Retirer {product} de Brightdesk Suite ? Cela modifie uniquement les espaces de travail intégrés disponibles dans la Suite. L’application de bureau n’est pas désinstallée et ses fichiers ou documents ne sont pas supprimés."
   }
 }

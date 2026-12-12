@@ -161,6 +161,7 @@
     "language.allInstalled": "Alle Sprachpakete in diesem Katalog sind installiert.",
     "common.words": "Wörter",
     "common.zoomIn": "Vergrößern",
-    "common.zoomOut": "Verkleinern"
+    "common.zoomOut": "Verkleinern",
+    "manager.removeConfirm": "{product} aus Brightdesk Suite entfernen? Dadurch wird nur festgelegt, welche integrierten Arbeitsbereiche in der Suite verfügbar sind. Die Desktop-Anwendung wird dadurch nicht deinstalliert, und ihre Dateien oder Dokumente werden nicht gelöscht."
   }
 }

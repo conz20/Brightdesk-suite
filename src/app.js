@@ -1068,7 +1068,9 @@ function toggleAppInstall(id) {
   if (!installableCatalog.some(item => item.id === id) || launchAppId) return;
   if (installedApp(id)) {
     const product = catalog.find(item => item.id === id);
-    if (!window.confirm(`Remove ${product?.name || 'this product'} from the Suite? This only changes which bundled workspaces are available here. Its files and documents remain on this device.`)) return;
+    const confirmation = t('manager.removeConfirm')
+      .replace('{product}', t('apps.' + id));
+    if (!window.confirm(confirmation)) return;
     const selection = removeAppSelection(
       state.installedApps,
       state.hiddenProducts,

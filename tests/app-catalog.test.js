@@ -386,3 +386,25 @@ test('README explains version and native installer-type checks before confirming
   assert.match(readme, /native installation type matches the selected installer/i);
   assert.match(readme, /stable product version exactly matches the signed package version/i);
 });
+
+test('removing a product from Suite is clearly not an operating-system uninstall in every bundled language', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const app = fs.readFileSync(path.join(root, 'src', 'app.js'), 'utf8');
+  const expected = {
+    'en-AU': /does not uninstall the desktop application or delete its files or documents/i,
+    'de-DE': /Desktop-Anwendung nicht deinstalliert/i,
+    'es-ES': /No desinstala la aplicación de escritorio/i,
+    'fr-FR': /n’est pas désinstallée/i
+  };
+  for (const [code, pattern] of Object.entries(expected)) {
+    const file = path.join(root, 'src', 'languages', code + '.json');
+    const translations = JSON.parse(fs.readFileSync(file, 'utf8')).translations;
+    assert.match(translations['manager.removeConfirm'], /\{product\}/);
+    assert.match(translations['manager.removeConfirm'], pattern, code + ' must distinguish Suite removal from desktop uninstall');
+  }
+  assert.match(app, /t\('manager\.removeConfirm'\)/);
+  assert.match(app, /\.replace\('\{product\}', t\('apps\.' \+ id\)\)/);
+});
+

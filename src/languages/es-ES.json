@@ -161,6 +161,7 @@
     "language.allInstalled": "Todos los paquetes de idioma de este catálogo están instalados.",
     "common.words": "palabras",
     "common.zoomIn": "Ampliar",
-    "common.zoomOut": "Reducir"
+    "common.zoomOut": "Reducir",
+    "manager.removeConfirm": "¿Quitar {product} de Brightdesk Suite? Esto solo cambia qué espacios de trabajo incluidos están disponibles en Suite. No desinstala la aplicación de escritorio ni elimina sus archivos o documentos."
   }
 }

@@ -180,6 +180,7 @@
     "common.zoomIn": "Zoom in",
     "common.zoomOut": "Zoom out",
     "sidebar.applications": "Apps",
-    "sidebar.applicationsDescription": "All your apps"
+    "sidebar.applicationsDescription": "All your apps",
+    "manager.removeConfirm": "Remove {product} from Brightdesk Suite? This only changes which bundled workspaces are available in the Suite. It does not uninstall the desktop application or delete its files or documents."
   }
 }
