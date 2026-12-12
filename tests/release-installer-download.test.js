@@ -275,6 +275,27 @@ test('reports byte progress while verifying and saving a signed installer', asyn
   assert.equal(progress.at(-1).percent, 100);
 });
 
+test('cancelling on the final download chunk prevents publishing the verified package', async t => {
+  const directory = await temporaryDirectory(t);
+  const bytes = Buffer.from('cancel before publishing the completed signed installer');
+  const controller = new AbortController();
+
+  await assert.rejects(
+    downloadVerifiedInstaller({
+      installer: installer(bytes),
+      destinationDirectory: directory,
+      signal: controller.signal,
+      fetchImpl: redirectingFetch(bytes),
+      onProgress: progress => {
+        if (progress.downloadedBytes === bytes.length) controller.abort();
+      }
+    }),
+    /abort|cancel/i
+  );
+
+  assert.deepEqual(await fs.readdir(directory), []);
+});
+
 test('forwards cancellation to the official GitHub fetch request', async t => {
   const directory = await temporaryDirectory(t);
   const controller = new AbortController();
