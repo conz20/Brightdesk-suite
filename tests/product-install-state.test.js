@@ -124,7 +124,9 @@ test('Linux detection checks the package name emitted by each product build', as
   assert.equal(sheets.installed, null);
   assert.equal(sheets.reason, 'no-appimage-desktop-registration');
   assert.ok(seen.includes('brightdesk-pages'));
-  assert.ok(seen.includes('brightdesk-todo'));
+  assert.ok(seen.includes('brightdesk-to-do'));
+  assert.ok(seen.includes('brightdesk-decks'));
+  assert.ok(seen.includes('brightdesk-workspace'));
 });
 
 test('macOS detection verifies bundle identifiers in standard app locations', async () => {
