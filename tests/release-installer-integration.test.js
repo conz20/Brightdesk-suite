@@ -24,34 +24,37 @@ test('main process resolves every installer field from the accepted signed manif
   assert.doesNotMatch(main, /ipcMain\.handle\('apps:download-installer'[\s\S]{0,1200}payload\.(url|sha256|filename|sizeBytes)/);
 });
 
-test('Linux Apps exposes DEB and AppImage while other platforms retain one native installer choice', () => {
+test('Apps queues signed DEB and AppImage preparation using fixed product and format values', () => {
   const app = source('src/app.js');
-  assert.match(app, /state\.releaseCatalogue\?\.accepted === true && supportsVerifiedInstallerDownload\(\)/);
+  const main = source('src/main.js');
   assert.ok(app.includes("format: 'deb', label: updateAvailable ? 'Download DEB update' : 'Download DEB'"));
   assert.ok(app.includes("format: 'appimage', label: 'Download AppImage (portable)'"));
-  assert.ok(app.includes("window.brightdesk.downloadProductInstaller(item.id, option.format)"));
-  assert.ok(app.includes("state.downloadedInstallers.has(downloadKey)"));
-  assert.ok(app.includes("window.brightdesk.openProductInstaller(item.id, option.format)"));
-  assert.ok(app.includes("result.format === 'appimage'"));
-  assert.ok(app.includes("This is a portable AppImage."));
+  assert.match(app, /window\\.brightdesk\\.enqueueProductOperation\\(\\{/);
+  assert.match(app, /format:\\s*option\\.format/);
+  assert.match(app, /renderProductOperationQueue/);
+  assert.match(main, /releaseCatalogueClient\\.getVerifiedInstaller\\(/);
+  assert.match(main, /downloadVerifiedInstaller\\(\\{[\\s\\S]*?signal,[\\s\\S]*?onProgress:/);
+  assert.match(app, /job\\.result\\?\\.verified === true/);
+  assert.doesNotMatch(app, /window\\.brightdesk\\.downloadProductInstaller\\(/);
 });
 
 test('Open installer and Run AppImage remain customer-confirmed OS hand-offs', () => {
   const main = source('src/main.js');
   const preload = source('src/preload.js');
   const app = source('src/app.js');
-  assert.match(main, /ipcMain\.handle\('apps:open-installer'/);
-  assert.match(main, /openVerifiedInstaller\(\{/);
-  assert.match(main, /dialog\.showMessageBox\(target,\s*\{/);
-  assert.match(main, /buttons: isAppImage \? \['Run AppImage', 'Cancel'\] : \['Open installer', 'Cancel'\]/);
+  assert.match(main, /ipcMain\\.handle\\('apps:open-installer'/);
+  assert.match(main, /openVerifiedInstaller\\(\\{/);
+  assert.match(main, /dialog\\.showMessageBox\\(target,\\s*\\{/);
+  assert.match(main, /buttons: isAppImage \\? \\['Run AppImage', 'Cancel'\\] : \\['Open installer', 'Cancel'\\]/);
   assert.match(main, /defaultId: 1/);
   assert.match(main, /cancelId: 1/);
   assert.ok(main.includes('if (!isAppImage) return shell.openPath(filePath);'));
   assert.ok(main.includes("platform: 'linux'"));
   assert.ok(main.includes('appImagePath: filePath'));
-  assert.match(preload, /openProductInstaller:\s*\(applicationId,\s*format\s*=\s*null\)/);
-  assert.match(app, /openInstaller\.textContent = option\.openLabel/);
-  assert.match(app, /Brightdesk has not yet confirmed installation/);
+  assert.match(preload, /openProductInstaller:\\s*\\(applicationId,\\s*format\\s*=\\s*null\\)/);
+  assert.match(app, /open\\.textContent = job\\.result\\.format === 'appimage' \\? 'Run AppImage' : 'Open installer'/);
+  assert.match(app, /installation is not yet confirmed/);
+  assert.match(app, /The verified installer was opened/);
 });
 
 test('platform and architecture availability remains limited to verified native formats', () => {
