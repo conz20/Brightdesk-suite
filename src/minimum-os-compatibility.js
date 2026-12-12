@@ -10,8 +10,8 @@ const MINIMUM_VERSION = /^(0|[1-9]\d*)(?:\.(0|[1-9]\d*)){0,3}$/;
 const CURRENT_VERSION = /^((?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){0,3})(?:-[A-Za-z0-9][A-Za-z0-9._+-]*)?$/;
 
 function parseVersionParts(value, { allowSuffix = false } = {}) {
-  if (typeof value !== 'string' || value.trim().length === 0 || value.length > 80) return null;
-  const text = value.trim();
+  if (typeof value !== 'string' || value.length === 0 || value.length > 80 || value !== value.trim()) return null;
+  const text = value;
   const match = allowSuffix ? CURRENT_VERSION.exec(text) : MINIMUM_VERSION.exec(text);
   if (!match || (!allowSuffix && match[0] !== text)) return null;
   const numericVersion = allowSuffix ? match[1] : match[0];

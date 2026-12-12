@@ -27,14 +27,14 @@ test('signed minimum OS requirements are enforced before package downloads and O
   const trust = read('src/release-manifest-trust.js');
   const catalogue = read('src/release-catalogue-client.js');
   const downloader = read('src/release-installer-download.js');
-  assert.match(trust, /minimumOsVersion/);
-  assert.match(catalogue, /minimumOsVersion:\\s*artifact\\.minimumOsVersion/);
-  assert.match(downloader, /parseVersionParts\\(installer\\.minimumOsVersion\\)/);
+  assert.ok(trust.includes('minimumOsVersion'));
+  assert.ok(catalogue.includes('minimumOsVersion: artifact.minimumOsVersion'));
+  assert.ok(downloader.includes('parseVersionParts(installer.minimumOsVersion)'));
   assert.ok(main.includes('process.getSystemVersion()'));
-  assert.match(main, /assertMinimumOsCompatibility/);
-  assert.match(main, /assertInstallerMinimumOs\\(installer\\)/);
-  assert.match(main, /minimumOsVersion: downloaded\\.minimumOsVersion/);
-});
+  assert.ok(main.includes('assertMinimumOsCompatibility'));
+  assert.ok(main.includes('assertInstallerMinimumOs(installer)'));
+  assert.ok(main.includes('minimumOsVersion: downloaded.minimumOsVersion'));
+});;
 
 test('queue state changes are delivered through authorised Suite renderer windows only', () => {
   const main = read('src/main.js');

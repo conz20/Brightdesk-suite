@@ -106,3 +106,16 @@ test('does not accept Linux kernel suffixes for Windows or macOS host versions',
     assert.equal(result.reason, 'version-unavailable-or-invalid');
   }
 });
+
+test('rejects whitespace around the actual operating-system version', () => {
+  for (const currentVersion of [' 10.0.22631', '10.0.22631 ']) {
+    const result = checkMinimumOsCompatibility({
+      platform: 'win32',
+      currentVersion,
+      minimumOsVersion: '10.0.19045'
+    });
+    assert.equal(result.compatible, false);
+    assert.equal(result.comparable, false);
+    assert.equal(result.reason, 'version-unavailable-or-invalid');
+  }
+});
