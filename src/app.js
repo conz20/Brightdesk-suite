@@ -575,102 +575,93 @@ function renderAppManager() {
       action.setAttribute('aria-label', `${t(isInstalled ? 'manager.remove' : 'manager.install')} ${item.name}`);
       action.addEventListener('click', () => toggleAppInstall(item.id)); footer.append(action);
       if (state.releaseCatalogue?.accepted === true && supportsVerifiedInstallerDownload()) {
-        const download = document.createElement('button');
-        download.type = 'button';
-        download.className = 'secondary small-action app-install-action';
-        download.textContent = 'Download installer';
-        download.setAttribute('aria-label', `Download verified ${item.name} installer`);
-        download.addEventListener('click', async () => {
-          const status = $('release-catalogue-status');
-          download.disabled = true;
-          if (status) {
-            status.hidden = false;
-            status.textContent = `Downloading and verifying the signed ${item.name} installer…`;
-          }
-          try {
-            const result = await window.brightdesk.downloadProductInstaller(item.id);
-            if (!result?.ok || result.verified !== true) {
-              throw new Error('The installer was not verified and saved.');
-            }
-            state.downloadedInstallers.add(item.id);
-            renderAppManager();
-            if (status) {
-              status.textContent = `${item.name} ${result.version} was downloaded and SHA-256 verified. Saved in Downloads > Brightdesk Verified Installers as ${result.filename}. Choose Open installer when ready; Brightdesk has not installed it yet.`;
-            }
-          } catch (error) {
-            if (status) {
-              status.hidden = false;
-              status.textContent = error.message || `Could not download the verified ${item.name} installer.`;
-            }
-          } finally {
-            download.disabled = false;
-          }
-        });
-        footer.append(download);
-        if (state.downloadedInstallers.has(item.id)) {
-          const openInstaller = document.createElement('button');
-          openInstaller.type = 'button';
-          openInstaller.className = 'secondary small-action app-install-action';
-          openInstaller.textContent = 'Open installer';
-          openInstaller.setAttribute('aria-label', `Open verified ${item.name} installer`);
-          openInstaller.addEventListener('click', async () => {
+        const downloadOptions = window.brightdesk.platform === 'linux'
+          ? [
+              { format: 'deb', label: 'Download DEB', openLabel: 'Open DEB installer' },
+              { format: 'appimage', label: 'Download AppImage (portable)', openLabel: 'Run AppImage' }
+            ]
+          : [{ format: null, label: 'Download installer', openLabel: 'Open installer' }];
+
+        downloadOptions.forEach(option => {
+          const downloadKey = item.id + ':' + (option.format || 'default');
+          const download = document.createElement('button');
+          download.type = 'button';
+          download.className = 'secondary small-action app-install-action';
+          download.textContent = option.label;
+          download.setAttribute('aria-label', option.label + ' for ' + item.name);
+          download.addEventListener('click', async () => {
             const status = $('release-catalogue-status');
-            openInstaller.disabled = true;
+            download.disabled = true;
             if (status) {
               status.hidden = false;
-              status.textContent = `Checking the saved ${item.name} installer before opening it…`;
+              status.textContent = 'Downloading and verifying the signed ' + option.label + ' for ' + item.name + '…';
             }
             try {
-              const result = await window.brightdesk.openProductInstaller(item.id);
+              const result = await window.brightdesk.downloadProductInstaller(item.id, option.format);
               if (!result?.ok || result.verified !== true) {
-                throw new Error('The installer could not be verified before opening.');
+                throw new Error('The installer was not verified and saved.');
               }
-              if (result.cancelled) {
-                if (status) status.textContent = `The verified ${item.name} installer remains in Downloads. You chose not to open it.`;
-              } else if (result.opened) {
-                if (status) status.textContent = `The verified ${item.name} installer was opened. Complete its steps in your operating system. Brightdesk has not yet confirmed that the application is installed.`;
-              } else {
-                throw new Error('The installer did not open.');
+              state.downloadedInstallers.add(downloadKey);
+              renderAppManager();
+              if (status) {
+                status.textContent = item.name + ' ' + result.version + ' was verified and saved in Downloads > Brightdesk Verified Installers as ' + result.filename + '.';
+                if (result.format === 'appimage') {
+                  status.textContent += ' This is a portable AppImage.';
+                } else {
+                  status.textContent += ' Choose Open DEB installer when ready; Brightdesk has not confirmed installation.';
+                }
               }
             } catch (error) {
               if (status) {
                 status.hidden = false;
-                status.textContent = error.message || `Could not open the verified ${item.name} installer.`;
+                status.textContent = error.message || 'Could not download the verified ' + item.name + ' package.';
               }
             } finally {
-              openInstaller.disabled = false;
+              download.disabled = false;
             }
           });
-          footer.append(openInstaller);
-        }
+          footer.append(download);
+
+          if (state.downloadedInstallers.has(downloadKey)) {
+            const openInstaller = document.createElement('button');
+            openInstaller.type = 'button';
+            openInstaller.className = 'secondary small-action app-install-action';
+            openInstaller.textContent = option.openLabel;
+            openInstaller.setAttribute('aria-label', option.openLabel + ' for ' + item.name);
+            openInstaller.addEventListener('click', async () => {
+              const status = $('release-catalogue-status');
+              openInstaller.disabled = true;
+              if (status) {
+                status.hidden = false;
+                status.textContent = 'Rechecking the saved ' + option.label + ' before opening…';
+              }
+              try {
+                const result = await window.brightdesk.openProductInstaller(item.id, option.format);
+                if (!result?.ok || result.verified !== true) {
+                  throw new Error('The package could not be verified before opening.');
+                }
+                if (result.cancelled) {
+                  if (status) status.textContent = 'The verified ' + item.name + ' package remains in Downloads. You chose not to open it.';
+                } else if (result.opened && result.format === 'appimage') {
+                  if (status) status.textContent = 'The verified portable AppImage was launched. It does not register a DEB installation.';
+                } else if (result.opened) {
+                  if (status) status.textContent = 'The verified ' + item.name + ' installer was opened. Complete its steps in your operating system, then refresh installed status. Brightdesk has not yet confirmed installation.';
+                } else {
+                  throw new Error('The package did not open.');
+                }
+              } catch (error) {
+                if (status) {
+                  status.hidden = false;
+                  status.textContent = error.message || 'Could not open the verified ' + item.name + ' package.';
+                }
+              } finally {
+                openInstaller.disabled = false;
+              }
+            });
+            footer.append(openInstaller);
+          }
+        });
       }
-    }
-    if (osInstallation?.installed === true) {
-      const openInstalled = document.createElement('button');
-      openInstalled.type = 'button';
-      openInstalled.className = 'primary small-action app-install-action';
-      openInstalled.textContent = 'Open installed app';
-      openInstalled.setAttribute('aria-label', `Open installed Brightdesk ${item.name}`);
-      openInstalled.addEventListener('click', async () => {
-        const status = $('release-catalogue-status');
-        openInstalled.disabled = true;
-        try {
-          const result = await window.brightdesk.openInstalledProduct(item.id);
-          if (!result?.ok) throw new Error('The installed application could not be opened.');
-          if (status) {
-            status.hidden = false;
-            status.textContent = `Opened installed Brightdesk ${item.name}.`;
-          }
-        } catch (error) {
-          if (status) {
-            status.hidden = false;
-            status.textContent = error.message || `Could not open installed Brightdesk ${item.name}.`;
-          }
-        } finally {
-          openInstalled.disabled = false;
-        }
-      });
-      footer.append(openInstalled);
     }
     card.append(header, description, footer); grid.append(card);
   });
