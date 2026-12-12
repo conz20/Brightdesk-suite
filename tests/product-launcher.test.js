@@ -173,13 +173,21 @@ test('Linux launches a confirmed AppImage path directly instead of rereading its
     appImagePath,
     lstat: candidate => {
       assert.equal(candidate, appImagePath);
-      return { isFile: () => true, mode: 0o100755 };
+      return { isFile: () => true, isSymbolicLink: () => false, mode: 0o100755 };
     }
   });
 
   assert.equal(request.command, appImagePath);
   assert.deepEqual(request.args, []);
   assert.equal(request.kind, 'linux-appimage');
+});
+
+test('Linux refuses to launch an AppImage path that became a symbolic link', () => {
+  assert.throws(() => buildProductLaunchRequest('pages', {
+    platform: 'linux',
+    appImagePath: '/home/tester/Applications/Brightdesk Pages.AppImage',
+    lstat: () => ({ isFile: () => true, isSymbolicLink: () => true, mode: 0o100755 })
+  }), /not an executable file/i);
 });
 
 test('Linux refuses to launch an AppImage path that is not executable', () => {
