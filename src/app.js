@@ -674,7 +674,7 @@ function renderProductOperationQueue() {
     const actions = document.createElement('div');
     actions.className = 'product-operation-actions';
 
-    if ((job.state === 'queued' || job.state === 'running') && job.cancellable !== false) {
+    if ((job.state === 'queued' || (job.state === 'running' && job.operation !== 'uninstall')) && job.cancellable !== false) {
       const cancel = document.createElement('button');
       cancel.type = 'button';
       cancel.className = 'secondary small-action';
