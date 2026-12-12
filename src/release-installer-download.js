@@ -102,7 +102,7 @@ function validateVerifiedInstaller(installer) {
   });
 }
 
-async function fetchInstallerResponse(fetchImpl, url, expectedSize) {
+async function fetchInstallerResponse(fetchImpl, url, expectedSize, signal) {
   let currentUrl = new URL(url);
   if (currentUrl.protocol !== 'https:' || currentUrl.hostname !== 'github.com'
     || currentUrl.username || currentUrl.password) {
@@ -117,6 +117,10 @@ async function fetchInstallerResponse(fetchImpl, url, expectedSize) {
       fail('The installer download reached an untrusted installer download redirect.');
     }
 
+    const timeoutSignal = AbortSignal.timeout(30 * 60 * 1000);
+    const requestSignal = signal
+      ? AbortSignal.any([signal, timeoutSignal])
+      : timeoutSignal;
     const response = await fetchImpl(currentUrl.href, {
       method: 'GET',
       redirect: 'manual',
@@ -125,7 +129,7 @@ async function fetchInstallerResponse(fetchImpl, url, expectedSize) {
         Accept: 'application/octet-stream',
         'User-Agent': 'Brightdesk-Office-Suite'
       },
-      signal: AbortSignal.timeout(30 * 60 * 1000)
+      signal: requestSignal
     });
 
     if ([301, 302, 303, 307, 308].includes(response.status)) {
@@ -240,9 +244,15 @@ async function verifyExistingInstaller(filePath, installer) {
 async function downloadVerifiedInstaller({
   installer,
   destinationDirectory,
-  fetchImpl = globalThis.fetch
+  fetchImpl = globalThis.fetch,
+  signal,
+  onProgress
 } = {}) {
   const trustedInstaller = validateVerifiedInstaller(installer);
+  if (signal?.aborted) throw signal.reason || new Error('The installer download was cancelled.');
+  if (onProgress !== undefined && typeof onProgress !== 'function') {
+    throw new TypeError('The download progress callback must be a function.');
+  }
   if (typeof destinationDirectory !== 'string' || !path.isAbsolute(destinationDirectory)) {
     throw new TypeError('An absolute private Brightdesk download folder is required.');
   }
@@ -272,7 +282,8 @@ async function downloadVerifiedInstaller({
     const response = await fetchInstallerResponse(
       fetchImpl,
       trustedInstaller.downloadUrl,
-      trustedInstaller.sizeBytes
+      trustedInstaller.sizeBytes,
+      signal
     );
     handle = await fs.open(temporaryPath, openFlags, 0o600);
     temporaryCreated = true;
@@ -286,18 +297,28 @@ async function downloadVerifiedInstaller({
           return;
         }
         hash.update(bytes);
+        if (typeof onProgress === 'function') {
+          try {
+            onProgress(Object.freeze({
+              downloadedBytes: totalBytes,
+              totalBytes: trustedInstaller.sizeBytes,
+              percent: Math.min(100, Math.floor((totalBytes / trustedInstaller.sizeBytes) * 100))
+            }));
+          } catch {
+            // UI progress listeners must not interrupt package verification.
+          }
+        }
         callback(null, bytes);
       }
     });
 
-    await pipeline(
-      Readable.fromWeb(response.body),
-      verifyChunk,
-      fsNative.createWriteStream(temporaryPath, {
-        fd: handle.fd,
-        autoClose: false
-      })
-    );
+    const source = Readable.fromWeb(response.body);
+    const destination = fsNative.createWriteStream(temporaryPath, {
+      fd: handle.fd,
+      autoClose: false
+    });
+    if (signal) await pipeline(source, verifyChunk, destination, { signal });
+    else await pipeline(source, verifyChunk, destination);
     await handle.sync();
     const metadata = await handle.stat();
     if (!metadata.isFile() || metadata.size !== trustedInstaller.sizeBytes || totalBytes !== trustedInstaller.sizeBytes) {
