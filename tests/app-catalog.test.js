@@ -310,7 +310,7 @@ test('Suite product management labels workspace inclusion instead of implying na
   assert.match(app, /t\(isInstalled \? 'manager\.inWorkspace' : 'manager\.notInstalled'\)/);
   assert.equal(en['manager.install'], 'Add to Suite');
   assert.equal(en['manager.remove'], 'Remove from Suite');
-  assert.equal(en['manager.installSelected'], 'Add selected apps');
+  assert.equal(en['manager.installSelected'], 'Add selected apps to Suite');
 });
 
 test('standalone product runtimes share protected language and dictionary resources', () => {
