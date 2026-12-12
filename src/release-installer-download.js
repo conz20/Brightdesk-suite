@@ -319,6 +319,7 @@ async function downloadVerifiedInstaller({
     });
     if (signal) await pipeline(source, verifyChunk, destination, { signal });
     else await pipeline(source, verifyChunk, destination);
+    if (signal?.aborted) throw signal.reason || new Error('The installer download was cancelled.');
     await handle.sync();
     const metadata = await handle.stat();
     if (!metadata.isFile() || metadata.size !== trustedInstaller.sizeBytes || totalBytes !== trustedInstaller.sizeBytes) {
@@ -338,6 +339,7 @@ async function downloadVerifiedInstaller({
 
     // A same-directory hard link atomically publishes the completed file without
     // replacing a file that another process may have created in the meantime.
+    if (signal?.aborted) throw signal.reason || new Error('The installer download was cancelled.');
     try {
       await fs.link(temporaryPath, destinationPath);
     } catch (error) {
