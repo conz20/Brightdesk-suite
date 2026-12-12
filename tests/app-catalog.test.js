@@ -326,3 +326,28 @@ test('standalone product runtimes share protected language and dictionary resour
   assert.match(main, /function languagePackDirectory\(\)[\s\S]*?sharedResourcesDirectory\(\), 'language-packs'/);
   assert.match(main, /fsNative\.constants\.COPYFILE_EXCL/);
 });
+
+test('all bundled languages promise permanent free use without an account, membership or payment', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const requiredPhrases = {
+    'en-AU': ['permanently free', 'no account', 'membership', 'subscription', 'trial', 'payment', 'ten apps'],
+    'de-DE': ['dauerhaft kostenlos', 'Konto', 'Mitgliedschaft', 'Abonnement', 'Testversion', 'Zahlung', 'zehn Apps'],
+    'fr-FR': ['gratuite de façon permanente', 'aucun compte', 'adhésion', 'abonnement', 'essai', 'paiement', 'dix applications'],
+    'es-ES': ['gratis de forma permanente', 'no se necesita cuenta', 'membresía', 'suscripción', 'período de prueba', 'pago', 'diez aplicaciones']
+  };
+
+  for (const [code, phrases] of Object.entries(requiredPhrases)) {
+    const pack = JSON.parse(fs.readFileSync(
+      path.join(root, 'src', 'languages', code + '.json'),
+      'utf8'
+    ));
+    const note = pack.translations['manager.note'];
+    assert.equal(typeof note, 'string', code + ' must include the free-use explanation');
+    for (const phrase of phrases) {
+      assert.ok(note.toLowerCase().includes(phrase.toLowerCase()),
+        code + ' is missing required wording: ' + phrase);
+    }
+  }
+});
