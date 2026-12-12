@@ -58,6 +58,7 @@ function createProductOperationQueue({
       productId: saved.productId,
       operation: saved.operation,
       format: saved.format ?? null,
+      cancellable: saved.operation !== 'uninstall',
       state: interrupted ? 'failed' : saved.state,
       progress: Number.isFinite(saved.progress) ? Math.max(0, Math.min(100, saved.progress)) : 0,
       detail: interrupted ? 'Interrupted' : (typeof saved.detail === 'string' ? saved.detail : ''),
@@ -77,6 +78,7 @@ function createProductOperationQueue({
       productId: job.productId,
       operation: job.operation,
       format: job.format,
+      cancellable: job.cancellable !== false,
       state: job.state,
       progress: job.progress,
       detail: job.detail,
@@ -179,7 +181,7 @@ function createProductOperationQueue({
         }
       })
       .catch(error => {
-        if (controller.signal.aborted) {
+        if (controller.signal.aborted || error?.code === 'BRIGHTDESK_USER_CANCELLED') {
           finish(job, 'cancelled', { detail: 'Cancelled' });
         } else {
           finish(job, 'failed', {
@@ -230,6 +232,7 @@ function createProductOperationQueue({
       productId,
       operation,
       format,
+      cancellable: operation !== 'uninstall',
       state: 'queued',
       progress: 0,
       detail: 'Waiting',
@@ -259,6 +262,7 @@ function createProductOperationQueue({
       return true;
     }
 
+    if (job.cancellable === false) return false;
     job.cancelRequested = true;
     notify(job);
     job.controller?.abort();
