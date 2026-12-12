@@ -95,7 +95,7 @@ test('downloads and verifies the installer, asks for confirmation, then opens on
   const result = await openVerifiedInstaller({
     installer: installer(bytes),
     destinationDirectory: root,
-    fetchImpl: fetchAppImageAsset(bytes),
+    fetchImpl: fetchAsset(bytes),
     confirmOpen: async details => {
       confirmationCount += 1;
       assert.equal(details.filename, FILE);
@@ -202,7 +202,7 @@ test('AppImage hand-off requires confirmation and opens the executable package',
   const result = await openVerifiedInstaller({
     installer: appImageInstaller(bytes),
     destinationDirectory: root,
-    fetchImpl: fetchAsset(bytes),
+    fetchImpl: fetchAppImageAsset(bytes),
     confirmOpen: async details => {
       promptDetails = details;
       return true;
@@ -215,6 +215,7 @@ test('AppImage hand-off requires confirmation and opens the executable package',
 
   assert.equal(promptDetails.format, 'appimage');
   assert.equal(result.opened, true);
+  assert.equal(result.format, 'appimage');
   assert.equal(result.installationConfirmed, false);
   assert.equal(openedPath, path.join(root, 'Brightdesk-Pages-0.2.0-x64.AppImage'));
   assert.notEqual((await fs.stat(openedPath)).mode & 0o111, 0);
