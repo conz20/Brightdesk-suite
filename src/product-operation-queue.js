@@ -131,10 +131,13 @@ function createProductOperationQueue({
     finish(job, 'running', { detail: 'Starting' });
 
     Promise.resolve()
-      .then(() => execute(snapshot(job), {
-        signal: controller.signal,
-        reportProgress: (progress, detail) => reportProgress(job, progress, detail)
-      }))
+      .then(() => {
+        if (controller.signal.aborted) return undefined;
+        return execute(snapshot(job), {
+          signal: controller.signal,
+          reportProgress: (progress, detail) => reportProgress(job, progress, detail)
+        });
+      })
       .then(result => {
         if (controller.signal.aborted) {
           finish(job, 'cancelled', { detail: 'Cancelled' });
