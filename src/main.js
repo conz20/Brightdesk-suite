@@ -106,15 +106,18 @@ const productOperationQueue = createProductOperationQueue({
       job.format
     );
 
+    const installations = await detectProductInstallations({
+      platform: process.platform,
+      architecture: process.arch,
+      homeDir: app.getPath('home'),
+      env: process.env,
+      verifyAppImage: verifyRegisteredAppImage
+    });
+    const installed = installations.find(item => item.applicationId === job.productId);
+    if (job.operation === 'install' && installed?.installed === true) {
+      throw new Error('This product is already confirmed as installed. Choose a signed update instead.');
+    }
     if (job.operation === 'update') {
-      const installations = await detectProductInstallations({
-        platform: process.platform,
-        architecture: process.arch,
-        homeDir: app.getPath('home'),
-        env: process.env,
-        verifyAppImage: verifyRegisteredAppImage
-      });
-      const installed = installations.find(item => item.applicationId === job.productId);
       if (installed?.installed !== true || !installed.version) {
         throw new Error('Brightdesk cannot confirm the installed version. Refresh installation status before preparing an update.');
       }
@@ -524,14 +527,25 @@ ipcMain.handle('apps:operation-enqueue', async (event, request) => {
       throw new Error('No newer signed Brightdesk version is available for this product.');
     }
   } else {
-    // Resolve the signed installer here, before the job enters the queue, so
-    // invalid products, formats or missing releases never appear as queued work.
+    // Resolve signed package metadata before queueing. Confirmed installations
+    // must use the update path rather than being presented with a fresh install.
     releaseCatalogueClient.getVerifiedInstaller(
       productId,
       process.platform,
       process.arch,
       format
     );
+    const installations = await detectProductInstallations({
+      platform: process.platform,
+      architecture: process.arch,
+      homeDir: app.getPath('home'),
+      env: process.env,
+      verifyAppImage: verifyRegisteredAppImage
+    });
+    const installed = installations.find(item => item.applicationId === productId);
+    if (installed?.installed === true) {
+      throw new Error('This product is already confirmed as installed. Choose a signed update instead.');
+    }
   }
   return productOperationQueue.enqueue({ productId, operation, format });
 });
