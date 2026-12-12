@@ -232,7 +232,7 @@ ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
     created: opened.created
   };
 });
-ipcMain.handle('apps:download-installer', async (event, requestedApplicationId) => {
+ipcMain.handle('apps:download-installer', async (event, requestedApplicationId, requestedFormat = null) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (applicationId) {
     throw new Error('Open Brightdesk Office Suite to manage product installers.');
@@ -246,7 +246,8 @@ ipcMain.handle('apps:download-installer', async (event, requestedApplicationId) 
   const installer = releaseCatalogueClient.getVerifiedInstaller(
     requestedApplicationId,
     process.platform,
-    process.arch
+    process.arch,
+    requestedFormat
   );
   const result = await downloadVerifiedInstaller({
     installer,
@@ -264,7 +265,7 @@ ipcMain.handle('apps:download-installer', async (event, requestedApplicationId) 
     verified: result.verified
   };
 });
-ipcMain.handle('apps:open-installer', async (event, requestedApplicationId) => {
+ipcMain.handle('apps:open-installer', async (event, requestedApplicationId, requestedFormat = null) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (applicationId) throw new Error('Open Brightdesk Office Suite to manage product installers.');
   if (!supportedApplications.has(requestedApplicationId)) throw new Error('Unsupported Brightdesk application.');
@@ -272,8 +273,10 @@ ipcMain.handle('apps:open-installer', async (event, requestedApplicationId) => {
   const installer = releaseCatalogueClient.getVerifiedInstaller(
     requestedApplicationId,
     process.platform,
-    process.arch
+    process.arch,
+    requestedFormat
   );
+  const isAppImage = installer.format === 'appimage';
   const result = await openVerifiedInstaller({
     installer,
     destinationDirectory: verifiedInstallerDirectory,
@@ -281,10 +284,14 @@ ipcMain.handle('apps:open-installer', async (event, requestedApplicationId) => {
       const target = BrowserWindow.fromWebContents(event.sender);
       const answer = await dialog.showMessageBox(target, {
         type: 'warning',
-        title: 'Open Brightdesk installer?',
-        message: 'Open the verified Brightdesk ' + PRODUCT_MANIFEST[requestedApplicationId].name + ' installer?',
-        detail: details.filename + ' has been checked against the signed Brightdesk release. Your operating system may ask for permission. This opens the installer; it does not confirm that installation has completed.',
-        buttons: ['Open installer', 'Cancel'],
+        title: isAppImage ? 'Run Brightdesk AppImage?' : 'Open Brightdesk installer?',
+        message: isAppImage
+          ? 'Run the verified portable Brightdesk ' + PRODUCT_MANIFEST[requestedApplicationId].name + ' AppImage?'
+          : 'Open the verified Brightdesk ' + PRODUCT_MANIFEST[requestedApplicationId].name + ' installer?',
+        detail: isAppImage
+          ? details.filename + ' has been checked against the signed Brightdesk release. This is a portable application and does not install a DEB package or create an OS-managed application registration.'
+          : details.filename + ' has been checked against the signed Brightdesk release. Your operating system may ask for permission. Opening the installer does not confirm that installation has completed.',
+        buttons: isAppImage ? ['Run AppImage', 'Cancel'] : ['Open installer', 'Cancel'],
         defaultId: 1,
         cancelId: 1,
         noLink: true
@@ -302,7 +309,8 @@ ipcMain.handle('apps:open-installer', async (event, requestedApplicationId) => {
     cancelled: result.cancelled,
     installationConfirmed: false,
     filename: result.filename,
-    version: result.version
+    version: result.version,
+    format: result.format
   };
 });
 ipcMain.handle('native:engine-info', event => {
