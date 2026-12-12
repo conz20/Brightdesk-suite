@@ -13,13 +13,14 @@ test('the main process queues only the ten approved install and update package o
   assert.match(main, /createProductOperationQueue\(\{/);
   assert.match(main, /maxConcurrent:\s*2/);
   assert.match(main, /supportedApplications\.has\(productId\)/);
-  assert.match(main, /!\['install', 'update'\]\.includes\(operation\)/);
+  assert.match(main, /!\['install', 'update', 'uninstall'\]\.includes\(operation\)/);
   assert.match(main, /getVerifiedInstaller\(/);
   assert.match(main, /assertMinimumOsCompatibility/);
   assert.match(main, /process\.getSystemVersion\(\)/);
   assert.match(main, /assertInstallerMinimumOs\(installer\)/);
   assert.match(main, /downloadVerifiedInstaller\(\{[\s\S]*?signal,[\s\S]*?onProgress:/);
-  assert.match(main, /Repair and uninstall are not enabled/);
+  assert.match(main, /executeNativeProductUninstall/);
+  assert.match(main, /Repair is not enabled until its data-preserving platform recovery handler is available/);
 });
 
 test('signed minimum OS requirements are enforced before package downloads and OS hand-off', () => {
