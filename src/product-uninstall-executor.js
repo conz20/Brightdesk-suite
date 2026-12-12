@@ -1,0 +1,169 @@
+'use strict';
+
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { spawn: defaultSpawn, execFile: defaultExecFile } = require('node:child_process');
+
+function runProcess(spawnProcess, executable, args, options = {}) {
+  return new Promise((resolve, reject) => {
+    let child;
+    try {
+      child = spawnProcess(executable, args, {
+        shell: false,
+        windowsHide: true,
+        stdio: 'ignore',
+        ...options
+      });
+    } catch (error) {
+      reject(error);
+      return;
+    }
+    child.once('error', reject);
+    child.once('close', (code, signal) => {
+      if (code === 0) resolve({ code, signal });
+      else reject(new Error('The operating-system uninstall command failed'
+        + (code === null ? ' (' + (signal || 'terminated') + ').' : ' with exit code ' + code + '.')));
+    });
+  });
+}
+
+function runFileQuery(execFile, executable, args) {
+  return new Promise((resolve, reject) => {
+    execFile(executable, args, {
+      encoding: 'utf8',
+      windowsHide: true,
+      shell: false,
+      timeout: 10000,
+      maxBuffer: 256 * 1024
+    }, (error, stdout) => {
+      if (error) reject(error);
+      else resolve(String(stdout || '').trim());
+    });
+  });
+}
+
+async function assertRegularEntry(fileSystem, filePath, kind) {
+  if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) {
+    throw new TypeError('The registered Brightdesk ' + kind + ' path is invalid.');
+  }
+  const info = await fileSystem.lstat(filePath);
+  if (info.isSymbolicLink() || (kind === 'bundle' ? !info.isDirectory() : !info.isFile())) {
+    throw new Error('The registered Brightdesk ' + kind + ' is not a regular non-symbolic-link entry.');
+  }
+  return info;
+}
+
+async function executeProductUninstallPlan(plan, {
+  spawnProcess = defaultSpawn,
+  execFile = defaultExecFile,
+  trashItem,
+  fileSystem = fs,
+  verifyAppImage
+} = {}) {
+  if (!plan || typeof plan !== 'object' || !plan.applicationId || !plan.action) {
+    throw new TypeError('A verified Brightdesk uninstall plan is required.');
+  }
+  if (plan.removesUserData !== false) {
+    throw new Error('Brightdesk uninstall plans must preserve user documents and settings.');
+  }
+
+  if (plan.action === 'run-windows-uninstaller') {
+    await assertRegularEntry(fileSystem, plan.uninstallerPath, 'uninstaller');
+    const winPath = path.win32;
+    if (winPath.dirname(winPath.resolve(plan.uninstallerPath)).toLowerCase()
+      !== winPath.resolve(plan.installLocation).toLowerCase()) {
+      throw new Error('The registered Windows uninstaller is outside the Brightdesk product folder.');
+    }
+    await runProcess(spawnProcess, plan.uninstallerPath, [], { windowsHide: false });
+    return Object.freeze({
+      ok: true,
+      applicationId: plan.applicationId,
+      platform: 'win32',
+      action: plan.action,
+      installationConfirmed: false,
+      requiresNativeRefresh: true,
+      userDataPreserved: true
+    });
+  }
+
+  if (plan.action === 'move-macos-app-bundle-to-trash') {
+    if (typeof trashItem !== 'function') throw new TypeError('The operating-system Trash service is unavailable.');
+    await assertRegularEntry(fileSystem, plan.installLocation, 'bundle');
+    const infoPath = path.join(plan.installLocation, 'Contents', 'Info.plist');
+    await assertRegularEntry(fileSystem, infoPath, 'bundle metadata');
+    const bundleId = await runFileQuery(execFile, '/usr/bin/plutil', [
+      '-extract', 'CFBundleIdentifier', 'raw', '-o', '-', infoPath
+    ]);
+    if (bundleId !== plan.bundleId) {
+      throw new Error('The macOS application bundle identifier does not match this Brightdesk product.');
+    }
+    await trashItem(plan.installLocation);
+    return Object.freeze({
+      ok: true,
+      applicationId: plan.applicationId,
+      platform: 'darwin',
+      action: plan.action,
+      installationConfirmed: false,
+      requiresNativeRefresh: true,
+      userDataPreserved: true
+    });
+  }
+
+  if (plan.action === 'remove-linux-deb-package') {
+    if (!/^brightdesk-(pages|sheets|slides|notes|database|forms|lists|planner|todo|loop)$/.test(plan.packageName)) {
+      throw new Error('The Linux package name is not an approved Brightdesk product.');
+    }
+    await runProcess(spawnProcess, '/usr/bin/pkexec', [
+      '/usr/bin/dpkg',
+      '--remove',
+      '--',
+      plan.packageName
+    ]);
+    return Object.freeze({
+      ok: true,
+      applicationId: plan.applicationId,
+      platform: 'linux',
+      action: plan.action,
+      installationConfirmed: false,
+      requiresNativeRefresh: true,
+      userDataPreserved: true
+    });
+  }
+
+  if (plan.action === 'move-linux-appimage-to-trash') {
+    if (typeof trashItem !== 'function') throw new TypeError('The operating-system Trash service is unavailable.');
+    await assertRegularEntry(fileSystem, plan.installLocation, 'AppImage');
+    await assertRegularEntry(fileSystem, plan.desktopFile, 'desktop registration');
+    if (typeof verifyAppImage !== 'function'
+      || await verifyAppImage({ applicationId: plan.applicationId, filePath: plan.installLocation }) !== true) {
+      throw new Error('Brightdesk could not re-verify the signed portable AppImage before uninstall.');
+    }
+
+    const temporaryDesktopPath = path.join(
+      path.dirname(plan.desktopFile),
+      '.' + path.basename(plan.desktopFile) + '.brightdesk-uninstall-' + crypto.randomUUID()
+    );
+    await fileSystem.rename(plan.desktopFile, temporaryDesktopPath);
+    try {
+      await trashItem(plan.installLocation);
+    } catch (error) {
+      try { await fileSystem.rename(temporaryDesktopPath, plan.desktopFile); } catch {}
+      throw error;
+    }
+    try { await fileSystem.unlink(temporaryDesktopPath); } catch {}
+    return Object.freeze({
+      ok: true,
+      applicationId: plan.applicationId,
+      platform: 'linux',
+      action: plan.action,
+      installationConfirmed: false,
+      requiresNativeRefresh: true,
+      userDataPreserved: true
+    });
+  }
+
+  throw new Error('Unsupported Brightdesk uninstall action.');
+}
+
+module.exports = { executeProductUninstallPlan, runProcess };
