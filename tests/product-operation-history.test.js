@@ -56,6 +56,28 @@ test('writes only bounded local lifecycle metadata and reads it back', async t =
   assert.equal(Object.hasOwn(restored[0].result, 'filePath'), false);
 });
 
+test('persists a pending hidden desktop-entry cleanup after a safe AppImage removal', async t => {
+  const filePath = await temporaryHistoryPath(t);
+  writeProductOperationHistory(filePath, [{
+    id: 'brightdesk-operation-cleanup',
+    productId: 'pages',
+    operation: 'uninstall',
+    state: 'completed',
+    progress: 100,
+    result: {
+      registeredPathRemoved: true,
+      desktopEntryCleanupPending: true,
+      userDataPreserved: true
+    }
+  }]);
+
+  const [job] = readProductOperationHistory(filePath);
+  assert.equal(job.state, 'completed');
+  assert.equal(job.result.registeredPathRemoved, true);
+  assert.equal(job.result.desktopEntryCleanupPending, true);
+  assert.equal(job.result.userDataPreserved, true);
+});
+
 test('unfinished operations are recovered as failed and retryable rather than successful', async t => {
   const filePath = await temporaryHistoryPath(t);
   writeProductOperationHistory(filePath, [{
