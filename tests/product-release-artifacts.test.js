@@ -35,8 +35,9 @@ function createReleaseFixture(platform, missingProduct = null) {
     for (const extension of PRODUCT_ARTIFACTS[platform]) {
       const slugs = { pages:'pages', sheets:'sheets', slides:'decks', notes:'notes', database:'database', forms:'forms', lists:'lists', planner:'planner', todo:'to-do', loop:'workspace' };
       const names = { pages:'Pages', sheets:'Sheets', slides:'Decks', notes:'Notes', database:'Database', forms:'Forms', lists:'Lists', planner:'Planner', todo:'To-Do', loop:'Workspace' };
+      const linuxFileArchitecture = extension === 'AppImage' ? 'x86_64' : 'amd64';
       const name = platform === 'linux'
-        ? `brightdesk-${slugs[product]}-0.1.0-x64.${extension}`
+        ? `brightdesk-${slugs[product]}-0.1.0-${linuxFileArchitecture}.${extension}`
         : `Brightdesk-${names[product]}-0.1.0-${platform==='mac'?'universal':'x64'}.${extension}`;
       fs.writeFileSync(path.join(directory, name), `fixture:${product}:${extension}`);
     }
@@ -65,6 +66,22 @@ test('product artifact verification fails when any approved application package 
     assert.throws(
       () => verifyProductArtifacts({ directory, platform: 'win', version: '0.1.0' }),
       /planner.*missing/i
+    );
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('Linux product artifact verification rejects unapproved architecture filename suffixes', () => {
+  const directory = createReleaseFixture('linux');
+  const productDirectory = path.join(directory, 'apps', 'pages');
+  const expected = path.join(productDirectory, 'brightdesk-pages-0.1.0-x86_64.AppImage');
+  const wrong = path.join(productDirectory, 'brightdesk-pages-0.1.0-x64.AppImage');
+  fs.renameSync(expected, wrong);
+  try {
+    assert.throws(
+      () => verifyProductArtifacts({ directory, platform: 'linux', version: '0.1.0' }),
+      /expected file name.*x86_64|x86_64.*expected file name/i
     );
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
