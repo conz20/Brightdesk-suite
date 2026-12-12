@@ -99,6 +99,17 @@
       .map(entry => entry.product);
   }
 
+  function getAppManagerViewState({ view = 'manager', query = '', filter = 'all', sort = 'default', layout = 'grid' } = {}) {
+    const homeView = view === 'home';
+    return Object.freeze({
+      query: homeView ? '' : String(query),
+      filter: homeView ? 'all' : filter,
+      sort: homeView ? 'default' : sort,
+      layout: !homeView && layout === 'list' ? 'list' : 'grid',
+      controlsVisible: !homeView
+    });
+  }
+
   function stableVersion(value) {
     return typeof value === 'string'
       && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value);
@@ -129,5 +140,5 @@
     return Object.freeze({ suite, installed, update });
   }
 
-  return Object.freeze({ filterAppCatalogue, sortAppCatalogue, getAppManagerVersionLabels });
+  return Object.freeze({ filterAppCatalogue, sortAppCatalogue, getAppManagerVersionLabels, getAppManagerViewState });
 });
