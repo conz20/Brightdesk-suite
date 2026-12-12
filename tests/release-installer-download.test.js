@@ -60,6 +60,7 @@ function appImageInstaller(bytes) {
     file: filename,
     sizeBytes: bytes.length,
     sha256: createHash('sha256').update(bytes).digest('hex'),
+    minimumOsVersion: '6.1.0',
     downloadUrl: createReleaseAssetUrl(VERSION, filename)
   };
 }
@@ -243,7 +244,8 @@ test('rejects unsafe filenames and non-stable or oversized package metadata', as
     { version: '0.2.0-rc.1' },
     { sizeBytes: 0 },
     { sizeBytes: 5 * 1024 * 1024 * 1024 },
-    { sha256: 'not-a-digest' }
+    { sha256: 'not-a-digest' },
+    { minimumOsVersion: 'Linux 6.1' }
   ]) {
     await assert.rejects(
       downloadVerifiedInstaller({
@@ -355,6 +357,7 @@ test('downloads a Linux AppImage and saves it with executable permissions after 
 
   assert.equal(result.format, 'appimage');
   assert.equal(result.verified, true);
+  assert.equal(result.minimumOsVersion, '6.1.0');
   const metadata = await fs.stat(result.filePath);
   assert.equal(metadata.isFile(), true);
   assert.notEqual(metadata.mode & 0o111, 0);
