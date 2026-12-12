@@ -300,26 +300,47 @@ test('forwards cancellation to the official GitHub fetch request', async t => {
   const directory = await temporaryDirectory(t);
   const controller = new AbortController();
   let requestSignal;
-
+  let resolveFetchStarted;
+  const fetchStarted = new Promise(resolve => {
+    resolveFetchStarted = resolve;
+  });
+  let fetchStartedTimeout;
   const pending = downloadVerifiedInstaller({
     installer: installer(Buffer.from('installer')),
     destinationDirectory: directory,
     signal: controller.signal,
     fetchImpl: async (_url, options) => new Promise((_resolve, reject) => {
       requestSignal = options.signal;
+      resolveFetchStarted();
       requestSignal.addEventListener('abort', () => reject(new Error('download aborted')), { once: true });
     })
   });
+  // Attach a rejection handler immediately so an earlier download failure is
+  // reported by the awaited assertions below rather than as an unhandled rejection.
+  pending.catch(() => {});
 
-  for (let attempt = 0; attempt < 100 && !requestSignal; attempt += 1) {
-    await new Promise(resolve => setImmediate(resolve));
+  try {
+    await Promise.race([
+      fetchStarted,
+      new Promise((_, reject) => {
+        fetchStartedTimeout = setTimeout(
+          () => reject(new Error('the download did not reach the fetch stage')),
+          5000
+        );
+      })
+    ]);
+    clearTimeout(fetchStartedTimeout);
+    assert.ok(requestSignal, 'the download should reach the fetch stage');
+    controller.abort();
+
+    await assert.rejects(pending, /aborted/i);
+    assert.equal(requestSignal.aborted, true);
+    assert.deepEqual(await fs.readdir(directory), []);
+  } finally {
+    clearTimeout(fetchStartedTimeout);
+    if (!controller.signal.aborted) controller.abort();
+    await pending.catch(() => {});
   }
-  assert.ok(requestSignal, 'the download should reach the fetch stage');
-  controller.abort();
-
-  await assert.rejects(pending, /aborted/i);
-  assert.equal(requestSignal.aborted, true);
-  assert.deepEqual(await fs.readdir(directory), []);
 });
 
 test('downloads a Linux AppImage and saves it with executable permissions after hash verification', async t => {
