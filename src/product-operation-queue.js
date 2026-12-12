@@ -221,7 +221,6 @@ function createProductOperationQueue({
     if (format !== null && !['nsis', 'pkg', 'deb', 'appimage'].includes(format)) {
       throw operationError('The requested Brightdesk installer format is not supported.');
     }
-    }
     if (hasActiveOperation(productId)) {
       throw operationError('This Brightdesk product already has an active operation.');
     }
@@ -279,6 +278,7 @@ function createProductOperationQueue({
     }
 
     job.state = 'queued';
+    job.cancellable = true;
     job.progress = 0;
     job.detail = 'Waiting to retry';
     job.cancelRequested = false;
