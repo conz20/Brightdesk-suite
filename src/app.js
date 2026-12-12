@@ -574,7 +574,7 @@ function renderAppManager() {
       const osChip = document.createElement('span');
       osChip.className = 'app-status-chip os-unknown';
       osChip.textContent = 'OS installation not confirmed';
-      osChip.title = 'Brightdesk could not confirm an operating-system installation record. A portable copy may still exist.';
+      osChip.title = 'Brightdesk could not confirm an operating-system installation record. Portable installations that are not registered with the operating system may still exist.';
       heading.append(osChip);
     }
     const menuWrap = document.createElement('div'); menuWrap.className = 'app-card-menu-wrap';
