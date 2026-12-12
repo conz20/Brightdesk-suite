@@ -25,6 +25,22 @@ function installer(bytes) {
   };
 }
 
+
+function appImageInstaller(bytes) {
+  const filename = 'Brightdesk-Pages-0.2.0-x64.AppImage';
+  return {
+    applicationId: 'pages',
+    repository: 'Brightdesk-Pages',
+    version: '0.2.0',
+    platform: 'linux-x64',
+    format: 'appimage',
+    file: filename,
+    sizeBytes: bytes.length,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    downloadUrl: createReleaseAssetUrl('0.2.0', filename)
+  };
+}
+
 async function directory(t) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-installer-open-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
@@ -154,4 +170,31 @@ test('rejects a missing confirmation or opener rather than opening automatically
     }),
     /confirmation callback/i
   );
+});
+
+
+test('AppImage hand-off requires confirmation and opens the executable package', async t => {
+  const root = await directory(t);
+  const bytes = Buffer.from('Brightdesk portable AppImage bytes');
+  let promptDetails;
+  let openedPath;
+  const result = await openVerifiedInstaller({
+    installer: appImageInstaller(bytes),
+    destinationDirectory: root,
+    fetchImpl: fetchAsset(bytes),
+    confirmOpen: async details => {
+      promptDetails = details;
+      return true;
+    },
+    openPath: async filePath => {
+      openedPath = filePath;
+      return '';
+    }
+  });
+
+  assert.equal(promptDetails.format, 'appimage');
+  assert.equal(result.opened, true);
+  assert.equal(result.installationConfirmed, false);
+  assert.equal(openedPath, path.join(root, 'Brightdesk-Pages-0.2.0-x64.AppImage'));
+  assert.notEqual((await fs.stat(openedPath)).mode & 0o111, 0);
 });
