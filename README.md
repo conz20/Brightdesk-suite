@@ -53,6 +53,12 @@ These are the only products in the approved suite. The ten-product lineup is com
 
 Brightdesk-AI is internal development tooling, not an eleventh customer product. Brightdesk-Wiki is the separate online help resource, not a product inside the Suite. Outlook, OneDrive, Teams and other unapproved products are not part of Brightdesk.
 
+## System-language preferences for dictation
+
+Brightdesk's Electron main process exposes the operating system's preferred language list to authorised product windows through a read-only preload method. This is a setup suggestion for the future local dictation language packs; it is separate from the interface translation packs and spelling dictionaries. Detection does not access microphone audio, user documents or remote services.
+
+See [System-language preference bridge](docs/VOICE_SYSTEM_LANGUAGE_BRIDGE.md) for the API, source pin, privacy boundary and remaining first-run integration work.
+
 ## Visual language
 
 The Brightdesk visual language is professional, clear, calm and recognisable across the Suite and all ten products.

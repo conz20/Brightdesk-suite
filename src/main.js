@@ -179,6 +179,12 @@ ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
     created: opened.created
   };
 });
+ipcMain.handle('voice:system-language-preferences', async event => {
+  if (!senderIsMain(event)) throw new Error('Unauthorized language-preference request.');
+  const { detectPreferredSystemLanguages } = await import('./vendor/brightdesk-common-libs/system-language-preferences.mjs');
+  return detectPreferredSystemLanguages({ app });
+});
+
 ipcMain.handle('native:engine-info', event => {
   if (!senderIsMain(event)) throw new Error('Unauthorized native engine request.');
   return nativeEngine.engineInfo();
