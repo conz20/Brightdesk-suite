@@ -597,3 +597,17 @@ The font intake was extended after a binary check found the ArtCraft Inter varia
 Source-review records for the remaining shared repositories were committed to their respective `main` branches. The exact list, destinations, status and exclusions are in the [29-repository transfer ledger](artcraft-v0.41.1-transfer-ledger.md).
 
 **Current merge boundary:** Documentation and provenance records have been committed to `main`. The two new code adapters remain in pull requests and must not be reported as main-branch code until required exact-head checks pass and the PRs are merged.
+
+
+### 12.1 Additional shared code added to `main`
+
+Two additional Brightdesk-owned, framework-neutral utilities have now been committed directly to `Brightdesk-Common-Libs/main` after local tests and exact-blob read-back:
+
+- **Shape geometry:** `src/shape-geometry.mjs` creates bounded SVG path geometry and point data for rectangles, ellipses, regular polygons and stars. The 14-test suite passes against the exact committed source. It replaces the upstream Canvas/Path2D and UI parameter model with pure SVG output. The complete selected MIT notice remains in `licenses/UPSTREAM-CODE-MIT.txt` and provenance is recorded in `THIRD_PARTY_NOTICES.md`.
+- **Motion curves:** `src/motion-curves.mjs` evaluates cubic-Bezier coordinates, default tangent handles, bounded time-to-progress solving and scalar step/linear/Bezier segments. Its 14-test suite passes against the exact committed source. It deliberately excludes the upstream editor's timeline, WASM media-time layer, keyframe CRUD, playback UI and hosted services.
+
+Both additions are published in the Common-Libs package exports and documented with API guides. Local tests used the available Node.js 22.16.0 runtime; the Common-Libs package pins Node.js 26.14.0, so a successful exact-target full GitHub Actions run is still outstanding. No customer application is claimed as an integrated consumer of either utility yet.
+
+Brightdesk Decks received `docs/MOTION_CURVES_INTEGRATION.md` and a README note explaining that the shared scalar math is only a foundation. Decks still does not claim slide-object keyframes, an animation timeline, animation controls, animated playback or animated export.
+
+The 29-repository transfer ledger has been updated to record both `main`-branch code additions and their validation boundaries.
