@@ -676,3 +676,13 @@ ArtCraft's `frontend/apps/artcraft/app/src/styles/base.css` includes two generic
 - `docs/LOADING_DOT_INDICATORS.md` — documents visible status text, decorative markup, reduced-motion behaviour and opt-in loading.
 
 The adaptation does not copy ArtCraft's theme palette, other application styling, fonts, wordmark, provider/service icons or app identity. Reduced-motion users receive static dots; the animation must not be the only source of status meaning. Files are on Brightdesk-Design-System `main` and are linked from its README. This small CSS import has been read back from GitHub but is not yet claimed as CI-verified.
+
+
+## 12.7 Framework-neutral debounce helper — 14 December 2026
+
+ArtCraft's `frontend/libs/components/pagedraw/src/lib/components/ui/SideToolbar.tsx` defines a local React hook that postpones callback execution until the input has remained stable. Brightdesk adapted only this timer pattern into a generic local ECMAScript helper:
+
+- `src/debounce.mjs` in Brightdesk-Common-Libs provides trailing-call coalescing, latest-call argument and receiver preservation, `cancel()`, `flush()`, and `pending()`.
+- Six focused tests cover burst coalescing, receiver and argument handling, cancellation, immediate flush, idle behaviour and validation. They passed under the available Node.js 22.16.0 runtime.
+- The helper is in Brightdesk-Common-Libs PR #25, not on `main`. Exact Node.js 26.14.0 quality checks have not run yet; do not claim exact-target validation or product integration.
+- The API explicitly leaves persistence, document durability, background jobs and teardown policy to the consuming product. No React hook, ArtCraft toolbar, theme, brand or remote service code is included.
