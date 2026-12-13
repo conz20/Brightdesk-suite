@@ -734,3 +734,14 @@ The ArtCraft video-editor selection hit-testing module includes pure rectangle n
 - `rectanglesIntersect(first, second)` returns true for overlap, containment and edge/corner contact. Zero-width/height rectangles are allowed; non-finite or inverted rectangles are rejected.
 - Nine focused tests pass against the exact branch source/test blobs under Node.js 22.16.0; `node --check` passes. The package pins Node.js 26.14.0, and exact-target CI has not yet run.
 - This is only a pure geometry foundation. DOM measurements, scroll correction, timeline time/track mapping, object selection, drag/drop and product state remain outside the shared helper. No ArtCraft timeline or UI is copied.
+
+
+## 12.13 Safe filename component and basename helpers — 14 December 2026
+
+ArtCraft's local download filename module contains general safety rules for filename components. Brightdesk adapted only those rules into Common-Libs PR #30:
+
+- `sanitizeFilenameComponent` strips path separators and unsafe punctuation, neutralizes repeated dot sequences, trims unsafe leading/trailing whitespace/dots, protects Windows reserved device names and truncates by UTF-8 byte length without splitting Unicode code points.
+- `buildSafeFilename` combines a sanitized stem and a separately validated extension, with bounded byte budgets and neutral fallbacks.
+- Nine focused tests pass against the exact source/test blobs read back from the branch under Node.js 22.16.0; `node --check` passes. Exact Node.js 26.14.0 CI has not yet run.
+- The helper only constructs a basename. It does not validate or constrain destination paths, prevent overwrite/collision races, inspect file contents or sandbox filesystem writes. Products must continue to use their own trusted local file service.
+- The upstream model/date filename templates, preference serialization, model slug rules, ArtCraft fallback names and product identity are excluded.
