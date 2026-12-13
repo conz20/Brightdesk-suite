@@ -23,6 +23,7 @@
 | ArtCraft waveform peak resampling and bar geometry | Brightdesk-Common-Libs `src/audio-waveform.mjs` | **On main** (latest repair commit `47ef52f013ec951feab4edaf4c0efd909239207e`) | Takes already-decoded local peak arrays and returns bounded bar geometry/time labels. 11 tests pass locally against exact source/test blobs; no decoder, downloads, player or device code copied. MIT notice retained. |
 | ArtCraft pixel aspect-ratio reduction | Brightdesk-Common-Libs `src/aspect-ratio.mjs` | **On main** (commit `665bf52c2bfab1223c0c4cadb2ae1284add1fe84`) | Reduces positive safe-integer pixel dimensions to simplest `w:h` ratio. Six local tests pass. Does not resize or crop media; MIT attribution retained. |
 | ArtCraft CSS gradient parser feature (original MIT library referenced by ArtCraft) | Brightdesk-Common-Libs `src/vendor/gradient-parser-1.2.0.mjs` and `src/css-gradient-parser.mjs` | **On main** (commit `43066ec37559b2a40044e0914a403a73f30c41ed`) | Vendored upstream MIT v1.2.0 ESM parser/stringifier with 65,536-character input bound; full MIT text retained at `licenses/gradient-parser-MIT.txt`. Seven test cases added; GitHub Actions failed before job steps started (`runner_id: 0`), so tests are not claimed as passed. |
+| ArtCraft local debounce callback pattern | Brightdesk-Common-Libs `src/debounce.mjs` | PR #25 — not merged | Framework-neutral trailing debounce with cancellation, flush and pending-state controls; six focused tests pass locally under Node.js 22.16.0. Exact Node.js 26.14.0 CI still required. [PR #25](https://github.com/conz20/Brightdesk-Common-Libs/pull/25). |
 | ArtCraft aspect-preserving image sizing pattern | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_dimensions.rs` | PR #25 — not merged | Dependency-free dimension planning and tests; does not decode, resize or write image bytes. Requires successful Rust workflow before merge. [PR #25](https://github.com/conz20/Brightdesk-Engine/pull/25). |
 | ArtCraft MIME-to-extension enum | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_file_type.rs` | On main before this pass | Existing Brightdesk adaptation with attribution; it maps a trusted MIME value and is not a file-signature sniffer. |
 | ArtCraft normalize.css reference | Brightdesk-Design-System `css/normalize.css` | On main before this pass | Optional, unbranded standalone baseline with its complete MIT text and original author attribution. |
@@ -54,7 +55,7 @@ The font source record is [docs/artcraft-font-intake-2026-12-14.md](https://gith
 | Brightdesk-Localization | `docs/LOCALIZATION_AND_LANGUAGE_RESOURCE_GUIDANCE.md` added to `main`; no language pack was imported. |
 | Brightdesk-Engine | Existing MIME helper and media contract are on `main`; aspect-fit helper and tests remain in PR #25, not merged. |
 | Brightdesk-Design-System | `css/normalize.css`, optional `css/three-dots.css`, the full three-dots MIT licence, third-party notice and `docs/LOADING_DOT_INDICATORS.md` are on `main`; `docs/LOCAL_MEDIA_AND_ASYNC_UI_PATTERNS.md` remains. Existing Brightdesk controls remain authoritative. |
-| Brightdesk-Common-Libs | Keyboard, local playback, shape geometry, motion curves, waveform geometry, aspect-ratio and CSS gradient parser utilities are on `main`; command-history module and tests remain in PR #24, not merged. |
+| Brightdesk-Common-Libs | Keyboard, local playback, shape geometry, motion curves, waveform geometry, aspect-ratio and CSS gradient parser utilities are on `main`; command-history module remains in PR #24 and debounce helper remains in PR #25, both not merged. |
 | Brightdesk-Common-Actions | `docs/BACKGROUND_ACTION_AND_RECOVERY_PATTERNS.md` added to `main`; hosted ArtCraft job workflows excluded. |
 | Brightdesk-Developer-Tools | `docs/BUILD_AND_VALIDATION_LESSONS.md` added to `main`; no ArtCraft build workspace or workflow copied. |
 | Brightdesk-Extensions | `docs/EXTENSION_BOUNDARIES_AND_LOCAL_PROCESSING.md` added to `main`; no extension runtime or provider code copied. |
@@ -126,3 +127,11 @@ Pages PR #295 merged successfully to `main` at commit `cc779e08e7ca7678fe2e8be68
 - `docs/CSS_GRADIENT_INTEGRATION.md`, describing local gradient AST parsing without claiming gradient UI or rendering.
 
 All three required workflows passed: Brightdesk archive validation, README freshness and Brightdesk Pages desktop installers. Both files were subsequently fetched from Pages `main` and verified.
+
+
+## Additional local interaction utility — 14 December 2026
+
+- ArtCraft's Pagedraw `SideToolbar.tsx` contains a small React-hook-based trailing debounce. Brightdesk adapted only the timer behaviour into `src/debounce.mjs` on a dedicated branch; no React, toolbar, styling or product UI was copied.
+- Common-Libs PR #25 (`https://github.com/conz20/Brightdesk-Common-Libs/pull/25`) adds the framework-neutral helper, package subpath and root export, six focused tests, a public API guide, and the upstream MIT attribution. The helper exposes cancellation, immediate flush and pending-state inspection; it does not persist documents or own background saves.
+- Six focused tests passed under the available Node.js 22.16.0 runtime. The Common-Libs repository pins Node.js 26.14.0; no exact-target workflow run is available yet. The helper is therefore **not on main** and must remain unmerged until exact-head quality checks pass.
+- Common-Libs PR #24 (command history) and Engine PR #25 (aspect-fit dimension planning) are also still not on `main`. Their recent GitHub jobs completed with failure status but exposed no steps or retrievable logs. Do not interpret those results as successful tests or confirmed test-code failures.
