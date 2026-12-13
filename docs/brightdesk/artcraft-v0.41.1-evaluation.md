@@ -477,7 +477,7 @@ The brand-neutral implementation briefs were committed to the following reposito
 - `Brightdesk-Engine/docs/LOCAL_MEDIA_PROCESSING.md` — native local file/media boundary.
 - Product-specific briefs: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace.
 
-The Pages brief is on a review branch and pull request because that repository rejects direct writes to `main`. All other briefs were committed directly to their respective `main` branches.
+The Pages brief was merged through PR #291 after all three required checks passed. All shared and product-specific briefs are now present on their respective `main` branches.
 
 ### 8.6 Current completion status
 
