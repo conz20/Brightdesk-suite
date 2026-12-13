@@ -39,7 +39,7 @@ The font source record is [docs/artcraft-font-intake-2026-12-14.md](https://gith
 | Repository | Main-branch record / transfer state |
 |---|---|
 | Brightdesk-suite | This ledger and the living evaluation are on `main`; local media/background-work architecture briefs remain in place. |
-| Brightdesk-Pages | Existing `docs/LOCAL_DOCUMENT_MEDIA_WORKFLOW.md` on `main`. |
+| Brightdesk-Pages | Existing `docs/LOCAL_DOCUMENT_MEDIA_WORKFLOW.md`, plus `docs/SHAPE_GEOMETRY_INTEGRATION.md` and `docs/CSS_GRADIENT_INTEGRATION.md` merged through PR #295 (all three required checks passed). |
 | Brightdesk-Sheets | Existing `docs/LOCAL_SPREADSHEET_IMPORT_AND_PREVIEW.md` on `main`; existing snapshot-based `src/sheet-history.js` is retained, not replaced. |
 | Brightdesk-Decks | Existing `docs/LOCAL_PRESENTATION_MEDIA_WORKFLOW.md`, `docs/MOTION_CURVES_INTEGRATION.md`, `docs/AUDIO_WAVEFORM_INTEGRATION.md` and `docs/CSS_GRADIENT_INTEGRATION.md` on `main`; README references shared aspect-ratio and gradient parsing foundations. These are not complete animation, audio playback or gradient editing features. |
 | Brightdesk-Notes | Existing `docs/LOCAL_NOTE_ATTACHMENTS_AND_MEDIA.md` on `main`. |
@@ -117,3 +117,12 @@ The ArtCraft `filesys` helpers were inspected against Brightdesk Engine's existi
 - Brightdesk-Fonts now has `docs/THIRD_PARTY_FONT_LICENSING_REVIEW.md`, linked from its README. It records exact Git blob matches for the Archivo, Geist Mono and Inter variable-font binaries and their three SIL OFL 1.1 notice files at the pinned ArtCraft tag. No duplicate font binary was required.
 - Brightdesk-Design-System now has `css/three-dots.css`, `licenses/three-dots-MIT.txt`, `docs/LOADING_DOT_INDICATORS.md`, an updated `THIRD_PARTY_NOTICES.md`, and a README link. Only the generic `.dot-typing` and `.dot-bricks` indicators bundled in ArtCraft's `base.css` were adapted from three-dots v0.3.2. The CSS uses Brightdesk-prefixed classes, inherits `currentColor`, and stops animation under `prefers-reduced-motion`.
 - The exact three-dots MIT licence Git blob was compared with the upstream `v0.3.2` licence and matches. The new CSS and documents were read back from `main`. This import has not yet been reported as CI-verified.
+
+
+## Pages shape and gradient notes merged
+
+Pages PR #295 merged successfully to `main` at commit `cc779e08e7ca7678fe2e8be682438fff637d6f7e`. The pull request added:
+- `docs/SHAPE_GEOMETRY_INTEGRATION.md`, describing the shared Common-Libs geometry helpers as a foundation only;
+- `docs/CSS_GRADIENT_INTEGRATION.md`, describing local gradient AST parsing without claiming gradient UI or rendering.
+
+All three required workflows passed: Brightdesk archive validation, README freshness and Brightdesk Pages desktop installers. Both files were subsequently fetched from Pages `main` and verified.
