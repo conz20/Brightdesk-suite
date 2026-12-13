@@ -215,3 +215,8 @@ No palette CSS file is duplicated into the app repositories. They point to the c
 - The adaptation uses neutral `file` fallback and `file_` reserved-name prefix; it excludes ArtCraft's filename preferences, model slug conventions, date tokens and product settings.
 - The exact module and test Git blob IDs read back from the branch match the local files used for testing. All nine tests pass under Node.js 22.16.0 and the source syntax check passes. Common-Libs pins Node.js 26.14.0; exact-target CI has not yet appeared. This addition is **not on main**.
 - The helper returns a basename only and does not replace trusted destination resolution, safe file creation, collision handling or filesystem access controls.
+
+
+## Latest safe-filename CI result
+
+- Common-Libs PR #30 exact-head quality workflow [run #117](https://github.com/conz20/Brightdesk-Common-Libs/actions/runs/49165317198) completed with failure status. Its job recorded zero steps and no retrievable log. The nine focused tests pass locally under Node.js 22.16.0, but this does not establish a run on the repository's pinned Node.js 26.14.0. Do not interpret the workflow status as a code-test pass or a confirmed code-test failure.
