@@ -650,3 +650,18 @@ This remains only a curve-data conversion API. Brightdesk Decks does not yet pro
 The tagged source utility `frontend/libs/components/video-editor/src/lib/utils/geometry.ts` (blob `d97a8a8455808d79cfb36e9b7df0d8d9e7f58aca`) reduces width/height values using the Euclidean greatest-common-divisor algorithm. Brightdesk adapted the small reusable operation as `dimensionToAspectRatio({ width, height })` in Common-Libs `src/aspect-ratio.mjs`.
 
 The Brightdesk version requires positive safe-integer pixel dimensions, rejects fractional/invalid values, and returns a simplified `w:h` string. Six local tests pass under Node.js 22.16.0. The API does not resize, crop or decode media. Decks' existing presentation-media workflow documentation now references this shared helper for future ratio labels and metadata; no product UI integration is claimed.
+
+
+### 12.6 Vendored CSS gradient parser
+
+ArtCraft's `frontend/libs/components/video-editor/src/lib/gradients/parser.ts` (blob `bceac28632a497b48f908472d053975ba59b3b5f`) explicitly attributes its TypeScript gradient parser to Rafael Caricio's standalone `gradient-parser` project. Brightdesk did not copy the editor-specific TypeScript adaptation. Instead it vendors the original ESM distribution from `gradient-parser` v1.2.0 at immutable commit `b1f68a1d85444cf25ba4c4fa82af8d0069d55c0e`, preserving the full original MIT licence in Common-Libs `licenses/gradient-parser-MIT.txt`.
+
+The Common-Libs integration adds:
+- `src/vendor/gradient-parser-1.2.0.mjs`: upstream ESM parser/stringifier, pinned and vendored unchanged;
+- `src/css-gradient-parser.mjs`: Brightdesk API aliases and a 65,536-character input limit;
+- `parseCssGradient`, `stringifyCssGradient` and `MAX_GRADIENT_SOURCE_LENGTH` package/root exports;
+- API documentation and seven focused tests covering linear, radial, conic, repeating and layered gradients, serialization round-trip, invalid input and input bounds.
+
+The files are committed to Common-Libs `main`. The exact vendored file's Git blob matches the pinned upstream ESM blob. GitHub Actions reported failure on the push before running any job steps (`runner_id: 0`); the seven tests are present but are **not** claimed as passed. The local package target Node.js 26.14.0 CI gate remains outstanding.
+
+Decks has `docs/CSS_GRADIENT_INTEGRATION.md` and a README reference. This is a parser/data foundation only: neither Pages nor Decks is claimed to have new gradient fill UI, palettes, rendering or document editing features from this shared library. ArtCraft palette presets, Pattern Craft colours, brand icons, canvas rendering and theme code were not copied.
