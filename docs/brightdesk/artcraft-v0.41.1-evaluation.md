@@ -604,7 +604,7 @@ Source-review records for the remaining shared repositories were committed to th
 Two additional Brightdesk-owned, framework-neutral utilities have now been committed directly to `Brightdesk-Common-Libs/main` after local tests and exact-blob read-back:
 
 - **Shape geometry:** `src/shape-geometry.mjs` creates bounded SVG path geometry and point data for rectangles, ellipses, regular polygons and stars. The 14-test suite passes against the exact committed source. It replaces the upstream Canvas/Path2D and UI parameter model with pure SVG output. The complete selected MIT notice remains in `licenses/UPSTREAM-CODE-MIT.txt` and provenance is recorded in `THIRD_PARTY_NOTICES.md`.
-- **Motion curves:** `src/motion-curves.mjs` evaluates cubic-Bezier coordinates, default tangent handles, bounded time-to-progress solving and scalar step/linear/Bezier segments. Its 14-test suite passes against the exact committed source. It deliberately excludes the upstream editor's timeline, WASM media-time layer, keyframe CRUD, playback UI and hosted services.
+- **Motion curves:** `src/motion-curves.mjs` evaluates cubic-Bezier coordinates, default tangent handles, bounded time-to-progress solving, scalar step/linear/Bezier segments and exact two-dimensional de Casteljau curve subdivision. The original 14 motion tests and four subdivision tests pass locally against the committed implementation. It deliberately excludes the upstream editor's timeline, WASM media-time layer, keyframe CRUD, playback UI and hosted services.
 
 Both additions are published in the Common-Libs package exports and documented with API guides. Local tests used the available Node.js 22.16.0 runtime; the Common-Libs package pins Node.js 26.14.0, so a successful exact-target full GitHub Actions run is still outstanding. No customer application is claimed as an integrated consumer of either utility yet.
 
@@ -623,3 +623,10 @@ A third focused utility was committed to `Brightdesk-Common-Libs/main`:
 - **Decks boundary:** `Brightdesk-Decks/docs/AUDIO_WAVEFORM_INTEGRATION.md` and the Decks README record the helper as groundwork for a future local audio clip preview. Decks does not claim local audio import, audio playback, audio timeline or audio export from this shared helper.
 
 The [transfer ledger](artcraft-v0.41.1-transfer-ledger.md) now records the waveform transfer, test count, exact destination and integration boundary.
+
+
+### 12.3 Exact cubic-curve subdivision
+
+The source file `frontend/libs/components/video-editor/src/lib/animation/keyframes.ts` was inspected at the recorded immutable source commit. Its video-specific `splitAnimationsAtTime` manager uses linear interpolation of 2D control points and de Casteljau's q/r/s construction to split a Bezier segment while preserving its curve. Brightdesk adapted only that pure mathematical step as `splitCubicBezierAtProgress` in Common-Libs `src/motion-curves.mjs`.
+
+The helper accepts four finite 2D control points and a curve parameter in the range 0–1. It returns two frozen four-point Bezier segments plus their shared split point. Tests compare each half against the original curve on its remapped parameter interval. The helper does not create keyframes, IDs, media-time values, animation channels or timeline records. Decks' motion-integration document now records this as groundwork only; no curve-editing feature is claimed as implemented in Decks.
