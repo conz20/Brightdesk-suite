@@ -27,6 +27,7 @@
 | Archivo variable font | Brightdesk-Fonts `assets/fonts/archivo/Archivo-Variable.ttf` | Already on main | OFL 1.1 text and original family/copyright provenance retained. |
 | Geist Mono variable font | Brightdesk-Fonts `assets/fonts/geist-mono/GeistMono-Variable.ttf` | Already on main | OFL 1.1 text and original family/copyright provenance retained. |
 | Inter variable font | Brightdesk-Fonts `assets/fonts/inter/Inter[opsz,wght].ttf` | Already on main; exact match verified | Source and destination Git blob ID are both `047c92f6e2212473dc436020afed689527076d44`. Added exact source Inter OFL notice at `licenses/inter-artcraft-source-OFL.txt`; existing Inter licence not overwritten. |
+| Carter One font family | Brightdesk-Fonts `assets/fonts/carter-one/CarterOne.ttf` | Already on main; no new binary available in ArtCraft tag | ArtCraft contains `CarterOneRegular.json` glyph-outline data and lists Carter One under OFL 1.1; Brightdesk already has the TTF and `licenses/carter-one-OFL.txt`, so no duplicate was added. |
 
 The font source record is [docs/artcraft-font-intake-2026-12-14.md](https://github.com/conz20/Brightdesk-Fonts/blob/main/docs/artcraft-font-intake-2026-12-14.md).
 
@@ -46,7 +47,7 @@ The font source record is [docs/artcraft-font-intake-2026-12-14.md](https://gith
 | Brightdesk-Planner | Existing `docs/LOCAL_PLANNER_BACKGROUND_WORK.md` on `main`. |
 | Brightdesk-To-Do | Existing `docs/LOCAL_TO_DO_REMINDER_AND_JOB_STATE.md` on `main`. |
 | Brightdesk-Workspace | Existing `docs/LOCAL_WORKSPACE_ASSET_WORKFLOW.md` on `main`. |
-| Brightdesk-Fonts | Archivo and Geist Mono are on `main`; Inter byte identity verified; exact Inter source OFL notice and intake clarification added to `main`. |
+| Brightdesk-Fonts | Archivo, Geist Mono, Inter and Carter One are already on `main`; Inter byte identity verified; exact Inter source OFL notice and Carter One source cross-check recorded. |
 | Brightdesk-Localization | `docs/LOCALIZATION_AND_LANGUAGE_RESOURCE_GUIDANCE.md` added to `main`; no language pack was imported. |
 | Brightdesk-Engine | Existing MIME helper and media contract are on `main`; aspect-fit helper and tests remain in PR #25, not merged. |
 | Brightdesk-Design-System | Existing normalize.css transfer is on `main`; `docs/LOCAL_MEDIA_AND_ASYNC_UI_PATTERNS.md` added to `main`. Existing Brightdesk controls remain authoritative. |
