@@ -102,3 +102,8 @@ This is a verified absence from the separately named template/preset files in th
 - No unverified code change has been merged to bypass required checks.
 
 The next code merge gate is successful exact-head CI on PR #24 and PR #25. Product-by-product integration is a separate step; the shared shape, motion and waveform helpers are available on Common-Libs `main`, but the ledger does not claim they are already integrated into the ten apps.
+
+
+## Additional filesystem safety review
+
+The ArtCraft `filesys` helpers were inspected against Brightdesk Engine's existing local-file helper. No filesystem code was imported: the source cross-device rename can overwrite a destination, the source file-size helper uses metadata that follows symlinks, and the source recursive-delete helper logs and continues rather than surfacing errors. Brightdesk Engine already has a Brightdesk-owned helper based on `symlink_metadata`, explicit I/O results and bounded text reads. The exact source paths, blob IDs and compatibility findings are recorded in `Brightdesk-Engine/docs/LOCAL_MEDIA_PROCESSING.md`.
