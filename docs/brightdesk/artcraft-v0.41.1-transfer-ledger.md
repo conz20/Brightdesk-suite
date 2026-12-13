@@ -1,0 +1,84 @@
+# ArtCraft v0.41.1 transfer ledger
+
+**Source snapshot:** `storytold/artcraft`, tag `artcraft-v0.41.1`, immutable commit `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+**Review date:** 14 December 2026.
+**Brightdesk scope:** exactly the 29 repositories listed below. The separate `AI-Feature-Hider` repository is not part of Brightdesk and was not touched.
+
+## How to read this ledger
+
+- **On main** means the named file or code is present on the Brightdesk repository's `main` branch.
+- **PR in review** means the source adaptation is on a feature branch and is not yet on `main`.
+- **Reference/excluded** means a source idea was examined but no ArtCraft code or asset was copied because it was incompatible, redundant, unlicensed or outside Brightdesk's product requirements.
+- This is a selective source review, not a claim that every file in ArtCraft's 7,326-entry Git tree has been audited.
+
+## Code and asset transfers
+
+| Source item | Brightdesk destination | Status | Notes |
+|---|---|---|---|
+| ArtCraft keyboard shortcut matcher and formatter | Brightdesk-Common-Libs `src/keyboard-shortcuts.mjs` | On main before this pass | Framework-neutral local shortcut functions; source MIT attribution retained in `THIRD_PARTY_NOTICES.md`. |
+| ArtCraft audio playback coordination | Brightdesk-Common-Libs `src/audio-playback-controller.mjs` | On main before this pass | Coordinates local audio playback; not microphone capture, speech recognition or remote media loading. |
+| ArtCraft general command and grouped-command pattern | Brightdesk-Common-Libs `src/command-history.mjs` | PR #24 — not merged | Bounded in-memory history, grouped commands, rollback and failure reporting. Requires the exact-head quality workflow to pass before merge. [PR #24](https://github.com/conz20/Brightdesk-Common-Libs/pull/24). |
+| ArtCraft aspect-preserving image sizing pattern | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_dimensions.rs` | PR #25 — not merged | Dependency-free dimension planning and tests; does not decode, resize or write image bytes. Requires successful Rust workflow before merge. [PR #25](https://github.com/conz20/Brightdesk-Engine/pull/25). |
+| ArtCraft MIME-to-extension enum | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_file_type.rs` | On main before this pass | Existing Brightdesk adaptation with attribution; it maps a trusted MIME value and is not a file-signature sniffer. |
+| ArtCraft normalize.css reference | Brightdesk-Design-System `css/normalize.css` | On main before this pass | Optional, unbranded standalone baseline with its complete MIT text and original author attribution. |
+| Archivo variable font | Brightdesk-Fonts `assets/fonts/archivo/Archivo-Variable.ttf` | Already on main | OFL 1.1 text and original family/copyright provenance retained. |
+| Geist Mono variable font | Brightdesk-Fonts `assets/fonts/geist-mono/GeistMono-Variable.ttf` | Already on main | OFL 1.1 text and original family/copyright provenance retained. |
+| Inter variable font | Brightdesk-Fonts `assets/fonts/inter/Inter[opsz,wght].ttf` | Already on main; exact match verified | Source and destination Git blob ID are both `047c92f6e2212473dc436020afed689527076d44`. Added exact source Inter OFL notice at `licenses/inter-artcraft-source-OFL.txt`; existing Inter licence not overwritten. |
+
+The font source record is [docs/artcraft-font-intake-2026-12-14.md](https://github.com/conz20/Brightdesk-Fonts/blob/main/docs/artcraft-font-intake-2026-12-14.md).
+
+## All 29 Brightdesk repositories
+
+| Repository | Main-branch record / transfer state |
+|---|---|
+| Brightdesk-suite | This ledger and the living evaluation are on `main`; local media/background-work architecture briefs remain in place. |
+| Brightdesk-Pages | Existing `docs/LOCAL_DOCUMENT_MEDIA_WORKFLOW.md` on `main`. |
+| Brightdesk-Sheets | Existing `docs/LOCAL_SPREADSHEET_IMPORT_AND_PREVIEW.md` on `main`; existing snapshot-based `src/sheet-history.js` is retained, not replaced. |
+| Brightdesk-Decks | Existing `docs/LOCAL_PRESENTATION_MEDIA_WORKFLOW.md` on `main`. |
+| Brightdesk-Notes | Existing `docs/LOCAL_NOTE_ATTACHMENTS_AND_MEDIA.md` on `main`. |
+| Brightdesk-Database | Existing `docs/LOCAL_DATABASE_IMPORT_AND_EXPORT.md` on `main`. |
+| Brightdesk-Forms | Existing `docs/LOCAL_FORM_RESPONSE_IMPORT_AND_EXPORT.md` on `main`. |
+| Brightdesk-AI | `docs/ARTCRAFT_REFERENCE_AND_EXCLUSIONS.md` added to `main`. |
+| Brightdesk-Lists | Existing `docs/LOCAL_LIST_BULK_OPERATIONS.md` on `main`. |
+| Brightdesk-Planner | Existing `docs/LOCAL_PLANNER_BACKGROUND_WORK.md` on `main`. |
+| Brightdesk-To-Do | Existing `docs/LOCAL_TO_DO_REMINDER_AND_JOB_STATE.md` on `main`. |
+| Brightdesk-Workspace | Existing `docs/LOCAL_WORKSPACE_ASSET_WORKFLOW.md` on `main`. |
+| Brightdesk-Fonts | Archivo and Geist Mono are on `main`; Inter byte identity verified; exact Inter source OFL notice and intake clarification added to `main`. |
+| Brightdesk-Localization | `docs/LOCALIZATION_AND_LANGUAGE_RESOURCE_GUIDANCE.md` added to `main`; no language pack was imported. |
+| Brightdesk-Engine | Existing MIME helper and media contract are on `main`; aspect-fit helper and tests remain in PR #25, not merged. |
+| Brightdesk-Design-System | Existing normalize.css transfer is on `main`; `docs/LOCAL_MEDIA_AND_ASYNC_UI_PATTERNS.md` added to `main`. Existing Brightdesk controls remain authoritative. |
+| Brightdesk-Common-Libs | Existing keyboard and local playback utilities are on `main`; command-history module and tests remain in PR #24, not merged. |
+| Brightdesk-Common-Actions | `docs/BACKGROUND_ACTION_AND_RECOVERY_PATTERNS.md` added to `main`; hosted ArtCraft job workflows excluded. |
+| Brightdesk-Developer-Tools | `docs/BUILD_AND_VALIDATION_LESSONS.md` added to `main`; no ArtCraft build workspace or workflow copied. |
+| Brightdesk-Extensions | `docs/EXTENSION_BOUNDARIES_AND_LOCAL_PROCESSING.md` added to `main`; no extension runtime or provider code copied. |
+| Brightdesk-Wiki | `docs/ARTCRAFT_EVALUATION_INDEX.md` added to `main`; customer-facing help remains Brightdesk-original. |
+| Brightdesk-Release-Tools | `docs/CROSS_PLATFORM_RELEASE_REVIEW.md` added to `main`; no ArtCraft packaging or release workflow copied. |
+| Brightdesk-Services | `docs/OPTIONAL_SERVICE_BOUNDARIES.md` added to `main`; ArtCraft session/API/job services excluded. |
+| Brightdesk-Type-Preview | `docs/OFFLINE_PREVIEW_AND_RESOURCE_LIMITS.md` added to `main`; ArtCraft remote font-loading UI excluded. |
+| Brightdesk-Assets | `docs/THIRD_PARTY_ASSET_AND_LICENCE_REVIEW.md` added to `main`; ArtCraft branded or separately restricted media excluded. |
+| Brightdesk-Printing | `docs/LOCAL_MEDIA_AND_PRINT_WORKFLOWS.md` added to `main`; no compatible upstream print subsystem identified in reviewed files. |
+| Brightdesk-Voice | `docs/LOCAL_AUDIO_PROCESSING_PATTERNS.md` added to `main`; playback utility is not speech recognition; third-party sounds excluded. |
+| Brightdesk-Archives | `docs/SAFE_CHECKPOINT_AND_RECOVERY_PATTERNS.md` added to `main`; remote provider job checkpoints excluded from Git backup/recovery. |
+| Brightdesk-Resource-Delivery | `docs/LOCAL_RESOURCE_DELIVERY_PATTERNS.md` added to `main`; remote media/CDN cache excluded. |
+
+## Source exclusions that remain in force
+
+Do not copy:
+- ArtCraft project identity, logos, wordmark, product marks or provider/service logos;
+- external generation/provider API clients, credentials, session cookies, account flows, cost estimation, credits, subscriptions or billing;
+- remote queues, job status URLs, provider polling or customer-content uploads;
+- HTTP/CDN media caches, remote font loading or arbitrary external download URLs;
+- third-party sounds, meme/likeness imagery, skybox textures, motion-capture assets or other content that the upstream NOTICE excludes from its general code licence;
+- framework-specific UI that would replace Brightdesk's Electron, Design-System or local native contracts without a separately approved architecture decision.
+
+Preserve third-party copyright lines, exact licence texts, reserved font names and attribution when reuse is permitted. Removing a product's branding does not remove legal notice obligations.
+
+## Verification state
+
+- Repository documentation and font notice updates listed above were written to their respective `main` branches. They are source-review and provenance records, not claims that a customer feature is finished.
+- PR #24 (Common-Libs command history) is open. The GitHub quality workflow failed with no retrievable step output; do not treat it as a successful run.
+- PR #25 (Engine dimension planning) is open. The Rust workflow failed before any step output was available; do not treat it as a successful run.
+- The earlier Engine/Design-System/font imports have their own recorded validation statuses in the living evaluation. A later documentation commit does not retroactively turn an earlier failed or absent workflow into a pass.
+- No unverified code change has been merged to bypass required checks.
+
+The next code merge gate is successful exact-head CI on PR #24 and PR #25. Product-by-product integration is a separate step; this ledger does not claim the new shared primitives are already used by the ten apps.
