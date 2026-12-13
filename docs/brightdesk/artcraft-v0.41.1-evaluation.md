@@ -697,3 +697,14 @@ ArtCraft's `frontend/libs/components/pagedraw/src/lib/components/ui/SideToolbar.
 - Exact module/test blobs were read back from the PR branch; all ten tests passed locally under Node.js 22.16.0 and the module syntax check passed. The Common-Libs target is Node.js 26.14.0; exact-target CI has not yet run.
 - The change is in PR #26, not on `main`. It does not constitute a finished colour picker in any product. UI, alpha handling, palette choices, contrast evaluation, theme ownership and persistence remain separate product decisions.
 - No ArtCraft React state, toolbar, icons, theme, colours or branding are included.
+
+
+## 12.9 Refreshed command-history and aspect-fit PRs — 14 December 2026
+
+Two source adaptations that had fallen behind their target branches have been carried forward without merging stale branches:
+
+- **Command history:** Common-Libs PR #27 reapplies the bounded `CommandHistory` and `BatchCommand` implementation from old PR #24 onto current `main`. The exact source/test blobs were run locally: 15 passed, 0 failed. The local runtime is Node.js 22.16.0, while the project pins 26.14.0. GitHub run #114 failed before producing steps/logs; therefore exact-target CI remains unverified. Old PR #24 is closed as superseded.
+- **Aspect-fit planning:** Engine PR #26 reapplies `fit_dimensions` and its seven integration tests from old PR #25 onto current `main`. The helper plans dimensions only and does not decode, resize or write image data. No Rust compiler/Cargo is available in this authoring environment, and the earlier workflow failed before steps or logs were available. Old PR #25 is closed as superseded; the refreshed PR still requires a successful GitHub Rust workflow.
+- **Other Common-Libs reviews:** debounce PR #25 and RGB/HSV conversion PR #26 remain open. Their workflows also failed before any steps were recorded, with no logs available. Their focused tests passed locally under Node.js 22.16.0, but their exact Node.js 26.14.0 CI remains unverified.
+
+All current branches target `main`; no code from these reviews has been merged or represented as integrated into customer products.
