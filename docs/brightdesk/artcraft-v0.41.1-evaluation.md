@@ -1,6 +1,6 @@
 # Brightdesk Evaluation Brief: Artcraft v0.41.1
 
-> **Status:** Living evaluation — selected Artcraft v0.41.1 source files, licence notices and Brightdesk destinations have been inspected. Repository-wide reuse pass recorded in Section 11. This is not a claim that every file in the upstream tree has been audited.
+> **Status:** Living evaluation — selected ArtCraft v0.41.1 source files, licence notices and Brightdesk destinations have been inspected through the repository-wide reuse pass and follow-up code review. This is not a claim that every file in the upstream tree has been audited. Current per-repository upload and review status is tracked in [the transfer ledger](artcraft-v0.41.1-transfer-ledger.md).
 >
 > **Target:** `conz20/Brightdesk-suite`
 >
@@ -583,3 +583,17 @@ Do not interpret these three early failures as proof that the code tests themsel
 - **Initial baseline:** supplied archive inventory and Brightdesk baseline review.
 - **Initial source review:** selected ArtCraft v0.41.1 source files, licence notices and source boundaries inspected.
 - **14 December 2026 — repository-wide reuse pass:** Archivo and Geist Mono copied to Brightdesk-Fonts; Carter One added from the pinned Google Fonts source; normalize.css copied to Brightdesk-Design-System; MIME-to-extension helper adapted into Brightdesk-Engine; Type Preview updated to consume/test the new catalogue face metadata; decisions and validation evidence recorded here.
+
+
+## 12. Follow-up code adaptations and repository records — 14 December 2026
+
+The additional source review created two code-review PRs after the imports described in Section 11:
+
+- **Brightdesk-Common-Libs PR #24** adapts ArtCraft's framework-neutral command and grouped-command ideas into `src/command-history.mjs`, with bounded undo/redo, rollback-aware batch commands, documentation, package exports and regression tests. It is open and not merged. The exact-head quality workflow reported failure but exposed no retrievable step output; successful CI has not been established.
+- **Brightdesk-Engine PR #25** adds a dependency-free `fit_dimensions` helper and Rust integration tests based on ArtCraft's aspect-fit image sizing pattern. It plans output dimensions only; it does not inspect or decode bytes, enforce a decoded-pixel ceiling, resize pixels or write a file. It is open and not merged. The exact-head Rust workflow reported failure before any retrievable step output; successful CI has not been established.
+
+The font intake was extended after a binary check found the ArtCraft Inter variable-font file has the same Git blob ID as the existing Brightdesk Inter font. The exact source Inter OFL text is retained at `Brightdesk-Fonts/licenses/inter-artcraft-source-OFL.txt`; the existing Brightdesk licence file was not overwritten.
+
+Source-review records for the remaining shared repositories were committed to their respective `main` branches. The exact list, destinations, status and exclusions are in the [29-repository transfer ledger](artcraft-v0.41.1-transfer-ledger.md).
+
+**Current merge boundary:** Documentation and provenance records have been committed to `main`. The two new code adapters remain in pull requests and must not be reported as main-branch code until required exact-head checks pass and the PRs are merged.
