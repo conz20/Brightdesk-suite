@@ -686,3 +686,14 @@ ArtCraft's `frontend/libs/components/pagedraw/src/lib/components/ui/SideToolbar.
 - Six focused tests cover burst coalescing, receiver and argument handling, cancellation, immediate flush, idle behaviour and validation. They passed under the available Node.js 22.16.0 runtime.
 - The helper is in Brightdesk-Common-Libs PR #25, not on `main`. Exact Node.js 26.14.0 quality checks have not run yet; do not claim exact-target validation or product integration.
 - The API explicitly leaves persistence, document durability, background jobs and teardown policy to the consuming product. No React hook, ArtCraft toolbar, theme, brand or remote service code is included.
+
+
+## 12.8 Shared RGB/HSV colour conversion — 14 December 2026
+
+ArtCraft's `frontend/libs/components/pagedraw/src/lib/components/ui/SideToolbar.tsx` includes a small RGB-to-HSV calculation to initialise a shape colour picker. Brightdesk adapted the calculation into a pure shared module rather than importing the React picker or its surrounding drawing toolbar.
+
+- Brightdesk-Common-Libs PR #26 adds `src/color-conversion.mjs` with `hexToRgb`, `rgbToHex`, `rgbToHsv`, `hsvToRgb`, `hexToHsv` and `hsvToHex`.
+- The adaptation adds strict `#RGB` / `#RRGGBB` parsing, finite/range validation, HSV hue degrees and saturation/value percentages, byte rounding, immutable records and ten focused tests.
+- Exact module/test blobs were read back from the PR branch; all ten tests passed locally under Node.js 22.16.0 and the module syntax check passed. The Common-Libs target is Node.js 26.14.0; exact-target CI has not yet run.
+- The change is in PR #26, not on `main`. It does not constitute a finished colour picker in any product. UI, alpha handling, palette choices, contrast evaluation, theme ownership and persistence remain separate product decisions.
+- No ArtCraft React state, toolbar, icons, theme, colours or branding are included.
