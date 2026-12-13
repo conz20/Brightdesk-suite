@@ -26,6 +26,7 @@
 | ArtCraft aspect-preserving image sizing pattern | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_dimensions.rs` | PR #25 — not merged | Dependency-free dimension planning and tests; does not decode, resize or write image bytes. Requires successful Rust workflow before merge. [PR #25](https://github.com/conz20/Brightdesk-Engine/pull/25). |
 | ArtCraft MIME-to-extension enum | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_file_type.rs` | On main before this pass | Existing Brightdesk adaptation with attribution; it maps a trusted MIME value and is not a file-signature sniffer. |
 | ArtCraft normalize.css reference | Brightdesk-Design-System `css/normalize.css` | On main before this pass | Optional, unbranded standalone baseline with its complete MIT text and original author attribution. |
+| ArtCraft-bundled three-dots v0.3.2 indicators | Brightdesk-Design-System `css/three-dots.css` | **On main** | Only the generic typing and bricks loading patterns were adapted with `bd-` class names, `currentColor`, and a reduced-motion static fallback. Original MIT text and attribution are retained in `licenses/three-dots-MIT.txt` and `THIRD_PARTY_NOTICES.md`; usage is documented in `docs/LOADING_DOT_INDICATORS.md`. |
 | Archivo variable font | Brightdesk-Fonts `assets/fonts/archivo/Archivo-Variable.ttf` | Already on main | OFL 1.1 text and original family/copyright provenance retained. |
 | Geist Mono variable font | Brightdesk-Fonts `assets/fonts/geist-mono/GeistMono-Variable.ttf` | Already on main | OFL 1.1 text and original family/copyright provenance retained. |
 | Inter variable font | Brightdesk-Fonts `assets/fonts/inter/Inter[opsz,wght].ttf` | Already on main; exact match verified | Source and destination Git blob ID are both `047c92f6e2212473dc436020afed689527076d44`. Added exact source Inter OFL notice at `licenses/inter-artcraft-source-OFL.txt`; existing Inter licence not overwritten. |
@@ -49,10 +50,10 @@ The font source record is [docs/artcraft-font-intake-2026-12-14.md](https://gith
 | Brightdesk-Planner | Existing `docs/LOCAL_PLANNER_BACKGROUND_WORK.md` on `main`. |
 | Brightdesk-To-Do | Existing `docs/LOCAL_TO_DO_REMINDER_AND_JOB_STATE.md` on `main`. |
 | Brightdesk-Workspace | Existing `docs/LOCAL_WORKSPACE_ASSET_WORKFLOW.md` on `main`. |
-| Brightdesk-Fonts | Archivo, Geist Mono, Inter and Carter One are already on `main`; Inter byte identity verified; exact Inter source OFL notice and Carter One source cross-check recorded. |
+| Brightdesk-Fonts | Archivo, Geist Mono, Inter and Carter One are already on `main`; the three ArtCraft variable-font binaries and their OFL notices have exact source/destination Git blob matches. `docs/THIRD_PARTY_FONT_LICENSING_REVIEW.md` records the comparison and the README links it; Carter One source cross-check retained. |
 | Brightdesk-Localization | `docs/LOCALIZATION_AND_LANGUAGE_RESOURCE_GUIDANCE.md` added to `main`; no language pack was imported. |
 | Brightdesk-Engine | Existing MIME helper and media contract are on `main`; aspect-fit helper and tests remain in PR #25, not merged. |
-| Brightdesk-Design-System | Existing normalize.css transfer is on `main`; `docs/LOCAL_MEDIA_AND_ASYNC_UI_PATTERNS.md` added to `main`. Existing Brightdesk controls remain authoritative. |
+| Brightdesk-Design-System | `css/normalize.css`, optional `css/three-dots.css`, the full three-dots MIT licence, third-party notice and `docs/LOADING_DOT_INDICATORS.md` are on `main`; `docs/LOCAL_MEDIA_AND_ASYNC_UI_PATTERNS.md` remains. Existing Brightdesk controls remain authoritative. |
 | Brightdesk-Common-Libs | Keyboard, local playback, shape geometry, motion curves, waveform geometry, aspect-ratio and CSS gradient parser utilities are on `main`; command-history module and tests remain in PR #24, not merged. |
 | Brightdesk-Common-Actions | `docs/BACKGROUND_ACTION_AND_RECOVERY_PATTERNS.md` added to `main`; hosted ArtCraft job workflows excluded. |
 | Brightdesk-Developer-Tools | `docs/BUILD_AND_VALIDATION_LESSONS.md` added to `main`; no ArtCraft build workspace or workflow copied. |
@@ -109,3 +110,10 @@ The next code merge gate is successful exact-head CI on PR #24 and PR #25. Produ
 ## Additional filesystem safety review
 
 The ArtCraft `filesys` helpers were inspected against Brightdesk Engine's existing local-file helper. No filesystem code was imported: the source cross-device rename can overwrite a destination, the source file-size helper uses metadata that follows symlinks, and the source recursive-delete helper logs and continues rather than surfacing errors. Brightdesk Engine already has a Brightdesk-owned helper based on `symlink_metadata`, explicit I/O results and bounded text reads. The exact source paths, blob IDs and compatibility findings are recorded in `Brightdesk-Engine/docs/LOCAL_MEDIA_PROCESSING.md`.
+
+
+## Additional licensing and UI transfer — 14 December 2026
+
+- Brightdesk-Fonts now has `docs/THIRD_PARTY_FONT_LICENSING_REVIEW.md`, linked from its README. It records exact Git blob matches for the Archivo, Geist Mono and Inter variable-font binaries and their three SIL OFL 1.1 notice files at the pinned ArtCraft tag. No duplicate font binary was required.
+- Brightdesk-Design-System now has `css/three-dots.css`, `licenses/three-dots-MIT.txt`, `docs/LOADING_DOT_INDICATORS.md`, an updated `THIRD_PARTY_NOTICES.md`, and a README link. Only the generic `.dot-typing` and `.dot-bricks` indicators bundled in ArtCraft's `base.css` were adapted from three-dots v0.3.2. The CSS uses Brightdesk-prefixed classes, inherits `currentColor`, and stops animation under `prefers-reduced-motion`.
+- The exact three-dots MIT licence Git blob was compared with the upstream `v0.3.2` licence and matches. The new CSS and documents were read back from `main`. This import has not yet been reported as CI-verified.
