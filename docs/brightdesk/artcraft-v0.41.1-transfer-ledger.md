@@ -200,3 +200,8 @@ No palette CSS file is duplicated into the app repositories. They point to the c
 - Common-Libs PR #29 (`https://github.com/conz20/Brightdesk-Common-Libs/pull/29`) adds `rectangleFromPoints` and `rectanglesIntersect`, nine focused tests, package subpath/root exports, API documentation and MIT provenance.
 - The exact source and test Git blob IDs read back from the branch match the files used for the local test run. All nine tests pass under Node.js 22.16.0 and the source syntax check passes. The Common-Libs pinned target is Node.js 26.14.0; exact-target CI has not yet appeared. This change is **not on main**.
 - The adaptation excludes DOM measurement, scroll offsets, timeline time-to-pixel mapping, track/layer models, editor selection state and drag/drop UI. Products must supply both rectangles in the same coordinate space.
+
+
+## Latest selection-geometry CI result
+
+- Common-Libs PR #29 exact-head quality workflow [run #116](https://github.com/conz20/Brightdesk-Common-Libs/actions/runs/49165014329) completed with failure status. Its single job recorded zero steps and no retrievable log. The nine focused tests pass locally under Node.js 22.16.0, but the repository pins 26.14.0 and the exact-target workflow did not record test execution. This is not evidence of either a test pass or a code-test failure.
