@@ -643,3 +643,10 @@ Brightdesk adapted that conversion into Common-Libs:
 The implementation uses floating-point time offsets rather than ArtCraft's media-time rounding. Flat value segments return `null` unless a non-zero `referenceSpanValue` is supplied. A round-trip test now uses a numeric tolerance for floating-point offsets; five bridge-specific behavior cases passed in a local Node.js 22.16.0 harness. The combined 23-case `motion-curves.test.mjs` file has not yet been rerun end-to-end after this addition, and target Node.js 26.14.0 GitHub CI remains outstanding.
 
 This remains only a curve-data conversion API. Brightdesk Decks does not yet provide an on-screen curve picker, draggable handles, animation keyframe editor, timeline, presentation clock, playback or animated export. The updated Decks README and `docs/MOTION_CURVES_INTEGRATION.md` explicitly retain that boundary.
+
+
+### 12.5 Pixel aspect-ratio formatting
+
+The tagged source utility `frontend/libs/components/video-editor/src/lib/utils/geometry.ts` (blob `d97a8a8455808d79cfb36e9b7df0d8d9e7f58aca`) reduces width/height values using the Euclidean greatest-common-divisor algorithm. Brightdesk adapted the small reusable operation as `dimensionToAspectRatio({ width, height })` in Common-Libs `src/aspect-ratio.mjs`.
+
+The Brightdesk version requires positive safe-integer pixel dimensions, rejects fractional/invalid values, and returns a simplified `w:h` string. Six local tests pass under Node.js 22.16.0. The API does not resize, crop or decode media. Decks' existing presentation-media workflow documentation now references this shared helper for future ratio labels and metadata; no product UI integration is claimed.
