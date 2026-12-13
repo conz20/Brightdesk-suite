@@ -665,3 +665,14 @@ The Common-Libs integration adds:
 The files are committed to Common-Libs `main`. The exact vendored file's Git blob matches the pinned upstream ESM blob. GitHub Actions reported failure on the push before running any job steps (`runner_id: 0`); the seven tests are present but are **not** claimed as passed. The local package target Node.js 26.14.0 CI gate remains outstanding.
 
 Decks has `docs/CSS_GRADIENT_INTEGRATION.md` and a README reference. This is a parser/data foundation only: neither Pages nor Decks is claimed to have new gradient fill UI, palettes, rendering or document editing features from this shared library. ArtCraft palette presets, Pattern Craft colours, brand icons, canvas rendering and theme code were not copied.
+
+
+## 12.6 Optional loading-dot indicators — 14 December 2026
+
+ArtCraft's `frontend/apps/artcraft/app/src/styles/base.css` includes two generic loading animations from three-dots v0.3.2: typing dots and bricks dots. Brightdesk selected only those two MIT-licensed patterns and added them to Brightdesk-Design-System:
+
+- `css/three-dots.css` — Brightdesk-prefixed `.bd-dot-typing` and `.bd-dot-bricks` classes; theme inheritance uses `currentColor`.
+- `licenses/three-dots-MIT.txt` and `THIRD_PARTY_NOTICES.md` — retain the original copyright and complete upstream MIT terms.
+- `docs/LOADING_DOT_INDICATORS.md` — documents visible status text, decorative markup, reduced-motion behaviour and opt-in loading.
+
+The adaptation does not copy ArtCraft's theme palette, other application styling, fonts, wordmark, provider/service icons or app identity. Reduced-motion users receive static dots; the animation must not be the only source of status meaning. Files are on Brightdesk-Design-System `main` and are linked from its README. This small CSS import has been read back from GitHub but is not yet claimed as CI-verified.
