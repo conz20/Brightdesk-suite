@@ -719,3 +719,8 @@ ArtCraft's video-editor timeline includes a pure audio-display module that maps 
 - Nine focused tests pass against the exact source/test blobs under Node.js 22.16.0. The Common-Libs pinned target remains Node.js 26.14.0; exact-target CI has not yet appeared. This code is in PR #28, not on `main`.
 - A -60 dB floor produces 0.001 linear gain, not guaranteed silence; explicit mute state remains caller-owned. The helper does not read or play audio, access devices, measure peaks/RMS, decode media, or implement a waveform UI.
 - No video-editor timeline, playback engine, branded UI or remote service code is included.
+
+
+## 12.11 Latest CI state for audio-level and Engine aspect-fit reviews
+
+The exact-head GitHub workflow attempts for Common-Libs audio-level PR #28 (run #115) and Engine aspect-fit PR #26 (run #144) both completed with failure status but recorded no job steps and provided no retrievable logs. The nine local audio-level tests pass under Node.js 22.16.0. The Engine Rust tests could not be run locally because Rust/Cargo are not installed in this environment. Neither exact-target workflow therefore establishes a code-test pass or a code-test failure. Both changes remain unmerged.
