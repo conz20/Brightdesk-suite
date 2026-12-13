@@ -135,3 +135,11 @@ All three required workflows passed: Brightdesk archive validation, README fresh
 - Common-Libs PR #25 (`https://github.com/conz20/Brightdesk-Common-Libs/pull/25`) adds the framework-neutral helper, package subpath and root export, six focused tests, a public API guide, and the upstream MIT attribution. The helper exposes cancellation, immediate flush and pending-state inspection; it does not persist documents or own background saves.
 - Six focused tests passed under the available Node.js 22.16.0 runtime. The Common-Libs repository pins Node.js 26.14.0; no exact-target workflow run is available yet. The helper is therefore **not on main** and must remain unmerged until exact-head quality checks pass.
 - Common-Libs PR #24 (command history) and Engine PR #25 (aspect-fit dimension planning) are also still not on `main`. Their recent GitHub jobs completed with failure status but exposed no steps or retrievable logs. Do not interpret those results as successful tests or confirmed test-code failures.
+
+
+## Exact-commit workflow check after the 14 December additions
+
+- **Brightdesk-Fonts:** push run [#418](https://github.com/conz20/Brightdesk-Fonts/actions/runs/49163097646) for the font review/README commit completed with failure status. The single job exposed zero steps and no retrievable log. This is not evidence that font licence tests ran or failed; the new review file is committed to `main`, but this exact commit is not CI-verified.
+- **Brightdesk-Design-System:** no push workflow run or combined status was returned for the loading-indicator README commit. The stylesheet, guide, exact MIT licence and notice were read back from `main`, but this addition is not CI-verified.
+- **Brightdesk-suite:** no push workflow run or combined status was returned for the evaluation update. The ledger and evaluation are on `main`; this documentation update is not a product build or code test.
+- Do not infer a test pass from an empty status list or a missing workflow run. Do not rerun these private-repository workflows automatically; first resolve the repository's hosted-runner availability and confirm the intended CI capacity.
