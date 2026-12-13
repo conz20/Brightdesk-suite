@@ -44,11 +44,11 @@ The font source record is [docs/artcraft-font-intake-2026-12-14.md](https://gith
 | Brightdesk-Pages | Existing `docs/LOCAL_DOCUMENT_MEDIA_WORKFLOW.md`, `docs/SHAPE_GEOMETRY_INTEGRATION.md` and `docs/CSS_GRADIENT_INTEGRATION.md` merged in PR #295. `docs/FORMATTING_COLOR_PALETTE_INTEGRATION.md` is in review PR (protected `main`); not yet merged. |
 | Brightdesk-Sheets | Existing `docs/LOCAL_SPREADSHEET_IMPORT_AND_PREVIEW.md` and `docs/FORMATTING_COLOR_PALETTE_INTEGRATION.md` on `main`; palette note keeps cell/chart formatting distinct from semantic status colours. |
 | Brightdesk-Decks | `docs/LOCAL_PRESENTATION_MEDIA_WORKFLOW.md`, motion/waveform/shape/gradient integration notes and `docs/FORMATTING_COLOR_PALETTE_INTEGRATION.md` on `main`; README references shape, ratio, motion, waveform and gradient foundations. Product UI/animation/playback not claimed complete. |
-| Brightdesk-Notes | Existing `docs/LOCAL_NOTE_ATTACHMENTS_AND_MEDIA.md` on `main`. |
+| Brightdesk-Notes | Existing `docs/LOCAL_NOTE_ATTACHMENTS_AND_MEDIA.md` and `docs/FORMATTING_COLOR_PALETTE_INTEGRATION.md` on `main`; palette is optional for user-selected note/highlight/tag colours, not system states. |
 | Brightdesk-Database | Existing `docs/LOCAL_DATABASE_IMPORT_AND_EXPORT.md` on `main`. |
-| Brightdesk-Forms | Existing `docs/LOCAL_FORM_RESPONSE_IMPORT_AND_EXPORT.md` on `main`. |
+| Brightdesk-Forms | Existing `docs/LOCAL_FORM_RESPONSE_IMPORT_AND_EXPORT.md` and `docs/FORMATTING_COLOR_PALETTE_INTEGRATION.md` on `main`; optional palette for authored form theme colours only, not validation/status states. |
 | Brightdesk-AI | `docs/ARTCRAFT_REFERENCE_AND_EXCLUSIONS.md` added to `main`. |
-| Brightdesk-Lists | Existing `docs/LOCAL_LIST_BULK_OPERATIONS.md` on `main`. |
+| Brightdesk-Lists | Existing `docs/LOCAL_LIST_BULK_OPERATIONS.md` and `docs/FORMATTING_COLOR_PALETTE_INTEGRATION.md` on `main`; palette may serve user-defined tags and highlights, not status/priority semantics. |
 | Brightdesk-Planner | Existing `docs/LOCAL_PLANNER_BACKGROUND_WORK.md` on `main`. |
 | Brightdesk-To-Do | Existing `docs/LOCAL_TO_DO_REMINDER_AND_JOB_STATE.md` on `main`. |
 | Brightdesk-Workspace | Existing `docs/LOCAL_WORKSPACE_ASSET_WORKFLOW.md` on `main`. |
@@ -151,6 +151,9 @@ All three required workflows passed: Brightdesk archive validation, README fresh
 The optional solid-colour formatting palette is canonical in Brightdesk-Design-System and is referenced by three formatting-focused apps:
 
 - Pages: text, highlight, shape/border and table shading; note remains in review PR because `main` is protected.
+- Notes: optional user-selected note, highlight and tag colours; no system-state colours.
+- Forms: optional authored form theme colours; no required/invalid/success state colours.
+- Lists: optional user-defined tag/category/highlight colours; no status/priority colours.
 - Sheets: cell font/fill/borders and chart/data-point colours; semantic success/warning/error/selection colours remain product-owned.
 - Decks: text, shape fills, outlines, charts and tables; product theme and interface accent tokens remain unchanged.
 
