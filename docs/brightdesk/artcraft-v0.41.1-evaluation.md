@@ -708,3 +708,14 @@ Two source adaptations that had fallen behind their target branches have been ca
 - **Other Common-Libs reviews:** debounce PR #25 and RGB/HSV conversion PR #26 remain open. Their workflows also failed before any steps were recorded, with no logs available. Their focused tests passed locally under Node.js 22.16.0, but their exact Node.js 26.14.0 CI remains unverified.
 
 All current branches target `main`; no code from these reviews has been merged or represented as integrated into customer products.
+
+
+## 12.10 Audio level and display-curve mappings — 14 December 2026
+
+ArtCraft's video-editor timeline includes a pure audio-display module that maps decibels to linear gain, to a curved volume-slider position, and from output amplitude to a normalized waveform-bar height. Brightdesk adapted these calculations into Common-Libs PR #28:
+
+- `src/audio-levels.mjs` provides `decibelsToLinearGain`, `linearGainToDecibels`, `decibelsToSliderPosition`, `sliderPositionToDecibels` and `outputAmplitudeToBarFraction`.
+- The default dB limits and curve exponents are configurable. Input values are validated, and pathological dB ranges that overflow linear-gain arithmetic are rejected.
+- Nine focused tests pass against the exact source/test blobs under Node.js 22.16.0. The Common-Libs pinned target remains Node.js 26.14.0; exact-target CI has not yet appeared. This code is in PR #28, not on `main`.
+- A -60 dB floor produces 0.001 linear gain, not guaranteed silence; explicit mute state remains caller-owned. The helper does not read or play audio, access devices, measure peaks/RMS, decode media, or implement a waveform UI.
+- No video-editor timeline, playback engine, branded UI or remote service code is included.
