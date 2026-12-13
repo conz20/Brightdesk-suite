@@ -1,6 +1,6 @@
 # Brightdesk Evaluation Brief: Artcraft v0.41.1
 
-> **Status:** Working baseline — archive inventory received; Artcraft source contents not yet inspected.
+> **Status:** Living evaluation — selected Artcraft v0.41.1 source files, licence notices and Brightdesk destinations have been inspected. Repository-wide reuse pass recorded in Section 11. This is not a claim that every file in the upstream tree has been audited.
 >
 > **Target:** `conz20/Brightdesk-suite`
 >
@@ -428,7 +428,7 @@ No code is approved for reuse until the relevant checks have evidence and a reco
 
 ### Change history
 
-- **Initial baseline:** created from the archive inventory and the Brightdesk Suite repository files inspected for this evaluation. Artcraft implementation and legal terms remain unverified.
+- **Initial baseline:** created from the supplied archive inventory and Brightdesk Suite repository files. ArtCraft contents and terms were then inspected selectively, as recorded in Sections 8 and 11.
 
 
 ## 8. Verified source inspection and transfer decision
@@ -453,7 +453,7 @@ The public release-tagged source for `artcraft-v0.41.1` was inspected through th
 
 The release contains MIT and Apache-2.0 licence texts and a `NOTICE` file. The notice explicitly excludes the source project's name, wordmark and logos from those software licences, and lists third-party material with separate terms or no grant from the repository. Third-party sounds, memes, skybox textures, provider/service logos and other excluded assets must not be copied. Fonts and dependencies require their own licence review.
 
-Brightdesk must not use the source project's name, marks, icons, provider logos, UI identity, API hosts, service identifiers or branded assets. If actual source code is copied in a later change, the applicable MIT/Apache licence and required copyright/NOTICE material must still be retained; it would not be lawful to strip required attribution simply to remove the brand from legal notices. **No source code, logos, fonts, sounds, media assets or provider integrations were copied in this transfer.**
+Brightdesk must not use the source project's name, marks, icons, provider logos, UI identity, API hosts, service identifiers or branded assets. If actual source code is copied in a later change, the applicable MIT/Apache licence and required copyright/NOTICE material must still be retained; it would not be lawful to strip required attribution simply to remove the brand from legal notices. At the time of the initial evaluation transfer, no source code, logos, fonts, sounds, media assets or provider integrations were copied. The later, separately recorded repository-wide reuse pass is documented in Section 11 below.
 
 ### 8.4 Adopted Brightdesk-owned direction
 
@@ -485,3 +485,101 @@ The Pages brief was merged through PR #291 after all three required checks passe
 - Brightdesk-owned architecture and per-product implementation briefs: **committed**, except Pages which is awaiting PR checks/merge.
 - Direct ArtCraft code transfer: **none**.
 - Native media processing, background-work contracts and product runtime integrations: **not yet implemented or tested**. The new briefs are implementation plans, not feature-completion evidence.
+
+
+## 11. Additional repository-wide reuse pass — 14 December 2026
+
+### 11.1 Verified source revision and method
+
+The public ArtCraft release tag `artcraft-v0.41.1` resolves to commit `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`. Its Git tree contains 7,326 entries. This count describes the release-tagged Git tree, not the supplied ZIP inventory.
+
+This pass inspected actual source contents and repository trees, including the root MIT/Apache licences and `NOTICE`; native font assets and OFL files; the Rust MIME mapping, image/media/cache/audio/job modules; selected React/Tauri components and hooks; the task SQL migration; and the packaging-lint workflow. It also inspected the current Brightdesk destination repository trees, catalogue schemas, ownership documents and test commands before making the changes below.
+
+Only compatible source material was copied. Files that depended on ArtCraft's private UI framework, hosted accounts, provider credentials, cloud queues, CDN downloads, payment services, branded icons or separately restricted assets were not copied.
+
+### 11.2 Actual source and asset imports now committed
+
+The following changes are real Git uploads to the named Brightdesk repositories' `main` branches, not merely proposed plans.
+
+| Brightdesk repository | Imported or updated paths | What changed | Latest commit / verification |
+|---|---|---|---|
+| [Brightdesk-Fonts](https://github.com/conz20/Brightdesk-Fonts) | `assets/fonts/archivo/Archivo-Variable.ttf`, `assets/fonts/geist-mono/GeistMono-Variable.ttf`, their `licenses/*.txt`, `catalogue/fonts.json`, `README.md`, `docs/source-register.md`, `docs/artcraft-font-intake-2026-12-14.md` | Copied the original Archivo and Geist Mono variable TTF binaries with complete OFL 1.1 texts, per-file axis metadata, checksums, source provenance and attribution. Inter was already present and was not duplicated. | Commit `356568738e90c38b4c5020fa8894ae05b15c3f1b`; later Carter One addition below. CI runs failed before any steps were recorded. |
+| [Brightdesk-Fonts](https://github.com/conz20/Brightdesk-Fonts) | `assets/fonts/carter-one/CarterOne.ttf`, `licenses/carter-one-OFL.txt`, `catalogue/fonts.json`, `README.md`, `docs/source-register.md`, `docs/carter-one-font-intake-2026-12-14.md` | Added Carter One's original static TTF from the pinned Google Fonts snapshot already used by Brightdesk-Fonts. ArtCraft bundled a generated Three.js JSON representation; Brightdesk did not copy that JSON. The exact OFL Reserved Font Names, `Carter` and `Carter One`, are recorded; the font is retained unchanged under its original family name. | Latest Fonts commit: `6c0e14aa63e68bf57342f2dbe0ecf8ff88d4a7ca`. CI run #413 failed before any steps were recorded. |
+| [Brightdesk-Design-System](https://github.com/conz20/Brightdesk-Design-System) | `css/normalize.css`, `licenses/normalize.css-MIT.txt`, `THIRD_PARTY_NOTICES.md`, `README.md` | Copied normalize.css v8.0.1 as an optional unbranded browser baseline. Its original MIT licence and Nicolas Gallagher / Jonathan Neal attribution are retained. It is not automatically loaded and does not change any product's reset styles until a product deliberately opts in. | Commit `ef554cebea4b3f9362d2846ecad9dec334a98ffa`; quality workflow run #130 passed. |
+| [Brightdesk-Engine](https://github.com/conz20/Brightdesk-Engine) | `crates/brightdesk-engine-core/src/media_file_type.rs`, `crates/brightdesk-engine-core/src/lib.rs`, `crates/brightdesk-engine-core/tests/media_file_types.rs`, `licenses/artcraft-MIT.txt`, `THIRD_PARTY_NOTICES.md`, `README.md`, `docs/LOCAL_MEDIA_PROCESSING.md` | Adapted ArtCraft's small Rust MIME-to-extension enum into a Brightdesk-owned shared helper and extended it for Office/OpenDocument, PDF, CSV and common file types. It has tests and retains the original MIT notice. It maps an already trusted MIME value; it is **not** a byte sniffer or content-validation/security boundary. | Commit `5dcdb7ddcf9975f6218006b4b05b23b29e9b8fcf`. The engine workflow failed before any steps were recorded; the Rust code has not been locally compiled in this environment. |
+| [Brightdesk-Type-Preview](https://github.com/conz20/Brightdesk-Type-Preview) | `README.md`, `docs/font-face-metadata.md`, `test/preview-model.test.mjs` | Updated the hand-off to the canonical Brightdesk-Fonts catalogue and added tests for Archivo's weight/width axes, Geist Mono's weight axis, and Carter One's static Regular face. No font binary is duplicated here. | Latest Type Preview commit: `4bb738c5221b63fc7a9b310a126714369dd8b4cd`. CI run #56 failed before any steps were recorded. |
+
+The font catalogue currently has eight family records: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Archivo, Geist Mono and Carter One. The source of truth for font files, checksums and exact licence notices is Brightdesk-Fonts; Type Preview consumes the metadata contract and does not package fonts independently.
+
+### 11.3 Source rights and attribution
+
+- ArtCraft source code is offered under MIT or Apache-2.0, at the recipient's choice. The Engine MIME adaptation uses the MIT option and keeps the original MIT notice in `licenses/artcraft-MIT.txt` and attribution in `THIRD_PARTY_NOTICES.md`.
+- normalize.css is a separately identified third-party MIT component. Its original licence text and copyright attribution are preserved in Brightdesk-Design-System.
+- Archivo and Geist Mono have their own SIL Open Font License 1.1 texts and original font-project copyright notices. Carter One comes from the pinned Google Fonts source snapshot and carries its own OFL 1.1 text and reserved-name conditions.
+- Removing ArtCraft branding from Brightdesk interfaces does not remove third-party copyright or licence obligations. Brightdesk must keep the exact source notices and preserve the typefaces' original names.
+- No ArtCraft logo, wordmark, project icon, provider/service logo, Font Awesome brand icon, Nintendo sound, meme, skybox, Mixamo render, third-party motion file or other excluded `NOTICE` material was imported.
+
+### 11.4 Repository-by-repository placement decisions
+
+The additional 16 shared/support repositories were checked against their current ownership boundaries. A repository receives a direct source import only when the source component is both rights-cleared and compatible with the role it owns.
+
+| Repository | Decision | Reason / destination |
+|---|---|---|
+| Brightdesk-AI | Exclude ArtCraft runtime clients | ArtCraft API, credentials, cookies, accounts, hosted model-provider and billing flows conflict with the Brightdesk trust and product boundaries. No ArtCraft client or provider code copied. |
+| Brightdesk-Fonts | Import | Archivo and Geist Mono copied from ArtCraft's font folder. Carter One discovered through ArtCraft's bundled typeface reference but copied from the pinned official Google Fonts source, with its exact reserved-name licence conditions. |
+| Brightdesk-Localization | No direct asset import | The inspected ArtCraft files did not contain a suitable language pack or local dictionary for Brightdesk. Font script metadata belongs to Brightdesk-Fonts; language resources still follow the official Brightdesk language-source policy. |
+| Brightdesk-Design-System | Import | normalize.css v8.0.1 copied as an optional standalone baseline, with full MIT attribution. ArtCraft's React/egui components and provider/brand icons were not suitable shared Brightdesk components. |
+| Brightdesk-Common-Actions | No workflow import | ArtCraft's packaging workflow delegates to a mutable `storytold/craft-common-actions@main` reusable workflow and is ArtCraft-specific. |
+| Brightdesk-Developer-Tools | Reference only | The inspected ArtCraft testing rules assume its MySQL/SQLx fixtures and provider test harness. Brightdesk keeps its own repository-specific testing and validation rules. |
+| Brightdesk-Extensions | No direct import | No compatible, self-contained extension API or component was established from the inspected source. |
+| Brightdesk-Wiki | No source asset import | Third-party visual assets and ArtCraft product branding are excluded. This Suite evaluation remains the central record. |
+| Brightdesk-Release-Tools | No packaging workflow import | ArtCraft's package workflow uses its own Rust/Tauri targets and mutable external workflow dependency; it is not a compatible Brightdesk release pipeline. |
+| Brightdesk-Services | Exclude | Provider accounts, hosted API origins, external queue URLs, remote media transfer and remote job orchestration conflict with Brightdesk Services' optional loopback-only boundary. |
+| Brightdesk-Type-Preview | Adapt shared contract | Updated documentation and tests to consume Brightdesk-Fonts metadata for the three newly admitted families. No duplicate font binary or ArtCraft renderer is included. |
+| Brightdesk-Assets | Exclude third-party visual assets | ArtCraft logos, provider icons and assets named in `NOTICE` are not imported. Font binaries remain owned by Brightdesk-Fonts, not Brightdesk-Assets. |
+| Brightdesk-Printing | No direct import | The inspected ArtCraft source did not provide a compatible local printer or document-printing component. No PDF conversion or printing dependency was introduced. |
+| Brightdesk-Voice | Reference only | ArtCraft's egui/rodio audio player and HTTP/CDN playback implementation does not match Brightdesk-Voice's local capture and recognition pipeline. |
+| Brightdesk-Archives | Exclude provider job store | ArtCraft job records persist prompts, provider IDs, status/response URLs, tokens and remote-library upload state. That is not a reusable Brightdesk archive format. |
+| Brightdesk-Resource-Delivery | Exclude remote media cache | ArtCraft's cache downloads HTTP/CDN media and stores egui texture handles. It is not a suitable offline resource-delivery implementation. |
+
+The ten customer app repositories retain their previously uploaded local media/background-work implementation briefs. Shared binaries and generic code are placed once in their owning shared repositories rather than duplicated into every product. Product integration and packaged consumption remain separate work and have not been completed by these imports.
+
+### 11.5 Excluded implementation details
+
+The following ArtCraft modules were inspected and intentionally not copied:
+
+- `artcraft-native/src/backend/media_cache.rs`: downloads HTTP/CDN images, decodes asynchronously and stores egui texture handles. The general concurrency and eviction ideas remain references only.
+- `artcraft-native/src/backend/audio.rs` and `artcraft-native/src/ui/waveform.rs`: egui/rodio playback of fetched remote audio; not a match for Brightdesk-Voice's local capture and recognition contract.
+- `artcraft-native/src/backend/providers/jobs.rs` and `providers/worker.rs`: provider-specific jobs persist account credentials, prompts, remote queue IDs/URLs, provider state and remote library upload tokens. Not compatible with Brightdesk's offline/local task state.
+- `artcraft-native/src/backend/session.rs`, the ArtCraft client credential modules and endpoint clients: account/session cookies, hosted API origins, provider credentials and service-specific API contracts. Excluded.
+- The SQL migration `_database/sql/artcraft_migrations/20250708000000_create_tasks_table.sql`: contains provider job identifiers, prompts, queue URLs and remote media URLs. Its schema is not copied into Brightdesk Database, Planner or To Do.
+- React/Tauri/egui application components and provider logo/icon assets: tied to ArtCraft's own frameworks or brand/service identity; not drop-in Brightdesk components.
+
+### 11.6 CI and validation status
+
+Exact-commit workflow evidence available at the time of this record:
+
+| Repository | Workflow run | Result | What can be claimed |
+|---|---|---|---|
+| Brightdesk-Design-System | [Run #130](https://github.com/conz20/Brightdesk-Design-System/actions/runs/49155644100) | **Passed** | The repository's quality workflow completed successfully for the normalize.css import commit. |
+| Brightdesk-Fonts | [Run #413](https://github.com/conz20/Brightdesk-Fonts/actions/runs/49156195194) | **Failed before steps** | GitHub reported the quality job failed, but exposed zero recorded job steps and no retrievable log. The new catalogue/binaries are uploaded but the exact commit is not CI-verified. |
+| Brightdesk-Type-Preview | [Run #56](https://github.com/conz20/Brightdesk-Type-Preview/actions/runs/49156235449) | **Failed before steps** | GitHub reported the job failed with zero recorded steps and no retrievable log. The additional face tests are committed but not CI-verified. |
+| Brightdesk-Engine | [Run #137](https://github.com/conz20/Brightdesk-Engine/actions/runs/49155968548) | **Failed before steps** | GitHub reported the job failed with zero recorded steps and no retrievable log. A Rust compiler was not available in this authoring environment, so the new Rust helper is not locally build-verified. |
+
+Do not interpret these three early failures as proof that the code tests themselves failed: the available job data contains no step output from which to determine the cause. Equally, do not claim the tests passed. The Design System import is the only one in this pass with a successful exact-commit quality workflow result.
+
+### 11.7 Remaining work and completion boundary
+
+- The ArtCraft v0.41.1 source has been selectively inspected for the reusable areas listed above; this is not a claim that every file in the 7,326-entry Git tree has been audited.
+- Three fonts and two small utility/style components have been uploaded; actual shared ownership, source and licence notices are recorded.
+- Brightdesk-Type-Preview hand-off tests and documentation have been updated, but the test workflow has not completed successfully.
+- The Engine MIME helper is in the shared Rust crate but is not yet exposed over N-API or integrated into the ten applications. It does not inspect bytes or validate actual files.
+- No ArtCraft runtime account/provider code, logos, service marks, disallowed media assets or third-party brand icons have been imported.
+- Fonts need a successful exact-head catalogue-verification workflow; Type Preview needs a successful exact-head test workflow; Engine needs Rust formatting, tests, Clippy and platform qualification.
+- Product release inclusion, font package signing, application integration and cross-platform acceptance are separate gates. None is claimed complete by these imports.
+
+### 11.8 Updated change history
+
+- **Initial baseline:** supplied archive inventory and Brightdesk baseline review.
+- **Initial source review:** selected ArtCraft v0.41.1 source files, licence notices and source boundaries inspected.
+- **14 December 2026 — repository-wide reuse pass:** Archivo and Geist Mono copied to Brightdesk-Fonts; Carter One added from the pinned Google Fonts source; normalize.css copied to Brightdesk-Design-System; MIME-to-extension helper adapted into Brightdesk-Engine; Type Preview updated to consume/test the new catalogue face metadata; decisions and validation evidence recorded here.
