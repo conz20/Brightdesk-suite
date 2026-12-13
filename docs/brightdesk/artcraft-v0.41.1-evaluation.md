@@ -630,3 +630,16 @@ The [transfer ledger](artcraft-v0.41.1-transfer-ledger.md) now records the wavef
 The source file `frontend/libs/components/video-editor/src/lib/animation/keyframes.ts` was inspected at the recorded immutable source commit. Its video-specific `splitAnimationsAtTime` manager uses linear interpolation of 2D control points and de Casteljau's q/r/s construction to split a Bezier segment while preserving its curve. Brightdesk adapted only that pure mathematical step as `splitCubicBezierAtProgress` in Common-Libs `src/motion-curves.mjs`.
 
 The helper accepts four finite 2D control points and a curve parameter in the range 0–1. It returns two frozen four-point Bezier segments plus their shared split point. Tests compare each half against the original curve on its remapped parameter interval. The helper does not create keyframes, IDs, media-time values, animation channels or timeline records. Decks' motion-integration document now records this as groundwork only; no curve-editing feature is claimed as implemented in Decks.
+
+
+### 12.4 Normalized cubic-Bezier handle conversion
+
+The tagged source file `frontend/libs/components/video-editor/src/lib/animation/curve-bridge.ts` (blob `c18103de09284c8d051c17fe26f62e1986d9efc9`) was inspected. It maps absolute per-key tangent offsets to normalized cubic-Bezier control values and back, while preserving Y-axis overshoot and allowing a reference scale for flat segments.
+
+Brightdesk adapted that conversion into Common-Libs:
+- `getNormalizedBezierForScalarSegment({ leftKey, rightKey, referenceSpanValue? })`
+- `getScalarSegmentHandlesFromNormalizedBezier({ leftKey, rightKey, cubicBezier, referenceSpanValue? })`
+
+The implementation uses floating-point time offsets rather than ArtCraft's media-time rounding. Flat value segments return `null` unless a non-zero `referenceSpanValue` is supplied. A round-trip test now uses a numeric tolerance for floating-point offsets; five bridge-specific behavior cases passed in a local Node.js 22.16.0 harness. The combined 23-case `motion-curves.test.mjs` file has not yet been rerun end-to-end after this addition, and target Node.js 26.14.0 GitHub CI remains outstanding.
+
+This remains only a curve-data conversion API. Brightdesk Decks does not yet provide an on-screen curve picker, draggable handles, animation keyframe editor, timeline, presentation clock, playback or animated export. The updated Decks README and `docs/MOTION_CURVES_INTEGRATION.md` explicitly retain that boundary.
