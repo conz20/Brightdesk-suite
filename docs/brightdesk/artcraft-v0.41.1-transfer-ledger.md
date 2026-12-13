@@ -2,7 +2,7 @@
 
 **Source snapshot:** `storytold/artcraft`, tag `artcraft-v0.41.1`, immutable commit `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
 **Review date:** 14 December 2026.
-**Brightdesk scope:** exactly the 29 repositories listed below. The separate `AI-Feature-Hider` repository is not part of Brightdesk and was not touched.
+**Brightdesk scope:** exactly the 29 repositories listed below. The separate, unrelated non-Brightdesk repository is outside the 29-repository scope and was not touched.
 
 ## How to read this ledger
 
@@ -72,6 +72,21 @@ Do not copy:
 - framework-specific UI that would replace Brightdesk's Electron, Design-System or local native contracts without a separately approved architecture decision.
 
 Preserve third-party copyright lines, exact licence texts, reserved font names and attribution when reuse is permitted. Removing a product's branding does not remove legal notice obligations.
+
+
+## Template and preset audit
+
+A full tagged-tree filename search for template/preset/example resources found only three separately defined preset files:
+
+- `frontend/libs/components/keybinds/src/lib/presets.ts`: a `Gamer` default and `Blender-like` 3D-editor keymap. This is tied to ArtCraft's camera, scene-transform, timeline, recording, PageDraw and moodboard actions. It is not a Word/Pages, spreadsheet, slide, notes or task template.
+- `frontend/libs/components/video-editor/src/lib/fps/presets.ts`: a small frame-rate list (24, 25, 30, 60 and 120 fps).
+- `frontend/libs/components/video-editor/src/lib/retime/presets.ts`: a constant-rate video retiming configuration helper.
+
+No standalone document, spreadsheet, slide-deck, notebook or note-template collection was identified in the `artcraft-v0.41.1` tree. The README's references to sibling products (including WordCraft) do not make those separate projects part of this tagged source tree; only `frontend/apps/artcraft` is present under `frontend/apps/`.
+
+The 3D keymap was not copied. Brightdesk-Common-Libs already provides physical-key matching, preset/base/override resolution, binding conflict detection with context gating, editable-field handling and platform-aware shortcut formatting. Brightdesk products should define their own action IDs and product-appropriate shortcut sets. The frame-rate and retime presets have no identified role in the ten Office-style products and were not imported.
+
+This is a verified absence from the separately named template/preset files in this tag, not proof that no sample content or defaults are embedded inside every source file. Any embedded template candidate would need its exact file contents and licence reviewed before reuse.
 
 ## Verification state
 
