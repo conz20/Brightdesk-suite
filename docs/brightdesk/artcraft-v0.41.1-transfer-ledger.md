@@ -176,7 +176,7 @@ No palette CSS file is duplicated into the app repositories. They point to the c
 - **Engine aspect-fit planning:** the earlier PR #25 had drifted one commit behind current `main`. Its source, seven Rust integration tests, module export, documentation and attribution have been reapplied in current-main PR #26. Rust/Cargo are not available in this local environment, so no local Rust test pass is claimed. PR #25 was closed as superseded; PR #26 is the active review.
 - The Common-Libs exact-head workflow for PR #27 (run [#114](https://github.com/conz20/Brightdesk-Common-Libs/actions/runs/49164233021)) completed with failure status but exposed zero job steps and no retrievable log. This does not establish a test pass or a code-test failure.
 - The Common-Libs workflows for debounce PR #25 (run [#112](https://github.com/conz20/Brightdesk-Common-Libs/actions/runs/49163499386)) and colour conversion PR #26 (run [#113](https://github.com/conz20/Brightdesk-Common-Libs/actions/runs/49164002996)) likewise completed with failure status before any steps were recorded; logs were unavailable.
-- No workflow run had yet been returned for refreshed Engine PR #26 when this ledger was updated. The earlier Engine PR #25 workflow had failed before steps and logs were available. The refreshed Rust implementation remains unverified.
+- Refreshed Engine PR #26 now has workflow run [#144](https://github.com/conz20/Brightdesk-Engine/actions/runs/49164348140), which completed with failure status but exposed zero job steps and no retrievable logs. This does not establish a Rust test pass or a code-test failure; the implementation remains unverified. The original PR #25 run was blocked in the same way.
 - All four code PRs remain unmerged. No branch protection or validation gate was bypassed.
 
 
@@ -186,3 +186,8 @@ No palette CSS file is duplicated into the app repositories. They point to the c
 - PR #28 (`https://github.com/conz20/Brightdesk-Common-Libs/pull/28`) adds configurable dB limits and curve exponents, five pure conversions/display functions, package exports, API documentation, provenance and nine focused tests. The minimum dB floor is not treated as mute; mute remains an explicit caller-owned state.
 - The exact module and test Git blobs were read back from the feature branch and matched the local test inputs. Nine tests pass under Node.js 22.16.0 and the source syntax check passes. Common-Libs pins Node.js 26.14.0; no exact-target workflow run had appeared when this entry was written. The helper is **not on main** and no product integration is claimed.
 - No ArtCraft video-editor timeline state, audio playback engine, device access, media decoding or UI was included.
+
+
+## Latest audio-level CI result
+
+- Common-Libs audio-level PR #28 exact-head workflow [run #115](https://github.com/conz20/Brightdesk-Common-Libs/actions/runs/49164702572) completed with failure status. The job exposed zero steps and no retrievable log. The nine focused tests passed locally under Node.js 22.16.0, but GitHub's exact-target Node.js 26.14.0 run did not execute a recorded test step. Do not report it as a pass or as a confirmed code-test failure.
