@@ -25,6 +25,7 @@
 | ArtCraft CSS gradient parser feature (original MIT library referenced by ArtCraft) | Brightdesk-Common-Libs `src/vendor/gradient-parser-1.2.0.mjs` and `src/css-gradient-parser.mjs` | **On main** (commit `43066ec37559b2a40044e0914a403a73f30c41ed`) | Vendored upstream MIT v1.2.0 ESM parser/stringifier with 65,536-character input bound; full MIT text retained at `licenses/gradient-parser-MIT.txt`. Seven test cases added; GitHub Actions failed before job steps started (`runner_id: 0`), so tests are not claimed as passed. |
 | ArtCraft solid formatting-colour values | Brightdesk-Design-System `css/formatting-palette.css` | **On main** (commit `8c0048eb00738e6cd92056164ab993551661d421`) | 242 local swatches in 22 hue families with neutral `--bd-format-*` names. Optional stylesheet only; workspace/product tokens unchanged. Six regression tests added and present; source MIT licence retained. |
 | ArtCraft local debounce callback pattern | Brightdesk-Common-Libs `src/debounce.mjs` | PR #25 — not merged | Framework-neutral trailing debounce with cancellation, flush and pending-state controls; six focused tests pass locally under Node.js 22.16.0. Exact Node.js 26.14.0 CI still required. [PR #25](https://github.com/conz20/Brightdesk-Common-Libs/pull/25). |
+| ArtCraft RGB-to-HSV colour-picker calculation | Brightdesk-Common-Libs `src/color-conversion.mjs` | PR #26 — not merged | Framework-neutral hex/RGB/HSV conversion with strict validation and immutable results; ten focused tests pass against exact branch blobs locally under Node.js 22.16.0. Exact Node.js 26.14.0 CI still required. [PR #26](https://github.com/conz20/Brightdesk-Common-Libs/pull/26). |
 | ArtCraft aspect-preserving image sizing pattern | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_dimensions.rs` | PR #25 — not merged | Dependency-free dimension planning and tests; does not decode, resize or write image bytes. Requires successful Rust workflow before merge. [PR #25](https://github.com/conz20/Brightdesk-Engine/pull/25). |
 | ArtCraft MIME-to-extension enum | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_file_type.rs` | On main before this pass | Existing Brightdesk adaptation with attribution; it maps a trusted MIME value and is not a file-signature sniffer. |
 | ArtCraft normalize.css reference | Brightdesk-Design-System `css/normalize.css` | On main before this pass | Optional, unbranded standalone baseline with its complete MIT text and original author attribution. |
@@ -56,7 +57,7 @@ The font source record is [docs/artcraft-font-intake-2026-12-14.md](https://gith
 | Brightdesk-Localization | `docs/LOCALIZATION_AND_LANGUAGE_RESOURCE_GUIDANCE.md` added to `main`; no language pack was imported. |
 | Brightdesk-Engine | Existing MIME helper and media contract are on `main`; aspect-fit helper and tests remain in PR #25, not merged. |
 | Brightdesk-Design-System | Existing normalize.css and three-dot indicators are on `main`; optional formatting palette `css/formatting-palette.css` (242 swatches/22 families), API guide, six tests and full MIT notice are on `main`. Palette is isolated from product/workspace accent tokens. |
-| Brightdesk-Common-Libs | Keyboard, local playback, shape geometry, motion curves, waveform geometry, aspect-ratio and CSS gradient parser utilities are on `main`; command-history module remains in PR #24 and debounce helper remains in PR #25, both not merged. |
+| Brightdesk-Common-Libs | Keyboard, local playback, shape geometry, motion curves, waveform geometry, aspect-ratio and CSS gradient parser utilities are on `main`; command history, debounce and RGB/HSV colour conversion remain in PRs #24, #25 and #26, not merged. |
 | Brightdesk-Common-Actions | `docs/BACKGROUND_ACTION_AND_RECOVERY_PATTERNS.md` added to `main`; hosted ArtCraft job workflows excluded. |
 | Brightdesk-Developer-Tools | `docs/BUILD_AND_VALIDATION_LESSONS.md` added to `main`; no ArtCraft build workspace or workflow copied. |
 | Brightdesk-Extensions | `docs/EXTENSION_BOUNDARIES_AND_LOCAL_PROCESSING.md` added to `main`; no extension runtime or provider code copied. |
@@ -158,3 +159,11 @@ The optional solid-colour formatting palette is canonical in Brightdesk-Design-S
 - Decks: text, shape fills, outlines, charts and tables; product theme and interface accent tokens remain unchanged.
 
 No palette CSS file is duplicated into the app repositories. They point to the canonical optional Design-System stylesheet to avoid divergent copies. The optional palette is not imported globally and does not replace Brightdesk workspace colours.
+
+
+## RGB/HSV colour conversion helper — 14 December 2026
+
+- The source `frontend/libs/components/pagedraw/src/lib/components/ui/SideToolbar.tsx` contains an inline RGB-to-HSV conversion used to initialise a shape-colour picker. Brightdesk has adapted the basic calculation into `src/color-conversion.mjs` on a dedicated Common-Libs branch.
+- Common-Libs PR #26 (`https://github.com/conz20/Brightdesk-Common-Libs/pull/26`) adds six pure conversion functions covering short/long hex, RGB byte channels and HSV degrees/percentages. It includes strict validation, immutable return values, ten focused tests, package exports, documentation and upstream MIT provenance.
+- The exact module and test Git blobs were read back from the branch and matched the local test inputs. `node --check` passed and ten focused tests passed under Node.js 22.16.0. The repository pins Node.js 26.14.0; an exact-target workflow run has not appeared yet. This is **not on main** and no product integration is claimed.
+- Alpha, palettes, contrast decisions, theme tokens, UI and persistence remain product-owned; no React picker or ArtCraft visual styling was copied.
