@@ -20,6 +20,7 @@
 | ArtCraft general command and grouped-command pattern | Brightdesk-Common-Libs `src/command-history.mjs` | PR #24 — not merged | Bounded in-memory history, grouped commands, rollback and failure reporting. Requires the exact-head quality workflow to pass before merge. [PR #24](https://github.com/conz20/Brightdesk-Common-Libs/pull/24). |
 | ArtCraft rectangle, ellipse, polygon and star geometry patterns | Brightdesk-Common-Libs `src/shape-geometry.mjs` | **On main** (commit `fe3be196584eeb5c6b4ab875276256346a3713f2`, corrected source in `ab74069a2deee1e0638c43fec6e1ee44bb1e8f1f`) | Pure SVG path helpers with bounded dimensions and parameter ranges; 14 tests pass locally. Source UI, theme, fill/stroke controls and editor state excluded. MIT notice retained. |
 | ArtCraft cubic-Bezier scalar curve and interpolation helpers | Brightdesk-Common-Libs `src/motion-curves.mjs` | **On main** (commit `f4ef8e1d3f2e884470dd0b1e6e7ef0f0e5f56796`) | Step, linear and cubic-Bezier scalar interpolation; 14 tests pass locally against exact `main` blobs. No video timeline, WASM media-time layer, keyframe editor or UI copied. MIT notice retained. |
+| ArtCraft waveform peak resampling and bar geometry | Brightdesk-Common-Libs `src/audio-waveform.mjs` | **On main** (latest repair commit `47ef52f013ec951feab4edaf4c0efd909239207e`) | Takes already-decoded local peak arrays and returns bounded bar geometry/time labels. 11 tests pass locally against exact source/test blobs; no decoder, downloads, player or device code copied. MIT notice retained. |
 | ArtCraft aspect-preserving image sizing pattern | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_dimensions.rs` | PR #25 — not merged | Dependency-free dimension planning and tests; does not decode, resize or write image bytes. Requires successful Rust workflow before merge. [PR #25](https://github.com/conz20/Brightdesk-Engine/pull/25). |
 | ArtCraft MIME-to-extension enum | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_file_type.rs` | On main before this pass | Existing Brightdesk adaptation with attribution; it maps a trusted MIME value and is not a file-signature sniffer. |
 | ArtCraft normalize.css reference | Brightdesk-Design-System `css/normalize.css` | On main before this pass | Optional, unbranded standalone baseline with its complete MIT text and original author attribution. |
@@ -36,7 +37,7 @@ The font source record is [docs/artcraft-font-intake-2026-12-14.md](https://gith
 | Brightdesk-suite | This ledger and the living evaluation are on `main`; local media/background-work architecture briefs remain in place. |
 | Brightdesk-Pages | Existing `docs/LOCAL_DOCUMENT_MEDIA_WORKFLOW.md` on `main`. |
 | Brightdesk-Sheets | Existing `docs/LOCAL_SPREADSHEET_IMPORT_AND_PREVIEW.md` on `main`; existing snapshot-based `src/sheet-history.js` is retained, not replaced. |
-| Brightdesk-Decks | Existing `docs/LOCAL_PRESENTATION_MEDIA_WORKFLOW.md` and `docs/MOTION_CURVES_INTEGRATION.md` on `main`; README updated to distinguish shared curve math from unimplemented slide animation. |
+| Brightdesk-Decks | Existing `docs/LOCAL_PRESENTATION_MEDIA_WORKFLOW.md`, `docs/MOTION_CURVES_INTEGRATION.md` and `docs/AUDIO_WAVEFORM_INTEGRATION.md` on `main`; README notes distinguish shared mathematical/rendering helpers from unimplemented slide animation/audio playback. |
 | Brightdesk-Notes | Existing `docs/LOCAL_NOTE_ATTACHMENTS_AND_MEDIA.md` on `main`. |
 | Brightdesk-Database | Existing `docs/LOCAL_DATABASE_IMPORT_AND_EXPORT.md` on `main`. |
 | Brightdesk-Forms | Existing `docs/LOCAL_FORM_RESPONSE_IMPORT_AND_EXPORT.md` on `main`. |
@@ -93,10 +94,10 @@ This is a verified absence from the separately named template/preset files in th
 ## Verification state
 
 - Repository documentation and font notice updates listed above were written to their respective `main` branches. They are source-review and provenance records, not claims that a customer feature is finished.
-- Common-Libs shape geometry (`src/shape-geometry.mjs`) and motion curves (`src/motion-curves.mjs`) are committed to `main`; their focused suites each pass 14/14 locally on Node.js 22.16.0, and local Git blob IDs match the source files on `main`. The repository's pinned Node.js 26.14.0 full CI has not been verified in this environment.
+- Common-Libs shape geometry (`src/shape-geometry.mjs`), motion curves (`src/motion-curves.mjs`) and local waveform geometry (`src/audio-waveform.mjs`) are committed to `main`. Their focused suites pass 14/14, 14/14 and 11/11 locally under Node.js 22.16.0 respectively; the waveform source and test Git blob IDs match the final files on `main`. The repository's pinned Node.js 26.14.0 full CI has not been verified in this environment.
 - PR #24 (Common-Libs command history) is open. The GitHub quality workflow failed with no retrievable step output; do not treat it as a successful run.
 - PR #25 (Engine dimension planning) is open. The Rust workflow failed before any step output was available; do not treat it as a successful run.
 - The earlier Engine/Design-System/font imports have their own recorded validation statuses in the living evaluation. A later documentation commit does not retroactively turn an earlier failed or absent workflow into a pass.
 - No unverified code change has been merged to bypass required checks.
 
-The next code merge gate is successful exact-head CI on PR #24 and PR #25. Product-by-product integration is a separate step; the shared shape and motion helpers are available on Common-Libs `main`, but the ledger does not claim they are already integrated into the ten apps.
+The next code merge gate is successful exact-head CI on PR #24 and PR #25. Product-by-product integration is a separate step; the shared shape, motion and waveform helpers are available on Common-Libs `main`, but the ledger does not claim they are already integrated into the ten apps.
