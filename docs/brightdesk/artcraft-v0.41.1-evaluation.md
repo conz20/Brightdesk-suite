@@ -429,3 +429,59 @@ No code is approved for reuse until the relevant checks have evidence and a reco
 ### Change history
 
 - **Initial baseline:** created from the archive inventory and the Brightdesk Suite repository files inspected for this evaluation. Artcraft implementation and legal terms remain unverified.
+
+
+## 8. Verified source inspection and transfer decision
+
+### 8.1 Source inspected
+
+The public release-tagged source for `artcraft-v0.41.1` was inspected through the following files: `README.md`, `ROADMAP.md`, `AGENTS.md`, root `Cargo.toml`, `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`, `_docs/dev_setup.md`, `_docs/artcraft_omni_api.md`, `artcraft-native/Cargo.toml`, `artcraft-native/src/main.rs`, `artcraft-native/src/backend/mod.rs`, `backend/session.rs`, `backend/wire.rs`, `backend/media_cache.rs`, `backend/providers/jobs.rs`, `backend/providers/submit.rs`, `backend/providers/worker.rs`, and selected file/media utility crates under `crates/lib`. This is a targeted source inspection, not a claim that all 7,321 archive entries have been reviewed.
+
+### 8.2 Compatibility findings
+
+- The project README describes a creative application for artists and filmmakers, not an office productivity suite.
+- The native desktop entry point uses Rust with egui/eframe and identifies itself as a native application without Tauri or a webview. Brightdesk products use their own Electron/Node application architecture, with a separate shared Rust/N-API Engine. The native UI is therefore not a drop-in replacement.
+- The source workspace contains ArtCraft-specific API definitions, client/router crates and external provider clients. The native backend calls those services.
+- `backend/session.rs` stores a signed-in session and visitor cookie, imports a desktop cookie jar, and selects a hosted API origin. This conflicts with Brightdesk's no-account, no-cookie, local-only runtime boundary and is excluded.
+- `backend/wire.rs` models service response payloads and provider job statuses. It is tied to that service contract and is excluded.
+- `backend/media_cache.rs` demonstrates bounded asynchronous image loading/decoding and stale-preview eviction, but its implementation stores egui texture handles and performs HTTP/CDN downloads. Its code is not suitable for direct use in Brightdesk's Electron renderers.
+- `backend/providers/jobs.rs` demonstrates persisted job checkpoints, atomic JSON replacement and stable idempotency tokens. Its job records also include external provider IDs, queue/status URLs, prompts, service tokens and remote library-batch state. The module itself is not a suitable local Office job store.
+- The `sqlite_tasks` crate depends on internal workspace types and SQLx 0.7.4; it is not an isolated, portable task engine.
+- The selected file utility crates contain potentially useful general techniques, such as content-based MIME inspection and aspect-preserving image resizing. Any Brightdesk implementation must still be checked against Brightdesk's current Rust workspace, limits, test conventions and dependency policy.
+
+### 8.3 Licensing and identity boundary
+
+The release contains MIT and Apache-2.0 licence texts and a `NOTICE` file. The notice explicitly excludes the source project's name, wordmark and logos from those software licences, and lists third-party material with separate terms or no grant from the repository. Third-party sounds, memes, skybox textures, provider/service logos and other excluded assets must not be copied. Fonts and dependencies require their own licence review.
+
+Brightdesk must not use the source project's name, marks, icons, provider logos, UI identity, API hosts, service identifiers or branded assets. If actual source code is copied in a later change, the applicable MIT/Apache licence and required copyright/NOTICE material must still be retained; it would not be lawful to strip required attribution simply to remove the brand from legal notices. **No source code, logos, fonts, sounds, media assets or provider integrations were copied in this transfer.**
+
+### 8.4 Adopted Brightdesk-owned direction
+
+Only general engineering patterns are carried forward into Brightdesk-owned implementation briefs:
+
+1. bounded and asynchronous local preview processing;
+2. image dimension/pixel and memory limits before rendering;
+3. progress events without blocking the product UI;
+4. versioned background-work state and validated checkpoints;
+5. safe/atomic output writes, cancellation and restart recovery;
+6. idempotent retry handling for multi-step local file operations.
+
+Brightdesk implementations must be original, local-only and compatible with the existing Electron and shared Engine architecture. They must never introduce remote generation, provider accounts, cookies, cloud queues, billing, telemetry or automatic URL fetching.
+
+### 8.5 Repository placement
+
+The brand-neutral implementation briefs were committed to the following repositories:
+
+- `Brightdesk-suite/docs/architecture/LOCAL_MEDIA_AND_BACKGROUND_WORK.md` — cross-product architecture.
+- `Brightdesk-Common-Libs/docs/LOCAL_MEDIA_AND_BACKGROUND_WORK_CONTRACTS.md` — shared metadata and work-state contracts.
+- `Brightdesk-Engine/docs/LOCAL_MEDIA_PROCESSING.md` — native local file/media boundary.
+- Product-specific briefs: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace.
+
+The Pages brief is on a review branch and pull request because that repository rejects direct writes to `main`. All other briefs were committed directly to their respective `main` branches.
+
+### 8.6 Current completion status
+
+- Source tag and selected source files inspected: **complete for the listed files only**.
+- Brightdesk-owned architecture and per-product implementation briefs: **committed**, except Pages which is awaiting PR checks/merge.
+- Direct ArtCraft code transfer: **none**.
+- Native media processing, background-work contracts and product runtime integrations: **not yet implemented or tested**. The new briefs are implementation plans, not feature-completion evidence.
