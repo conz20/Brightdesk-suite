@@ -23,7 +23,7 @@
 | ArtCraft waveform peak resampling and bar geometry | Brightdesk-Common-Libs `src/audio-waveform.mjs` | **On main** (latest repair commit `47ef52f013ec951feab4edaf4c0efd909239207e`) | Takes already-decoded local peak arrays and returns bounded bar geometry/time labels. 11 tests pass locally against exact source/test blobs; no decoder, downloads, player or device code copied. MIT notice retained. |
 | ArtCraft pixel aspect-ratio reduction | Brightdesk-Common-Libs `src/aspect-ratio.mjs` | **On main** (commit `665bf52c2bfab1223c0c4cadb2ae1284add1fe84`) | Reduces positive safe-integer pixel dimensions to simplest `w:h` ratio. Six local tests pass. Does not resize or crop media; MIT attribution retained. |
 | ArtCraft CSS gradient parser feature (original MIT library referenced by ArtCraft) | Brightdesk-Common-Libs `src/vendor/gradient-parser-1.2.0.mjs` and `src/css-gradient-parser.mjs` | **On main** (commit `43066ec37559b2a40044e0914a403a73f30c41ed`) | Vendored upstream MIT v1.2.0 ESM parser/stringifier with 65,536-character input bound; full MIT text retained at `licenses/gradient-parser-MIT.txt`. Seven test cases added; GitHub Actions failed before job steps started (`runner_id: 0`), so tests are not claimed as passed. |
-| ArtCraft solid formatting-colour values | Brightdesk-Design-System `css/formatting-palette.css` | **On main** (commit `8c0048eb00738e6cd92056164ab993551661d421`) | 242 local swatches in 22 hue families with neutral `--bd-format-*` names. Optional stylesheet only; workspace/product tokens unchanged. Six regression tests added; source MIT licence retained. |
+| ArtCraft solid formatting-colour values | Brightdesk-Design-System `css/formatting-palette.css` | **On main** (commit `8c0048eb00738e6cd92056164ab993551661d421`) | 242 local swatches in 22 hue families with neutral `--bd-format-*` names. Optional stylesheet only; workspace/product tokens unchanged. Six regression tests added and present; source MIT licence retained. |
 | ArtCraft local debounce callback pattern | Brightdesk-Common-Libs `src/debounce.mjs` | PR #25 — not merged | Framework-neutral trailing debounce with cancellation, flush and pending-state controls; six focused tests pass locally under Node.js 22.16.0. Exact Node.js 26.14.0 CI still required. [PR #25](https://github.com/conz20/Brightdesk-Common-Libs/pull/25). |
 | ArtCraft aspect-preserving image sizing pattern | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_dimensions.rs` | PR #25 — not merged | Dependency-free dimension planning and tests; does not decode, resize or write image bytes. Requires successful Rust workflow before merge. [PR #25](https://github.com/conz20/Brightdesk-Engine/pull/25). |
 | ArtCraft MIME-to-extension enum | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_file_type.rs` | On main before this pass | Existing Brightdesk adaptation with attribution; it maps a trusted MIME value and is not a file-signature sniffer. |
@@ -41,9 +41,9 @@ The font source record is [docs/artcraft-font-intake-2026-12-14.md](https://gith
 | Repository | Main-branch record / transfer state |
 |---|---|
 | Brightdesk-suite | This ledger and the living evaluation are on `main`; local media/background-work architecture briefs remain in place. |
-| Brightdesk-Pages | Existing `docs/LOCAL_DOCUMENT_MEDIA_WORKFLOW.md`, plus `docs/SHAPE_GEOMETRY_INTEGRATION.md` and `docs/CSS_GRADIENT_INTEGRATION.md` merged through PR #295 (all three required checks passed). |
-| Brightdesk-Sheets | Existing `docs/LOCAL_SPREADSHEET_IMPORT_AND_PREVIEW.md` on `main`; existing snapshot-based `src/sheet-history.js` is retained, not replaced. |
-| Brightdesk-Decks | Existing `docs/LOCAL_PRESENTATION_MEDIA_WORKFLOW.md`, `docs/MOTION_CURVES_INTEGRATION.md`, `docs/AUDIO_WAVEFORM_INTEGRATION.md` and `docs/CSS_GRADIENT_INTEGRATION.md` on `main`; README references shared aspect-ratio and gradient parsing foundations. These are not complete animation, audio playback or gradient editing features. |
+| Brightdesk-Pages | Existing `docs/LOCAL_DOCUMENT_MEDIA_WORKFLOW.md`, `docs/SHAPE_GEOMETRY_INTEGRATION.md` and `docs/CSS_GRADIENT_INTEGRATION.md` merged in PR #295. `docs/FORMATTING_COLOR_PALETTE_INTEGRATION.md` is in review PR (protected `main`); not yet merged. |
+| Brightdesk-Sheets | Existing `docs/LOCAL_SPREADSHEET_IMPORT_AND_PREVIEW.md` and `docs/FORMATTING_COLOR_PALETTE_INTEGRATION.md` on `main`; palette note keeps cell/chart formatting distinct from semantic status colours. |
+| Brightdesk-Decks | `docs/LOCAL_PRESENTATION_MEDIA_WORKFLOW.md`, motion/waveform/shape/gradient integration notes and `docs/FORMATTING_COLOR_PALETTE_INTEGRATION.md` on `main`; README references shape, ratio, motion, waveform and gradient foundations. Product UI/animation/playback not claimed complete. |
 | Brightdesk-Notes | Existing `docs/LOCAL_NOTE_ATTACHMENTS_AND_MEDIA.md` on `main`. |
 | Brightdesk-Database | Existing `docs/LOCAL_DATABASE_IMPORT_AND_EXPORT.md` on `main`. |
 | Brightdesk-Forms | Existing `docs/LOCAL_FORM_RESPONSE_IMPORT_AND_EXPORT.md` on `main`. |
@@ -55,7 +55,7 @@ The font source record is [docs/artcraft-font-intake-2026-12-14.md](https://gith
 | Brightdesk-Fonts | Archivo, Geist Mono, Inter and Carter One are already on `main`; the three ArtCraft variable-font binaries and their OFL notices have exact source/destination Git blob matches. `docs/THIRD_PARTY_FONT_LICENSING_REVIEW.md` records the comparison and the README links it; Carter One source cross-check retained. |
 | Brightdesk-Localization | `docs/LOCALIZATION_AND_LANGUAGE_RESOURCE_GUIDANCE.md` added to `main`; no language pack was imported. |
 | Brightdesk-Engine | Existing MIME helper and media contract are on `main`; aspect-fit helper and tests remain in PR #25, not merged. |
-| Brightdesk-Design-System | `css/normalize.css`, optional `css/three-dots.css`, the full three-dots MIT licence, third-party notice and `docs/LOADING_DOT_INDICATORS.md` are on `main`; `docs/LOCAL_MEDIA_AND_ASYNC_UI_PATTERNS.md` remains. Existing Brightdesk controls remain authoritative. |
+| Brightdesk-Design-System | Existing normalize.css and three-dot indicators are on `main`; optional formatting palette `css/formatting-palette.css` (242 swatches/22 families), API guide, six tests and full MIT notice are on `main`. Palette is isolated from product/workspace accent tokens. |
 | Brightdesk-Common-Libs | Keyboard, local playback, shape geometry, motion curves, waveform geometry, aspect-ratio and CSS gradient parser utilities are on `main`; command-history module remains in PR #24 and debounce helper remains in PR #25, both not merged. |
 | Brightdesk-Common-Actions | `docs/BACKGROUND_ACTION_AND_RECOVERY_PATTERNS.md` added to `main`; hosted ArtCraft job workflows excluded. |
 | Brightdesk-Developer-Tools | `docs/BUILD_AND_VALIDATION_LESSONS.md` added to `main`; no ArtCraft build workspace or workflow copied. |
@@ -144,3 +144,14 @@ All three required workflows passed: Brightdesk archive validation, README fresh
 - **Brightdesk-Design-System:** no push workflow run or combined status was returned for the loading-indicator README commit. The stylesheet, guide, exact MIT licence and notice were read back from `main`, but this addition is not CI-verified.
 - **Brightdesk-suite:** no push workflow run or combined status was returned for the evaluation update. The ledger and evaluation are on `main`; this documentation update is not a product build or code test.
 - Do not infer a test pass from an empty status list or a missing workflow run. Do not rerun these private-repository workflows automatically; first resolve the repository's hosted-runner availability and confirm the intended CI capacity.
+
+
+## Formatting-palette consumer routing
+
+The optional solid-colour formatting palette is canonical in Brightdesk-Design-System and is referenced by three formatting-focused apps:
+
+- Pages: text, highlight, shape/border and table shading; note remains in review PR because `main` is protected.
+- Sheets: cell font/fill/borders and chart/data-point colours; semantic success/warning/error/selection colours remain product-owned.
+- Decks: text, shape fills, outlines, charts and tables; product theme and interface accent tokens remain unchanged.
+
+No palette CSS file is duplicated into the app repositories. They point to the canonical optional Design-System stylesheet to avoid divergent copies. The optional palette is not imported globally and does not replace Brightdesk workspace colours.
