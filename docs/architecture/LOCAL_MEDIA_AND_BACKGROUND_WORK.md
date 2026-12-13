@@ -1,6 +1,8 @@
 # Local media and background work
 
 > **Status:** Architecture baseline. This document describes intended Brightdesk-owned capabilities; it does not claim that the runtime implementation is complete.
+>
+> Portfolio ownership and recipient-specific hand-offs are indexed in the [repository hand-off map](https://github.com/conz20/Brightdesk-suite/blob/main/docs/architecture/REPOSITORY_HANDOFF_MAP.md).
 
 ## Product boundary
 
