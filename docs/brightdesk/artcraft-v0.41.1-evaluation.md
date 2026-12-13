@@ -611,3 +611,15 @@ Both additions are published in the Common-Libs package exports and documented w
 Brightdesk Decks received `docs/MOTION_CURVES_INTEGRATION.md` and a README note explaining that the shared scalar math is only a foundation. Decks still does not claim slide-object keyframes, an animation timeline, animation controls, animated playback or animated export.
 
 The 29-repository transfer ledger has been updated to record both `main`-branch code additions and their validation boundaries.
+
+
+### 12.2 Local audio waveform data helper added to `main`
+
+A third focused utility was committed to `Brightdesk-Common-Libs/main`:
+
+- **Waveform geometry:** `src/audio-waveform.mjs` reduces or stretches a trusted normalized peak envelope, creates bounded waveform-bar rectangles with played/unplayed flags, and formats elapsed time. It receives already-decoded local peak values only. It does not download, decode, store or play audio, open an audio device, or implement a customer-facing player.
+- **Verification:** the 11 focused tests pass on the local Node.js 22.16.0 runtime. The source and test Git blob IDs read back from Common-Libs `main` match the tested files. The repository pins Node.js 26.14.0, so its full target-version CI remains outstanding.
+- **Source/rights:** the adaptation uses generic peak resampling and bar-layout ideas from the inspected ArtCraft `artcraft-native/src/ui/waveform.rs` and `artcraft-native/src/backend/audio.rs`; provenance and the selected MIT licence are recorded in Common-Libs `THIRD_PARTY_NOTICES.md`.
+- **Decks boundary:** `Brightdesk-Decks/docs/AUDIO_WAVEFORM_INTEGRATION.md` and the Decks README record the helper as groundwork for a future local audio clip preview. Decks does not claim local audio import, audio playback, audio timeline or audio export from this shared helper.
+
+The [transfer ledger](artcraft-v0.41.1-transfer-ledger.md) now records the waveform transfer, test count, exact destination and integration boundary.
