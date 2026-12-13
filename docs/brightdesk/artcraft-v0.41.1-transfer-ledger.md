@@ -21,6 +21,7 @@
 | ArtCraft rectangle, ellipse, polygon and star geometry patterns | Brightdesk-Common-Libs `src/shape-geometry.mjs` | **On main** (commit `fe3be196584eeb5c6b4ab875276256346a3713f2`, corrected source in `ab74069a2deee1e0638c43fec6e1ee44bb1e8f1f`) | Pure SVG path helpers with bounded dimensions and parameter ranges; 14 tests pass locally. Source UI, theme, fill/stroke controls and editor state excluded. MIT notice retained. |
 | ArtCraft cubic-Bezier interpolation, de Casteljau subdivision and normalized handle bridge | Brightdesk-Common-Libs `src/motion-curves.mjs` | **On main** (handle-bridge commit `f97c7a57cc24848be82223bdf74ec10a8110c98f`, test-tolerance fix `496e70c356d633171104febc3e7c8f6e751f2762`) | Scalar step/linear/Bezier math, exact curve splitting, and conversion between key tangent offsets and normalized `[x1,y1,x2,y2]` controls. Five bridge-specific behavior checks passed in a local Node harness; the full combined 23-case file has not yet been rerun as one suite. No timeline, WASM media-time layer, keyframe manager or UI copied. MIT notice retained. |
 | ArtCraft waveform peak resampling and bar geometry | Brightdesk-Common-Libs `src/audio-waveform.mjs` | **On main** (latest repair commit `47ef52f013ec951feab4edaf4c0efd909239207e`) | Takes already-decoded local peak arrays and returns bounded bar geometry/time labels. 11 tests pass locally against exact source/test blobs; no decoder, downloads, player or device code copied. MIT notice retained. |
+| ArtCraft pixel aspect-ratio reduction | Brightdesk-Common-Libs `src/aspect-ratio.mjs` | **On main** (commit `665bf52c2bfab1223c0c4cadb2ae1284add1fe84`) | Reduces positive safe-integer pixel dimensions to simplest `w:h` ratio. Six local tests pass. Does not resize or crop media; MIT attribution retained. |
 | ArtCraft aspect-preserving image sizing pattern | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_dimensions.rs` | PR #25 — not merged | Dependency-free dimension planning and tests; does not decode, resize or write image bytes. Requires successful Rust workflow before merge. [PR #25](https://github.com/conz20/Brightdesk-Engine/pull/25). |
 | ArtCraft MIME-to-extension enum | Brightdesk-Engine `crates/brightdesk-engine-core/src/media_file_type.rs` | On main before this pass | Existing Brightdesk adaptation with attribution; it maps a trusted MIME value and is not a file-signature sniffer. |
 | ArtCraft normalize.css reference | Brightdesk-Design-System `css/normalize.css` | On main before this pass | Optional, unbranded standalone baseline with its complete MIT text and original author attribution. |
@@ -38,7 +39,7 @@ The font source record is [docs/artcraft-font-intake-2026-12-14.md](https://gith
 | Brightdesk-suite | This ledger and the living evaluation are on `main`; local media/background-work architecture briefs remain in place. |
 | Brightdesk-Pages | Existing `docs/LOCAL_DOCUMENT_MEDIA_WORKFLOW.md` on `main`. |
 | Brightdesk-Sheets | Existing `docs/LOCAL_SPREADSHEET_IMPORT_AND_PREVIEW.md` on `main`; existing snapshot-based `src/sheet-history.js` is retained, not replaced. |
-| Brightdesk-Decks | Existing `docs/LOCAL_PRESENTATION_MEDIA_WORKFLOW.md`, `docs/MOTION_CURVES_INTEGRATION.md` and `docs/AUDIO_WAVEFORM_INTEGRATION.md` on `main`; README notes distinguish shared mathematical/rendering helpers from unimplemented slide animation/audio playback. |
+| Brightdesk-Decks | Existing `docs/LOCAL_PRESENTATION_MEDIA_WORKFLOW.md`, `docs/MOTION_CURVES_INTEGRATION.md` and `docs/AUDIO_WAVEFORM_INTEGRATION.md` on `main`; presentation workflow and README reference shared aspect-ratio formatting. These are foundations, not complete animation or audio playback features. |
 | Brightdesk-Notes | Existing `docs/LOCAL_NOTE_ATTACHMENTS_AND_MEDIA.md` on `main`. |
 | Brightdesk-Database | Existing `docs/LOCAL_DATABASE_IMPORT_AND_EXPORT.md` on `main`. |
 | Brightdesk-Forms | Existing `docs/LOCAL_FORM_RESPONSE_IMPORT_AND_EXPORT.md` on `main`. |
@@ -51,7 +52,7 @@ The font source record is [docs/artcraft-font-intake-2026-12-14.md](https://gith
 | Brightdesk-Localization | `docs/LOCALIZATION_AND_LANGUAGE_RESOURCE_GUIDANCE.md` added to `main`; no language pack was imported. |
 | Brightdesk-Engine | Existing MIME helper and media contract are on `main`; aspect-fit helper and tests remain in PR #25, not merged. |
 | Brightdesk-Design-System | Existing normalize.css transfer is on `main`; `docs/LOCAL_MEDIA_AND_ASYNC_UI_PATTERNS.md` added to `main`. Existing Brightdesk controls remain authoritative. |
-| Brightdesk-Common-Libs | Existing keyboard and local playback utilities are on `main`; command-history module and tests remain in PR #24, not merged. |
+| Brightdesk-Common-Libs | Keyboard, local playback, shape geometry, motion curves, waveform geometry and aspect-ratio helpers are on `main`; command-history module and tests remain in PR #24, not merged. |
 | Brightdesk-Common-Actions | `docs/BACKGROUND_ACTION_AND_RECOVERY_PATTERNS.md` added to `main`; hosted ArtCraft job workflows excluded. |
 | Brightdesk-Developer-Tools | `docs/BUILD_AND_VALIDATION_LESSONS.md` added to `main`; no ArtCraft build workspace or workflow copied. |
 | Brightdesk-Extensions | `docs/EXTENSION_BOUNDARIES_AND_LOCAL_PROCESSING.md` added to `main`; no extension runtime or provider code copied. |
@@ -95,13 +96,13 @@ This is a verified absence from the separately named template/preset files in th
 ## Verification state
 
 - Repository documentation and font notice updates listed above were written to their respective `main` branches. They are source-review and provenance records, not claims that a customer feature is finished.
-- Common-Libs shape geometry (`src/shape-geometry.mjs`), motion curve/interpolation/subdivision/normalized-handle helpers (`src/motion-curves.mjs`), and local waveform geometry (`src/audio-waveform.mjs`) are committed to `main`. The shape suite (14 cases), the existing motion/subdivision cases (18 cases) and waveform suite (11 cases) were separately checked locally under Node.js 22.16.0. Five new bridge-specific cases passed in a separate local Node harness after replacing exact floating-point equality with a 1e-12 tolerance. The full combined 23-case motion test file has not yet been rerun as one suite; the Common-Libs pinned Node.js 26.14.0 GitHub CI remains unverified.
+- Common-Libs shape geometry (`src/shape-geometry.mjs`), motion curve/interpolation/subdivision/normalized-handle helpers (`src/motion-curves.mjs`), local waveform geometry (`src/audio-waveform.mjs`) and pixel aspect-ratio formatting (`src/aspect-ratio.mjs`) are committed to `main`. The shape suite (14 cases), the 18 existing motion/subdivision cases and the waveform suite (11 cases) were separately checked locally under Node.js 22.16.0. Five new bridge-specific motion checks passed in a separate local Node harness after the test was changed to use a 1e-12 tolerance for floating-point handle offsets. The full combined 23-case motion test file has not yet been rerun as one suite. The six aspect-ratio tests pass locally. Common-Libs pinned Node.js 26.14.0 GitHub CI remains unverified.
 - PR #24 (Common-Libs command history) is open. The GitHub quality workflow failed with no retrievable step output; do not treat it as a successful run.
 - PR #25 (Engine dimension planning) is open. The Rust workflow failed before any step output was available; do not treat it as a successful run.
 - The earlier Engine/Design-System/font imports have their own recorded validation statuses in the living evaluation. A later documentation commit does not retroactively turn an earlier failed or absent workflow into a pass.
 - No unverified code change has been merged to bypass required checks.
 
-The next code merge gate is successful exact-head CI on PR #24 and PR #25. Product-by-product integration is a separate step; the shared shape, motion and waveform helpers are available on Common-Libs `main`, but the ledger does not claim they are already integrated into the ten apps.
+The next code merge gate is successful exact-head CI on PR #24 and PR #25. Product-by-product integration is a separate step; the shared shape, motion, waveform and aspect-ratio helpers are available on Common-Libs `main`, but the ledger does not claim they are already integrated into the ten apps.
 
 
 ## Additional filesystem safety review
