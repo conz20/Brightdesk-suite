@@ -52,7 +52,6 @@ The Pages brief was merged through PR #291. The other listed briefs were verifie
 | Brightdesk-Extensions | No extension-runtime dependency is needed for this work. | Extension manifest/permission contracts remain separate; no loader or host integration is implied. |
 | Brightdesk-Wiki | Customer help should describe only features after they are implemented and verified in a released product. | This internal architecture note is not customer-facing help or proof of a feature. |
 | Brightdesk-Services | No transfer is required. | Services remains optional, owner-operated and never a required customer runtime dependency. |
-| Brightdesk-Archives | Recovery repository only; it is not an application feature recipient. | It remains separate from the 28 working-source repositories and must never mirror itself. |
 
 ## Transfer rules
 
