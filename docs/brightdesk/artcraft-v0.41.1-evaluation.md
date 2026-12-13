@@ -724,3 +724,13 @@ ArtCraft's video-editor timeline includes a pure audio-display module that maps 
 ## 12.11 Latest CI state for audio-level and Engine aspect-fit reviews
 
 The exact-head GitHub workflow attempts for Common-Libs audio-level PR #28 (run #115) and Engine aspect-fit PR #26 (run #144) both completed with failure status but recorded no job steps and provided no retrievable logs. The nine local audio-level tests pass under Node.js 22.16.0. The Engine Rust tests could not be run locally because Rust/Cargo are not installed in this environment. Neither exact-target workflow therefore establishes a code-test pass or a code-test failure. Both changes remain unmerged.
+
+
+## 12.12 Selection rectangle geometry — 14 December 2026
+
+The ArtCraft video-editor selection hit-testing module includes pure rectangle normalization and inclusive rectangle intersection. Brightdesk adapted those two geometry operations into Common-Libs PR #29:
+
+- `rectangleFromPoints(startPoint, endPoint)` normalizes the two pointer coordinates, supports reverse drag direction and returns a frozen rectangle.
+- `rectanglesIntersect(first, second)` returns true for overlap, containment and edge/corner contact. Zero-width/height rectangles are allowed; non-finite or inverted rectangles are rejected.
+- Nine focused tests pass against the exact branch source/test blobs under Node.js 22.16.0; `node --check` passes. The package pins Node.js 26.14.0, and exact-target CI has not yet run.
+- This is only a pure geometry foundation. DOM measurements, scroll correction, timeline time/track mapping, object selection, drag/drop and product state remain outside the shared helper. No ArtCraft timeline or UI is copied.
