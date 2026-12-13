@@ -745,3 +745,8 @@ ArtCraft's local download filename module contains general safety rules for file
 - Nine focused tests pass against the exact source/test blobs read back from the branch under Node.js 22.16.0; `node --check` passes. Exact Node.js 26.14.0 CI has not yet run.
 - The helper only constructs a basename. It does not validate or constrain destination paths, prevent overwrite/collision races, inspect file contents or sandbox filesystem writes. Products must continue to use their own trusted local file service.
 - The upstream model/date filename templates, preference serialization, model slug rules, ArtCraft fallback names and product identity are excluded.
+
+
+## 12.14 Safe-filename workflow status
+
+Common-Libs PR #30 exact-head GitHub quality run #117 failed before recording any job steps; GitHub supplied no retrievable log. The nine focused safe-filename tests pass under Node.js 22.16.0, but exact-target Node.js 26.14.0 verification remains outstanding. This workflow result is neither a test pass nor evidence that the source tests themselves failed.
