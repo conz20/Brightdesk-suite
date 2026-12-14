@@ -83,7 +83,7 @@
     "language.proofingUnavailable": "Ce pack est installé, mais aucun dictionnaire orthographique correspondant n’est disponible dans cette version. La langue de l’éditeur sera tout de même définie.",
     "language.selectDisplay": "Choisir la langue d’affichage",
     "language.selectProofing": "Choisir la langue de vérification",
-    "language.backToApps": "Retour aux applications",
+    "language.backToSettings": "Retour aux paramètres",
     "language.packImported": "Pack linguistique importé.",
     "language.packInstalled": "Pack linguistique installé.",
     "language.packRemoved": "Pack linguistique désinstallé.",
