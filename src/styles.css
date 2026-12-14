@@ -714,14 +714,14 @@ body.suite-navigation .main {
 }
 
 
-/* Home uses the full content width; compensate for the browser's reserved scrollbar gutter. */
+/* Preserve Home card width without reserving a vertical scrollbar gutter. */
 body.suite-home .app-manager.home-view {
   width: 100%;
   max-width: 1500px;
   align-self: stretch;
+  scrollbar-width: none;
 }
-@media (min-width: 1500px) {
-  body.suite-home .main {
-    padding-right: calc(4.125vw - (100vw - 100%));
-  }
+body.suite-home .app-manager.home-view::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
