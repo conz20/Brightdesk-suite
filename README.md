@@ -16,7 +16,7 @@ The Suite's identity belongs in the installed application identity and native ap
 
 ## The Brightdesk Suite experience
 
-<p align="center"><img src="assets/product-experience/brightdesk-home.svg" alt="Brightdesk Suite Home design showing a 76-pixel full-height vertical navigation rail with stacked Home, Apps and Files icons and labels beside all ten product cards" width="100%"></p>
+<p align="center"><img src="assets/product-experience/brightdesk-home.svg" alt="Brightdesk Suite Home design showing a 238 px deep-navy sidebar with Home, Apps and Files icons beside labels, plus all ten product cards" width="100%"></p>
 
 The artwork above is the approved Brightdesk Suite Home design reference. It shows the intended 238 px deep-navy sidebar, three clear navigation destinations, ten original product cards, and Notifications and Settings controls.
 
