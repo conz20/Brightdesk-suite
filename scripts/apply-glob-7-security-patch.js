@@ -153,10 +153,14 @@ function childrenIgnored (self, path) {
   // Escape the literal root only; retain glob operators in the caller's suffix.
   self.ignore.forEach(function(item) {
     if (item.pattern && (isAbsolute(item.pattern) || item.pattern.charAt(0) === '/')) {
-      var normalizedRoot = self.root.replace(/\\\\/g, '/')
+      var normalizedRoot = process.platform === 'win32'
+        ? self.root.replace(/\\\\/g, '/')
+        : self.root
       if (normalizedRoot.length > 1 && normalizedRoot.charAt(normalizedRoot.length - 1) === '/')
         normalizedRoot = normalizedRoot.slice(0, -1)
-      var normalizedPattern = item.pattern.replace(/\\\\/g, '/')
+      var normalizedPattern = process.platform === 'win32'
+        ? item.pattern.replace(/\\\\/g, '/')
+        : item.pattern
       var tail = normalizedPattern
       if (normalizedRoot !== '/' &&
           (normalizedPattern === normalizedRoot || normalizedPattern.indexOf(normalizedRoot + '/') === 0)) {
