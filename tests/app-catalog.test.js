@@ -291,13 +291,13 @@ test('the Suite Home artwork and README no longer repeat Suite logo or wordmark 
   assert.ok(main.includes("'Brightdesk Office Suite'"));
 });
 
-test('the shared visual standard requires Microsoft completeness checks and independent app windows', () => {
+test('the shared visual standard requires Microsoft completeness checks and integrated Suite product windows', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const standard = fs.readFileSync(path.join(__dirname, '..', 'docs', 'BRIGHTDESK_VISUAL_STANDARD.md'), 'utf8');
   assert.match(standard, /Microsoft.*completeness and usability benchmark/i);
-  assert.match(standard, /own top-level application window/i);
-  assert.match(standard, /must never silently replace the Suite renderer/i);
+  assert.match(standard, /own top-level application window inside the Suite process/i);
+  assert.match(standard, /must never silently replace the Suite Home window/i);
 });
 
 test('Suite product management labels workspace inclusion instead of implying native installation', () => {
