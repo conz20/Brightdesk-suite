@@ -136,6 +136,9 @@ jobs:
           if [ "${{ matrix.script }}" = "mac" ]; then npm run dist:mac && npm run dist:apps:mac; fi
           npm run release:prepare -- ${{ matrix.script }}
 
+      - name: Verify system-font helper in the Suite and all ten standalone app bundles
+        run: node scripts/verify-system-font-helper-packaging.js ${{ matrix.script }} release 11
+
       - name: Require and test native Rust engine on this platform
         shell: bash
         env:
