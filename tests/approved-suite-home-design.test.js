@@ -42,6 +42,8 @@ test('the 1600 px Home reference fits five 240 px cards and four 16 px gaps exac
   assert.equal(availableWidth, fiveCardRowWidth);
 
   assert.match(styles, /body\.suite-home \.main\s*\{[^}]*padding:\s*56px 4\.125vw 20px 2vw;/s);
+  assert.match(styles, /body\.suite-home\s*\{[^}]*height:\s*100vh;[^}]*overflow:\s*hidden;/s);
+  assert.match(styles, /body\.suite-home \.app-manager\s*\{[^}]*width:\s*100%;[^}]*align-self:\s*stretch;[^}]*overflow:\s*auto;/s);
   assert.match(styles, /body\.suite-home \.app-manager\.home-view \.manager-grid\s*\{[^}]*column-gap:\s*16px;[^}]*row-gap:\s*18px;/s);
   assert.match(home, /<rect width="238" height="900" fill="#14233F"\/>/);
   assert.match(home, /Your apps/);
