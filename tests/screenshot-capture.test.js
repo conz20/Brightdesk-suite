@@ -231,6 +231,11 @@ test('suite screenshot navigation resets the viewport and captures the correct a
         assert.equal(doc.querySelectorAll('.nav.active').length, 0, 'Settings is a top-right destination, not a fourth sidebar item');
         assert.equal(manager.hidden, true, 'Settings must not reuse the Apps manager');
       }
+      if (view === 'languages') {
+        for (const id of ['home-nav', 'app-centre-nav', 'files-nav']) {
+          assert.equal(doc.querySelector('#' + id).hidden, false, 'Languages must retain Suite Home, Apps and Files navigation');
+        }
+      }
       if (view === 'update-settings') {
         assert.equal(doc.querySelector(selector).dataset.sectionsReady, 'true', 'Update Settings must finish rendering its sections before capture');
         assert.equal(doc.querySelector(selector).dataset.settingsLoaded, 'true', 'Update Settings preferences must finish loading before capture');
