@@ -101,6 +101,9 @@ test('the scope lock preserves free-forever, privacy, network and brand boundari
     /Network access is limited to Brightdesk-controlled product-update and language-resource services/,
     /Do not add Adobe applications, services, runtime dependencies or integrations/,
     /Microsoft products may be used as internal workflow references only/
+    /Brightdesk-AI is internal engineering tooling only and is not product #11/,
+    /Do not add PDF conversion features or workflows/,
+    /Do not add usage quotas, credits, feature-gated tiers or metered AI minutes/
   ]) assert.match(scope, requirement);
 
   assert.match(readme, /free forever/i);
