@@ -128,7 +128,7 @@ test('production Home artwork matches the live desktop headings and card layout'
   const guide = read('docs/BRIGHTDESK_VISUAL_STANDARD.md');
   const home = read('assets/product-experience/brightdesk-home.svg');
   assert.ok(html.includes('<h1 id="app-title">Your apps</h1>'));
-  assert.ok(home.includes('y="65" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2" fill="#7786A0">YOUR WORKSPACE</text>'));
+  assert.ok(home.includes('y="65" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2" fill="#5F6F88">YOUR WORKSPACE</text>'));
   assert.ok(home.includes('y="111" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#1B2941">Your apps</text>'));
   assert.ok(home.includes('y="202" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#1B2941">Your products</text>'));
   assert.ok(home.includes('Ten focused tools, connected by one Brightdesk experience.'));

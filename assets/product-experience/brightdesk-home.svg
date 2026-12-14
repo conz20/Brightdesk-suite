@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
-<title id="title">Brightdesk Suite Home with a 238 px deep-navy sidebar</title>
-<desc id="desc">Brightdesk Office Suite Home at 1600 by 900. A 238 px deep-navy sidebar links Home, Apps and Files as horizontal destinations with each original icon beside its label. The main workspace has one YOUR WORKSPACE eyebrow, a Your apps heading, ten original Brightdesk product cards, and circular Notifications and Settings controls. No secondary sidebar captions, extra navigation destinations or duplicated product shortcuts appear.</desc>
+<title id="title">Home with a 238 px deep-navy sidebar</title>
+<desc id="desc">Suite Home at 1600 by 900. A 238 px deep-navy sidebar. Home, Apps and Files are horizontal destinations with the icon beside the label. The main workspace has one YOUR WORKSPACE eyebrow, a Your apps heading and ten original desktop products, with circular Notifications and Settings controls. No secondary sidebar captions, extra navigation destinations or duplicated product shortcuts appear.</desc>
 <defs><linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#14233F"/><stop offset="1" stop-color="#0D1930"/></linearGradient><linearGradient id="banner" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E8F0FF"/><stop offset="1" stop-color="#F0ECFF"/></linearGradient><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="7" stdDeviation="14" flood-color="#1A2B4B" flood-opacity=".09"/></filter></defs>
 <rect width="1600" height="900" fill="#F2F5FA"/>
 <rect width="238" height="900" fill="url(#side)"/>
