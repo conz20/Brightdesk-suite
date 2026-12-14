@@ -24,7 +24,7 @@ function main() {
     source.includes('pattern: pattern') &&
     source.includes('amatcher: null') &&
     source.includes('agmatcher: null') &&
-    source.includes('Resolve root-relative absolute ignore patterns');
+    source.includes('Resolve root-relative absolute ignores');
 
   if (alreadyPatched) {
     return;
@@ -187,7 +187,7 @@ function childrenIgnored (self, path) {
       !updated.includes('pattern: pattern') ||
       !updated.includes('amatcher: null') ||
       !updated.includes('agmatcher: null') ||
-      !updated.includes('Resolve root-relative absolute ignore patterns')) {
+      !updated.includes('Resolve root-relative absolute ignores')) {
     throw new Error('Brightdesk glob security patch did not apply cleanly');
   }
 
