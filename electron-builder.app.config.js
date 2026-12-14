@@ -87,11 +87,11 @@ module.exports = {
     conclusion: 'installer/mac-conclusion.txt',
     installLocation: '/Applications'
   },
+  deb: { depends: ['default', 'libfontconfig1'] },
   linux: {
     icon: `${appIcons[appId]}.svg`,
     syncDesktopName: true,
     target: ['AppImage', 'deb'],
-    depends: ['default', 'libfontconfig1'],
     category: 'Office',
     artifactName: 'brightdesk-' + appSlug.toLowerCase() + '-${version}-${arch}.${ext}'
   }
