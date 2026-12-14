@@ -658,6 +658,9 @@ body.suite-navigation .main {
   }
 }
 @media (max-width: 700px) {
+  body.suite-navigation {
+    flex-direction: column;
+  }
   body.suite-navigation .sidebar {
     width: 100%;
     min-width: 0;
