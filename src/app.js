@@ -833,9 +833,10 @@ function render() {
   const home = state.view === 'home';
   document.body.classList.toggle('suite-home', home);
   const manager = state.view === 'manager';
+  const settings = state.view === 'settings';
   const files = state.view === 'files';
   const languages = state.view === 'languages';
-  const suitePage = home || manager || files;
+  const suitePage = home || manager || settings || files;
   document.body.classList.toggle('suite-navigation', suitePage && !launchAppId);
   $('sidebar-section-label').textContent = languages ? t('sidebar.settings') : (suitePage ? t('sidebar.workspace') : t('sidebar.yourApps'));
   $('sidebar-section-label').hidden = Boolean(launchAppId) || suitePage;
@@ -849,7 +850,7 @@ function render() {
   $('app-centre-nav').setAttribute('aria-current', manager ? 'page' : 'false');
   $('files-nav').setAttribute('aria-current', files ? 'page' : 'false');
   $('dynamic-app-nav').hidden = suitePage || languages;
-  $('app-manager').hidden = !(home || manager);
+  $('app-manager').hidden = !(home || manager || settings);
   $('app-manager').classList.toggle('home-view', home);
   $('app-manager').querySelector('.settings-toolbar').hidden = home;
   $('app-manager').querySelector('.manager-bottom').hidden = home;
@@ -857,14 +858,16 @@ function render() {
   $('language-manager').hidden = !languages;
   $('workspace').hidden = suitePage || files || languages;
   $('welcome').hidden = suitePage || files || languages || ['todo','lists','forms','planner','database','loop'].includes(state.app);
-  $('app-title').textContent = home ? t('home.title') : (manager ? t('sidebar.applications') : (files ? 'Files' : (languages ? t('language.title') : (catalog.find(item => item.id === state.app)?.name || state.app))));
-  $('top-actions').hidden = languages;
+  $('app-title').textContent = home ? t('home.title') : (manager ? t('sidebar.applications') : (settings ? 'Settings' : (files ? 'Files' : (languages ? t('language.title') : (catalog.find(item => item.id === state.app)?.name || state.app)))));
+  const pageEyebrow = document.querySelector('.topbar .eyebrow');
+  if (pageEyebrow) pageEyebrow.textContent = settings || languages ? t('sidebar.settings') : t('sidebar.workspace');
+  $('top-actions').hidden = false;
   $('save-status').hidden = suitePage || files || languages;
   $('open-button').hidden = suitePage || files || languages;
   $('save-project').hidden = suitePage || files || languages;
   $('export-button').hidden = suitePage || !['pages','sheets','slides','notes'].includes(state.app);
-  if (home || manager) {
-    $('save-status').textContent = home ? t('home.title') : t('manager.manageTitle');
+  if (home || manager || settings) {
+    $('save-status').textContent = home ? t('home.title') : (settings ? 'Settings' : t('manager.manageTitle'));
     renderAppManager();
   } else if (files) {
     $('save-status').textContent = t('files.title');
@@ -1065,7 +1068,7 @@ $('app-centre-nav').addEventListener('click',()=>{if(launchAppId)return;state.vi
 $('files-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'files';render();});
 $('files-open-button').addEventListener('click', openFile);
 $('files-save-button').addEventListener('click', saveProject);
-$('open-settings').addEventListener('click',()=>{if (launchAppId) return; state.view='manager';render();});
+$('open-settings').addEventListener('click',()=>{if (launchAppId) return; state.view='settings';render();});
 $('open-notifications').addEventListener('click',()=>{const panel=$('notification-panel');panel.hidden=!panel.hidden;$('open-notifications').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)markNotificationsRead();});
 $('clear-notifications').addEventListener('click',clearNotifications);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('notification-panel').hidden){$('notification-panel').hidden=true;$('open-notifications').setAttribute('aria-expanded','false');}});
