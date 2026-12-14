@@ -83,7 +83,7 @@
     "language.proofingUnavailable": "El paquete está instalado, pero esta versión no incluye un diccionario de corrección compatible. El idioma del editor se seguirá configurando.",
     "language.selectDisplay": "Elegir idioma de la interfaz",
     "language.selectProofing": "Elegir idioma de corrección",
-    "language.backToApps": "Volver a las aplicaciones",
+    "language.backToSettings": "Volver a Ajustes",
     "language.packImported": "Paquete de idioma importado.",
     "language.packInstalled": "Paquete de idioma instalado.",
     "language.packRemoved": "Paquete de idioma eliminado.",
