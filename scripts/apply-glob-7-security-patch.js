@@ -157,11 +157,13 @@ function childrenIgnored (self, path) {
       var normalizedRoot = self.root.replace(/\\\\/g, '/')
       if (normalizedRoot.length > 1 && normalizedRoot.charAt(normalizedRoot.length - 1) === '/')
         normalizedRoot = normalizedRoot.slice(0, -1)
+      if (normalizedRoot === '/')
+        normalizedRoot = ''
       var normalizedPattern = item.pattern.replace(/\\\\/g, '/')
-      item.amatcher = new Minimatch(escapePath(normalizedRoot) + normalizedPattern, { dot: true })
+      item.amatcher = new Minimatch(escapePath(normalizedRoot) + normalizedPattern, { dot: true, allowWindowsEscape: true })
       if (normalizedPattern.slice(-3) === '/**') {
         var basePattern = normalizedPattern.replace(/(\\/\\*\\*)+$/, '')
-        item.agmatcher = new Minimatch(escapePath(normalizedRoot) + basePattern, { dot: true })
+        item.agmatcher = new Minimatch(escapePath(normalizedRoot) + basePattern, { dot: true, allowWindowsEscape: true })
       }
     }
   })`;
