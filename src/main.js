@@ -116,6 +116,7 @@ function createWindow({ show = true } = {}) {
   mainWindow = registerApplicationWindow(new BrowserWindow({
     width: screenshotCapture ? 1600 : 1440,
     height: screenshotCapture ? 900 : 920,
+    useContentSize: screenshotCapture,
     minWidth: screenshotCapture ? 1600 : 980,
     minHeight: screenshotCapture ? 900 : 680,
     show: screenshotCapture ? false : show,
@@ -141,6 +142,7 @@ function createSuiteProductWindow(requestedApplicationId) {
   const window = registerApplicationWindow(new BrowserWindow({
     width: screenshotCapture ? 1600 : 1440,
     height: screenshotCapture ? 900 : 920,
+    useContentSize: screenshotCapture,
     minWidth: screenshotCapture ? 1600 : 980,
     minHeight: screenshotCapture ? 900 : 680,
     show: !screenshotCapture,
