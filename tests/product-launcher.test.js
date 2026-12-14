@@ -17,7 +17,19 @@ test('the native launcher manifest contains exactly the ten approved products', 
     assert.ok(entry.name, `missing display name for ${id}`);
     assert.equal(entry.bundleId, `org.brightdesk.${id}`);
     assert.equal(entry.desktopFile, `org.brightdesk.${id}.desktop`);
-    assert.match(entry.fallbackDesktopFile, /^brightdesk-[a-z0-9-]+\.desktop$/);
+    const fallbackDesktopFiles = {
+      pages: 'brightdesk-pages.desktop',
+      sheets: 'brightdesk-sheets.desktop',
+      slides: 'brightdesk-decks.desktop',
+      notes: 'brightdesk-notes.desktop',
+      database: 'brightdesk-database.desktop',
+      forms: 'brightdesk-forms.desktop',
+      lists: 'brightdesk-lists.desktop',
+      planner: 'brightdesk-planner.desktop',
+      todo: 'brightdesk-to-do.desktop',
+      loop: 'brightdesk-workspace.desktop'
+    };
+    assert.equal(entry.fallbackDesktopFile, fallbackDesktopFiles[id]);
     assert.equal(entry.startMenuShortcut, `Brightdesk ${entry.name}.lnk`);
     assert.ok(entry.iconAsset.endsWith('.svg'));
   }
