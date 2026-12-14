@@ -118,7 +118,8 @@ test('README and visual standard explain the contextual product-switching rule',
   assert.match(standard, /online-service destinations/);
   assert.match(home, /contains three horizontal navigation entries: Home, Apps and Files/);
   assert.doesNotMatch(home, /Create<\/text>/);
-  assert.ok(standard.includes("In the Suite's own workspace context"));
+  assert.ok(standard.includes('In a Suite-launched product window'));
+  assert.ok(standard.includes('separately packaged product application'));
   assert.ok(standard.includes('Switch product'));
 });
 test('production Home artwork matches the live desktop headings and card layout', () => {
