@@ -31,6 +31,7 @@ const excludedDevelopmentFiles = [
 // required legal documents. Keep all development material out of the package.
 const expectedFiles = [
   'src/**/*',
+  'vendor/brightdesk-type-preview/src/**/*',
   ...excludedDevelopmentFiles,
   'native/brightdesk_engine.node',
   'package.json',
@@ -50,9 +51,14 @@ test('screenshot capture tooling remains in the repository but outside the insta
   );
 });
 
-test('Suite installer includes only its approved runtime and legal files', () => {
+test('Suite installer includes only its approved runtime, font contract and legal files', () => {
   assert.deepEqual(rootManifest.build.files, expectedFiles);
   assert.deepEqual(rootManifest.build.asarUnpack, ['native/brightdesk_engine.node']);
+  assert.deepEqual(rootManifest.build.extraResources, [{
+    from: 'native/system-font-discovery',
+    to: 'native/system-font-discovery',
+    filter: ['**/*']
+  }]);
 });
 
 test('all ten standalone app installers use the same narrow file allow-list', () => {
