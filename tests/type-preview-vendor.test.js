@@ -119,7 +119,7 @@ test('vendored package records the exact upstream commit and contains no font bi
   }
 
   const vendoredPaths = fs.readdirSync(vendorRoot, { recursive: true }).join('\n');
-  assert.doesNotMatch(vendoredPaths, /\\.(?:ttf|otf|ttc|woff2?|eot)$/i);
+  assert.doesNotMatch(vendoredPaths, /\.(?:ttf|otf|ttc|woff2?|eot)$/i);
 });
 
 test('exports only the system-font and font-catalogue APIs required by the Suite', async () => {
