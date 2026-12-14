@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -86,6 +87,17 @@ test('vendored package records the exact upstream commit and contains no font bi
   assert.equal(packageJson.private, true);
   assert.equal(packageJson.type, 'module');
   assert.equal(fs.existsSync(path.join(vendorRoot, 'assets', 'fonts')), false);
+
+  const expectedBlobs = {
+    'src/system-fonts.mjs': 'a6f8e7decbfa473fd4ec87f29a9061822a9efcf8',
+    'src/native-system-fonts.mjs': '205f190045956e16c328813ee96565a89ca7f153',
+    'src/font-catalogue.mjs': 'f0c6d7ac42e07df7ae20bc291cd1d82ddb1dcf88'
+  };
+  for (const [relativePath, expectedSha] of Object.entries(expectedBlobs)) {
+    const bytes = fs.readFileSync(path.join(vendorRoot, relativePath));
+    const actualSha = crypto.createHash('sha1').update('blob ' + bytes.length + '\\0').update(bytes).digest('hex');
+    assert.equal(actualSha, expectedSha, relativePath + ' must match its pinned upstream Git blob');
+  }
 });
 
 test('exports only the system-font and font-catalogue APIs required by the Suite', async () => {
