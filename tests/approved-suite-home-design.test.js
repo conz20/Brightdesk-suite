@@ -40,7 +40,7 @@ test('the 1600 px Home reference fits five 240 px cards and four 16 px gaps exac
 
   assert.match(styles, /body\.suite-home \.main\s*\{[^}]*padding:\s*56px 4\.125vw 20px 2vw;/s);
   assert.match(styles, /body\.suite-home \.app-manager\.home-view \.manager-grid\s*\{[^}]*column-gap:\s*16px;[^}]*row-gap:\s*18px;/s);
-  assert.match(home, /<rect width="238" height="900" fill="url\(#side\)"\/>/);
+  assert.match(home, /<rect width="238" height="900" fill="#14233F"\\/>/);
   assert.match(home, /Your apps/);
   assert.match(home, /Your products/);
   assert.match(home, /Ten focused tools, connected by one Brightdesk experience\./);
@@ -105,7 +105,7 @@ test('the scope lock preserves free-forever, privacy, network and brand boundari
 test('the internal Wiki uses the ten-product scope and the original Brightdesk identity', () => {
   const wiki = read('apps/wiki/index.html');
   assert.match(wiki, /ten approved product workspaces/);
-  assert.match(wiki, /top-level windows inside the Suite process/);
+  assert.match(wiki, /top-level window inside the Suite process/);
   assert.match(wiki, /original Brightdesk design system/);
   assert.doesNotMatch(wiki, /10 standalone productivity applications|Microsoft 365, Adobe, and Craft|Standalone Apps/i);
 });
