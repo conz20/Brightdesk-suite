@@ -113,6 +113,8 @@ The included GitHub Actions usage is the only approved compute budget. Do not en
 
 The Suite lockfile also pins ExcelJS's nested archive reader to the patched `unzipper` **0.12.5** release. A regression test checks the exact production dependency entries; the release validation runs `npm audit --audit-level=high` before any platform build.
 
+ExcelJS's archive writer (`archiver` → `archiver-utils`) is overridden to the patched `glob` **15.0.5** release for GHSA-c6wh-w8c3-cv3g instead of downgrading ExcelJS; `tests/archiver-utils-glob.test.js` checks that both `archiver-utils` copies resolve a patched `glob` and that file expansion still works. A production-only `npm audit` reports no advisories; the remaining moderate advisories are in build-time packaging tools only.
+
 
 ## Canonical product repository and download links
 
@@ -132,6 +134,8 @@ The regression must remain part of the normal Node test suite; do not convert th
 The Suite and its embedded product workspaces use the exact Node.js **26.14.0 LTS** development runtime and Electron **45.6.1 stable** (bundled Node.js **24.23.0**) for the desktop shell. Installer builds use electron-builder **26.18.1 stable**. Rust builds use the exact Rust **1.100.1** toolchain; the Suite engine and all ten embedded product Rust workspaces declare Rust **1.88** as their minimum supported version. These versions are pinned or checked across package manifests, lockfiles, local runtime selectors, developer containers, contributor instructions and hosted workflows. The dedicated Rust workflow checks formatting, Clippy, tests and release builds across all eleven embedded workspaces, then builds and tests the Suite Node-API addon. The ten embedded product repositories also use these same toolchains in their developer bootstrap scripts and repository-generation instructions. Cargo dependencies are included in the weekly Dependabot review alongside npm and GitHub Actions. When a newer official stable version is released, update every corresponding embedded copy, lockfile and regression test together; the owner has authorized these stable-version updates without per-version approval.
 
 The Suite's Node-API module is generated from the root `rust/` workspace by `scripts/build-native.js` and written to `native/brightdesk_engine.node`. For macOS, the build combines the ARM64 and x64 Rust outputs into the universal module used by the Suite installer. Architecture-labelled `.node` copies inside the ten embedded product snapshots are generated outputs, not product source or Suite installer inputs. Keep the Rust source, Cargo manifests and lockfiles in version control, and regenerate native modules on the GitHub-hosted build runner rather than storing nested binary outputs in Git.
+
+`npm run check:node` (`scripts/check-node24.js`) reads the required Node.js version only from `package.json` `engines.node`, so a runtime update never needs a second edit there; a missing value is reported as an error. `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary instead of `npx` through a shell, so standalone app builds on Windows work from project folders whose paths contain spaces or shell characters. `tests/check-node-runtime.test.js` and `tests/build-app-invocation.test.js` cover both.
 
 The automated screenshot capture and screenshot-evidence helpers remain in `src/` for GitHub CI and regression tests. They load only when the explicit screenshot-test environment flag is enabled and are excluded from customer installer packages.
 
