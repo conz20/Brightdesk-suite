@@ -23,7 +23,7 @@ test('screenshot capture enforces the approved 1600 by 900 reference size', () =
 
 
 test('Suite Home capture requires ten visible cards in the approved five-column layout', async () => {
-  const dom = new JSDOM('<body class="suite-home suite-navigation"><section id="app-manager" class="home-view"><button id="home-nav" class="active"></button><div id="app-manager-grid"></div></section></body>', {
+  const dom = new JSDOM('<body class="suite-home suite-navigation"><aside class="sidebar" style="width:238px"></aside><main class="main" style="padding-top:56px"><header class="topbar"><h1 style="font-size:34px">Your apps</h1></header><section id="app-manager" class="home-view"><button id="home-nav" class="active"></button><div id="app-manager-grid"></div></section></main></body>', {
     url: 'https://brightdesk.local',
     runScripts: 'outside-only'
   });
@@ -158,6 +158,9 @@ test('screenshot targets cover seven Suite screens and exactly ten approved prod
 
 test('suite screenshot navigation resets the viewport and captures the correct active navigation', async () => {
   const dom = new JSDOM([
+    '<style>body.suite-home .main{padding-top:56px}body.suite-home .topbar h1{font-size:34px}body.suite-navigation .sidebar{width:238px}</style>',
+    '<aside class="sidebar"></aside>',
+    '<main class="main"><header class="topbar"><h1 id="app-title">Your apps</h1></header></main>',
     '<button id="home-nav"></button>',
     '<button id="app-centre-nav"></button>',
     '<button id="files-nav"></button>',
