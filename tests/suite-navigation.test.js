@@ -103,6 +103,24 @@ test('Apps cards use the approved icon-first layout without concept preview imag
   assert.match(styles, /\.app-card\{[^}]*border-radius:16px/);
   assert.doesNotMatch(styles, /app-preview/);
 });
+test('Suite Home, Apps, Files and Settings show the correct page and navigation state', () => {
+  const app = read('src/app.js');
+  const capture = read('src/screenshot-capture.js');
+
+  assert.match(app, /const home = state\.view === 'home';/);
+  assert.match(app, /const manager = state\.view === 'manager';/);
+  assert.match(app, /const settings = state\.view === 'settings';/);
+  assert.match(app, /const suitePage = home \|\| manager \|\| settings \|\| files;/);
+  assert.match(app, /\$\('home-nav'\)\.classList\.toggle\('active', home\)/);
+  assert.match(app, /\$\('app-centre-nav'\)\.classList\.toggle\('active', manager\)/);
+  assert.match(app, /\$\('files-nav'\)\.classList\.toggle\('active', files\)/);
+  assert.match(app, /state\.view='settings';render\(\)/);
+  assert.match(app, /settings \? 'Settings'/);
+  assert.match(capture, /settings: null/);
+  assert.match(capture, /notifications: '#home-nav'/);
+  assert.match(capture, /const navigationSelected = navSelectors\.every/);
+});
+
 test('README and visual standard explain the contextual product-switching rule', () => {
   const readme = read('README.md');
   const standard = read('docs/BRIGHTDESK_VISUAL_STANDARD.md');
