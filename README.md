@@ -45,7 +45,7 @@ The Suite keeps one window per product when using its bundled fallback, focuses 
 
 ## Shared local JSON storage
 
-The Suite renderer uses the Brightdesk Common-Libs JSON/storage helper locally from `src/vendor/brightdesk-common-libs/json-storage.js`. The checked-in source is pinned to `conz20/Brightdesk-Common-Libs` commit `5adecbc4d1e4236a1587bd295addeb706f1aab86`, source path `src/browser/json-storage.js`, Git blob `c32eed522d283bcf24aeda25729c79f655b37497`. The vendor metadata records this exact provenance.
+The Suite renderer uses the Brightdesk Common-Libs JSON/storage helper locally from `src/vendor/brightdesk-common-libs/json-storage.js`. The checked-in source is pinned to `conz20/Brightdesk-Common-Libs` revision `5adecbc4d1e4236a1587bd295addeb706f1aab86`, source path `src/browser/json-storage.js`, Git blob `c32eed522d283bcf24aeda25729c79f655b37497`. The vendor metadata records this exact provenance.
 
 Document data, legacy document migration and app-setup JSON use the shared `cloneJsonValue`, `readJsonValue` and `writeJsonValue` helpers. The existing `brightdesk-docs-v3`, `brightdesk-docs-v2`, per-product document keys and `brightdesk-app-setup-v1` keys are preserved. The helper is bundled locally; no network request, package registry access or cloud storage is added. Product-specific data models and recovery behavior remain owned by the Suite.
 
