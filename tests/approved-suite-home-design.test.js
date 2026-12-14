@@ -16,6 +16,8 @@ test('Suite navigation uses the approved 238 px sidebar with horizontal icon-and
   assert.match(suiteNavigation, /body\.suite-navigation \.sidebar\s*\{[^}]*width:\s*238px;[^}]*background:\s*#14233f;/s);
   assert.match(suiteNavigation, /body\.suite-navigation \.sidebar\s*\{[^}]*border-right:\s*0;/s);
   assert.match(suiteNavigation, /body\.suite-navigation \.sidebar > \.nav\s*\{[^}]*flex-direction:\s*row;/s);
+  assert.match(suiteNavigation, /@media \(max-width: 700px\)\s*\{\s*body\.suite-navigation\s*\{[^}]*flex-direction:\s*column;/s);
+  assert.ok(styles.includes('.top-notifications-button,.top-settings-button{width:38px;height:38px;display:inline-grid;place-items:center;flex:0 0 38px;padding:0;border:1px solid #dfe4ed;border-radius:50%;'));
   assert.match(suiteNavigation, /body\.suite-navigation \.sidebar > \.nav \.app-icon-image\s*\{[^}]*width:\s*20px;[^}]*height:\s*20px;/s);
   assert.match(suiteNavigation, /body\.suite-navigation \.sidebar > \.nav > span\s*\{[^}]*text-align:\s*left;/s);
   assert.match(suiteNavigation, /body\.suite-navigation \.sidebar > \.nav small\s*\{\s*display:\s*none;/s);
