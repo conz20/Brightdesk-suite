@@ -1,0 +1,49 @@
+[submodule "Brightdesk-Pages"]
+	path = Brightdesk-Pages
+	url = https://github.com/conz20/Brightdesk-Pages.git
+	branch = main
+
+[submodule "Brightdesk-Sheets"]
+	path = Brightdesk-Sheets
+	url = https://github.com/conz20/Brightdesk-Sheets.git
+	branch = main
+
+[submodule "Brightdesk-Decks"]
+	path = Brightdesk-Decks
+	url = https://github.com/conz20/Brightdesk-Decks.git
+	branch = main
+
+[submodule "Brightdesk-Notes"]
+	path = Brightdesk-Notes
+	url = https://github.com/conz20/Brightdesk-Notes.git
+	branch = main
+
+[submodule "Brightdesk-Database"]
+	path = Brightdesk-Database
+	url = https://github.com/conz20/Brightdesk-Database.git
+	branch = main
+
+[submodule "Brightdesk-Forms"]
+	path = Brightdesk-Forms
+	url = https://github.com/conz20/Brightdesk-Forms.git
+	branch = main
+
+[submodule "Brightdesk-Lists"]
+	path = Brightdesk-Lists
+	url = https://github.com/conz20/Brightdesk-Lists.git
+	branch = main
+
+[submodule "Brightdesk-Planner"]
+	path = Brightdesk-Planner
+	url = https://github.com/conz20/Brightdesk-Planner.git
+	branch = main
+
+[submodule "Brightdesk-To-Do"]
+	path = Brightdesk-To-Do
+	url = https://github.com/conz20/Brightdesk-To-Do.git
+	branch = main
+
+[submodule "Brightdesk-Workspace"]
+	path = Brightdesk-Workspace
+	url = https://github.com/conz20/Brightdesk-Workspace.git
+	branch = main
