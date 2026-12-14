@@ -162,7 +162,8 @@ test('suite screenshot navigation resets the viewport and captures the correct a
     '<button id="files-nav"></button>',
     '<button id="open-settings"></button>',
     '<button id="open-notifications"></button>',
-    '<section id="app-manager" class="home-view"><div class="settings-toolbar" hidden></div></section>',
+    '<section id="app-manager" class="home-view"></section>',
+    '<section id="settings-manager" hidden></section>',
     '<section id="files-manager" hidden></section>',
     '<section id="language-manager" hidden></section>',
     '<section id="notification-panel" hidden></section>',
@@ -173,14 +174,12 @@ test('suite screenshot navigation resets the viewport and captures the correct a
   try {
     const doc = dom.window.document;
     const manager = doc.querySelector('#app-manager');
-    const settingsToolbar = doc.querySelector('.settings-toolbar');
-    const screens = ['#app-manager', '#files-manager', '#language-manager', '#notification-panel'];
+    const settingsManager = doc.querySelector('#settings-manager');
+    const screens = ['#app-manager', '#settings-manager', '#files-manager', '#language-manager', '#notification-panel'];
     const activate = (selector, view) => {
       for (const screen of screens) doc.querySelector(screen).hidden = screen !== selector;
-      if (selector === '#app-manager') {
-        manager.classList.toggle('home-view', view === 'home');
-        settingsToolbar.hidden = view === 'home';
-      }
+      if (selector === '#app-manager') manager.classList.toggle('home-view', view === 'home');
+      settingsManager.hidden = selector !== '#settings-manager';
       const activeId = view === 'home' || view === 'notifications' ? 'home-nav'
         : view === 'apps' ? 'app-centre-nav'
         : view === 'files' ? 'files-nav' : null;
@@ -194,7 +193,7 @@ test('suite screenshot navigation resets the viewport and captures the correct a
     doc.querySelector('#home-nav').addEventListener('click', () => activate('#app-manager', 'home'));
     doc.querySelector('#app-centre-nav').addEventListener('click', () => activate('#app-manager', 'apps'));
     doc.querySelector('#files-nav').addEventListener('click', () => activate('#files-manager', 'files'));
-    doc.querySelector('#open-settings').addEventListener('click', () => activate('#app-manager', 'settings'));
+    doc.querySelector('#open-settings').addEventListener('click', () => activate('#settings-manager', 'settings'));
     doc.querySelector('#manage-languages').addEventListener('click', () => activate('#language-manager', 'languages'));
     doc.querySelector('#update-settings-button').addEventListener('click', () => {
       manager.hidden = false;
@@ -214,7 +213,7 @@ test('suite screenshot navigation resets the viewport and captures the correct a
       ['home', '#app-manager'],
       ['apps', '#app-manager'],
       ['files', '#files-manager'],
-      ['settings', '.settings-toolbar'],
+      ['settings', '#settings-manager'],
       ['languages', '#language-manager'],
       ['update-settings', '#update-settings-panel'],
       ['notifications', '#notification-panel']
@@ -229,6 +228,7 @@ test('suite screenshot navigation resets the viewport and captures the correct a
       }
       if (view === 'settings') {
         assert.equal(doc.querySelectorAll('.nav.active').length, 0, 'Settings is a top-right destination, not a fourth sidebar item');
+        assert.equal(manager.hidden, true, 'Settings must not reuse the Apps manager');
       }
       if (view === 'update-settings') {
         assert.equal(doc.querySelector(selector).dataset.sectionsReady, 'true', 'Update Settings must finish rendering its sections before capture');
