@@ -67,6 +67,9 @@ test('Home artwork and live cards use short product names and the correct Suite 
   assert.equal(labels.filter(label => label === 'Open').length, 10);
   assert.equal(labels.filter(label => label === 'Remove from Suite').length, 10);
   assert.ok(app.includes(String.raw`name.textContent = homeView ? item.name.replace(/^Brightdesk\s+/, '') : item.name;`));
+  assert.ok(app.includes('if (!homeView) footer.append(version);'));
+  assert.ok(app.includes('if (!homeView) card.append(description);'));
+  assert.ok(app.includes('card.append(header);'));
   assert.doesNotMatch(home, /Local-first · Your files stay here|Uninstall|AVAILABLE TO INSTALL/);
 });
 
