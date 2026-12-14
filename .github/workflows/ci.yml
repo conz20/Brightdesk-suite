@@ -56,7 +56,8 @@ jobs:
         if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         env:
           BRIGHTDESK_SCREENSHOT_OUTPUT_DIR: ${{ runner.temp }}/brightdesk-screenshots
-          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BRIGHTDESK_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: npm run capture:screenshots
 
       - name: Upload pending-review screenshot evidence
