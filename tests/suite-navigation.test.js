@@ -273,3 +273,12 @@ test('renderer event listeners only bind to elements present in the integrated H
   for (const id of boundIds) assert.ok(htmlIds.has(id), 'event listener target #' + id + ' must exist in index.html');
   assert.doesNotMatch(app, /\$\(['"]export-button['"]\)/, 'the removed static export button must not be referenced');
 });
+
+
+test('core-product welcome copy writes to the integrated HTML element', () => {
+  const app = read('src/app.js');
+  const html = read('src/index.html');
+  assert.match(app, /\$\('welcome-copy'\)\.textContent\s*=/);
+  assert.doesNotMatch(app, /\$\('welcome-desc'\)/);
+  assert.match(html, /id="welcome-copy"/);
+});
