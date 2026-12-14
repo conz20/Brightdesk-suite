@@ -34,7 +34,7 @@ test('integrated Suite manifest uses the approved stable and security-fixed depe
 test('all ten standalone repositories are linked, without treating their independent lockfiles as Suite dependencies', () => {
   const gitmodules = read('.gitmodules');
   for (const product of products) {
-    assert.match(gitmodules, new RegExp(`\\[submodule "\${product}"\\]`));
+    assert.ok(gitmodules.includes(`[submodule "${product}"]`));
     assert.ok(gitmodules.includes(`path = ${product}`));
     assert.ok(gitmodules.includes(`url = https://github.com/conz20/${product}.git`));
   }
