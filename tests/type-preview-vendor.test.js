@@ -95,7 +95,7 @@ test('vendored package records the exact upstream commit and contains no font bi
   };
   for (const [relativePath, expectedSha] of Object.entries(expectedBlobs)) {
     const bytes = fs.readFileSync(path.join(vendorRoot, relativePath));
-    const actualSha = crypto.createHash('sha1').update('blob ' + bytes.length + '\\0').update(bytes).digest('hex');
+    const actualSha = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
     assert.equal(actualSha, expectedSha, relativePath + ' must match its pinned upstream Git blob');
   }
 });
