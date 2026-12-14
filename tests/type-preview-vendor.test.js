@@ -272,9 +272,9 @@ test('the public Suite workflow builds and tests all three native collectors wit
 
 test('the native helper staging script builds platform collectors and a universal macOS executable', () => {
   assert.ok(systemFontBuildScript.includes('make'));
-  assert.ok(systemFontBuildScript.includes('native/linux-font-discovery'));
+  assert.ok(systemFontBuildScript.includes("path.join(nativeRoot, 'linux-font-discovery')"));
   assert.ok(systemFontBuildScript.includes('cmake'));
-  assert.ok(systemFontBuildScript.includes('native/windows-font-discovery'));
+  assert.ok(systemFontBuildScript.includes("path.join(nativeRoot, 'windows-font-discovery')"));
   assert.ok(systemFontBuildScript.includes('arm64-apple-macosx10.15'));
   assert.ok(systemFontBuildScript.includes('x86_64-apple-macosx10.15'));
   assert.ok(systemFontBuildScript.includes('xcrun'));
@@ -282,7 +282,7 @@ test('the native helper staging script builds platform collectors and a universa
   assert.ok(systemFontBuildScript.includes('brightdesk-directwrite-discovery.exe'));
   assert.ok(systemFontBuildScript.includes('brightdesk-font-discovery'));
   assert.ok(systemFontBuildScript.includes('brightdesk-fontconfig-discovery'));
-  assert.ok(systemFontBuildScript.includes('native/system-font-discovery'));
+  assert.ok(systemFontBuildScript.includes("path.join(root, 'native', 'system-font-discovery')"));
 });
 
 test('Suite and standalone product installers package the JS contract and external native helpers', () => {
@@ -297,7 +297,7 @@ test('Suite and standalone product installers package the JS contract and extern
     'node scripts/build-native.js && node scripts/build-system-font-discovery.js'
   );
   assert.deepEqual(packageConfig.build.linux.depends, ['default', 'libfontconfig1']);
-  assert.match(appBuilderConfig, /vendor\/brightdesk-type-preview\/src\/\*\*\*/);
+  assert.match(appBuilderConfig, /vendor\/brightdesk-type-preview\/src\/\*\*\/\*/);
   assert.match(appBuilderConfig, /extraResources/);
   assert.match(appBuilderConfig, /from: 'native\/system-font-discovery'/);
   assert.match(appBuilderConfig, /to: 'native\/system-font-discovery'/);
