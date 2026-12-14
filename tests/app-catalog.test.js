@@ -364,7 +364,7 @@ test('all ten separately packaged products use the approved customer toolbar', (
     assert.doesNotMatch(renderer, /exportPdf|Export PDF|Export as PDF/i, product);
     assert.doesNotMatch(main, /file:pdf|printToPDF/i, product);
     assert.doesNotMatch(preload, /exportPdf|file:pdf/i, product);
-    assert.doesNotMatch(languageService, /common\\.pdf/i, product);
+    assert.doesNotMatch(languageService, /common\.pdf/i, product);
     for (const locale of ['en-AU', 'de-DE', 'es-ES', 'fr-FR']) {
       const pack = JSON.parse(read('src/languages/' + locale + '.json'));
       assert.equal(Object.hasOwn(pack.translations, 'common.pdf'), false, product + ' / ' + locale);
