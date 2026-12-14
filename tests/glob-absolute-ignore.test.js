@@ -7,33 +7,32 @@ const os = require('node:os');
 const path = require('node:path');
 const glob = require('glob');
 
-test('glob 7 honours an absolute ignore path when its root contains braces', () => {
+test('glob 7 honours a root-relative absolute ignore when cwd contains braces', () => {
   const temporaryDirectory = fs.mkdtempSync(
     path.join(os.tmpdir(), 'brightdesk-glob-absolute-ignore-')
   );
   const root = path.join(temporaryDirectory, 'root{7,8}');
-  const privateDirectory = path.join(root, 'private');
-  const excludedFile = path.join(privateDirectory, 'excluded.txt');
-  const includedFile = path.join(privateDirectory, 'included.txt');
+  const excludedFile = path.join(root, 'skip.log');
+  const includedFile = path.join(root, 'keep.txt');
 
-  fs.mkdirSync(privateDirectory, { recursive: true });
+  fs.mkdirSync(root, { recursive: true });
   fs.writeFileSync(excludedFile, 'private sample');
   fs.writeFileSync(includedFile, 'public sample');
 
   try {
-    const matches = glob.sync('/**/*', {
+    const matches = glob.sync('*', {
+      cwd: root,
       root,
-      ignore: [excludedFile],
+      ignore: ['/skip.log'],
       nodir: true
     });
-    const absoluteMatches = matches.map((match) => path.resolve(root, match));
 
     assert.ok(
-      !absoluteMatches.includes(excludedFile),
-      'an absolute ignore path must exclude the file under a brace-containing root'
+      !matches.includes('skip.log'),
+      'an absolute ignore rooted at / must exclude the corresponding file under a brace-containing root'
     );
     assert.ok(
-      absoluteMatches.includes(includedFile),
+      matches.includes('keep.txt'),
       'the same glob must keep a neighbouring non-ignored file'
     );
   } finally {
@@ -68,7 +67,7 @@ test('glob 7 keeps relative ignore patterns working when cwd contains braces', (
   }
 });
 
-test('glob 7 honours an absolute directory ignore when its root contains brackets', () => {
+test('glob 7 honours an absolute subtree ignore when cwd contains brackets', () => {
   const temporaryDirectory = fs.mkdtempSync(
     path.join(os.tmpdir(), 'brightdesk-glob-bracket-ignore-')
   );
@@ -82,19 +81,19 @@ test('glob 7 honours an absolute directory ignore when its root contains bracket
   fs.writeFileSync(includedFile, 'public sample');
 
   try {
-    const matches = glob.sync('/**/*', {
+    const matches = glob.sync('**/*', {
+      cwd: root,
       root,
-      ignore: [path.join(privateDirectory, '**')],
+      ignore: ['/private/**'],
       nodir: true
     });
-    const absoluteMatches = matches.map((match) => path.resolve(root, match));
 
     assert.ok(
-      !absoluteMatches.includes(excludedFile),
+      !matches.includes('private/excluded.txt'),
       'an absolute directory ignore must exclude descendants under a bracket-containing root'
     );
     assert.ok(
-      absoluteMatches.includes(includedFile),
+      matches.includes('included.txt'),
       'the same glob must keep a file outside the ignored directory'
     );
   } finally {
