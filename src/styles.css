@@ -725,3 +725,18 @@ body.suite-home .app-manager.home-view::-webkit-scrollbar {
   width: 0;
   height: 0;
 }
+
+/* Focused Suite Settings destination: separate from the Apps product manager. */
+.settings-manager { width: 100%; max-width: 1180px; flex: 1; margin: 24px auto 10px; }
+.settings-manager-hero { margin: 0 0 20px; }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px; }
+.settings-card { display: flex; min-height: 220px; flex-direction: column; align-items: flex-start; gap: 11px; padding: 22px; border: 1px solid #e1e6ef; border-radius: 14px; background: #fff; box-shadow: 0 5px 18px #1a2b4b0a; }
+.settings-card-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 11px; background: #f1f4fa; }
+.settings-card-icon img { width: 22px; height: 22px; display: block; }
+.settings-card h3 { margin: 0; color: #1b2941; font-size: 15px; }
+.settings-card p { margin: 0; color: #68778d; font-size: 12px; line-height: 1.55; }
+.settings-card button { margin-top: auto; }
+@media (max-width: 700px) {
+  .settings-manager { margin: 16px 0 10px; }
+  .settings-card { min-height: 190px; padding: 18px; }
+}
