@@ -39,7 +39,7 @@ test('all ten standalone repositories are linked, without treating their indepen
     assert.ok(gitmodules.includes(`url = https://github.com/conz20/${product}.git`));
   }
   const guide = read('docs/PRODUCT-SOURCE-REPOSITORIES.md');
-  assert.match(guide, /each standalone product repository maintains its own source/);
+  assert.match(guide, /submodules are source links for the independently maintained product repositories/);
   assert.match(guide, /do not change the Suite's executable source tree/i);
 });
 
