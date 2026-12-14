@@ -17,6 +17,7 @@ test('the native launcher manifest contains exactly the ten approved products', 
     assert.ok(entry.name, `missing display name for ${id}`);
     assert.equal(entry.bundleId, `org.brightdesk.${id}`);
     assert.equal(entry.desktopFile, `org.brightdesk.${id}.desktop`);
+    assert.match(entry.fallbackDesktopFile, /^brightdesk-[a-z0-9-]+\.desktop$/);
     assert.equal(entry.startMenuShortcut, `Brightdesk ${entry.name}.lnk`);
     assert.ok(entry.iconAsset.endsWith('.svg'));
   }
@@ -98,6 +99,45 @@ test('missing Linux AppImage integration is reported rather than guessed', () =>
     error => error.code === 'PRODUCT_NOT_INSTALLED' && /integrate its AppImage into your desktop menu or install its DEB package/i.test(error.message)
   );
 });
+
+for (const id of ids) {
+  test(`Windows finds the ungrouped Start Menu shortcut for ${id}`, () => {
+    const shortcut = `C:\\Users\\Conz\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\${PRODUCT_MANIFEST[id].startMenuShortcut}`;
+    const request = buildProductLaunchRequest(id, {
+      platform: 'win32',
+      homeDir: 'C:\\Users\\Conz',
+      env: { APPDATA: 'C:\\Users\\Conz\\AppData\\Roaming', ProgramData: 'C:\\ProgramData' },
+      exists: candidate => candidate === shortcut
+    });
+    assert.equal(request.command, 'explorer.exe');
+    assert.equal(request.args[0], shortcut);
+  });
+}
+
+const ungroupedLinuxDesktopFiles = {
+  pages: 'brightdesk-pages.desktop',
+  lists: 'brightdesk-lists.desktop',
+  planner: 'brightdesk-planner.desktop',
+  todo: 'brightdesk-to-do.desktop',
+  loop: 'brightdesk-workspace.desktop'
+};
+
+for (const [id, desktopName] of Object.entries(ungroupedLinuxDesktopFiles)) {
+  test(`Linux finds the standalone repository's default desktop entry for ${id}`, () => {
+    const desktopFile = `/home/conz/.local/share/applications/${desktopName}`;
+    const request = buildProductLaunchRequest(id, {
+      platform: 'linux',
+      homeDir: '/home/conz',
+      env: { XDG_DATA_HOME: '/home/conz/.local/share' },
+      exists: candidate => candidate === desktopFile
+    });
+    assert.deepEqual(request, {
+      command: 'gio',
+      args: ['launch', desktopFile],
+      kind: 'linux-desktop-entry'
+    });
+  });
+}
 
 test('unknown product identifiers and unsupported platforms are rejected', () => {
   assert.throws(() => buildProductLaunchRequest('outlook', { platform: 'darwin' }), /Unsupported Brightdesk product/);
