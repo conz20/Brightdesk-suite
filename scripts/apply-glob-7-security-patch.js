@@ -144,29 +144,39 @@ function childrenIgnored (self, path) {
   if (process.platform === "win32")
     self.root = self.root.replace(/\\\\/g, "/")`;
 
-  const patchedRootSetup = `  self.root = options.root || path.resolve(self.cwd, "/")
+  const patchedRootSetup = \`  self.root = options.root || path.resolve(self.cwd, "/")
   self.root = path.resolve(self.root)
   if (process.platform === "win32")
     self.root = self.root.replace(/\\\\/g, "/")
 
-  // Resolve root-relative absolute ignore patterns only after self.root is
-  // known. Escape the literal root, but preserve glob operators in the
-  // ignore suffix (for example, /private/**).
+  // Resolve root-relative absolute ignores after self.root is known.
+  // Escape the literal root only; retain glob operators in the caller's suffix.
   self.ignore.forEach(function(item) {
-    if (item.pattern && item.pattern.charAt(0) === '/') {
+    if (item.pattern && (isAbsolute(item.pattern) || item.pattern.charAt(0) === '/')) {
       var normalizedRoot = self.root.replace(/\\\\/g, '/')
       if (normalizedRoot.length > 1 && normalizedRoot.charAt(normalizedRoot.length - 1) === '/')
         normalizedRoot = normalizedRoot.slice(0, -1)
-      if (normalizedRoot === '/')
-        normalizedRoot = ''
       var normalizedPattern = item.pattern.replace(/\\\\/g, '/')
-      item.amatcher = new Minimatch(escapePath(normalizedRoot) + normalizedPattern, { dot: true, allowWindowsEscape: true })
-      if (normalizedPattern.slice(-3) === '/**') {
-        var basePattern = normalizedPattern.replace(/(\\/\\*\\*)+$/, '')
-        item.agmatcher = new Minimatch(escapePath(normalizedRoot) + basePattern, { dot: true, allowWindowsEscape: true })
+      var tail = normalizedPattern
+      if (normalizedRoot !== '/' &&
+          (normalizedPattern === normalizedRoot || normalizedPattern.indexOf(normalizedRoot + '/') === 0)) {
+        tail = normalizedPattern.slice(normalizedRoot.length)
+      } else if (normalizedRoot !== '/' && normalizedPattern.charAt(0) !== '/') {
+        // Drive-qualified Windows paths outside root remain absolute paths.
+        tail = normalizedPattern
+        normalizedRoot = ''
+      }
+      if (!tail || tail.charAt(0) !== '/')
+        tail = '/' + tail
+      var escapedRoot = normalizedRoot === '/' ? '' : escapePath(normalizedRoot)
+      var absolutePattern = escapedRoot + tail
+      item.amatcher = new Minimatch(absolutePattern, { dot: true })
+      if (absolutePattern.slice(-3) === '/**') {
+        var basePattern = absolutePattern.replace(/(\\/\\*\\*)+$/, '')
+        item.agmatcher = new Minimatch(basePattern, { dot: true })
       }
     }
-  })`;
+  })\`;
 
   if (!updated.includes(originalRootSetup)) {
     throw new Error('Unexpected glob@7.2.3 root setup; refusing to patch');
