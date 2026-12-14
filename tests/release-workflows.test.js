@@ -10,6 +10,17 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
+test('locked glob 7 security backport is applied after every dependency install', () => {
+  const manifest = JSON.parse(read('package.json'));
+  assert.equal(manifest.scripts.postinstall, 'node scripts/apply-glob-7-security-patch.js');
+  const patcher = read('scripts/apply-glob-7-security-patch.js');
+  assert.match(patcher, /packageMetadata\.version !== '7\.2\.3'/);
+  assert.match(patcher, /function escapePath/);
+  assert.match(patcher, /amatcher: amatcher/);
+  assert.match(patcher, /agmatcher: agmatcher/);
+  assert.match(patcher, /refusing to patch/);
+});
+
 test('Dependabot checks npm, Cargo and GitHub Actions weekly', () => {
   const workflow = read('.github/dependabot.yml');
   assert.match(workflow, /package-ecosystem: npm/);
