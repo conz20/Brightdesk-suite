@@ -7,6 +7,29 @@ const path = require('node:path');
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
+test('the root documentation navigation contains the agreed main documents and a separate More index', () => {
+  for (const file of [
+    'README.md',
+    'CODE_OF_CONDUCT.md',
+    'CONTRIBUTING.md',
+    'LICENSE',
+    'LICENSING.md',
+    'SECURITY.md',
+    'MORE.md'
+  ]) assert.ok(fs.existsSync(path.join(__dirname, '..', file)), file + ' must exist at the repository root');
+
+  const license = read('LICENSE');
+  const licensing = read('LICENSING.md');
+  const more = read('MORE.md');
+
+  assert.match(license, /^MIT License/);
+  assert.match(licensing, /The root \\[LICENSE\\]\\(LICENSE\\) file contains the MIT License/);
+  assert.match(more, /Accessibility and responsive quality/);
+  assert.match(more, /docs\\/architecture\\/BRIGHTDESK_PORTFOLIO_CHARTER\\.md/);
+  assert.match(more, /docs\\/INSTALLATION\\.md/);
+  assert.match(more, /docs\\/VERSIONING\\.md/);
+});
+
 test('the Suite README and scope lock adopt the canonical 29-repository Portfolio Charter', () => {
   const readme = read('README.md');
   const scope = read('PRODUCT_SCOPE_LOCK.md');
