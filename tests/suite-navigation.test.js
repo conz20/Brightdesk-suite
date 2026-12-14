@@ -205,3 +205,8 @@ test('Home product section uses one clear heading without the Apps eyebrow', () 
   assert.ok(readme.includes('redundant **MY APPS** label is hidden on Home'));
   assert.ok(guide.includes('Do not place an additional eyebrow label above this heading.'));
 });
+
+test('a missing legacy export button cannot stop the Suite renderer booting', () => {
+  const app = read('src/app.js');
+  assert.match(app, /\$\('export-button'\)\?\.addEventListener\('click',\s*exportCurrent\)/);
+});
