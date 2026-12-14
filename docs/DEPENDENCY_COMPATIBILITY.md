@@ -2,17 +2,18 @@
 
 ## Locked glob 7 absolute-ignore backport
 
-The current lockfile resolves `glob@7.2.3` as a CommonJS dependency of the desktop packaging/archive toolchain. Its absolute-ignore matcher incorrectly treats filesystem metacharacters in a literal absolute path as glob syntax. With a working directory/root containing braces or brackets, an intended absolute ignore can therefore fail to exclude the target.
+The current lockfile resolves `glob@7.2.3` as a CommonJS dependency of the desktop packaging/archive toolchain. A root-relative absolute ignore such as `/skip.log` is combined with the configured `root` path and reparsed as a glob. When that path contains braces, it can be expanded instead of treated literally, so the intended exclusion can be bypassed. The same backport covers bracket and other glob metacharacters in the literal root path.
 
 Brightdesk applies a narrow backport to the installed copy from the root `postinstall` script:
 
 - It refuses to run unless the installed version is exactly `7.2.3`.
 - It checks the expected upstream source fragments before editing.
-- It escapes literal filesystem metacharacters in absolute ignore paths and evaluates those paths against absolute candidates.
+- It resolves root-relative absolute ignores only after the configured root is known, escapes metacharacters in the literal root prefix, and preserves glob operators in the caller-supplied suffix (for example `/private/**`).
+- It creates the absolute matcher with Windows path escaping explicitly enabled after normalising the path separators.
 - It preserves the existing CommonJS entry point, `.sync` API, package version and lockfile.
 - Re-running the patcher is idempotent; an unknown or partially patched source layout fails closed.
 
-The regression tests use the actual installed `glob` package. They cover absolute file ignores beneath brace-containing roots, relative ignores under brace-containing working directories, and absolute directory-subtree ignores beneath bracket-containing roots.
+The regression tests use the actual installed `glob` package. They mirror the advisory's `/skip.log` plus `root{7,8}` case, retain relative-ignore control coverage, and check `/private/**` beneath a bracket-containing root. The caller's glob suffix remains active rather than being converted into a literal path.
 
 ## Audit interpretation
 
