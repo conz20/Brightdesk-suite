@@ -1,10 +1,10 @@
-"use strict";
+'use strict';
 
 // Exact-match runtime gate. The required version lives only in package.json
-// "engines.node", so a version bump never has to edit this file.
+// 'engines.node', so a version bump never has to edit this file.
 
 function checkRuntime(expected, actual) {
-  if (typeof expected !== "string" || expected.trim() === "") {
+  if (typeof expected !== 'string' || expected.trim() === '') {
     return {
       ok: false,
       message:
@@ -26,7 +26,7 @@ function checkRuntime(expected, actual) {
 module.exports = { checkRuntime };
 
 if (require.main === module) {
-  const manifest = require("../package.json");
+  const manifest = require('../package.json');
   const result = checkRuntime(
     manifest.engines && manifest.engines.node,
     process.versions.node,
