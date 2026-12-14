@@ -192,7 +192,10 @@ async function runScreenshotCaptureTest({ app, packageVersion, readTerms, readBu
       const details = args[1];
       const level = details && typeof details === 'object' ? details.level : args[1];
       const message = details && typeof details === 'object' ? details.message : args[2];
-      if (Number(level) >= 2 || level === 'error') console.error('[' + label + ' renderer] ' + (message || 'Renderer console error'));
+      const source = details && typeof details === 'object' && details.sourceId
+        ? details.sourceId + ':' + (details.lineNumber || 0) + ': '
+        : '';
+      if (Number(level) >= 2 || level === 'error') console.error('[' + label + ' renderer] ' + source + (message || 'Renderer console error'));
     });
   };
   try {

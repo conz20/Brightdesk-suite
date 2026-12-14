@@ -262,3 +262,14 @@ test('Home navigation remains responsive and keyboard visible without secondary 
   assert.match(styles, /@media \(max-width: 700px\)\s*\{[\s\S]*?body\.suite-navigation \.sidebar\s*\{[^}]*width: 100%;[\s\S]*?body\.suite-navigation \.sidebar > \.nav\s*\{[^}]*flex-direction: row;/s);
   assert.match(styles, /body\.suite-navigation \.sidebar > \.nav small\s*\{[^}]*display: none;/s);
 });
+
+
+test('renderer event listeners only bind to elements present in the integrated HTML', () => {
+  const app = read('src/app.js');
+  const html = read('src/index.html');
+  const htmlIds = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
+  const boundIds = [...app.matchAll(/\$\(['"]([^'"]+)['"]\)\.addEventListener/g)].map(match => match[1]);
+  assert.ok(boundIds.length > 0, 'renderer should have event listeners');
+  for (const id of boundIds) assert.ok(htmlIds.has(id), 'event listener target #' + id + ' must exist in index.html');
+  assert.doesNotMatch(app, /\$\(['"]export-button['"]\)/, 'the removed static export button must not be referenced');
+});
