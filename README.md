@@ -124,7 +124,7 @@ The automated screenshot capture and screenshot-evidence helpers remain in `src/
 
 ## Shared typography source hand-off
 
-The Suite contains a pinned, offline source snapshot of the Brightdesk Type Preview system-font metadata contract and secure native-helper adapters under `vendor/brightdesk-type-preview/`. Its exact upstream commit and source blob IDs are recorded in [the vendor provenance note](vendor/brightdesk-type-preview/VENDOR.md). This is a source and test foundation only: the Electron runtime and product installers do not yet invoke or package the native collectors. Aptos remains local-system-only; no Aptos font binaries are included or redistributed. Do not describe dynamic Aptos detection as active until the native helpers are packaged, registered and accepted on Windows, macOS and Linux.
+The Suite contains a pinned, offline source snapshot of the Brightdesk Type Preview system-font metadata contract and secure native-helper adapters under `vendor/brightdesk-type-preview/`. Its exact upstream revision and source file identifiers are recorded in [the vendor provenance note](vendor/brightdesk-type-preview/VENDOR.md). This is a source and test foundation only: the Electron runtime and product installers do not yet invoke or package the native collectors. Aptos remains local-system-only; no Aptos font binaries are included or redistributed. Do not describe dynamic Aptos detection as active until the native helpers are packaged, registered and accepted on Windows, macOS and Linux.
 
 ## Microsoft open-source reuse
 
