@@ -571,7 +571,7 @@ body.suite-navigation .sidebar {
   gap: 0;
   padding: 22px 12px 16px;
   background: #14233f;
-  border-right: 1px solid #253957;
+  border-right: 0;
 }
 body.suite-navigation .sidebar .section-label,
 body.suite-navigation .sidebar .sidebar-divider,
