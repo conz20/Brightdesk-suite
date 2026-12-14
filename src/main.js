@@ -128,7 +128,6 @@ function createWindow({ show = true } = {}) {
       nodeIntegration: false,
       sandbox: true,
       backgroundThrottling: !screenshotCapture,
-      offscreen: screenshotCapture ? { deviceScaleFactor: 1 } : false,
       paintWhenInitiallyHidden: true,
       additionalArguments: applicationId ? [`--brightdesk-app=${applicationId}`] : []
     }
@@ -154,7 +153,6 @@ function createSuiteProductWindow(requestedApplicationId) {
       nodeIntegration: false,
       sandbox: true,
       backgroundThrottling: !screenshotCapture,
-      offscreen: screenshotCapture ? { deviceScaleFactor: 1 } : false,
       paintWhenInitiallyHidden: true,
       additionalArguments: [`--brightdesk-app=${requestedApplicationId}`, '--brightdesk-suite-window=1']
     }
