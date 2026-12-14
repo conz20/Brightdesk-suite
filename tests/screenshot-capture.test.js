@@ -11,7 +11,6 @@ const database = require('../src/database-service');
 const workspace = require('../src/workspace-service');
 const { SCREENSHOT_TARGETS } = require('../src/screenshot-evidence');
 const { seedRendererStorage, switchToProduct, waitForSuiteHome, waitForProductWorkspace, assertScreenshotSize } = require('../src/screenshot-capture');
-const { SCREENSHOT_TARGETS } = require('../src/screenshot-evidence');
 
 test('renderer seed creates fictional local records for all ten approved products', () => {
   const dom = new JSDOM('<main id="app-manager" hidden><div id="app-manager-grid"></div></main><button id="home-nav"></button>', { url: 'https://brightdesk.local', runScripts: 'outside-only' });
