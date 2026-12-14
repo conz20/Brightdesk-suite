@@ -67,6 +67,11 @@ jobs:
       - name: Build and stage the platform system-font helper
         run: node scripts/build-system-font-discovery.js
 
+      - name: Exercise the staged helper through the trusted Electron host adapter
+        env:
+          BRIGHTDESK_REQUIRE_SYSTEM_FONT_HELPER: "1"
+        run: node --test tests/system-font-discovery-live.test.js
+
       - name: Run live Linux Fontconfig acceptance tests
         if: matrix.platform == 'linux'
         run: node --test vendor/brightdesk-type-preview/native/linux-font-discovery/test/collector.test.mjs
