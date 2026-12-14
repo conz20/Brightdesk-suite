@@ -109,7 +109,7 @@ function buildMacOS(config) {
   const universalPath = path.join(buildRoot, 'brightdesk-font-discovery-universal');
   fs.mkdirSync(buildRoot, { recursive: true });
   run('xcrun', ['lipo', '-create', ...binaries, '-output', universalPath]);
-  run('xcrun', ['lipo', '-verify_arch', 'arm64', 'x86_64', universalPath]);
+  run('xcrun', ['lipo', universalPath, '-verify_arch', 'arm64', 'x86_64']);
 
   // Keep the upstream live-acceptance test pointed at the universal executable.
   const testBinary = path.join(config.packagePath, '.build', 'release', config.executableName);
