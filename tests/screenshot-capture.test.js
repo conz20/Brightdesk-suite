@@ -23,7 +23,7 @@ test('screenshot capture enforces the approved 1600 by 900 reference size', () =
 
 
 test('Suite Home capture requires ten visible cards in the approved five-column layout', async () => {
-  const dom = new JSDOM('<section id="app-manager" class="home-view"><button id="home-nav" class="active"></button><div id="app-manager-grid"></div></section>', {
+  const dom = new JSDOM('<body class="suite-home suite-navigation"><section id="app-manager" class="home-view"><button id="home-nav" class="active"></button><div id="app-manager-grid"></div></section></body>', {
     url: 'https://brightdesk.local',
     runScripts: 'outside-only'
   });
@@ -53,6 +53,7 @@ test('Suite Home capture requires ten visible cards in the approved five-column 
     assert.equal(result.productCards, 10);
     assert.equal(result.columns, 5);
     assert.equal(result.allCardsVisible, true);
+    assert.equal(result.homeShellReady, true);
   } finally {
     dom.window.close();
   }
@@ -180,6 +181,8 @@ test('suite screenshot navigation resets the viewport and captures the correct a
       for (const screen of screens) doc.querySelector(screen).hidden = screen !== selector;
       if (selector === '#app-manager') manager.classList.toggle('home-view', view === 'home');
       settingsManager.hidden = selector !== '#settings-manager';
+      doc.body.classList.toggle('suite-home', view === 'home' || view === 'notifications');
+      doc.body.classList.add('suite-navigation');
       const activeId = view === 'home' || view === 'notifications' ? 'home-nav'
         : view === 'apps' ? 'app-centre-nav'
         : view === 'files' ? 'files-nav' : null;
@@ -223,6 +226,7 @@ test('suite screenshot navigation resets the viewport and captures the correct a
       const result = await dom.window.eval('(' + waitForSuiteScreen.toString() + ')(' + JSON.stringify(view) + ',' + JSON.stringify(selector) + ',200)');
       assert.equal(result.active, true, view + ' must be visible before screenshot capture');
       assert.equal(result.navigationSelected, true, view + ' must have exactly the expected active navigation item');
+      assert.equal(result.homeShellReady, view === 'home' || view === 'notifications', view + ' must preserve the approved Home shell when appropriate');
       assert.equal(doc.querySelector(selector).hidden, false, view + ' must not remain hidden');
       if (view !== 'update-settings') {
         assert.equal((doc.scrollingElement || doc.documentElement).scrollTop, 0, view + ' must start at the top of the page');
