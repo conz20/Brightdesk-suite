@@ -91,7 +91,7 @@ module.exports = {
     icon: `${appIcons[appId]}.svg`,
     syncDesktopName: true,
     target: ['AppImage', 'deb'],
-    depends: ['libfontconfig1'],
+    depends: ['default', 'libfontconfig1'],
     category: 'Office',
     artifactName: 'brightdesk-' + appSlug.toLowerCase() + '-${version}-${arch}.${ext}'
   }
