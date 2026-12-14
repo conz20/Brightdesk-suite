@@ -155,32 +155,35 @@ test('screenshot targets cover seven Suite screens and exactly ten approved prod
 });
 
 
-test('suite screenshot navigation opens every Suite screen before capture', async () => {
+test('suite screenshot navigation resets the viewport and captures the correct active navigation', async () => {
   const dom = new JSDOM([
     '<button id="home-nav"></button>',
     '<button id="app-centre-nav"></button>',
     '<button id="files-nav"></button>',
     '<button id="open-settings"></button>',
     '<button id="open-notifications"></button>',
-    '<section id="app-manager" class="home-view"></section>',
+    '<section id="app-manager" class="home-view"><div class="settings-toolbar" hidden></div></section>',
     '<section id="files-manager" hidden></section>',
-    '<section id="settings-manager" hidden>',
-    '  <button id="manage-languages"></button>',
-    '  <button id="update-settings-button"></button>',
-    '  <section id="update-settings-panel" hidden>',
-    '    <button id="close-update-settings"></button>',
-    '  </section>',
-    '</section>',
     '<section id="language-manager" hidden></section>',
-    '<section id="notification-panel" hidden></section>'
+    '<section id="notification-panel" hidden></section>',
+    '<section id="update-settings-panel" hidden><button id="close-update-settings"></button></section>',
+    '<button id="manage-languages"></button>',
+    '<button id="update-settings-button"></button>'
   ].join(''), { url: 'https://brightdesk.local', runScripts: 'outside-only' });
   try {
     const doc = dom.window.document;
-    const screens = ['#app-manager', '#files-manager', '#settings-manager', '#language-manager', '#notification-panel'];
+    const manager = doc.querySelector('#app-manager');
+    const settingsToolbar = doc.querySelector('.settings-toolbar');
+    const screens = ['#app-manager', '#files-manager', '#language-manager', '#notification-panel'];
     const activate = (selector, view) => {
       for (const screen of screens) doc.querySelector(screen).hidden = screen !== selector;
-      if (selector === '#app-manager') doc.querySelector('#app-manager').classList.toggle('home-view', view === 'home');
-      const activeId = view === 'home' ? 'home-nav' : (view === 'files' ? 'files-nav' : (view === 'languages' ? null : 'app-centre-nav'));
+      if (selector === '#app-manager') {
+        manager.classList.toggle('home-view', view === 'home');
+        settingsToolbar.hidden = view === 'home';
+      }
+      const activeId = view === 'home' || view === 'notifications' ? 'home-nav'
+        : view === 'apps' ? 'app-centre-nav'
+        : view === 'files' ? 'files-nav' : null;
       for (const id of ['home-nav', 'app-centre-nav', 'files-nav']) {
         const button = doc.querySelector('#' + id);
         const active = id === activeId;
@@ -191,43 +194,50 @@ test('suite screenshot navigation opens every Suite screen before capture', asyn
     doc.querySelector('#home-nav').addEventListener('click', () => activate('#app-manager', 'home'));
     doc.querySelector('#app-centre-nav').addEventListener('click', () => activate('#app-manager', 'apps'));
     doc.querySelector('#files-nav').addEventListener('click', () => activate('#files-manager', 'files'));
-    doc.querySelector('#open-settings').addEventListener('click', () => activate('#settings-manager', 'settings'));
+    doc.querySelector('#open-settings').addEventListener('click', () => activate('#app-manager', 'settings'));
     doc.querySelector('#manage-languages').addEventListener('click', () => activate('#language-manager', 'languages'));
     doc.querySelector('#update-settings-button').addEventListener('click', () => {
-      doc.querySelector('#settings-manager').hidden = false;
-      doc.querySelector('#update-settings-panel').hidden = false;
+      manager.hidden = false;
       const panel = doc.querySelector('#update-settings-panel');
-      panel.scrollIntoView = () => { panel.dataset.scrolledIntoView = 'true'; };
+      panel.hidden = false;
+      panel.scrollIntoView = options => { panel.dataset.scrollBlock = options.block; };
       panel.dataset.sectionsReady = 'true';
       doc.defaultView.setTimeout(() => { panel.dataset.settingsLoaded = 'true'; }, 20);
     });
     doc.querySelector('#close-update-settings').addEventListener('click', () => { doc.querySelector('#update-settings-panel').hidden = true; });
     doc.querySelector('#open-notifications').addEventListener('click', () => {
       const panel = doc.querySelector('#notification-panel');
-      if (panel.hidden) activate('#notification-panel', 'notifications');
-      else panel.hidden = true;
+      panel.hidden = !panel.hidden;
     });
 
     for (const [view, selector] of [
       ['home', '#app-manager'],
       ['apps', '#app-manager'],
       ['files', '#files-manager'],
-      ['settings', '#settings-manager'],
+      ['settings', '.settings-toolbar'],
       ['languages', '#language-manager'],
       ['update-settings', '#update-settings-panel'],
       ['notifications', '#notification-panel']
     ]) {
-      const result = await dom.window.eval('(' + waitForSuiteScreen.toString() + ')(' + JSON.stringify(view) + ',' + JSON.stringify(selector) + ',100)');
+      doc.scrollingElement.scrollTop = 420;
+      const result = await dom.window.eval('(' + waitForSuiteScreen.toString() + ')(' + JSON.stringify(view) + ',' + JSON.stringify(selector) + ',200)');
       assert.equal(result.active, true, view + ' must be visible before screenshot capture');
-      assert.equal(result.navigationSelected, true, view + ' must have the correct active Suite navigation item before capture');
+      assert.equal(result.navigationSelected, true, view + ' must have exactly the expected active navigation item');
       assert.equal(doc.querySelector(selector).hidden, false, view + ' must not remain hidden');
+      if (view !== 'update-settings') {
+        assert.equal(doc.scrollingElement.scrollTop, 0, view + ' must start at the top of the page');
+      }
+      if (view === 'settings') {
+        assert.equal(doc.querySelectorAll('.nav.active').length, 0, 'Settings is a top-right destination, not a fourth sidebar item');
+      }
       if (view === 'update-settings') {
         assert.equal(doc.querySelector(selector).dataset.sectionsReady, 'true', 'Update Settings must finish rendering its sections before capture');
         assert.equal(doc.querySelector(selector).dataset.settingsLoaded, 'true', 'Update Settings preferences must finish loading before capture');
-        assert.equal(doc.querySelector(selector).dataset.scrolledIntoView, 'true', 'Update Settings panel must be brought into the screenshot viewport');
+        assert.equal(doc.querySelector(selector).dataset.scrollBlock, 'start', 'Update Settings panel must align to the top of the screenshot viewport');
       }
       if (view === 'notifications') {
-        const repeated = await dom.window.eval('(' + waitForSuiteScreen.toString() + ')(' + JSON.stringify(view) + ',' + JSON.stringify(selector) + ',100)');
+        assert.equal(doc.querySelector('#home-nav').getAttribute('aria-current'), 'page', 'Notifications should open from Suite Home');
+        const repeated = await dom.window.eval('(' + waitForSuiteScreen.toString() + ')(' + JSON.stringify(view) + ',' + JSON.stringify(selector) + ',200)');
         assert.equal(repeated.active, true, 'Notifications capture navigation must be repeatable');
       }
     }
