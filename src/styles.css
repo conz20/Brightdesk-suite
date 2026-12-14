@@ -684,3 +684,16 @@ body.suite-navigation .main {
     gap: 8px;
   }
 }
+
+
+/* Home uses the full content width; compensate for the browser's reserved scrollbar gutter. */
+body.suite-home .app-manager.home-view {
+  width: 100%;
+  max-width: 1500px;
+  align-self: stretch;
+}
+@media (min-width: 1500px) {
+  body.suite-home .main {
+    padding-right: calc(4.125vw - (100vw - 100%));
+  }
+}
