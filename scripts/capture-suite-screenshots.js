@@ -38,6 +38,7 @@ function runCapture() {
       env: {
         ...process.env,
         GITHUB_SHA: sourceCommit,
+        BRIGHTDESK_SOURCE_COMMIT: sourceCommit,
         BRIGHTDESK_SCREENSHOT_CAPTURE_TEST: '1',
         BRIGHTDESK_SCREENSHOT_OUTPUT_DIR: outputDir,
         BRIGHTDESK_SCREENSHOT_TEST_DATA_DIR: profileDir
