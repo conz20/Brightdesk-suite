@@ -23,11 +23,11 @@ test('the root documentation navigation contains the agreed main documents and a
   const more = read('MORE.md');
 
   assert.match(license, /^MIT License/);
-  assert.match(licensing, /The root \\[LICENSE\\]\\(LICENSE\\) file contains the MIT License/);
+  assert.ok(licensing.includes('The root [LICENSE](LICENSE) file contains the MIT License'));
   assert.match(more, /Accessibility and responsive quality/);
-  assert.match(more, /docs\\/architecture\\/BRIGHTDESK_PORTFOLIO_CHARTER\\.md/);
-  assert.match(more, /docs\\/INSTALLATION\\.md/);
-  assert.match(more, /docs\\/VERSIONING\\.md/);
+  assert.ok(more.includes('docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md'));
+  assert.ok(more.includes('docs/INSTALLATION.md'));
+  assert.ok(more.includes('docs/VERSIONING.md'));
 });
 
 test('the Suite README and scope lock adopt the canonical 29-repository Portfolio Charter', () => {
