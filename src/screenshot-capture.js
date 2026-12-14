@@ -188,7 +188,6 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
     if (scroller) scroller.scrollTop = 0;
     document.documentElement.scrollTop = 0;
     if (document.body) document.body.scrollTop = 0;
-    window.scrollTo?.(0, 0);
   }
 
   const controlSelectors = controls[view].slice();
