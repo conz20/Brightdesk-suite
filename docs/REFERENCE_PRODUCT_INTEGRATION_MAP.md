@@ -1,7 +1,7 @@
 # Reference-informed Brightdesk product integration map
 
-**Reviewed:** 7 November 2026  
-**Status:** research guidance and proposed work map; not a claim that the products are complete.
+**Reviewed:** 14 December 2026  
+**Status:** research guidance and proposed work map; not a claim that the products are complete. Verified shared-repository connections and remaining integration gaps are recorded in the [canonical repository hand-off map](architecture/REPOSITORY_HANDOFF_MAP.md).
 
 ## External references
 
@@ -29,18 +29,25 @@ The directions for Decks through Workspace are capability areas to audit against
 
 ## Shared foundations
 
-- **Brightdesk-Design-System:** original design tokens, reusable components, responsive layout rules, accessibility states and product-specific icon/accent standards.
-- **Brightdesk-Fonts:** font discovery, licence records, previewing and shared typography integration.
-- **Brightdesk-Localization:** translation catalogues, language selection, date/number formats and locale-aware input.
-- **Brightdesk-Engine:** shared native Rust capabilities and explicit Node-API contracts where they provide measurable value.
-- **Brightdesk-Common-Libs:** shared contracts, validation, persistence helpers, file handling and common utilities.
+- **Brightdesk-Design-System:** original design tokens, reusable components, accessibility states and shared typography presentation. The shared typography picker has merged, but no product repository currently imports its picker component.
+- **Brightdesk-Fonts:** canonical font catalogue, binary/source provenance and licence records. Eight approved seed families are bundled locally in eight product main branches; Notes and Lists font changes remain on open PR branches.
+- **Brightdesk-Type-Preview:** local font-face resolution and operating-system font discovery. Its shared catalogue/collector foundation is merged; native helper packaging and product adapter integration remain outstanding.
+- **Brightdesk-Localization:** translation catalogue schema, locale metadata, spelling dictionaries and language-resource governance. No translated locale or distributable dictionary pack is currently verified.
+- **Brightdesk-Engine:** native Rust primitives and explicit Node-API contracts where they provide measurable value. The implemented media helper maps an already trusted MIME value; it is not a content sniffer or image decoder.
+- **Brightdesk-Common-Libs:** small framework-neutral helpers and versioned contracts. The JSON/storage helper is consumed through local vendored copies by nine product main branches; Lists remains the outstanding consumer.
 - **Brightdesk-Common-Actions:** reusable non-AI CI actions and quality checks.
-- **Brightdesk-Developer-Tools:** SDKs, CLI utilities, templates and local developer workflows.
-- **Brightdesk-Extensions:** extension manifests, permissions, lifecycle and compatibility.
-- **Brightdesk-Wiki:** architecture, user/developer guides and maintained product knowledge.
-- **Brightdesk-Release-Tools:** planned repository; not yet part of the verified 21-repository inventory.
+- **Brightdesk-Developer-Tools:** public internal CLI, diagnostics and portfolio audit tooling; not a customer product or runtime dependency.
+- **Brightdesk-Extensions:** extension manifests, permissions and lifecycle contracts. A general runtime loader or marketplace is not implemented.
+- **Brightdesk-Wiki:** separate Help website, not a customer application embedded in the Suite.
+- **Brightdesk-Release-Tools:** merged manifest v1 generator and read-only artifact integrity auditor for the Suite-plus-ten release matrix. The Suite release workflow has not yet adopted the tool.
+- **Brightdesk-Resource-Delivery:** shared signed-resource lifecycle foundation. It has no production signing key, customer-accessible official resource channel or verified product consumer.
+- **Brightdesk-Assets:** original Brightdesk artwork, icons, diagrams and release-validation resources.
+- **Brightdesk-Printing:** shared local printing support; product-specific hand-off must preserve OS queue and submission semantics.
+- **Brightdesk-Voice:** local voice and dictation support; speech capture and recognizer lifecycle remain separate from generic media jobs.
+- **Brightdesk-Services:** optional owner-operated experiments only; never a required customer runtime service.
+- **Brightdesk-Archives:** private backup and recovery infrastructure, never a product data store or runtime dependency.
 
-A repository existing is not the same as a package being implemented, published or consumed. Each shared foundation needs a real implementation, documented public interface, tests, versioning and at least one verified consumer before it is described as connected.
+A repository existing is not the same as a package being implemented, published or consumed. The [canonical hand-off map](architecture/REPOSITORY_HANDOFF_MAP.md) distinguishes implementation, vendoring, app adoption and platform verification for each cross-repository connection.
 
 ## Connection rules
 
@@ -48,7 +55,7 @@ A repository existing is not the same as a package being implemented, published 
 2. The Suite owns the desktop shell, product catalogue, integrated navigation, first-run experience and combined installer orchestration. It must not become a duplicate source of truth for product internals.
 3. Brightdesk-AI remains a private engineering control plane. It may assist audits and approved development work, but is never a customer runtime dependency and is excluded from customer packages.
 4. Shared libraries do not depend on product repositories. Products consume versioned interfaces only after contract tests pass.
-5. Keep Node.js at 24.22.2 where currently specified. Preserve Rust and all other existing languages and toolchains.
+5. Respect the approved current toolchain targets (Node.js 26.14.0 LTS and Rust 1.100.1) while updating each repository's own pins, lockfiles and workflows through reviewed changes. Preserve Rust and all other existing languages; do not describe a target as adopted until the repository's main branch confirms it.
 6. No new paid services, paid runners, metered model APIs or subscription dependencies.
 7. Use local-first data handling and explicit import/export boundaries.
 8. A product is not "up and running" until its tests pass and its packaged build has been installed and exercised on the target operating system.
