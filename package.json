@@ -78,7 +78,8 @@
     "release:verify:products:win": "node scripts/verify-product-artifacts.js win",
     "release:verify:products:mac": "node scripts/verify-product-artifacts.js mac",
     "release:verify:products:linux": "node scripts/verify-product-artifacts.js linux",
-    "capture:screenshots": "node scripts/capture-suite-screenshots.js"
+    "capture:screenshots": "node scripts/capture-suite-screenshots.js",
+    "postinstall": "node scripts/apply-glob-7-security-patch.js"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
