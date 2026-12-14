@@ -456,7 +456,7 @@ input:disabled, select:disabled, textarea:disabled, button:disabled { cursor: no
 }
 .app-manager.home-view .app-card {
   min-height: 240px;
-  padding: 20px;
+  padding: 15px 20px;
   border-radius: 16px;
 }
 .app-manager.home-view .app-card-header .app-card-app-icon {
