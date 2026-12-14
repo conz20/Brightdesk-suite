@@ -21,8 +21,10 @@ function main() {
   const source = fs.readFileSync(commonPath, 'utf8');
   const alreadyPatched =
     source.includes('function escapePath (pattern)') &&
-    source.includes('amatcher: amatcher') &&
-    source.includes('agmatcher: agmatcher');
+    source.includes('pattern: pattern') &&
+    source.includes('amatcher: null') &&
+    source.includes('agmatcher: null') &&
+    source.includes('Resolve root-relative absolute ignore patterns');
 
   if (alreadyPatched) {
     return;
@@ -48,7 +50,8 @@ function ignoreMap (pattern) {
   }
 }`;
 
-  const patchedIgnoreMap = `// Escape glob metacharacters in a literal absolute filesystem path.
+  const patchedIgnoreMap = `// Escape literal filesystem metacharacters in a root path before
+// composing it with the caller's glob expression.
 function escapePath (pattern) {
   var escaped = ''
   for (var i = 0; i < pattern.length; i++) {
@@ -63,32 +66,17 @@ function escapePath (pattern) {
 // ignore patterns are always in dot:true mode.
 function ignoreMap (pattern) {
   var gmatcher = null
-  var amatcher = null
-  var agmatcher = null
   if (pattern.slice(-3) === '/**') {
     var gpattern = pattern.replace(/(\\/\\*\\*)+$/, '')
     gmatcher = new Minimatch(gpattern, { dot: true })
   }
 
-  // Absolute ignores must also be checked against absolute candidates.
-  // Escape literal filesystem metacharacters so braces/brackets in directory
-  // names cannot turn the ignore into a different glob expression.
-  if (isAbsolute(pattern)) {
-    var apattern = pattern.replace(/\\\\/g, '/')
-    if (apattern.slice(-3) === '/**') {
-      var agpattern = apattern.replace(/(\\/\\*\\*)+$/, '')
-      agmatcher = new Minimatch(escapePath(agpattern), { dot: true })
-      amatcher = new Minimatch(escapePath(agpattern) + '/**', { dot: true })
-    } else {
-      amatcher = new Minimatch(escapePath(apattern), { dot: true })
-    }
-  }
-
   return {
     matcher: new Minimatch(pattern, { dot: true }),
     gmatcher: gmatcher,
-    amatcher: amatcher,
-    agmatcher: agmatcher
+    pattern: pattern,
+    amatcher: null,
+    agmatcher: null
   }
 }`;
 
@@ -147,13 +135,47 @@ function childrenIgnored (self, path) {
     throw new Error('Unexpected glob@7.2.3 common.js ignore matcher source; refusing to patch');
   }
 
-  const updated = source
+  let updated = source
     .replace(originalIgnoreMap, patchedIgnoreMap)
     .replace(originalIsIgnored, patchedIsIgnored);
 
+  const originalRootSetup = `  self.root = options.root || path.resolve(self.cwd, "/")
+  self.root = path.resolve(self.root)
+  if (process.platform === "win32")
+    self.root = self.root.replace(/\\\\/g, "/")`;
+
+  const patchedRootSetup = `  self.root = options.root || path.resolve(self.cwd, "/")
+  self.root = path.resolve(self.root)
+  if (process.platform === "win32")
+    self.root = self.root.replace(/\\\\/g, "/")
+
+  // Resolve root-relative absolute ignore patterns only after self.root is
+  // known. Escape the literal root, but preserve glob operators in the
+  // ignore suffix (for example, /private/**).
+  self.ignore.forEach(function(item) {
+    if (item.pattern && item.pattern.charAt(0) === '/') {
+      var normalizedRoot = self.root.replace(/\\\\/g, '/')
+      if (normalizedRoot.length > 1 && normalizedRoot.charAt(normalizedRoot.length - 1) === '/')
+        normalizedRoot = normalizedRoot.slice(0, -1)
+      var normalizedPattern = item.pattern.replace(/\\\\/g, '/')
+      item.amatcher = new Minimatch(escapePath(normalizedRoot) + normalizedPattern, { dot: true })
+      if (normalizedPattern.slice(-3) === '/**') {
+        var basePattern = normalizedPattern.replace(/(\\/\\*\\*)+$/, '')
+        item.agmatcher = new Minimatch(escapePath(normalizedRoot) + basePattern, { dot: true })
+      }
+    }
+  })`;
+
+  if (!updated.includes(originalRootSetup)) {
+    throw new Error('Unexpected glob@7.2.3 root setup; refusing to patch');
+  }
+  updated = updated.replace(originalRootSetup, patchedRootSetup);
+
   if (updated === source ||
-      !updated.includes('amatcher: amatcher') ||
-      !updated.includes('agmatcher: agmatcher')) {
+      !updated.includes('pattern: pattern') ||
+      !updated.includes('amatcher: null') ||
+      !updated.includes('agmatcher: null') ||
+      !updated.includes('Resolve root-relative absolute ignore patterns')) {
     throw new Error('Brightdesk glob security patch did not apply cleanly');
   }
 
