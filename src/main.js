@@ -29,6 +29,7 @@ const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, getUpdaterPreferences 
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
 const { createProductWindowManager } = require('./product-window-manager');
+const { createSystemFontDiscovery } = require('./system-font-discovery');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -156,6 +157,17 @@ function senderIsMain(event) {
       && !event.sender.isDestroyed()
   );
 }
+
+const systemFontDiscovery = createSystemFontDiscovery({
+  platform: process.platform,
+  resourcesRoot: app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '..'),
+  onError: error => console.warn('Brightdesk local system-font discovery failed.', error)
+});
+
+ipcMain.handle('system-fonts:discover', async event => {
+  if (!senderIsMain(event)) throw new Error('Unauthorized system font discovery request.');
+  return systemFontDiscovery.discover();
+});
 ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (!supportedApplications.has(requestedApplicationId)) throw new Error('Unsupported Brightdesk application.');
