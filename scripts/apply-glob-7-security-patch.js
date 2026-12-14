@@ -144,7 +144,7 @@ function childrenIgnored (self, path) {
   if (process.platform === "win32")
     self.root = self.root.replace(/\\\\/g, "/")`;
 
-  const patchedRootSetup = \`  self.root = options.root || path.resolve(self.cwd, "/")
+  const patchedRootSetup = `  self.root = options.root || path.resolve(self.cwd, "/")
   self.root = path.resolve(self.root)
   if (process.platform === "win32")
     self.root = self.root.replace(/\\\\/g, "/")
@@ -176,7 +176,7 @@ function childrenIgnored (self, path) {
         item.agmatcher = new Minimatch(basePattern, { dot: true })
       }
     }
-  })\`;
+  })`;
 
   if (!updated.includes(originalRootSetup)) {
     throw new Error('Unexpected glob@7.2.3 root setup; refusing to patch');
