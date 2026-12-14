@@ -15,8 +15,6 @@ jobs:
   native:
     # GitHub-hosted macOS provides the required native build environment without a local runner.
     runs-on: macos-latest
-    env:
-      CARGO_TARGET_DIR: ${{ runner.temp }}/brightdesk-rust-target
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -30,6 +28,8 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt, clippy
       - name: Check Rust workspaces and build their release libraries
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/brightdesk-rust-target
         shell: bash
         run: |
           set -Eeuo pipefail
