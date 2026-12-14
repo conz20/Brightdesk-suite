@@ -340,7 +340,7 @@ input:disabled, select:disabled, textarea:disabled, button:disabled { cursor: no
 .top-save-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:8px 13px;border:1px solid #4d49c5;border-radius:8px;background:#514dc9;color:#fff;font-size:12px;font-weight:650;letter-spacing:.005em}
 .top-save-button img{width:15px;height:15px;display:block;filter:brightness(0) invert(1)}
 .top-save-button:hover{background:#433fae}
-.top-notifications-button,.top-settings-button{width:38px;height:38px;display:inline-grid;place-items:center;flex:0 0 38px;padding:0;border:1px solid #dfe4ed;border-radius:10px;background:#fff;color:#53627b;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+.top-notifications-button,.top-settings-button{width:38px;height:38px;display:inline-grid;place-items:center;flex:0 0 38px;padding:0;border:1px solid #dfe4ed;border-radius:50%;background:#fff;color:#53627b;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
 .top-notifications-button img,.top-settings-button img{width:19px;height:19px;display:block}
 .top-notifications-button:hover,.top-settings-button:hover{background:#f3f2ff;border-color:#d5d2fb;color:#4e49bd}
 .top-notifications-button:focus-visible,.top-settings-button:focus-visible,.top-save-button:focus-visible{outline:3px solid #b8b4ff;outline-offset:2px}
