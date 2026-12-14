@@ -179,6 +179,13 @@ test('suite screenshot navigation opens every Suite screen before capture', asyn
     const activate = (selector, view) => {
       for (const screen of screens) doc.querySelector(screen).hidden = screen !== selector;
       if (selector === '#app-manager') doc.querySelector('#app-manager').classList.toggle('home-view', view === 'home');
+      const activeId = view === 'home' ? 'home-nav' : (view === 'files' ? 'files-nav' : (view === 'languages' ? null : 'app-centre-nav'));
+      for (const id of ['home-nav', 'app-centre-nav', 'files-nav']) {
+        const button = doc.querySelector('#' + id);
+        const active = id === activeId;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-current', active ? 'page' : 'false');
+      }
     };
     doc.querySelector('#home-nav').addEventListener('click', () => activate('#app-manager', 'home'));
     doc.querySelector('#app-centre-nav').addEventListener('click', () => activate('#app-manager', 'apps'));
@@ -211,6 +218,7 @@ test('suite screenshot navigation opens every Suite screen before capture', asyn
     ]) {
       const result = await dom.window.eval('(' + waitForSuiteScreen.toString() + ')(' + JSON.stringify(view) + ',' + JSON.stringify(selector) + ',100)');
       assert.equal(result.active, true, view + ' must be visible before screenshot capture');
+      assert.equal(result.navigationSelected, true, view + ' must have the correct active Suite navigation item before capture');
       assert.equal(doc.querySelector(selector).hidden, false, view + ' must not remain hidden');
       if (view === 'update-settings') {
         assert.equal(doc.querySelector(selector).dataset.sectionsReady, 'true', 'Update Settings must finish rendering its sections before capture');

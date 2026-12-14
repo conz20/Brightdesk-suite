@@ -164,6 +164,16 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
     return Promise.reject(new Error('Unsupported Suite screenshot view: ' + view));
   }
 
+  const selectedNavigation = {
+    home: '#home-nav',
+    apps: '#app-centre-nav',
+    files: '#files-nav',
+    settings: '#app-centre-nav',
+    languages: null,
+    'update-settings': '#app-centre-nav',
+    notifications: '#app-centre-nav'
+  };
+
   if (view !== 'update-settings') {
     const panel = document.querySelector('#update-settings-panel');
     const closeButton = document.querySelector('#close-update-settings');
@@ -194,13 +204,16 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
         ? screen?.classList.contains('home-view')
         : (view === 'apps' ? !screen?.classList.contains('home-view') : true);
       const settingsLoaded = view !== 'update-settings' || (screen?.dataset.sectionsReady === 'true' && screen?.dataset.settingsLoaded === 'true');
-      if (screen && !screen.hidden && correctAppManagerMode && settingsLoaded) {
+      const navSelector = selectedNavigation[view];
+      const nav = navSelector ? document.querySelector(navSelector) : null;
+      const navigationSelected = !navSelector || (nav?.classList.contains('active') && nav?.getAttribute('aria-current') === 'page');
+      if (screen && !screen.hidden && correctAppManagerMode && settingsLoaded && navigationSelected) {
         if (view === 'update-settings') screen.scrollIntoView?.({ block: 'center', inline: 'nearest', behavior: 'instant' });
-        resolve({ view, active: true, screenVisible: true });
+        resolve({ view, active: true, screenVisible: true, navigationSelected: true, selectedNavigation: navSelector });
         return;
       }
       if (Date.now() >= deadline) {
-        reject(new Error('The Suite ' + view + ' screen did not become visible.'));
+        reject(new Error('The Suite ' + view + ' screen or its expected active navigation did not become ready.'));
         return;
       }
       window.setTimeout(check, 50);
