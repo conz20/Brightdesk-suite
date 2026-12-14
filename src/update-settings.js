@@ -83,7 +83,11 @@
     renderSections();
     const panel = byId('update-settings-panel');
     panel.hidden = !panel.hidden;
-    if (!panel.hidden) await loadSettings();
+    if (!panel.hidden) {
+      panel.dataset.settingsLoaded = 'false';
+      await loadSettings();
+      panel.dataset.settingsLoaded = 'true';
+    }
   });
 
   window.brightdesk.onUpdateState?.((state) => {
