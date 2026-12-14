@@ -34,3 +34,12 @@ This scope can change only when the user explicitly instructs. Do not infer appr
 ## Identity
 
 Brightdesk is independent and is not affiliated with Microsoft. Use original code, product names, interface design and assets. Microsoft product names may be used only as internal comparisons to explain familiar workflows.
+## Permanent free, privacy and network rules
+
+- Brightdesk is free forever. Do not introduce subscriptions, trials, paid tiers or billing.
+- Do not introduce customer accounts, sign-in, passwords, profiles, activation codes, serial numbers or licence servers.
+- Do not introduce telemetry, analytics, advertising, crash reporting, cloud sync, online collaboration, remote AI on customer content, or customer text/document uploads.
+- Keep product data and spelling checks on the customer's device.
+- Internet access is limited to Brightdesk-controlled product-update and language-resource services. Third-party dictionary downloads are not permitted. Dictionary packs may be offered only after Brightdesk has built, licence-reviewed, integrity-checked and published approved resources through its official release channel.
+- Do not add Adobe applications, services, runtime dependencies or integrations.
+- Microsoft products are internal workflow references only. Do not use Microsoft or Adobe logos, proprietary code or distinctive trade dress. Keep Brightdesk names, code, icons, fonts, interface and artwork original.
