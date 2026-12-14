@@ -546,9 +546,19 @@ body.suite-home .app-manager.home-view .manager-hero {
   margin-top: 46px;
 }
 body.suite-home .app-manager.home-view .manager-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin-top: 24px;
   column-gap: 16px;
   row-gap: 18px;
+}
+@media (max-width: 1499px) and (min-width: 1200px) {
+  body.suite-home .app-manager.home-view .manager-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1199px) and (min-width: 900px) {
+  body.suite-home .app-manager.home-view .manager-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) and (min-width: 701px) {
+  body.suite-home .app-manager.home-view .manager-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) and (min-width: 701px) {
   .sidebar { width: 210px; }
