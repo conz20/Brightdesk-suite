@@ -256,7 +256,10 @@ async function runScreenshotCaptureTest({ app, packageVersion, readTerms, readBu
       const level = details && typeof details === 'object' ? details.level : args[1];
       const message = details && typeof details === 'object' ? details.message : args[2];
       if (Number(level) >= 2 || level === 'error') {
-        console.error(`[${label} renderer] ${message || 'Renderer console error'}`);
+        const location = details && typeof details === 'object'
+          ? `${details.sourceId || 'unknown source'}:${details.lineNumber ?? 'unknown line'}`
+          : 'source location unavailable';
+        console.error(`[${label} renderer] ${message || 'Renderer console error'} (${location})`);
       }
     });
   };
