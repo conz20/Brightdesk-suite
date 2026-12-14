@@ -47,7 +47,10 @@ test('Suite Home capture requires ten visible cards in the approved five-column 
       });
       grid.appendChild(card);
     }
-    window.getComputedStyle = () => ({ gridTemplateColumns: '240px 240px 240px 240px 240px' });
+    const getComputedStyle = window.getComputedStyle.bind(window);
+    window.getComputedStyle = element => element === grid
+      ? { gridTemplateColumns: '240px 240px 240px 240px 240px' }
+      : getComputedStyle(element);
     const result = await window.eval('(' + waitForSuiteHome.toString() + ')()');
     assert.equal(result.title, 'Brightdesk Office Suite');
     assert.equal(result.productCards, 10);
