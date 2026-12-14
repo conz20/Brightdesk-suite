@@ -48,3 +48,16 @@ test('screenshot evidence runs on same-repository PRs and main pushes with the e
   const capture = fs.readFileSync(path.join(root, 'src', 'screenshot-capture.js'), 'utf8');
   assert.match(capture, /process\.env\.BRIGHTDESK_SOURCE_COMMIT/);
 });
+
+
+test('screenshot-only Suite and product windows use hidden 1600 by 900 capture settings', () => {
+  const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
+  assert.equal((main.match(/const screenshotCapture = process\.env\.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1'/g) || []).length, 2);
+  assert.equal((main.match(/width: screenshotCapture \? 1600 : 1440/g) || []).length, 2);
+  assert.equal((main.match(/height: screenshotCapture \? 900 : 920/g) || []).length, 2);
+  assert.ok(main.includes('show: screenshotCapture ? false : show'));
+  assert.ok(main.includes('show: !screenshotCapture'));
+  assert.equal((main.match(/offscreen: screenshotCapture \? \{ deviceScaleFactor: 1 \} : false/g) || []).length, 2);
+  assert.equal((main.match(/backgroundThrottling: !screenshotCapture/g) || []).length, 2);
+  assert.equal((main.match(/paintWhenInitiallyHidden: true/g) || []).length, 2);
+});
