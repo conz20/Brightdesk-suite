@@ -302,5 +302,5 @@ test('Suite and standalone product installers package the JS contract and extern
   assert.match(appBuilderConfig, /extraResources/);
   assert.match(appBuilderConfig, /from: 'native\/system-font-discovery'/);
   assert.match(appBuilderConfig, /to: 'native\/system-font-discovery'/);
-  assert.match(appBuilderConfig, /depends: \['default', 'libfontconfig1'\]/);
+  assert.match(appBuilderConfig, /deb: \{ depends: \['default', 'libfontconfig1'\] \}/);
 });
