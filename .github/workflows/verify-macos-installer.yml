@@ -11,6 +11,7 @@ on:
       - "scripts/verify-release-artifacts.js"
       - "scripts/build-system-font-discovery.js"
       - "scripts/verify-macos-system-font-helper.js"
+      - "scripts/verify-system-font-helper-packaging.js"
       - "tests/system-font-helper-packaging.test.js"
       - "tests/type-preview-vendor.test.js"
       - "electron-builder.app.config.js"
