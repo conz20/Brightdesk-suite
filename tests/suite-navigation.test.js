@@ -77,7 +77,7 @@ test('all ten approved products can appear in the product-switching sidebar duri
   assert.equal(catalogue.length, 10);
   assert.match(app, /function syncAppNavigation\(\)[\s\S]*?getNavigationProducts\(/);
   assert.match(app, /button\.addEventListener\('click', async \(\) =>[\s\S]*?window\.brightdesk\.openApplication\(item\.id\)/);
-  assert.match(app, /const suitePage = home \|\| manager \|\| files/);
+  assert.match(app, /const suitePage = home \|\| manager \|\| settings \|\| files/);
 });
 test('one Brightdesk Home artwork combines the suite sidebar and ten-product grid', () => {
   const svg = read('assets/product-experience/brightdesk-home.svg');
