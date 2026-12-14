@@ -235,6 +235,24 @@ test('Home product cards use concise product names, approved subtitles and truth
     'manager.inWorkspace': 'In your Suite',
     'manager.notInstalled': 'Available to add'
   };
+
+  const productNames = {
+    'apps.pages': 'Pages',
+    'apps.sheets': 'Sheets',
+    'apps.slides': 'Decks',
+    'apps.notes': 'Notes',
+    'apps.database': 'Database',
+    'apps.forms': 'Forms',
+    'apps.lists': 'Lists',
+    'apps.planner': 'Planner',
+    'apps.todo': 'To Do',
+    'apps.loop': 'Workspace'
+  };
+  for (const [key, value] of Object.entries(productNames)) {
+    assert.ok(english.includes("'" + key + "':'" + value + "'"), key + ' English fallback');
+    assert.equal(enAu[key], value, key + ' packaged Australian English');
+  }
+
   for (const [key, value] of Object.entries(approvedLabels)) {
     assert.ok(english.includes("'" + key + "':'" + value + "'"), key + ' English fallback');
     assert.equal(enAu[key], value, key + ' packaged Australian English');
