@@ -16,7 +16,8 @@ test('the Suite README and scope lock adopt the canonical 29-repository Portfoli
   assert.match(scope, /portfolio-wide.*Brightdesk Portfolio Charter/);
   assert.match(charter, /exactly these 29 repositories/);
   assert.match(charter, /These are the only ten customer applications/);
-  assert.match(charter, /These are the only ten customer applications\\. Brightdesk-AI, Wiki, Services, Extensions and all other engineering repositories are not extra customer apps\\./);
+  assert.ok(charter.includes('The portfolio contains exactly these 29 repositories.'));
+  assert.ok(charter.includes('These are the only ten customer applications. Brightdesk-AI, Wiki, Services, Extensions and all other engineering repositories are not extra customer apps.'));
 });
 
 test('Suite navigation uses the approved 238 px sidebar with horizontal icon-and-label rows', () => {
