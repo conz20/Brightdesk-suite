@@ -869,6 +869,8 @@ function render() {
   if (home || manager) {
     $('save-status').textContent = home ? t('home.title') : (settings ? 'Settings' : t('manager.manageTitle'));
     renderAppManager();
+  } else if (settings) {
+    $('save-status').textContent = 'Settings';
   } else if (files) {
     $('save-status').textContent = t('files.title');
   } else if (languages) {
