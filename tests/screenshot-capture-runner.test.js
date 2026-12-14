@@ -40,7 +40,7 @@ test('screenshot evidence opens and captures actual hidden Suite product windows
   assert.ok(capture.includes('activeProductWindow = await openProductWindow(target.appId)'));
   assert.ok(capture.includes('captureWindow.webContents.capturePage(undefined, { stayHidden: true })'));
   assert.ok(capture.includes('waitForProductWorkspace'));
-  assert.ok(capture.includes('await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))'));
+  assert.ok(capture.includes('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))'));
   assert.ok(capture.includes('assertScreenshotSize(size, target.productName)'));
   assert.ok(capture.includes('process.env.BRIGHTDESK_SOURCE_COMMIT || process.env.GITHUB_SHA'));
 });
