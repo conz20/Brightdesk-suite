@@ -9,6 +9,7 @@ const forms = require('../src/forms-service');
 const planner = require('../src/planner-service');
 const database = require('../src/database-service');
 const workspace = require('../src/workspace-service');
+const { SCREENSHOT_TARGETS } = require('../src/screenshot-evidence');
 const { seedRendererStorage, switchToProduct, waitForSuiteHome, waitForProductWorkspace, assertScreenshotSize } = require('../src/screenshot-capture');
 const { SCREENSHOT_TARGETS } = require('../src/screenshot-evidence');
 
@@ -101,4 +102,19 @@ test('product window capture readiness requires the expected managed Suite produ
 test('screenshot evidence requires an exact 1600 by 900 capture', () => {
   assert.deepEqual(assertScreenshotSize({ width: 1600, height: 900 }), { width: 1600, height: 900 });
   assert.throws(() => assertScreenshotSize({ width: 1440, height: 920 }, 'Brightdesk Pages'), /must be captured at 1600 × 900/);
+});
+
+
+test('all ten product screenshot targets wait for seeded sample content', () => {
+  assert.equal(SCREENSHOT_TARGETS.length, 11);
+  const products = SCREENSHOT_TARGETS.filter(target => target.appId);
+  assert.equal(products.length, 10);
+  for (const target of products) {
+    assert.ok(target.workspaceSelector, target.productName + ' needs a visible workspace selector');
+    assert.ok(target.expectedText, target.productName + ' needs a sample-content expectation');
+  }
+  assert.equal(products.find(target => target.appId === 'pages').expectedDocumentTitle, 'Project brief');
+  assert.equal(products.find(target => target.appId === 'sheets').expectedDocumentTitle, 'Delivery tracker');
+  assert.equal(products.find(target => target.appId === 'slides').expectedDocumentTitle, 'Release roadmap');
+  assert.equal(products.find(target => target.appId === 'notes').expectedDocumentTitle, 'Planning notes');
 });

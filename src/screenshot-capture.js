@@ -239,7 +239,10 @@ async function runScreenshotCaptureTest({ app, packageVersion, readTerms, readBu
         captureStage = 'waiting for the real ' + target.productName + ' Suite window';
         const readiness = await captureWindow.webContents.executeJavaScript(
           '(' + waitForProductWorkspace.toString() + ')(' + JSON.stringify(target.appId) + ',' +
-          JSON.stringify(target.workspaceSelector) + ',' + JSON.stringify({}) + ')',
+          JSON.stringify(target.workspaceSelector) + ',' + JSON.stringify({
+            documentTitle: target.expectedDocumentTitle,
+            sampleText: target.expectedText
+          }) + ')',
           true
         );
         if (!readiness.active || !readiness.workspaceVisible || !readiness.productViewVisible) {
