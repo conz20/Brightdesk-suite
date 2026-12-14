@@ -9,6 +9,11 @@ on:
       - "tests/dependency-security.test.js"
       - "scripts/prepare-release-assets.js"
       - "scripts/verify-release-artifacts.js"
+      - "scripts/build-system-font-discovery.js"
+      - "electron-builder.app.config.js"
+      - "src/system-font-discovery.js"
+      - "vendor/brightdesk-type-preview/native/**"
+      - "vendor/brightdesk-type-preview/src/**"
       - ".github/workflows/verify-macos-installer.yml"
 
 permissions:
