@@ -21,6 +21,7 @@ All ten standalone repositories have been created and are available:
 
 - Use **Brightdesk-suite** for the integrated desktop suite, shared shell, product catalogue, design system, installer configuration and overall release readiness.
 - Use an individual app repository for that product's standalone source, design details, tests and repository-specific documentation.
+- The Suite tracks all ten standalone source repositories as Git submodules. See [the product source repository guide](docs/PRODUCT-SOURCE-REPOSITORIES.md) for cloning and updating them.
 - Do not create duplicate application repositories. All ten already exist.
 - **Brightdesk-AI** is a separate private engineering and maintenance tool. It is not a customer app and must never be included in customer installers or downloads.
 
