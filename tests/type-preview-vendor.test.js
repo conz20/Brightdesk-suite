@@ -279,6 +279,7 @@ test('the native helper staging script builds platform collectors and a universa
   assert.ok(systemFontBuildScript.includes('x86_64-apple-macosx10.15'));
   assert.ok(systemFontBuildScript.includes('xcrun'));
   assert.ok(systemFontBuildScript.includes('lipo'));
+  assert.ok(systemFontBuildScript.includes("['lipo', universalPath, '-verify_arch', 'arm64', 'x86_64']"));
   assert.ok(systemFontBuildScript.includes('brightdesk-directwrite-discovery.exe'));
   assert.ok(systemFontBuildScript.includes('brightdesk-font-discovery'));
   assert.ok(systemFontBuildScript.includes('brightdesk-fontconfig-discovery'));
