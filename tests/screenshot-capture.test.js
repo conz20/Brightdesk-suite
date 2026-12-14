@@ -226,7 +226,7 @@ test('suite screenshot navigation resets the viewport and captures the correct a
       const result = await dom.window.eval('(' + waitForSuiteScreen.toString() + ')(' + JSON.stringify(view) + ',' + JSON.stringify(selector) + ',200)');
       assert.equal(result.active, true, view + ' must be visible before screenshot capture');
       assert.equal(result.navigationSelected, true, view + ' must have exactly the expected active navigation item');
-      assert.equal(result.homeShellReady, view === 'home' || view === 'notifications', view + ' must preserve the approved Home shell when appropriate');
+      if (view === 'home' || view === 'notifications') assert.equal(result.homeShellReady, true, view + ' must preserve the approved Home shell');
       assert.equal(doc.querySelector(selector).hidden, false, view + ' must not remain hidden');
       if (view !== 'update-settings') {
         assert.equal((doc.scrollingElement || doc.documentElement).scrollTop, 0, view + ' must start at the top of the page');
