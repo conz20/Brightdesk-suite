@@ -48,6 +48,7 @@ test('the 1600 px Home reference fits five 240 px cards and four 16 px gaps exac
   assert.match(styles, /body\.suite-home \.app-manager\.home-view::\-webkit-scrollbar\s*\{[^}]*width:\s*0;[^}]*height:\s*0;/s);
   assert.match(styles, /body\.suite-home \.app-manager\.home-view \.manager-grid\s*\{[^}]*column-gap:\s*16px;[^}]*row-gap:\s*18px;/s);
   assert.match(styles, /body\.suite-home \.app-manager\.home-view \.manager-grid\s*\{[^}]*grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\);[^}]*column-gap:\s*16px;[^}]*row-gap:\s*18px;/s);
+  assert.match(styles, /\.app-manager\.home-view \.app-card\s*\{[^}]*padding:\s*15px 20px;/s);
   assert.match(styles, /@media \(max-width: 1499px\) and \(min-width: 1200px\)[\s\S]*?grid-template-columns: repeat\(4,/);
   assert.match(styles, /@media \(max-width: 1199px\) and \(min-width: 900px\)[\s\S]*?grid-template-columns: repeat\(3,/);
   assert.match(styles, /@media \(max-width: 899px\) and \(min-width: 701px\)[\s\S]*?grid-template-columns: repeat\(2,/);
