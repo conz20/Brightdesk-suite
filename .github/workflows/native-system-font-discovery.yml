@@ -1,0 +1,89 @@
+name: Brightdesk native system-font discovery
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/native-system-font-discovery.yml"
+      - "vendor/brightdesk-type-preview/native/**"
+      - "vendor/brightdesk-type-preview/src/system-fonts.mjs"
+      - "tests/type-preview-vendor.test.js"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/native-system-font-discovery.yml"
+      - "vendor/brightdesk-type-preview/native/**"
+      - "vendor/brightdesk-type-preview/src/system-fonts.mjs"
+      - "tests/type-preview-vendor.test.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-native-system-font-discovery-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-collectors:
+    name: Build and test ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+            label: Linux Fontconfig
+          - os: macos-latest
+            platform: macos
+            label: macOS Core Text
+          - os: windows-latest
+            platform: windows
+            label: Windows DirectWrite
+    steps:
+      - name: Check out Brightdesk Suite
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+
+      - name: Verify exact Node.js runtime
+        shell: bash
+        run: test "$(node --version)" = "v26.14.0"
+
+      - name: Install Linux Fontconfig runtime
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends fontconfig libfontconfig1
+
+      - name: Build Linux Fontconfig collector
+        if: matrix.platform == 'linux'
+        run: make -C vendor/brightdesk-type-preview/native/linux-font-discovery all
+
+      - name: Run live Linux Fontconfig acceptance tests
+        if: matrix.platform == 'linux'
+        run: node --test vendor/brightdesk-type-preview/native/linux-font-discovery/test/collector.test.mjs
+
+      - name: Build macOS Core Text collector
+        if: matrix.platform == 'macos'
+        run: swift build -c release --package-path vendor/brightdesk-type-preview/native/macos-font-discovery --product brightdesk-font-discovery
+
+      - name: Run live macOS Core Text acceptance tests
+        if: matrix.platform == 'macos'
+        run: node --test vendor/brightdesk-type-preview/native/macos-font-discovery/test/collector.test.mjs
+
+      - name: Build Windows DirectWrite collector
+        if: matrix.platform == 'windows'
+        run: cmake -S vendor/brightdesk-type-preview/native/windows-font-discovery -B vendor/brightdesk-type-preview/native/windows-font-discovery/build -A x64 && cmake --build vendor/brightdesk-type-preview/native/windows-font-discovery/build --config Release
+
+      - name: Run live Windows DirectWrite acceptance tests
+        if: matrix.platform == 'windows'
+        run: node --test vendor/brightdesk-type-preview/native/windows-font-discovery/test/collector.test.mjs
