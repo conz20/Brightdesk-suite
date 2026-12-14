@@ -30,10 +30,11 @@ test('screenshot evidence opens and captures actual hidden Suite product windows
   const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
   const capture = fs.readFileSync(path.join(root, 'src', 'screenshot-capture.js'), 'utf8');
 
-  assert.match(main, /openProductWindow: async applicationId => \\{[\\s\\S]*?productWindowManager\\.open\\(applicationId\\)/);
-  assert.match(main, /offscreen: screenshotCapture \\? \\{ deviceScaleFactor: 1 \\} : false/);
-  assert.match(capture, /activeProductWindow = await openProductWindow\\(target\\.appId\\)/);
-  assert.match(capture, /captureWindow\\.webContents\\.capturePage\\(undefined, \\{ stayHidden: true \\}\\)/);
-  assert.match(capture, /waitForProductWorkspace/);
-  assert.match(capture, /assertScreenshotSize\\(size, target\\.productName\\)/);
+  assert.ok(main.includes('openProductWindow: async applicationId => {'));
+  assert.ok(main.includes('productWindowManager.open(applicationId)'));
+  assert.ok(main.includes('offscreen: screenshotCapture ? { deviceScaleFactor: 1 } : false'));
+  assert.ok(capture.includes('activeProductWindow = await openProductWindow(target.appId)'));
+  assert.ok(capture.includes('captureWindow.webContents.capturePage(undefined, { stayHidden: true })'));
+  assert.ok(capture.includes('waitForProductWorkspace'));
+  assert.ok(capture.includes('assertScreenshotSize(size, target.productName)'));
 });
