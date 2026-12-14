@@ -219,13 +219,13 @@ test('suite screenshot navigation resets the viewport and captures the correct a
       ['update-settings', '#update-settings-panel'],
       ['notifications', '#notification-panel']
     ]) {
-      doc.scrollingElement.scrollTop = 420;
+      (doc.scrollingElement || doc.documentElement).scrollTop = 420;
       const result = await dom.window.eval('(' + waitForSuiteScreen.toString() + ')(' + JSON.stringify(view) + ',' + JSON.stringify(selector) + ',200)');
       assert.equal(result.active, true, view + ' must be visible before screenshot capture');
       assert.equal(result.navigationSelected, true, view + ' must have exactly the expected active navigation item');
       assert.equal(doc.querySelector(selector).hidden, false, view + ' must not remain hidden');
       if (view !== 'update-settings') {
-        assert.equal(doc.scrollingElement.scrollTop, 0, view + ' must start at the top of the page');
+        assert.equal((doc.scrollingElement || doc.documentElement).scrollTop, 0, view + ' must start at the top of the page');
       }
       if (view === 'settings') {
         assert.equal(doc.querySelectorAll('.nav.active').length, 0, 'Settings is a top-right destination, not a fourth sidebar item');
