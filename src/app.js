@@ -510,7 +510,7 @@ function renderAppManager() {
     const description = document.createElement('p'); description.textContent = item.description;
     const footer = document.createElement('div'); footer.className = 'app-card-footer app-card-actions';
     const version = document.createElement('span'); version.className = 'module-version'; version.textContent = `Module ${item.moduleVersion}`;
-    footer.append(version);
+    if (!homeView) footer.append(version);
     if (!canInstall) {
       const comingSoon = document.createElement('span'); comingSoon.className = 'app-state'; comingSoon.textContent = 'In development'; footer.append(comingSoon);
     } else if (!state.setupComplete) {
@@ -534,7 +534,10 @@ function renderAppManager() {
       action.setAttribute('aria-label', `${t(isInstalled ? 'manager.remove' : 'manager.install')} ${item.name}`);
       action.addEventListener('click', () => toggleAppInstall(item.id)); footer.append(action);
     }
-    card.append(header, description, footer); grid.append(card);
+    card.append(header);
+    if (!homeView) card.append(description);
+    card.append(footer);
+    grid.append(card);
   });
 }
 function toggleAppInstall(id) {
