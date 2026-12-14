@@ -72,7 +72,7 @@ test('top-right controls clearly identify notifications, saving and Settings', (
 
 test('Export is available only in document workspaces with supported local export formats', () => {
   assert.match(html, /id="export-button"[^>]*aria-label="Export current document"[^>]*hidden/);
-  assert.match(app, /\$\('export-button'\)\.addEventListener\('click',exportCurrent\)/);
+  assert.match(app, /\$\('export-button'\)\?\.addEventListener\('click',exportCurrent\)/);
   assert.match(app, /\$\('export-button'\)\.hidden\s*=\s*suitePage\s*\|\|\s*!\['pages','sheets','slides','notes'\]\.includes\(state\.app\)/);
   assert.match(app, /async function exportCurrent\(\)/);
   assert.doesNotMatch(app, /export-button[^\n]*PDF/);
