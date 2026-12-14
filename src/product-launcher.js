@@ -6,16 +6,16 @@ const os = require('node:os');
 const { spawn } = require('node:child_process');
 
 const PRODUCT_MANIFEST = Object.freeze({
-  pages: Object.freeze({ name: 'Pages', bundleId: 'org.brightdesk.pages', desktopFile: 'org.brightdesk.pages.desktop', iconAsset: 'pages.svg', startMenuShortcut: 'Brightdesk Pages.lnk' }),
-  sheets: Object.freeze({ name: 'Sheets', bundleId: 'org.brightdesk.sheets', desktopFile: 'org.brightdesk.sheets.desktop', iconAsset: 'sheets.svg', startMenuShortcut: 'Brightdesk Sheets.lnk' }),
-  slides: Object.freeze({ name: 'Decks', bundleId: 'org.brightdesk.slides', desktopFile: 'org.brightdesk.slides.desktop', iconAsset: 'decks.svg', startMenuShortcut: 'Brightdesk Decks.lnk' }),
-  notes: Object.freeze({ name: 'Notes', bundleId: 'org.brightdesk.notes', desktopFile: 'org.brightdesk.notes.desktop', iconAsset: 'notes.svg', startMenuShortcut: 'Brightdesk Notes.lnk' }),
-  database: Object.freeze({ name: 'Database', bundleId: 'org.brightdesk.database', desktopFile: 'org.brightdesk.database.desktop', iconAsset: 'database.svg', startMenuShortcut: 'Brightdesk Database.lnk' }),
-  forms: Object.freeze({ name: 'Forms', bundleId: 'org.brightdesk.forms', desktopFile: 'org.brightdesk.forms.desktop', iconAsset: 'forms.svg', startMenuShortcut: 'Brightdesk Forms.lnk' }),
-  lists: Object.freeze({ name: 'Lists', bundleId: 'org.brightdesk.lists', desktopFile: 'org.brightdesk.lists.desktop', iconAsset: 'lists.svg', startMenuShortcut: 'Brightdesk Lists.lnk' }),
-  planner: Object.freeze({ name: 'Planner', bundleId: 'org.brightdesk.planner', desktopFile: 'org.brightdesk.planner.desktop', iconAsset: 'planner.svg', startMenuShortcut: 'Brightdesk Planner.lnk' }),
-  todo: Object.freeze({ name: 'To Do', bundleId: 'org.brightdesk.todo', desktopFile: 'org.brightdesk.todo.desktop', iconAsset: 'to-do.svg', startMenuShortcut: 'Brightdesk To Do.lnk' }),
-  loop: Object.freeze({ name: 'Workspace', bundleId: 'org.brightdesk.loop', desktopFile: 'org.brightdesk.loop.desktop', iconAsset: 'workspace.svg', startMenuShortcut: 'Brightdesk Workspace.lnk' })
+  pages: Object.freeze({ name: 'Pages', bundleId: 'org.brightdesk.pages', desktopFile: 'org.brightdesk.pages.desktop', fallbackDesktopFile: 'brightdesk-pages.desktop', iconAsset: 'pages.svg', startMenuShortcut: 'Brightdesk Pages.lnk' }),
+  sheets: Object.freeze({ name: 'Sheets', bundleId: 'org.brightdesk.sheets', desktopFile: 'org.brightdesk.sheets.desktop', fallbackDesktopFile: 'brightdesk-sheets.desktop', iconAsset: 'sheets.svg', startMenuShortcut: 'Brightdesk Sheets.lnk' }),
+  slides: Object.freeze({ name: 'Decks', bundleId: 'org.brightdesk.slides', desktopFile: 'org.brightdesk.slides.desktop', fallbackDesktopFile: 'brightdesk-decks.desktop', iconAsset: 'decks.svg', startMenuShortcut: 'Brightdesk Decks.lnk' }),
+  notes: Object.freeze({ name: 'Notes', bundleId: 'org.brightdesk.notes', desktopFile: 'org.brightdesk.notes.desktop', fallbackDesktopFile: 'brightdesk-notes.desktop', iconAsset: 'notes.svg', startMenuShortcut: 'Brightdesk Notes.lnk' }),
+  database: Object.freeze({ name: 'Database', bundleId: 'org.brightdesk.database', desktopFile: 'org.brightdesk.database.desktop', fallbackDesktopFile: 'brightdesk-database.desktop', iconAsset: 'database.svg', startMenuShortcut: 'Brightdesk Database.lnk' }),
+  forms: Object.freeze({ name: 'Forms', bundleId: 'org.brightdesk.forms', desktopFile: 'org.brightdesk.forms.desktop', fallbackDesktopFile: 'brightdesk-forms.desktop', iconAsset: 'forms.svg', startMenuShortcut: 'Brightdesk Forms.lnk' }),
+  lists: Object.freeze({ name: 'Lists', bundleId: 'org.brightdesk.lists', desktopFile: 'org.brightdesk.lists.desktop', fallbackDesktopFile: 'brightdesk-lists.desktop', iconAsset: 'lists.svg', startMenuShortcut: 'Brightdesk Lists.lnk' }),
+  planner: Object.freeze({ name: 'Planner', bundleId: 'org.brightdesk.planner', desktopFile: 'org.brightdesk.planner.desktop', fallbackDesktopFile: 'brightdesk-planner.desktop', iconAsset: 'planner.svg', startMenuShortcut: 'Brightdesk Planner.lnk' }),
+  todo: Object.freeze({ name: 'To Do', bundleId: 'org.brightdesk.todo', desktopFile: 'org.brightdesk.todo.desktop', fallbackDesktopFile: 'brightdesk-to-do.desktop', iconAsset: 'to-do.svg', startMenuShortcut: 'Brightdesk To Do.lnk' }),
+  loop: Object.freeze({ name: 'Workspace', bundleId: 'org.brightdesk.loop', desktopFile: 'org.brightdesk.loop.desktop', fallbackDesktopFile: 'brightdesk-workspace.desktop', iconAsset: 'workspace.svg', startMenuShortcut: 'Brightdesk Workspace.lnk' })
 });
 
 function productNotInstalledError(entry, platform) {
@@ -53,8 +53,12 @@ function buildProductLaunchRequest(applicationId, options = {}) {
     const roaming = env.APPDATA || winPath.join(homeDir, 'AppData', 'Roaming');
     const common = env.ProgramData || env.PROGRAMDATA || 'C:\\ProgramData';
     const candidates = uniquePaths([
+      // Suite-built product installers group shortcuts inside the Brightdesk folder.
       winPath.join(roaming, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Brightdesk', entry.startMenuShortcut),
-      winPath.join(common, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Brightdesk', entry.startMenuShortcut)
+      // Standalone product repositories currently create the default ungrouped shortcut.
+      winPath.join(roaming, 'Microsoft', 'Windows', 'Start Menu', 'Programs', entry.startMenuShortcut),
+      winPath.join(common, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Brightdesk', entry.startMenuShortcut),
+      winPath.join(common, 'Microsoft', 'Windows', 'Start Menu', 'Programs', entry.startMenuShortcut)
     ]);
     const shortcut = candidates.find(candidate => exists(candidate));
     if (!shortcut) throw productNotInstalledError(entry, platform);
@@ -74,8 +78,9 @@ function buildProductLaunchRequest(applicationId, options = {}) {
       '/usr/local/share/applications',
       '/usr/share/applications'
     ]);
+    const desktopFileNames = uniquePaths([entry.desktopFile, entry.fallbackDesktopFile]);
     const desktopFile = applicationDirectories
-      .map(directory => posixPath.join(directory, entry.desktopFile))
+      .flatMap(directory => desktopFileNames.map(name => posixPath.join(directory, name)))
       .find(candidate => exists(candidate));
     if (!desktopFile) throw productNotInstalledError(entry, platform);
     return {
