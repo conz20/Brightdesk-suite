@@ -138,7 +138,7 @@ test('production Home artwork matches the live desktop headings and card layout'
   assert.ok(styles.includes('min(100%, 240px)'));
   assert.ok(styles.includes('gap: 16px;'));
   assert.ok(styles.includes('min-height: 240px;'));
-  assert.ok(readme.includes('refreshed Home screen design reference'));
+  assert.ok(readme.includes('approved Brightdesk Suite Home design reference'));
   assert.ok(readme.includes('top bar reads **Your apps**'));
   assert.match(readme, /alt="Brightdesk Suite Home design showing a 238 px deep-navy sidebar with Home, Apps and Files icons beside labels, plus all ten product cards"/);
   assert.ok(readme.includes('238 px deep-navy sidebar'));
