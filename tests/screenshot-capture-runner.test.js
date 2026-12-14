@@ -24,3 +24,16 @@ test('screenshot capture is required CI evidence on pull requests and main pushe
   assert.match(workflow, /retention-days: 14/);
   assert.doesNotMatch(workflow, /continue-on-error: true/);
 });
+
+
+test('screenshot evidence opens and captures actual hidden Suite product windows', () => {
+  const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
+  const capture = fs.readFileSync(path.join(root, 'src', 'screenshot-capture.js'), 'utf8');
+
+  assert.match(main, /openProductWindow: async applicationId => \\{[\\s\\S]*?productWindowManager\\.open\\(applicationId\\)/);
+  assert.match(main, /offscreen: screenshotCapture \\? \\{ deviceScaleFactor: 1 \\} : false/);
+  assert.match(capture, /activeProductWindow = await openProductWindow\\(target\\.appId\\)/);
+  assert.match(capture, /captureWindow\\.webContents\\.capturePage\\(undefined, \\{ stayHidden: true \\}\\)/);
+  assert.match(capture, /waitForProductWorkspace/);
+  assert.match(capture, /assertScreenshotSize\\(size, target\\.productName\\)/);
+});
