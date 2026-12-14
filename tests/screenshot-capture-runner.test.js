@@ -23,7 +23,7 @@ test('screenshot capture is required CI evidence on pull requests and main pushe
   assert.match(workflow, /actions\/upload-artifact@[a-f0-9]{40}/);
   assert.match(workflow, /retention-days: 14/);
   assert.doesNotMatch(workflow, /continue-on-error: true/);
-  assert.match(workflow, /BRIGHTDESK_SOURCE_COMMIT: \\$\{\\{ github\\.event\\.pull_request\\.head\\.sha \\|\\| github\\.sha \\}\\}/);
+  assert.ok(workflow.includes('BRIGHTDESK_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}'));
 });
 
 
