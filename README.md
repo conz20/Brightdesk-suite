@@ -122,7 +122,7 @@ The ten root `Brightdesk-*` directories are Git submodules pinned to the matchin
 
 Brightdesk Notes and Brightdesk Lists remain private repositories, so developers need existing GitHub access to initialise those two source links. Their private source is not copied into or republished by the public Suite repository.
 
-Run `bash scripts/update-product-repositories.sh` to refresh all ten submodule pointers together. The script refuses to update a product checkout containing local edits and stages only the Suite's gitlink changes. Review and commit those changes in Brightdesk-suite; the script does not write to the standalone repositories.
+Run `bash scripts/update-product-repositories.sh` to refresh all ten submodule pointers together. The script refuses to update a product checkout containing local edits and stages only the Suite's gitlink changes. Review and record those changes in Brightdesk-suite; the script does not write to the standalone repositories.
 
 These source links are distinct from the Suite's executable source and installer inputs. The integrated Suite and its ten product installer targets continue to build from the root Suite source. Updating a submodule pin connects a standalone source revision; it does not itself rebuild, install or publish a desktop application.
 
@@ -137,7 +137,7 @@ The regression must remain part of the normal Node test suite; do not convert th
 
 ## Build toolchains
 
-The integrated Suite uses Node.js **26.14.0 LTS**, Electron **45.6.1 stable** (bundled Node.js **24.23.0**) and electron-builder **26.18.1 stable**. The Suite Rust engine uses Rust **1.100.1**. These root toolchains are pinned or checked across the Suite package manifest, lockfile, local runtime selectors, developer container, contributor instructions and hosted workflows. The root Rust workflow validates the Suite engine and native Node-API addon. Each linked standalone product repository owns its own package manifest, lockfile, runtime pins, native implementation and CI results; a successful Suite check does not certify all ten independent product builds. Review the exact source repository's own checks before treating an app commit as release-ready.
+The integrated Suite uses Node.js **26.14.0 LTS**, Electron **45.6.1 stable** (bundled Node.js **24.23.0**) and electron-builder **26.18.1 stable**. The Suite Rust engine uses Rust **1.100.1**. These root toolchains are pinned or checked across the Suite package manifest, lockfile, local runtime selectors, developer container, contributor instructions and hosted workflows. The root Rust workflow validates the Suite engine and native Node-API addon. Each linked standalone product repository owns its own package manifest, lockfile, runtime pins, native implementation and CI results; a successful Suite check does not certify all ten independent product builds. Review the exact source repository's own checks before treating an app revision as release-ready.
 
 The Suite's Node-API module is generated from the root `rust/` workspace by `scripts/build-native.js` and written to `native/brightdesk_engine.node`. For macOS, the build combines the ARM64 and x64 Rust outputs into the universal module used by the Suite installer. Keep the Suite Rust source, Cargo manifests and lockfiles in version control, and regenerate native modules on the GitHub-hosted build runner rather than storing generated binaries in Git. Native engines in the independent product repositories are maintained and verified separately.
 
