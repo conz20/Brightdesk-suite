@@ -850,9 +850,9 @@ function render() {
   $('app-centre-nav').setAttribute('aria-current', manager ? 'page' : 'false');
   $('files-nav').setAttribute('aria-current', files ? 'page' : 'false');
   $('dynamic-app-nav').hidden = suitePage || languages;
-  $('app-manager').hidden = !(home || manager || settings);
+  $('app-manager').hidden = !(home || manager);
+  $('settings-manager').hidden = !settings;
   $('app-manager').classList.toggle('home-view', home);
-  $('app-manager').querySelector('.settings-toolbar').hidden = home;
   $('app-manager').querySelector('.manager-bottom').hidden = home;
   $('files-manager').hidden = !files;
   $('language-manager').hidden = !languages;
@@ -866,7 +866,7 @@ function render() {
   $('open-button').hidden = suitePage || files || languages;
   $('save-project').hidden = suitePage || files || languages;
   $('export-button').hidden = suitePage || !['pages','sheets','slides','notes'].includes(state.app);
-  if (home || manager || settings) {
+  if (home || manager) {
     $('save-status').textContent = home ? t('home.title') : (settings ? 'Settings' : t('manager.manageTitle'));
     renderAppManager();
   } else if (files) {
