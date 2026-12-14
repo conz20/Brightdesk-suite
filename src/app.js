@@ -154,7 +154,6 @@ function renderToolbar() {
       const edit = group('editing');
       addButton(edit, label('undo'), () => { editor.focus(); document.execCommand('undo'); persist(); });
       addButton(edit, label('redo'), () => { editor.focus(); document.execCommand('redo'); persist(); });
-      addButton(group('export'), label('pdf'), exportPdf, 'Export as PDF');
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, label('table'), () => { editor.focus(); document.execCommand('insertHTML', false, '<table><tbody><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr></tbody></table><p></p>'); persist(); });
@@ -235,7 +234,6 @@ function renderToolbar() {
     addButton(tools, 'New section', () => { editor.focus(); document.execCommand('insertHTML', false, '<h2>New section</h2><p>Start writing here.</p>'); persist(); });
     addButton(tools, 'Checklist', () => { editor.focus(); document.execCommand('insertHTML', false, '<p>☐ Task</p>'); persist(); });
     addButton(tools, 'Date', () => { editor.focus(); document.execCommand('insertText', false, new Date().toLocaleDateString()); persist(); });
-    addButton(tools, 'Export PDF', exportPdf, 'Export the current Brightdesk module document as PDF');
   }
   if (state.installedDictionaries.length) {
     const dictionaryTools = ribbonGroup(toolbar, 'Dictionary');
@@ -1031,7 +1029,6 @@ function exportPayload(){
   return {kind:'notes',title,text:$('notes-editor').value||''};
 }
 async function exportCurrent(){try{const result=await window.brightdesk.exportFile(exportPayload());if(result?.canceled)return;setStatus('Exported successfully');}catch(error){alert(`Export failed: ${error.message}`);}}
-async function exportPdf(){try{const result=await window.brightdesk.exportPdf({title:$('doc-title').value});if(!result?.canceled)setStatus('PDF exported');}catch(error){alert(`PDF export failed: ${error.message}`);}}
 function importProject(data){
   if (launchAppId && data?.kind && data.kind !== launchAppId) throw new Error(`This Brightdesk ${appLabel(launchAppId)} installation opens ${appLabel(launchAppId)} files only.`);
   if(data?.docs && typeof data.docs === 'object'){
