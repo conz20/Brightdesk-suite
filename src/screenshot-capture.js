@@ -7,29 +7,41 @@ const SAMPLE_DATA_DESCRIPTION = 'Fictional Brightdesk sample records created for
 
 const APPROVED_SCREENSHOT_SIZE = Object.freeze({ width: 1600, height: 900 });
 
-function waitForOffscreenPaint(contents, timeoutMs = 10000) {
+function waitForOffscreenPaint(contents, timeoutMs = 10000, maxEmptyFrames = 3) {
   if (!contents || typeof contents.isOffscreen !== 'function' || !contents.isOffscreen()) {
     return Promise.resolve({ offscreen: false, painted: false });
   }
   return new Promise((resolve, reject) => {
     let timer;
+    let emptyFrames = 0;
     const cleanup = () => {
       clearTimeout(timer);
       contents.removeListener('paint', onPaint);
     };
     const onPaint = (event, dirtyRect, image) => {
-      cleanup();
       if (!image || image.isEmpty?.()) {
-        reject(new Error('The offscreen renderer produced an empty paint frame.'));
+        emptyFrames += 1;
+        if (emptyFrames >= maxEmptyFrames) {
+          cleanup();
+          reject(new Error('The offscreen renderer produced ' + emptyFrames + ' consecutive empty paint frames.'));
+          return;
+        }
+        try {
+          contents.invalidate();
+        } catch (error) {
+          cleanup();
+          reject(error);
+        }
         return;
       }
-      resolve({ offscreen: true, painted: true, dirtyRect, size: image.getSize?.() || null });
+      cleanup();
+      resolve({ offscreen: true, painted: true, dirtyRect, size: image.getSize?.() || null, ignoredEmptyFrames: emptyFrames });
     };
     timer = setTimeout(() => {
       cleanup();
-      reject(new Error('The offscreen renderer did not paint a fresh frame before capture.'));
+      reject(new Error('The offscreen renderer did not paint a fresh non-empty frame before capture.'));
     }, timeoutMs);
-    contents.once('paint', onPaint);
+    contents.on('paint', onPaint);
     try {
       contents.invalidate();
     } catch (error) {
