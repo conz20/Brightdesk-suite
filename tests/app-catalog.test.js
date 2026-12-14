@@ -324,3 +324,18 @@ test('standalone product runtimes share protected language and dictionary resour
   assert.match(main, /function languagePackDirectory\(\)[\s\S]*?sharedResourcesDirectory\(\), 'language-packs'/);
   assert.match(main, /fsNative\.constants\.COPYFILE_EXCL/);
 });
+
+
+test('customer product toolbars expose only approved document actions', () => {
+  const app = fs.readFileSync(path.join(root, 'src', 'app.js'), 'utf8');
+  const preload = fs.readFileSync(path.join(root, 'src', 'preload.js'), 'utf8');
+  const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
+  const translations = ['en-AU', 'de-DE', 'es-ES', 'fr-FR'].map(locale =>
+    fs.readFileSync(path.join(root, 'src', 'languages', locale + '.json'), 'utf8')
+  ).join('\n');
+
+  assert.doesNotMatch(app, /exportPdf|Export PDF|Export as PDF/i);
+  assert.doesNotMatch(preload, /exportPdf|file:pdf/i);
+  assert.doesNotMatch(main, /file:pdf|printToPDF/i);
+  assert.doesNotMatch(translations, /common\.pdf/i);
+});
