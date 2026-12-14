@@ -114,7 +114,16 @@ function waitForSuiteHome() {
       const manager = document.querySelector('#app-manager');
       const grid = document.querySelector('#app-manager-grid');
       const home = document.querySelector('#home-nav');
-      const homeShellReady = document.body?.classList.contains('suite-home') && document.body?.classList.contains('suite-navigation');
+      const homeShellClassesReady = document.body?.classList.contains('suite-home') && document.body?.classList.contains('suite-navigation');
+      const title = document.querySelector('.topbar h1');
+      const main = document.querySelector('.main');
+      const sidebar = document.querySelector('.sidebar');
+      const titleFontSize = title ? Number.parseFloat(window.getComputedStyle(title).fontSize) : 0;
+      const mainPaddingTop = main ? Number.parseFloat(window.getComputedStyle(main).paddingTop) : 0;
+      const sidebarWidth = sidebar ? sidebar.getBoundingClientRect().width : 0;
+      const homeGeometryReady = window.innerWidth < 1500 ||
+        (titleFontSize >= 33.5 && mainPaddingTop >= 55 && sidebarWidth >= 237);
+      const homeShellReady = Boolean(homeShellClassesReady && homeGeometryReady);
       const columns = grid ? window.getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).filter(Boolean).length : 0;
       const cardRects = grid ? [...grid.children].map(card => card.getBoundingClientRect()) : [];
       const allCardsVisible = cardRects.length === 10 && cardRects.every(rect =>
@@ -233,7 +242,19 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
           button.getAttribute('aria-current') === (expected ? 'page' : 'false');
       });
       const homeShellExpected = view === 'home' || view === 'notifications';
-      const homeShellReady = !homeShellExpected || Boolean(document.body?.classList.contains('suite-home') && document.body?.classList.contains('suite-navigation'));
+      const homeTitle = document.querySelector('.topbar h1');
+      const homeMain = document.querySelector('.main');
+      const homeSidebar = document.querySelector('.sidebar');
+      const homeTitleFontSize = homeTitle ? Number.parseFloat(window.getComputedStyle(homeTitle).fontSize) : 0;
+      const homeMainPaddingTop = homeMain ? Number.parseFloat(window.getComputedStyle(homeMain).paddingTop) : 0;
+      const homeSidebarWidth = homeSidebar ? homeSidebar.getBoundingClientRect().width : 0;
+      const homeGeometryReady = window.innerWidth < 1500 ||
+        (homeTitleFontSize >= 33.5 && homeMainPaddingTop >= 55 && homeSidebarWidth >= 237);
+      const homeShellReady = !homeShellExpected || Boolean(
+        document.body?.classList.contains('suite-home') &&
+        document.body?.classList.contains('suite-navigation') &&
+        homeGeometryReady
+      );
       if (screen && !screen.hidden && correctAppManagerMode && settingsLoaded && navigationSelected && homeShellReady) {
         if (view === 'update-settings') {
           screen.scrollIntoView?.({ block: 'start', inline: 'nearest', behavior: 'instant' });
@@ -254,7 +275,7 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
         return;
       }
       if (Date.now() >= deadline) {
-        reject(new Error('The Suite ' + view + ' screen, its viewport position or its expected active navigation did not become ready.'));
+        reject(new Error('The Suite ' + view + ' screen, its viewport position, Home-shell geometry or expected active navigation did not become ready. Home geometry: ' + JSON.stringify({ titleFontSize: homeTitleFontSize, mainPaddingTop: homeMainPaddingTop, sidebarWidth: homeSidebarWidth }) + '.'));
         return;
       }
       window.setTimeout(check, 50);
