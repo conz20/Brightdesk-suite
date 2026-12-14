@@ -119,6 +119,7 @@
 .todo-content{min-width:0;padding:25px 28px}
 .todo-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:18px}
 .todo-heading h2{font-size:23px;margin:5px 0;color:#303449}.todo-heading p{font-size:12px;color:#777b8c;margin:0}
+.todo-heading .todo-task-count{display:inline-block;margin:8px 0 0;color:#5f6f88;font-size:12px;font-weight:600}
 .todo-count{white-space:nowrap;border-radius:20px;padding:7px 10px;background:#f1f1f8;color:#5d6074;font-size:11px}
 .todo-search-label{display:block;margin-bottom:6px;color:#696d80;font-size:11px}
 .todo-search{width:100%;border:1px solid #e0e2eb;border-radius:8px;padding:10px 12px;font:inherit;font-size:12px;margin-bottom:14px}

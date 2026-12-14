@@ -282,3 +282,11 @@ test('core-product welcome copy writes to the integrated HTML element', () => {
   assert.doesNotMatch(app, /\$\('welcome-desc'\)/);
   assert.match(html, /id="welcome-copy"/);
 });
+
+
+test('To Do task count has a real accessible status element in its workspace', () => {
+  const app = read('src/app.js');
+  const html = read('src/index.html');
+  assert.match(app, /\$\('todo-task-count'\)\.textContent\s*=/);
+  assert.match(html, /<p id="todo-task-count" class="todo-task-count" role="status" aria-live="polite">/);
+});
