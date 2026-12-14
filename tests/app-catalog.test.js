@@ -271,7 +271,7 @@ test('each product window saves its own document without overwriting other open 
   const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
   assert.ok(app.includes('brightdesk-doc-${launchAppId}-v1'));
   assert.ok(app.includes('brightdesk-doc-${id}-v1'));
-  assert.ok(app.includes("else localStorage.setItem('brightdesk-docs-v3'"));
+  assert.ok(app.includes("else commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs)"));
 });
 
 test('the Suite Home artwork and README no longer repeat Suite logo or wordmark branding', () => {
