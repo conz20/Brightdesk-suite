@@ -170,10 +170,10 @@ function childrenIgnored (self, path) {
         tail = '/' + tail
       var escapedRoot = !normalizedRoot || normalizedRoot === '/' ? '' : escapePath(normalizedRoot)
       var absolutePattern = escapedRoot + tail
-      item.amatcher = new Minimatch(absolutePattern, { dot: true })
+      item.amatcher = new Minimatch(absolutePattern, { dot: true, allowWindowsEscape: true })
       if (absolutePattern.slice(-3) === '/**') {
         var basePattern = absolutePattern.replace(/(\\/\\*\\*)+$/, '')
-        item.agmatcher = new Minimatch(basePattern, { dot: true })
+        item.agmatcher = new Minimatch(basePattern, { dot: true, allowWindowsEscape: true })
       }
     }
   })`;
