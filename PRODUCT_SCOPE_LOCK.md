@@ -13,6 +13,8 @@ The approved Brightdesk product scope contains exactly these ten apps:
 9. Brightdesk To Do
 10. Brightdesk Workspace
 
+Brightdesk-AI is internal engineering tooling only and is not product #11. It must not appear as a customer product in the Suite catalogue or user-facing product lineup.
+
 ## First-release lineup
 
 The first-release product lineup is all ten apps listed above. The catalogue and app manager must show every app, its original Brightdesk artwork, name, short explanation and honest availability status.
@@ -44,3 +46,6 @@ Brightdesk is independent and is not affiliated with Microsoft. Use original cod
 - Third-party dictionary downloads are not permitted. Dictionary packs may be offered only after Brightdesk has built, reviewed their redistribution rights, integrity-checked and published approved resources through its official release channel.
 - Do not add Adobe applications, services, runtime dependencies or integrations.
 - Microsoft products may be used as internal workflow references only. Do not use Microsoft or Adobe logos, proprietary code or distinctive trade dress. Keep Brightdesk names, code, icons, fonts, interface and artwork original.
+
+- Do not add PDF conversion features or workflows.
+- Do not add usage quotas, credits, feature-gated tiers or metered AI minutes.
