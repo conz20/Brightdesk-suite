@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 
 function runCapture() {
   if (process.platform !== 'darwin') {
-    throw new Error('Automated Brightdesk screenshot capture currently runs on the private macOS runner only.');
+    throw new Error('Automated Brightdesk screenshot capture requires the GitHub-hosted macOS runner.');
   }
   const outputDir = process.env.BRIGHTDESK_SCREENSHOT_OUTPUT_DIR;
   if (!outputDir || !path.isAbsolute(outputDir)) {
