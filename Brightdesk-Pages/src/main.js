@@ -347,14 +347,6 @@ ipcMain.handle('project:open', async event => {
   if (result.canceled || !result.filePaths[0]) return null;
   return openOfficeFile(result.filePaths[0]);
 });
-ipcMain.handle('file:pdf', async (event, payload) => {
-  if (!senderIsMain(event)) throw new Error('Invalid sender.');
-  const result = await dialog.showSaveDialog(mainWindow, { defaultPath: cleanFileName(payload?.title || 'Brightdesk document') + '.pdf', filters: [{ name: 'PDF document', extensions: ['pdf'] }] });
-  if (result.canceled || !result.filePath) return { canceled: true };
-  const filePath = ensureExtension(result.filePath, 'pdf');
-  const pdf = await mainWindow.webContents.printToPDF({ printBackground: true, pageSize: 'A4', margins: { top: 0.55, bottom: 0.55, left: 0.6, right: 0.6 } });
-  await fs.writeFile(filePath, pdf); return { canceled: false, filePath };
-});
 ipcMain.handle('updates:check', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); return checkForUpdates({ force: true }); });
 ipcMain.handle('updates:download', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; await autoUpdater.downloadUpdate(); return { ok: true }; });
 ipcMain.handle('updates:install', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; autoUpdater.quitAndInstall(); return { ok: true }; });

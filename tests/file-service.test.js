@@ -25,7 +25,7 @@ test('parseTsv preserves quoted tabs, quotes, and new lines', () => {
 test('save paths receive the default extension only when missing', () => {
   assert.equal(ensureExtension('/tmp/report', 'docx'), '/tmp/report.docx');
   assert.equal(ensureExtension('/tmp/report.csv', 'xlsx'), '/tmp/report.csv');
-  assert.equal(ensureExtension('/tmp/report.', 'pdf'), '/tmp/report.pdf');
+  assert.equal(ensureExtension('/tmp/report.', 'bdesk'), '/tmp/report.bdesk');
 });
 
 test('TSV files import with tab-aware quoting', async () => {

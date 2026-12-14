@@ -286,18 +286,18 @@ test('the Suite Home artwork and README no longer repeat Suite logo or wordmark 
   assert.equal(artwork.includes('Brightdesk Office Suite'), false);
   assert.equal(artwork.includes('brightdesk</text>'), false);
   assert.equal(artwork.includes('BRIGHTDESK OFFICE SUITE'), false);
-  assert.ok(artwork.includes('Ten original desktop products'));
+  assert.ok(artwork.includes('Ten focused tools, connected by one Brightdesk experience.'));
   const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
   assert.ok(main.includes("'Brightdesk Office Suite'"));
 });
 
-test('the shared visual standard requires Microsoft completeness checks and independent app windows', () => {
+test('the shared visual standard requires Microsoft completeness checks and integrated Suite product windows', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const standard = fs.readFileSync(path.join(__dirname, '..', 'docs', 'BRIGHTDESK_VISUAL_STANDARD.md'), 'utf8');
   assert.match(standard, /Microsoft.*completeness and usability benchmark/i);
-  assert.match(standard, /own top-level application window/i);
-  assert.match(standard, /must never silently replace the Suite renderer/i);
+  assert.match(standard, /own top-level application window inside the Suite process/i);
+  assert.match(standard, /must never silently replace the Suite Home window/i);
 });
 
 test('Suite product management labels workspace inclusion instead of implying native installation', () => {
@@ -323,4 +323,51 @@ test('standalone product runtimes share protected language and dictionary resour
   assert.match(main, /new DictionaryService\(sharedResources\)/);
   assert.match(main, /function languagePackDirectory\(\)[\s\S]*?sharedResourcesDirectory\(\), 'language-packs'/);
   assert.match(main, /fsNative\.constants\.COPYFILE_EXCL/);
+});
+
+
+test('customer product toolbars expose only approved document actions', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const app = fs.readFileSync(path.join(root, 'src', 'app.js'), 'utf8');
+  const preload = fs.readFileSync(path.join(root, 'src', 'preload.js'), 'utf8');
+  const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
+  const translations = ['en-AU', 'de-DE', 'es-ES', 'fr-FR'].map(locale =>
+    fs.readFileSync(path.join(root, 'src', 'languages', locale + '.json'), 'utf8')
+  ).join('\n');
+
+  assert.doesNotMatch(app, /exportPdf|Export PDF|Export as PDF/i);
+  assert.doesNotMatch(preload, /exportPdf|file:pdf/i);
+  assert.doesNotMatch(main, /file:pdf|printToPDF/i);
+  assert.doesNotMatch(translations, /common\.pdf/i);
+});
+
+
+test('all ten separately packaged products use the approved customer toolbar', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const products = [
+    'Brightdesk-Pages', 'Brightdesk-Sheets', 'Brightdesk-Decks',
+    'Brightdesk-Notes', 'Brightdesk-Database', 'Brightdesk-Forms',
+    'Brightdesk-Lists', 'Brightdesk-Planner', 'Brightdesk-To-Do',
+    'Brightdesk-Workspace'
+  ];
+
+  for (const product of products) {
+    const read = file => fs.readFileSync(path.join(root, product, file), 'utf8');
+    const renderer = read('src/app.js');
+    const main = read('src/main.js');
+    const preload = read('src/preload.js');
+    const languageService = read('src/language-service.js');
+    assert.doesNotMatch(renderer, /exportPdf|Export PDF|Export as PDF/i, product);
+    assert.doesNotMatch(main, /file:pdf|printToPDF/i, product);
+    assert.doesNotMatch(preload, /exportPdf|file:pdf/i, product);
+    assert.doesNotMatch(languageService, /common\.pdf/i, product);
+    for (const locale of ['en-AU', 'de-DE', 'es-ES', 'fr-FR']) {
+      const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+      assert.equal(Object.hasOwn(pack.translations, 'common.pdf'), false, product + ' / ' + locale);
+    }
+  }
 });

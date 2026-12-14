@@ -13,6 +13,17 @@ test('Lists has its own workspace rather than the generic rich-text editor', () 
   assert.match(html, /id="lists-wrap"/);
   assert.match(html, /id="lists-sidebar-items"/);
   assert.match(html, /id="lists-table"/);
+  const start = html.indexOf('<section id="lists-wrap"');
+  const end = html.indexOf('</section>', start);
+  const section = html.slice(start, end);
+  const mainStart = section.indexOf('<main class="lists-main">');
+  const mainEnd = section.indexOf('</main>', mainStart);
+  assert.ok(mainStart > 0 && mainEnd > mainStart, 'Lists status, empty state and details must be inside the styled main column');
+  const main = section.slice(mainStart, mainEnd);
+  assert.ok(main.includes('id="lists-status"'));
+  assert.ok(main.includes('id="lists-empty"'));
+  assert.ok(main.includes('id="lists-detail"'));
+
   assert.match(renderer, /function renderListsWorkspace\(\)/);
   assert.match(renderer, /if \(isLists\) renderListsWorkspace\(\)/);
   assert.match(renderer, /lists: \{ title: 'My lists', lists: \[\] \}/);

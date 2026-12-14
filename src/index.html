@@ -33,7 +33,7 @@
   <main class="main">
     <header class="topbar">
       <div><div class="eyebrow" data-i18n="sidebar.workspace">YOUR WORKSPACE</div><h1 id="app-title">Your apps</h1></div>
-      <div class="top-actions" id="top-actions"><span class="save-status" id="save-status" data-i18n="top.savedOnDevice">Saved on this device</span><button class="secondary" id="open-button" data-i18n="top.open">Open</button><button class="primary top-save-button" id="save-project"><img src="assets/icons/save.svg" alt="" aria-hidden="true" /><span data-i18n="top.saveProject">Save project</span></button><button type="button" id="open-notifications" class="icon-button top-notifications-button" aria-label="Open notifications" title="Notifications" aria-controls="notification-panel" aria-expanded="false"><img src="assets/icons/notifications.svg" alt="" aria-hidden="true" /><span id="notification-count" class="notification-count" hidden></span></button><section class="notification-popover" id="notification-panel" role="region" aria-label="Notifications" hidden><div class="notification-panel-header"><b>Notifications</b><button type="button" class="text-button" id="clear-notifications">Clear all</button></div><div class="notification-list" id="notification-list"><p class="notification-empty">No notifications yet.</p></div></section><div class="notification-toast" id="notification-toast" role="status" aria-live="polite" hidden></div><button type="button" id="open-settings" class="icon-button top-settings-button" aria-label="Open Brightdesk settings" title="Settings"><img src="assets/icons/settings.svg" alt="" aria-hidden="true" /></button></div>
+      <div class="top-actions" id="top-actions"><span class="save-status" id="save-status" data-i18n="top.savedOnDevice">Saved on this device</span><button class="secondary" id="open-button" data-i18n="top.open">Open</button><button type="button" class="secondary" id="export-button" aria-label="Export current document" hidden>Export</button><button class="primary top-save-button" id="save-project"><img src="assets/icons/save.svg" alt="" aria-hidden="true" /><span data-i18n="top.saveProject">Save project</span></button><button type="button" id="open-notifications" class="icon-button top-notifications-button" aria-label="Open notifications" title="Notifications" aria-controls="notification-panel" aria-expanded="false"><img src="assets/icons/notifications.svg" alt="" aria-hidden="true" /><span id="notification-count" class="notification-count" hidden></span></button><section class="notification-popover" id="notification-panel" role="region" aria-label="Notifications" hidden><div class="notification-panel-header"><b>Notifications</b><button type="button" class="text-button" id="clear-notifications">Clear all</button></div><div class="notification-list" id="notification-list"><p class="notification-empty">No notifications yet.</p></div></section><div class="notification-toast" id="notification-toast" role="status" aria-live="polite" hidden></div><button type="button" id="open-settings" class="icon-button top-settings-button" aria-label="Open Brightdesk settings" title="Settings"><img src="assets/icons/settings.svg" alt="" aria-hidden="true" /></button></div>
     </header>
     <section class="welcome" id="welcome"><div><div class="eyebrow" data-i18n="welcome.eyebrow">YOUR WORK. ONE DESKTOP SUITE.</div><h2 id="welcome-title">Make room for your ideas.</h2><p id="welcome-copy">Write letters, reports and documents with Brightdesk Pages.</p></div></section>
     <section class="workspace" id="workspace">
@@ -54,7 +54,7 @@
           <button type="button" class="todo-view" data-todo-view="completed">Completed</button>
         </nav>
         <div class="todo-content">
-          <header class="todo-heading"><div><div class="eyebrow">BRIGHTDESK TO DO</div><h2 id="todo-view-title">My Day</h2><p id="todo-view-description">Focus on what you want to get done today.</p></div></header>
+          <header class="todo-heading"><div><div class="eyebrow">BRIGHTDESK TO DO</div><h2 id="todo-view-title">My Day</h2><p id="todo-view-description">Focus on what you want to get done today.</p></div><span id="todo-task-count" role="status">0 tasks</span></header>
           <label class="todo-search-label" for="todo-search">Search your tasks</label>
           <input id="todo-search" class="todo-search" type="search" placeholder="Search tasks and notes" autocomplete="off">
           <form id="todo-create-form" class="todo-create-form">
@@ -65,7 +65,7 @@
           <p id="todo-status" class="todo-status" role="status">Your tasks save on this device.</p>
         </div>
       </section>
-      <section id="lists-wrap" class="lists-app" aria-label="Brightdesk Lists" hidden><aside class="lists-sidebar"><b>Your lists</b><div id="lists-sidebar-items"></div><form id="lists-new-list-form" class="lists-new-list-form"><input id="lists-new-name" type="text" maxlength="120" placeholder="New list" aria-label="New list name" required><textarea id="lists-new-description" placeholder="Description" aria-label="List description"></textarea><button type="submit" class="primary">Create list</button></form></aside><div id="lists-status" role="status" aria-live="polite" class="lists-status"></div><div id="lists-empty" class="lists-empty"><h2>Your lists</h2><p>Create a list to organise records, columns and details.</p></div><div id="lists-detail" class="lists-detail"><div class="lists-toolbar"><div><h2 id="lists-title">Your lists</h2><p id="lists-description">Keep your records organised in one place.</p></div><div class="lists-actions"><button type="button" id="lists-rename" class="secondary small-action">Rename</button><button type="button" id="lists-delete" class="secondary small-action danger">Delete</button></div></div><div class="lists-meta"><span id="lists-record-count">0 records</span><div class="lists-filter-row"><input id="lists-search" type="search" placeholder="Search records" aria-label="Search this list"><select id="lists-status-filter" aria-label="Filter by status"><option value="">All records</option><option value="active">Active</option><option value="done">Done</option></select><button type="button" id="lists-sort-button" class="secondary small-action">Sort</button><select id="lists-sort-column" aria-label="Sort by column"></select><select id="lists-sort-direction" aria-label="Sort direction"><option value="asc">Ascending</option><option value="desc">Descending</option></select></div></div><table id="lists-table"></table><form id="lists-record-form" class="lists-record-form" hidden></form><button type="button" id="lists-add-record" class="primary">Add record</button><form id="lists-column-form" class="lists-column-form"><input id="lists-column-name" type="text" maxlength="60" placeholder="New column name" aria-label="New column name" required><select id="lists-column-type"><option value="text">Text</option><option value="number">Number</option><option value="date">Date</option><option value="choice">Choice</option></select><div id="lists-column-options-wrap" hidden><input id="lists-column-options" type="text" placeholder="Comma-separated options"></div><button type="submit" class="primary">Add column</button></form></div></section>
+      <section id="lists-wrap" class="lists-app" aria-label="Brightdesk Lists" hidden><aside class="lists-sidebar"><b>Your lists</b><div id="lists-sidebar-items"></div><form id="lists-new-list-form" class="lists-new-list-form"><input id="lists-new-name" type="text" maxlength="120" placeholder="New list" aria-label="New list name" required><textarea id="lists-new-description" placeholder="Description" aria-label="List description"></textarea><button type="submit" class="primary">Create list</button></form></aside><main class="lists-main"><div id="lists-status" role="status" aria-live="polite" class="lists-status"></div><div id="lists-empty" class="lists-empty"><h2>Your lists</h2><p>Create a list to organise records, columns and details.</p></div><div id="lists-detail" class="lists-detail"><div class="lists-toolbar"><div><h2 id="lists-title">Your lists</h2><p id="lists-description">Keep your records organised in one place.</p></div><div class="lists-actions"><button type="button" id="lists-rename" class="secondary small-action">Rename</button><button type="button" id="lists-delete" class="secondary small-action danger">Delete</button></div></div><div class="lists-meta"><span id="lists-record-count">0 records</span><div class="lists-filter-row"><input id="lists-search" type="search" placeholder="Search records" aria-label="Search this list"><select id="lists-status-filter" aria-label="Filter by status"><option value="">All records</option><option value="active">Active</option><option value="done">Done</option></select><button type="button" id="lists-sort-button" class="secondary small-action">Sort</button><select id="lists-sort-column" aria-label="Sort by column"></select><select id="lists-sort-direction" aria-label="Sort direction"><option value="asc">Ascending</option><option value="desc">Descending</option></select></div></div><table id="lists-table"></table><form id="lists-record-form" class="lists-record-form" hidden></form><button type="button" id="lists-add-record" class="primary">Add record</button><form id="lists-column-form" class="lists-column-form"><input id="lists-column-name" type="text" maxlength="60" placeholder="New column name" aria-label="New column name" required><select id="lists-column-type"><option value="text">Text</option><option value="number">Number</option><option value="date">Date</option><option value="choice">Choice</option></select><div id="lists-column-options-wrap" hidden><input id="lists-column-options" type="text" placeholder="Comma-separated options"></div><button type="submit" class="primary">Add column</button></form></div></main></section>
       <section id="forms-wrap" class="forms-app" aria-label="Brightdesk Forms" hidden>
         <aside class="forms-sidebar">
           <b>Your forms</b>
@@ -339,21 +339,54 @@
       </section>
     </section>
     <section class="app-manager" id="app-manager" hidden>
-      <div class="settings-toolbar">
-        <div class="settings-context">
-          <span class="eyebrow">LOCAL APPLICATION SETTINGS</span>
-          <p>Manage the apps, language resources and updates installed on this device.</p>
-        </div>
-        <div class="settings-actions">
-          <button class="secondary settings-action" id="manage-languages" type="button">Languages &amp; dictionaries</button>
-          <button class="secondary settings-action" id="updates-button" type="button">Check for updates</button>
-          <button class="secondary settings-action" id="update-settings-button" type="button">Update settings</button>
-        </div>
-      </div>
       <div class="manager-hero"><div><div class="eyebrow" data-i18n="manager.eyebrow">MY APPS</div><h2 id="manager-title">Choose the apps you need</h2><p id="manager-description">Manage the applications available on this computer.</p></div></div>
       <div class="manager-grid" id="app-manager-grid"></div>
       <div class="manager-bottom"><p id="manager-note">Choose one or more apps. Your documents stay on this device, even if you remove an app from your workspace.</p><button class="primary" id="finish-app-setup" data-i18n="manager.done">Done</button></div>
     </section>
+    <section class="settings-manager" id="settings-manager" hidden>
+      <div class="manager-hero settings-manager-hero">
+        <div>
+          <div class="eyebrow">LOCAL APPLICATION SETTINGS</div>
+          <h2>Manage Brightdesk</h2>
+          <p>Choose how Brightdesk works on this device. Your documents and settings stay local.</p>
+        </div>
+      </div>
+      <div class="settings-grid">
+        <article class="settings-card">
+          <div class="settings-card-icon"><img src="assets/icons/apps.svg" alt="" aria-hidden="true" /></div>
+          <h3>Languages &amp; dictionaries</h3>
+          <p>Choose the display and proofing languages, and manage protected spelling resources.</p>
+          <button class="secondary settings-action" id="manage-languages" type="button">Languages &amp; dictionaries</button>
+        </article>
+        <article class="settings-card">
+          <div class="settings-card-icon"><img src="assets/icons/notifications.svg" alt="" aria-hidden="true" /></div>
+          <h3>Product updates</h3>
+          <p>Check Brightdesk’s official update service for a newer version.</p>
+          <button class="secondary settings-action" id="updates-button" type="button">Check for updates</button>
+        </article>
+        <article class="settings-card">
+          <div class="settings-card-icon"><img src="assets/icons/settings.svg" alt="" aria-hidden="true" /></div>
+          <h3>Update preferences</h3>
+          <p>Choose whether Brightdesk checks for updates automatically. Downloads and installation remain under your control.</p>
+          <button class="secondary settings-action" id="update-settings-button" type="button">Update settings</button>
+        </article>
+      </div>
+          <section id="update-settings-panel" class="update-settings-panel" hidden>
+            <div class="update-settings-header">
+              <h3>Update settings</h3>
+              <button class="secondary small-action" id="close-update-settings" type="button">Close</button>
+            </div>
+            <p>Automatic checking is optional. Downloading and installing an update always require your confirmation.</p>
+            <label class="toggle-row"><input type="checkbox" id="update-auto-check" /> Check for updates automatically</label>
+            <div class="update-settings-actions">
+              <button class="primary small-action" id="update-manual-check" type="button">Check now</button>
+              <button class="secondary small-action" id="update-manual-download" type="button">Download now</button>
+              <button class="secondary small-action" id="update-manual-install" type="button">Install now</button>
+            </div>
+          </section>
+          <div class="update-message" id="update-message" role="status" hidden></div>
+    </section>
+
     <section class="files-manager" id="files-manager" hidden>
       <div class="files-hero">
         <span class="eyebrow" data-i18n="files.eyebrow">YOUR FILES</span>
@@ -380,7 +413,7 @@
       <div class="manager-hero"><div><div class="eyebrow" data-i18n="language.eyebrow">BRIGHTDESK LANGUAGE CENTRE</div><h2 data-i18n="language.title">Language settings</h2><p data-i18n="language.description">Choose how Brightdesk displays and checks language.</p></div></div>
       <div class="language-settings-grid">
         <article class="language-setting-card"><h3 data-i18n="language.displayTitle">Display language</h3><p data-i18n="language.displayDescription">Changes the language used for Brightdesk menus, labels and messages.</p><select id="display-language" aria-label="Display language"></select></article>
-        <article class="language-setting-card"><h3 data-i18n="language.proofingTitle">Proofing language</h3><p data-i18n="language.proofingDescription">Sets the language used for spelling checks and document proofing.</p><select id="proofing-language" aria-label="Proofing language"></select></article>
+        <article class="language-setting-card"><h3 data-i18n="language.proofingTitle">Proofing language</h3><p data-i18n="language.proofingDescription">Sets the language used for spelling checks and document proofing.</p><select id="proofing-language" aria-label="Proofing language"></select><p id="proofing-status" role="status"></p></article>
       </div>
       <h3 class="language-section-title" data-i18n="language.installedTitle">Installed language packs</h3>
       <div class="manager-grid" id="installed-language-grid"></div>
@@ -405,22 +438,9 @@
         <h3 class="language-section-title">Installed spelling dictionaries</h3>
         <div class="manager-grid" id="installed-dictionary-grid"></div>
       </section>
-      <div class="manager-bottom"><p id="language-status" role="status"></p><button class="secondary" id="back-to-apps" data-i18n="language.backToApps">Back to apps</button></div>
+      <div class="manager-bottom"><p id="language-status" role="status"></p><button class="secondary" id="back-to-settings" data-i18n="language.backToSettings">Back to Settings</button></div>
     </section>
-    <section id="update-settings-panel" class="update-settings-panel" hidden>
-      <div class="update-settings-header">
-        <h3>Update settings</h3>
-        <button class="secondary small-action" id="close-update-settings" type="button">Close</button>
-      </div>
-      <p>Automatic checking is optional. Downloading and installing an update always require your confirmation.</p>
-      <label class="toggle-row"><input type="checkbox" id="update-auto-check" /> Check for updates automatically</label>
-      <div class="update-settings-actions">
-        <button class="primary small-action" id="update-manual-check" type="button">Check now</button>
-        <button class="secondary small-action" id="update-manual-download" type="button">Download now</button>
-        <button class="secondary small-action" id="update-manual-install" type="button">Install now</button>
-      </div>
-    </section>
-    <div class="update-message" id="update-message" role="status" hidden></div>
+
     <footer><span id="footer-version">Brightdesk</span> · Independent software · Not affiliated with Microsoft</footer>
   </main>
   <script src="formula.js"></script>

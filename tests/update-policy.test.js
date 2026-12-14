@@ -75,3 +75,18 @@ test('turning automatic checks off stops focus and scheduled background checks',
   assert.match(main, /configureAutomaticUpdateChecks\(settings\.autoCheck !== false\)/);
   assert.match(main, /configureAutomaticUpdateChecks\(settings\.autoCheck\)/);
 });
+
+test('Update Settings exposes readiness only after preferences finish loading', () => {
+  const path = require('node:path');
+  const ui = fs.readFileSync(path.join(__dirname, '../src/update-settings.js'), 'utf8');
+  assert.match(ui, /panel\.dataset\.settingsLoaded = 'false';[\s\S]*await loadSettings\(\);[\s\S]*panel\.dataset\.settingsLoaded = 'true';/);
+});
+
+
+test('Update Settings explains that the Suite release updates all ten embedded products', () => {
+  const ui = fs.readFileSync(require('node:path').join(__dirname, '../src/update-settings.js'), 'utf8');
+  const allProducts = ['Pages', 'Sheets', 'Decks', 'Notes', 'Database', 'Forms', 'Lists', 'Planner', 'To Do', 'Workspace'];
+  for (const product of allProducts) assert.ok(ui.includes(product), 'Suite update text must include ' + product);
+  assert.ok(ui.includes('update the Suite to update all ten'));
+  assert.ok(!ui.includes('Pages, Sheets, Decks and Notes are updated with the Brightdesk Office Suite release'));
+});

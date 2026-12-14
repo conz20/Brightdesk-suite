@@ -34,7 +34,13 @@ test('top-right controls clearly identify notifications, saving and Settings', (
   assert.match(app, /\$\('open-notifications'\)\.addEventListener\('click'/);
   assert.match(app, /panel\.hidden\s*=\s*!panel\.hidden/);
   assert.match(app, /\$\('open-notifications'\)\.hidden\s*=\s*Boolean\(launchAppId\)/);
-  assert.match(app, /\$\('open-settings'\)\.addEventListener\('click',[\s\S]*?state\.view='manager';render\(\)/);
+  assert.match(app, /\$\('open-settings'\)\.addEventListener\('click',[\s\S]*?state\.view='settings';render\(\)/);
+  assert.match(app, /const settings = state\.view === 'settings';/);
+  assert.ok(html.includes('id="settings-manager"'));
+  assert.ok(html.includes('id="manage-languages"') && html.includes('id="updates-button"') && html.includes('id="update-settings-button"'));
+  assert.ok(!html.includes('class="settings-toolbar"'), 'Settings must have its own page, not the Apps manager toolbar');
+  assert.match(app, /\$\('top-actions'\)\.hidden = false;/);
+  assert.match(app, /if \(pageEyebrow\) pageEyebrow\.textContent = settings \|\| languages \?/);
   assert.doesNotMatch(app, /manage-apps/, 'Settings must open directly from the top-right control');
   assert.match(app, /\$\('open-settings'\)\.hidden\s*=\s*Boolean\(launchAppId\)/);
   assert.match(styles, /\.top-notifications-button/);
@@ -60,11 +66,20 @@ test('top-right controls clearly identify notifications, saving and Settings', (
   assert.match(main, /Notification\.isSupported\(\)/);
   assert.doesNotMatch(homeArtwork, /Install a product|Update Brightdesk/);
   assert.match(homeArtwork, /id="settings-cogwheel"/);
-  assert.match(homeArtwork, /<title id="title">Brightdesk Suite Home with a narrow vertical icon-and-label navigation rail<\/title>/);
-  assert.match(homeArtwork, /<desc id="desc">Brightdesk Suite Home at 1600 by 900/);
+  assert.match(homeArtwork, /<title id="title">Brightdesk Home with a 238 px horizontal icon-and-label sidebar<\/title>/);
+  assert.match(homeArtwork, /<desc id="desc">Brightdesk Home at 1600 by 900/);
   assert.match(homeArtwork, /Home, Apps and Files/i);
   assert.match(homeArtwork, /id="sidebar-applications"/);
   assert.doesNotMatch(homeArtwork, /id="sidebar-(?:pages|sheets|decks|notes|database|forms|lists|planner|todo|workspace)-/);
   assert.match(homeArtwork, /Notifications and Settings controls/);
   assert.doesNotMatch(homeArtwork, /<text[^>]*>C<\/text>/, 'the artwork must not show the account initial');
+});
+
+
+test('Export is available only in document workspaces with supported local export formats', () => {
+  assert.match(html, /id="export-button"[^>]*aria-label="Export current document"[^>]*hidden/);
+  assert.match(app, /\$\('export-button'\)\?\.addEventListener\('click',exportCurrent\)/);
+  assert.match(app, /\$\('export-button'\)\.hidden\s*=\s*suitePage\s*\|\|\s*!\['pages','sheets','slides','notes'\]\.includes\(state\.app\)/);
+  assert.match(app, /async function exportCurrent\(\)/);
+  assert.doesNotMatch(app, /export-button[^\n]*PDF/);
 });

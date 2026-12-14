@@ -112,24 +112,40 @@ function registerApplicationWindow(window) {
 }
 
 function createWindow({ show = true } = {}) {
+  const screenshotCapture = process.env.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1';
   mainWindow = registerApplicationWindow(new BrowserWindow({
-    width: 1440, height: 920, minWidth: 980, minHeight: 680, show,
+    width: screenshotCapture ? 1600 : 1440,
+    height: screenshotCapture ? 900 : 920,
+    useContentSize: screenshotCapture,
+    minWidth: screenshotCapture ? 1600 : 980,
+    minHeight: screenshotCapture ? 900 : 680,
+    show: screenshotCapture ? false : show,
     title: applicationId ? `Brightdesk ${PRODUCT_MANIFEST[applicationId].name}` : 'Brightdesk Office Suite',
     icon: applicationId ? path.join(__dirname, 'assets', 'icons', PRODUCT_MANIFEST[applicationId].iconAsset) : undefined,
     backgroundColor: '#f5f6fa',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, additionalArguments: applicationId ? [`--brightdesk-app=${applicationId}`] : [] }
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      backgroundThrottling: !screenshotCapture,
+      paintWhenInitiallyHidden: true,
+      additionalArguments: applicationId ? [`--brightdesk-app=${applicationId}`] : []
+    }
   }));
   return mainWindow.loadFile(path.join(__dirname, 'index.html'));
 }
 
 function createSuiteProductWindow(requestedApplicationId) {
   const entry = PRODUCT_MANIFEST[requestedApplicationId];
+  const screenshotCapture = process.env.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1';
   const window = registerApplicationWindow(new BrowserWindow({
-    width: 1440,
-    height: 920,
-    minWidth: 980,
-    minHeight: 680,
-    show: true,
+    width: screenshotCapture ? 1600 : 1440,
+    height: screenshotCapture ? 900 : 920,
+    useContentSize: screenshotCapture,
+    minWidth: screenshotCapture ? 1600 : 980,
+    minHeight: screenshotCapture ? 900 : 680,
+    show: !screenshotCapture,
     title: `Brightdesk ${entry.name}`,
     icon: path.join(__dirname, 'assets', 'icons', entry.iconAsset),
     backgroundColor: '#f5f6fa',
@@ -138,6 +154,8 @@ function createSuiteProductWindow(requestedApplicationId) {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      backgroundThrottling: !screenshotCapture,
+      paintWhenInitiallyHidden: true,
       additionalArguments: [`--brightdesk-app=${requestedApplicationId}`, '--brightdesk-suite-window=1']
     }
   }));
@@ -528,14 +546,6 @@ ipcMain.handle('project:open', async event => {
   if (result.canceled || !result.filePaths[0]) return null;
   return openOfficeFile(result.filePaths[0]);
 });
-ipcMain.handle('file:pdf', async (event, payload) => {
-  if (!senderIsMain(event)) throw new Error('Invalid sender.');
-  const result = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), { defaultPath: cleanFileName(payload?.title || 'Brightdesk document') + '.pdf', filters: [{ name: 'PDF document', extensions: ['pdf'] }] });
-  if (result.canceled || !result.filePath) return { canceled: true };
-  const filePath = ensureExtension(result.filePath, 'pdf');
-  const pdf = await event.sender.printToPDF({ printBackground: true, pageSize: 'A4', margins: { top: 0.55, bottom: 0.55, left: 0.6, right: 0.6 } });
-  await fs.writeFile(filePath, pdf); return { canceled: false, filePath };
-});
 ipcMain.handle('updates:check', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); return checkForUpdates({ force: true }); });
 ipcMain.handle('updates:download', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; await autoUpdater.downloadUpdate(); return { ok: true }; });
 ipcMain.handle('updates:install', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; autoUpdater.quitAndInstall(); return { ok: true }; });
@@ -586,7 +596,12 @@ app.whenReady().then(async () => {
       readTerms,
       readBundledLanguagePack,
       createWindow,
-      getMainWindow: () => mainWindow
+      getMainWindow: () => mainWindow,
+      openProductWindow: async applicationId => {
+        const opened = productWindowManager.open(applicationId);
+        await opened.ready;
+        return opened.window;
+      }
     });
     return;
   }

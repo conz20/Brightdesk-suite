@@ -18,6 +18,18 @@ test('Dependabot checks npm, Cargo and GitHub Actions weekly', () => {
   assert.equal((workflow.match(/interval: weekly/g) || []).length, 3);
 });
 
+test('macOS native validation reuses one temporary Cargo target across every Suite and product workspace', () => {
+  const workflow = read('.github/workflows/rust-engine.yml');
+  const nativeJob = workflow.split('  native:')[1] || '';
+  assert.match(nativeJob, /runs-on: macos-latest/);
+  assert.match(nativeJob, /CARGO_TARGET_DIR:\s*\$\{\{ runner\.temp \}\}\/brightdesk-rust-target/);
+  assert.match(nativeJob, /manifests=\(rust\/Cargo\.toml\)/);
+  assert.match(nativeJob, /for directory in Brightdesk-\*/);
+  assert.match(nativeJob, /cargo clippy --manifest-path "\$manifest"/);
+  assert.match(nativeJob, /cargo test --manifest-path "\$manifest"/);
+  assert.match(nativeJob, /cargo build --manifest-path "\$manifest"/);
+});
+
 test('one consolidated quality gate uses GitHub-hosted macOS and verifies the committed dependency lock', () => {
   const workflow = read('.github/workflows/quality.yml');
   assert.match(workflow, /pull_request:\s*\n\s*branches: \[main\]/);

@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 
 function runCapture() {
   if (process.platform !== 'darwin') {
-    throw new Error('Automated Brightdesk screenshot capture currently runs on the private macOS runner only.');
+    throw new Error('Automated Brightdesk screenshot capture requires the GitHub-hosted macOS runner.');
   }
   const outputDir = process.env.BRIGHTDESK_SCREENSHOT_OUTPUT_DIR;
   if (!outputDir || !path.isAbsolute(outputDir)) {
@@ -21,7 +21,7 @@ function runCapture() {
   }
   fs.mkdirSync(outputDir, { recursive: true });
 
-  const sourceCommit = process.env.GITHUB_SHA ||
+  const sourceCommit = process.env.BRIGHTDESK_SOURCE_COMMIT || process.env.GITHUB_SHA ||
     execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
   if (!/^[a-f0-9]{40}$/i.test(sourceCommit)) {
     throw new Error('Could not determine the exact 40-character source commit.');
@@ -38,6 +38,7 @@ function runCapture() {
       env: {
         ...process.env,
         GITHUB_SHA: sourceCommit,
+        BRIGHTDESK_SOURCE_COMMIT: sourceCommit,
         BRIGHTDESK_SCREENSHOT_CAPTURE_TEST: '1',
         BRIGHTDESK_SCREENSHOT_OUTPUT_DIR: outputDir,
         BRIGHTDESK_SCREENSHOT_TEST_DATA_DIR: profileDir

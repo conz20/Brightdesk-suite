@@ -30,3 +30,22 @@ test('invalid language packs are rejected safely', () => {
   badTranslations.key9 = 123;
   assert.throws(() => validateLanguagePack({ code: 'fr-FR', name: 'French', nativeName: 'Français', translations: badTranslations }), /invalid translation entry/);
 });
+
+
+test('every built-in language includes labels for all ten product-switching destinations', () => {
+  const productKeys = [
+    'apps.pages', 'apps.sheets', 'apps.slides', 'apps.notes',
+    'apps.database', 'apps.forms', 'apps.lists', 'apps.planner',
+    'apps.todo', 'apps.loop'
+  ];
+  for (const language of BUILTIN_LANGUAGES) {
+    const metadata = getBuiltinLanguage(language.code);
+    assert.ok(metadata, language.code + ' must be in the built-in language catalogue');
+    const file = path.join(__dirname, '..', 'src', 'languages', metadata.file);
+    const pack = validateLanguagePack(JSON.parse(fs.readFileSync(file, 'utf8')));
+    for (const key of productKeys) {
+      assert.equal(typeof pack.translations[key], 'string', language.code + ' must translate ' + key);
+      assert.notEqual(pack.translations[key], key, language.code + ' must not show a raw translation key');
+    }
+  }
+});

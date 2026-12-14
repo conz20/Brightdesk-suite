@@ -340,7 +340,7 @@ input:disabled, select:disabled, textarea:disabled, button:disabled { cursor: no
 .top-save-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:8px 13px;border:1px solid #4d49c5;border-radius:8px;background:#514dc9;color:#fff;font-size:12px;font-weight:650;letter-spacing:.005em}
 .top-save-button img{width:15px;height:15px;display:block;filter:brightness(0) invert(1)}
 .top-save-button:hover{background:#433fae}
-.top-notifications-button,.top-settings-button{width:38px;height:38px;display:inline-grid;place-items:center;flex:0 0 38px;padding:0;border:1px solid #dfe4ed;border-radius:10px;background:#fff;color:#53627b;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+.top-notifications-button,.top-settings-button{width:38px;height:38px;display:inline-grid;place-items:center;flex:0 0 38px;padding:0;border:1px solid #dfe4ed;border-radius:50%;background:#fff;color:#53627b;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
 .top-notifications-button img,.top-settings-button img{width:19px;height:19px;display:block}
 .top-notifications-button:hover,.top-settings-button:hover{background:#f3f2ff;border-color:#d5d2fb;color:#4e49bd}
 .top-notifications-button:focus-visible,.top-settings-button:focus-visible,.top-save-button:focus-visible{outline:3px solid #b8b4ff;outline-offset:2px}
@@ -456,7 +456,7 @@ input:disabled, select:disabled, textarea:disabled, button:disabled { cursor: no
 }
 .app-manager.home-view .app-card {
   min-height: 240px;
-  padding: 20px;
+  padding: 15px 20px;
   border-radius: 16px;
 }
 .app-manager.home-view .app-card-header .app-card-app-icon {
@@ -511,8 +511,26 @@ input:disabled, select:disabled, textarea:disabled, button:disabled { cursor: no
 .icon-button img { width: 18px; height: 18px; display: block; }
 .icon-button:hover { background: #F7F9FC; border-color: #BFCADD; }
 .icon-button:focus-visible { outline: 2px solid #526FE0; outline-offset: 3px; }
+body.suite-home {
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
 body.suite-home .main {
+  min-width: 0;
+  min-height: 0;
+  align-items: stretch;
+  overflow: hidden;
   padding: 56px 4.125vw 20px 2vw;
+}
+body.suite-home .app-manager {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+  flex: 1 1 auto;
+  overflow: auto;
 }
 body.suite-home .topbar h1 {
   margin-top: 11px;
@@ -528,9 +546,19 @@ body.suite-home .app-manager.home-view .manager-hero {
   margin-top: 46px;
 }
 body.suite-home .app-manager.home-view .manager-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin-top: 24px;
   column-gap: 16px;
   row-gap: 18px;
+}
+@media (max-width: 1499px) and (min-width: 1200px) {
+  body.suite-home .app-manager.home-view .manager-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1199px) and (min-width: 900px) {
+  body.suite-home .app-manager.home-view .manager-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) and (min-width: 701px) {
+  body.suite-home .app-manager.home-view .manager-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) and (min-width: 701px) {
   .sidebar { width: 210px; }
@@ -561,17 +589,17 @@ body.suite-home .main > footer { display: none; }
 body.suite-home .app-manager.home-view .manager-hero .eyebrow { display: none; }
 
 
-/* Compact Suite navigation rail: matches the approved 76 px Home artwork. */
+/* Approved 238 px Suite navigation: original Brightdesk icons beside text labels. */
 body.suite-navigation .sidebar {
-  width: 76px;
-  min-width: 76px;
+  width: 238px;
+  min-width: 238px;
   min-height: 100vh;
-  flex: 0 0 76px;
-  align-items: center;
+  flex: 0 0 238px;
+  align-items: stretch;
   gap: 0;
-  padding: 12px 7px 12px 8px;
+  padding: 22px 12px 16px;
   background: #14233f;
-  border-right: 1px solid #253957;
+  border-right: 0;
 }
 body.suite-navigation .sidebar .section-label,
 body.suite-navigation .sidebar .sidebar-divider,
@@ -580,18 +608,20 @@ body.suite-navigation .sidebar .sidebar-bottom {
 }
 body.suite-navigation .sidebar > .nav {
   display: flex;
-  width: 60px;
-  min-width: 60px;
-  min-height: 64px;
-  flex: 0 0 64px;
-  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  flex: 0 0 auto;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 0 0 8px;
-  padding: 6px 4px;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 2px 0;
+  padding: 8px 10px;
+  border: 0;
   border-radius: 9px;
-  text-align: center;
+  background: transparent;
+  text-align: left;
   color: #c4cfe2;
 }
 body.suite-navigation .sidebar > .nav[hidden] {
@@ -599,23 +629,25 @@ body.suite-navigation .sidebar > .nav[hidden] {
 }
 body.suite-navigation .sidebar > .nav .app-icon-image {
   display: block;
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
   border-radius: 0;
   object-fit: contain;
   filter: none;
 }
 body.suite-navigation .sidebar > .nav > span {
   display: block;
-  width: 100%;
-  text-align: center;
+  width: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
 }
 body.suite-navigation .sidebar > .nav b {
   display: block;
   color: inherit;
-  font-size: 10.5px;
-  line-height: 1.15;
+  font-size: 13px;
+  line-height: 1.3;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -640,8 +672,23 @@ body.suite-navigation .main {
   flex: 1 1 auto;
 }
 
-/* Keep the rail usable on narrow windows while retaining icon-over-label rows. */
+/* Medium windows keep readable horizontal navigation in a narrower sidebar. */
+@media (max-width: 900px) and (min-width: 701px) {
+  body.suite-navigation .sidebar {
+    width: 180px;
+    min-width: 180px;
+    flex-basis: 180px;
+    padding: 18px 8px 14px;
+  }
+  body.suite-navigation .sidebar > .nav {
+    gap: 9px;
+    padding: 7px 8px;
+  }
+}
 @media (max-width: 700px) {
+  body.suite-navigation {
+    flex-direction: column;
+  }
   body.suite-navigation .sidebar {
     width: 100%;
     min-width: 0;
@@ -649,14 +696,47 @@ body.suite-navigation .main {
     height: auto;
     flex: 0 0 auto;
     flex-direction: row;
+    align-items: center;
     justify-content: flex-start;
+    gap: 6px;
     padding: 10px;
+    overflow-x: auto;
   }
   body.suite-navigation .sidebar > .nav {
-    width: 60px;
-    min-width: 60px;
-    min-height: 64px;
-    flex: 0 0 60px;
-    margin: 0 6px 0 0;
+    width: auto;
+    min-width: 0;
+    min-height: 40px;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 7px 9px;
+    gap: 8px;
   }
+}
+
+
+/* Preserve Home card width without reserving a vertical scrollbar gutter. */
+body.suite-home .app-manager.home-view {
+  width: 100%;
+  max-width: 1500px;
+  align-self: stretch;
+  scrollbar-width: none;
+}
+body.suite-home .app-manager.home-view::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Focused Suite Settings destination: separate from the Apps product manager. */
+.settings-manager { width: 100%; max-width: 1180px; flex: 1; margin: 24px auto 10px; }
+.settings-manager-hero { margin: 0 0 20px; }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px; }
+.settings-card { display: flex; min-height: 220px; flex-direction: column; align-items: flex-start; gap: 11px; padding: 22px; border: 1px solid #e1e6ef; border-radius: 14px; background: #fff; box-shadow: 0 5px 18px #1a2b4b0a; }
+.settings-card-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 11px; background: #f1f4fa; }
+.settings-card-icon img { width: 22px; height: 22px; display: block; }
+.settings-card h3 { margin: 0; color: #1b2941; font-size: 15px; }
+.settings-card p { margin: 0; color: #68778d; font-size: 12px; line-height: 1.55; }
+.settings-card button { margin-top: auto; }
+@media (max-width: 700px) {
+  .settings-manager { margin: 16px 0 10px; }
+  .settings-card { min-height: 190px; padding: 18px; }
 }

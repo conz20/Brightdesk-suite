@@ -1,7 +1,6 @@
 # Brightdesk Suite
 
-> **Portfolio contract:** This repository follows the [Brightdesk Portfolio Charter](https://github.com/conz20/Brightdesk-suite/blob/main/docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md) alongside its repository-specific requirements.
-
+> **Portfolio contract:** This repository follows the [Brightdesk Portfolio Charter](docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md) alongside its repository-specific requirements.
 
 **Ten focused desktop products. One consistent Brightdesk experience.**
 
@@ -19,23 +18,33 @@ The Suite's identity belongs in the installed application identity and native ap
 
 ## The Brightdesk Suite experience
 
-<p align="center"><img src="assets/product-experience/brightdesk-home.svg" alt="Brightdesk Suite Home design showing a 76-pixel full-height vertical navigation rail with stacked Home, Apps and Files icons and labels beside all ten product cards" width="100%"></p>
+<p align="center"><img src="assets/product-experience/brightdesk-home.svg" alt="Brightdesk Suite Home with a 238-pixel deep-navy sidebar, horizontal Home Apps and Files navigation, and all ten product cards" width="100%"></p>
 
-The artwork above is the refreshed Home screen design reference. It shows the intended Brightdesk Suite appearance: a narrow, full-height navigation rail on the far left, ten original product cards, and Notifications and Settings controls.
+The artwork above is the approved Brightdesk Suite Home reference at 1600 × 900. It shows the full-height 238 px deep-navy sidebar, ten original product cards, and Notifications and Settings controls.
 
-The illustrated rail is **76 px wide** at the 1600 × 900 reference size and runs the full height of the screen. It contains only three vertically stacked navigation buttons: each has its original icon above its name — **Home**, **Apps** and **Files**. **Home** is selected. There are no secondary descriptions, extra sidebar heading, repeated Brightdesk logo or wordmark, divider, or footer in this artwork. The Files icon is an open folder with a visible document stack.
+The illustrated sidebar is **238 px wide** at the 1600 × 900 reference size and runs the full height of the screen. It contains only three navigation buttons: **Home**, **Apps** and **Files**. Each original **20 px icon sits beside its text-only label**; **Home** is selected. There are no secondary captions, duplicate sidebar eyebrow, repeated Brightdesk logo or wordmark, divider, or footer. The Files icon is an open folder with a visible document stack.
 
-This is Brightdesk’s own design, using its original solid navy colour, icons and labels while taking compact far-left navigation-rail proportions as inspiration from Adobe Creative Cloud. The running Suite uses the same **76 px rail** on its Home, Apps and Files screens. Each destination is a real button, with its original icon above its name: **Home** opens the Home view, **Apps** opens product management, and **Files** opens local file access. The selected destination is highlighted. The rail has no secondary descriptions, extra heading, repeated Brightdesk logo or wordmark, divider, or footer. The Suite identity remains in the installed application identity and native application window.
+This is Brightdesk’s own design: original navy colour, original icons, original labels and an original layout. It does not borrow another company’s visual identity or product artwork. The running Suite uses the same **238 px deep-navy sidebar** on its Home, Apps and Files screens. Each destination is a real button, with its original icon beside its name: **Home** opens the Home view, **Apps** opens product management, and **Files** opens local file access. On medium windows the sidebar reduces to 180 px; on narrow windows it becomes a full-width horizontal navigation row.
 
-When a product workspace is active in the Suite, the Suite-level Home/Apps/Files rail is replaced by the wider contextual **SWITCH PRODUCT** sidebar. It shows other installed products that are enabled for navigation, excluding the active product and products the user has hidden. This preserves readable product names and keeps the compact rail focused on the three Suite destinations.
+When a product workspace is active in the Suite, the Suite-level Home/Apps/Files sidebar is replaced by the contextual **SWITCH PRODUCT** sidebar. It shows other products included in the Suite and enabled for navigation, excluding the active product and products the user has hidden. This keeps the Home navigation focused on the three Suite destinations.
 
 The top bar reads **Your apps**. The product grid is headed **Your products** with the line **Ten focused tools, connected by one Brightdesk experience.** The redundant **MY APPS** label is hidden on Home so the section has one clear heading.
 
-The live Home, Apps and Files screens now use the same **76 px solid-navy rail** shown in the artwork. Product workspaces retain the wider contextual Switch product sidebar. The artwork’s main area retains a 34 px Home heading, 38 px circular Notifications and Settings controls, and 240 px product cards with 16 px column and 18 px row gaps. The grid presents five cards per row at this size and adapts to fewer columns on narrower screens.
+The live Home, Apps and Files screens use the same **238 px dark-navy sidebar** shown in the artwork. Product workspaces retain the wider contextual Switch product sidebar. The artwork’s main area retains a 34 px Home heading, 38 px circular Notifications and Settings controls, and 240 px product cards with 16 px column and 18 px row gaps. At 1600 px wide, the 1,264 px content area fits five 240 px cards and four 16 px gaps exactly; the grid adapts to fewer columns on narrower screens.
 
 Home opens to the ten-product grid. Apps opens product management. Files provides local Open file and Save project actions. Product settings let users hide or restore an enabled product. Hiding a product removes it from the contextual navigation shown in the **Switch product** sidebar, but does not uninstall the product, remove local files or remove it from the Suite.
 
 The Home artwork is the approved visual reference for the running Suite Home experience. Keep the live Home, Apps and Files rail aligned with this design.
+
+## Free forever and private by design
+
+Brightdesk is **free forever**. There are no subscriptions, trials, paid tiers or billing. Customers do not create accounts, sign in, set passwords or profiles, or use activation codes, serial numbers or activation servers.
+
+No telemetry, analytics, advertising, crash reporting, cloud sync or collaboration is collected or provided. Brightdesk does not send customer text or documents to remote services and does not use remote AI on customer content. Product data and spelling checks stay on the device.
+
+Only Brightdesk-controlled product-update and language-resource services may be contacted. Third-party dictionary downloads are disabled. New dictionary packs can be offered only after Brightdesk has built, reviewed their redistribution rights, integrity-checked and published them through an official Brightdesk resource release.
+
+Brightdesk does not use Adobe applications, services, runtime dependencies or integrations. Microsoft product conventions are internal workflow references only. Brightdesk keeps its own original names, code, interface, icons, fonts and artwork. See [the permanent product scope lock](PRODUCT_SCOPE_LOCK.md).
 
 ## The ten Brightdesk products
 

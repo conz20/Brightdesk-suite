@@ -28,6 +28,8 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt, clippy
       - name: Check Rust workspaces and build their release libraries
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/brightdesk-rust-target
         shell: bash
         run: |
           set -Eeuo pipefail

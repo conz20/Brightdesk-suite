@@ -154,7 +154,6 @@ function renderToolbar() {
       const edit = group('editing');
       addButton(edit, label('undo'), () => { editor.focus(); document.execCommand('undo'); persist(); });
       addButton(edit, label('redo'), () => { editor.focus(); document.execCommand('redo'); persist(); });
-      addButton(group('export'), label('pdf'), exportPdf, 'Export as PDF');
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, label('table'), () => { editor.focus(); document.execCommand('insertHTML', false, '<table><tbody><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr></tbody></table><p></p>'); persist(); });
@@ -235,7 +234,6 @@ function renderToolbar() {
     addButton(tools, 'New section', () => { editor.focus(); document.execCommand('insertHTML', false, '<h2>New section</h2><p>Start writing here.</p>'); persist(); });
     addButton(tools, 'Checklist', () => { editor.focus(); document.execCommand('insertHTML', false, '<p>☐ Task</p>'); persist(); });
     addButton(tools, 'Date', () => { editor.focus(); document.execCommand('insertText', false, new Date().toLocaleDateString()); persist(); });
-    addButton(tools, 'Export PDF', exportPdf, 'Export the current Brightdesk module document as PDF');
   }
   if (state.installedDictionaries.length) {
     const dictionaryTools = ribbonGroup(toolbar, 'Dictionary');
@@ -483,7 +481,7 @@ function renderAppManager() {
     const header = document.createElement('div'); header.className = 'app-card-header';
     const icon = document.createElement('img'); icon.className = 'app-icon-image app-card-app-icon'; icon.src = appIconPath(item); icon.alt = `${item.name} icon`; icon.width = 48; icon.height = 48;
     const heading = document.createElement('div'); heading.className = 'app-card-heading';
-    const name = document.createElement('b'); name.textContent = item.name;
+    const name = document.createElement('b'); name.textContent = homeView ? item.name.replace(/^Brightdesk\s+/, '') : item.name;
     const subtitle = document.createElement('small'); subtitle.textContent = item.subtitle;
     const stateChip = document.createElement('span'); stateChip.className = `app-status-chip ${!canInstall ? 'development' : (isInstalled ? 'installed' : 'available')}`;
     stateChip.textContent = !canInstall ? 'In development' : t(isInstalled ? 'manager.inWorkspace' : 'manager.notInstalled');
@@ -510,7 +508,7 @@ function renderAppManager() {
     const description = document.createElement('p'); description.textContent = item.description;
     const footer = document.createElement('div'); footer.className = 'app-card-footer app-card-actions';
     const version = document.createElement('span'); version.className = 'module-version'; version.textContent = `Module ${item.moduleVersion}`;
-    footer.append(version);
+    if (!homeView) footer.append(version);
     if (!canInstall) {
       const comingSoon = document.createElement('span'); comingSoon.className = 'app-state'; comingSoon.textContent = 'In development'; footer.append(comingSoon);
     } else if (!state.setupComplete) {
@@ -534,7 +532,10 @@ function renderAppManager() {
       action.setAttribute('aria-label', `${t(isInstalled ? 'manager.remove' : 'manager.install')} ${item.name}`);
       action.addEventListener('click', () => toggleAppInstall(item.id)); footer.append(action);
     }
-    card.append(header, description, footer); grid.append(card);
+    card.append(header);
+    if (!homeView) card.append(description);
+    card.append(footer);
+    grid.append(card);
   });
 }
 function toggleAppInstall(id) {
@@ -830,12 +831,13 @@ function render() {
   const home = state.view === 'home';
   document.body.classList.toggle('suite-home', home);
   const manager = state.view === 'manager';
+  const settings = state.view === 'settings';
   const files = state.view === 'files';
   const languages = state.view === 'languages';
-  const suitePage = home || manager || files;
+  const suitePage = home || manager || settings || files || languages;
   document.body.classList.toggle('suite-navigation', suitePage && !launchAppId);
   $('sidebar-section-label').textContent = languages ? t('sidebar.settings') : (suitePage ? t('sidebar.workspace') : t('sidebar.yourApps'));
-  $('sidebar-section-label').hidden = Boolean(launchAppId);
+  $('sidebar-section-label').hidden = Boolean(launchAppId) || suitePage;
   $('home-nav').hidden = !suitePage || Boolean(launchAppId);
   $('app-centre-nav').hidden = !suitePage || Boolean(launchAppId);
   $('files-nav').hidden = !suitePage || Boolean(launchAppId);
@@ -847,28 +849,33 @@ function render() {
   $('files-nav').setAttribute('aria-current', files ? 'page' : 'false');
   $('dynamic-app-nav').hidden = suitePage || languages;
   $('app-manager').hidden = !(home || manager);
+  $('settings-manager').hidden = !settings;
   $('app-manager').classList.toggle('home-view', home);
-  $('app-manager').querySelector('.settings-toolbar').hidden = home;
   $('app-manager').querySelector('.manager-bottom').hidden = home;
   $('files-manager').hidden = !files;
   $('language-manager').hidden = !languages;
   $('workspace').hidden = suitePage || files || languages;
   $('welcome').hidden = suitePage || files || languages || ['todo','lists','forms','planner','database','loop'].includes(state.app);
-  $('app-title').textContent = home ? t('home.title') : (manager ? t('sidebar.applications') : (files ? 'Files' : (languages ? t('language.title') : (catalog.find(item => item.id === state.app)?.name || state.app))));
-  $('top-actions').hidden = languages;
+  $('app-title').textContent = home ? t('home.title') : (manager ? t('sidebar.applications') : (settings ? 'Settings' : (files ? 'Files' : (languages ? t('language.title') : (catalog.find(item => item.id === state.app)?.name || state.app)))));
+  const pageEyebrow = document.querySelector('.topbar .eyebrow');
+  if (pageEyebrow) pageEyebrow.textContent = settings || languages ? t('sidebar.settings') : t('sidebar.workspace');
+  $('top-actions').hidden = false;
   $('save-status').hidden = suitePage || files || languages;
   $('open-button').hidden = suitePage || files || languages;
   $('save-project').hidden = suitePage || files || languages;
+  $('export-button').hidden = suitePage || !['pages','sheets','slides','notes'].includes(state.app);
   if (home || manager) {
-    $('save-status').textContent = home ? t('home.title') : t('manager.manageTitle');
+    $('save-status').textContent = home ? t('home.title') : (settings ? 'Settings' : t('manager.manageTitle'));
     renderAppManager();
+  } else if (settings) {
+    $('save-status').textContent = 'Settings';
   } else if (files) {
     $('save-status').textContent = t('files.title');
   } else if (languages) {
     $('save-status').textContent = t('language.title'); renderLanguageManager();
   } else {
     const configKey = state.app;
-    const coreWelcome = ['pages','sheets','slides','notes'].includes(configKey); $('welcome-title').textContent = coreWelcome ? t(`welcome.${configKey}Heading`) : (genericConfigs[configKey]?.heading || configKey); $('welcome-desc').textContent = coreWelcome ? t(`welcome.${configKey}Desc`) : (genericConfigs[configKey]?.desc || '');
+    const coreWelcome = ['pages','sheets','slides','notes'].includes(configKey); $('welcome-title').textContent = coreWelcome ? t(`welcome.${configKey}Heading`) : (genericConfigs[configKey]?.heading || configKey); $('welcome-copy').textContent = coreWelcome ? t(`welcome.${configKey}Desc`) : (genericConfigs[configKey]?.desc || '');
     editor.setAttribute('data-placeholder', t('common.startTyping'));
     const doc = activeDoc();
     $('doc-title').value = doc.title || defaults[state.app].title;
@@ -1022,7 +1029,6 @@ function exportPayload(){
   return {kind:'notes',title,text:$('notes-editor').value||''};
 }
 async function exportCurrent(){try{const result=await window.brightdesk.exportFile(exportPayload());if(result?.canceled)return;setStatus('Exported successfully');}catch(error){alert(`Export failed: ${error.message}`);}}
-async function exportPdf(){try{const result=await window.brightdesk.exportPdf({title:$('doc-title').value});if(!result?.canceled)setStatus('PDF exported');}catch(error){alert(`PDF export failed: ${error.message}`);}}
 function importProject(data){
   if (launchAppId && data?.kind && data.kind !== launchAppId) throw new Error(`This Brightdesk ${appLabel(launchAppId)} installation opens ${appLabel(launchAppId)} files only.`);
   if(data?.docs && typeof data.docs === 'object'){
@@ -1061,7 +1067,7 @@ $('app-centre-nav').addEventListener('click',()=>{if(launchAppId)return;state.vi
 $('files-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'files';render();});
 $('files-open-button').addEventListener('click', openFile);
 $('files-save-button').addEventListener('click', saveProject);
-$('open-settings').addEventListener('click',()=>{if (launchAppId) return; state.view='manager';render();});
+$('open-settings').addEventListener('click',()=>{if (launchAppId) return; state.view='settings';render();});
 $('open-notifications').addEventListener('click',()=>{const panel=$('notification-panel');panel.hidden=!panel.hidden;$('open-notifications').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)markNotificationsRead();});
 $('clear-notifications').addEventListener('click',clearNotifications);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('notification-panel').hidden){$('notification-panel').hidden=true;$('open-notifications').setAttribute('aria-expanded','false');}});
@@ -1071,7 +1077,7 @@ $('proofing-language').addEventListener('change',event=>changeProofingLanguage(e
 $('dictionary-search').addEventListener('input',renderAvailableDictionaryCatalogue);
 $('proofing-dictionary').addEventListener('change',event=>{state.selectedDictionary=event.target.value;localStorage.setItem('brightdesk-selected-dictionary',state.selectedDictionary);renderToolbar();});
 $('check-current-document').addEventListener('click',checkCurrentDocumentSpelling);
-$('back-to-apps').addEventListener('click',()=>{state.view='manager';render();});
+$('back-to-settings').addEventListener('click',()=>{state.view='settings';render();});
 $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){state.view='home';render();}else completeAppSetup();});
 $('doc-title').addEventListener('change',()=>{activeDoc().title=$('doc-title').value;persist();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
@@ -1089,7 +1095,7 @@ $('lists-sort-button').addEventListener('click',()=>{const list=currentList();if
 $('lists-rename').addEventListener('click',renameCurrentList);
 $('lists-delete').addEventListener('click',deleteCurrentList);
 $('lists-column-type').addEventListener('change',()=>{$('lists-column-options-wrap').hidden=$('lists-column-type').value!=='choice';});
-$('export-button').addEventListener('click',exportCurrent);$('open-button').addEventListener('click',openFile);$('save-project').addEventListener('click',saveProject);
+$('export-button')?.addEventListener('click',exportCurrent);$('open-button').addEventListener('click',openFile);$('save-project').addEventListener('click',saveProject);
 $('updates-button').addEventListener('click',async()=>{const msg=$('update-message');msg.hidden=false;msg.textContent=t('common.updateChecking');try{const r=await window.brightdesk.checkForUpdates();if(!r?.ok)msg.textContent=r?.message||'Update checks are not configured yet.';}catch(e){msg.textContent=`Update check failed: ${e.message}`;}});
 window.brightdesk.onUpdateState?.(handleUpdateState);
 loadLocal();

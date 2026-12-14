@@ -65,7 +65,7 @@ test('the live desktop shell provides Home, Apps and Files navigation', () => {
   assert.match(app, /state\.view = 'home'/);
   assert.match(app, /state\.view = 'files'/);
   assert.match(app, /finish-app-setup'\)\.addEventListener\('click',[\s\S]*?state\.view='home'/);
-  assert.match(app, /back-to-apps'\)\.addEventListener\('click',[\s\S]*?state\.view='manager'/);
+  assert.match(app, /back-to-settings'\)\.addEventListener\('click',[\s\S]*?state\.view='settings'/);
   assert.match(app, /\$\('home-nav'\)\.addEventListener/);
   assert.match(app, /\$\('files-nav'\)\.addEventListener/);
   assert.match(app, /\$\('files-open-button'\)\.addEventListener\('click', openFile\)/);
@@ -77,17 +77,17 @@ test('all ten approved products can appear in the product-switching sidebar duri
   assert.equal(catalogue.length, 10);
   assert.match(app, /function syncAppNavigation\(\)[\s\S]*?getNavigationProducts\(/);
   assert.match(app, /button\.addEventListener\('click', async \(\) =>[\s\S]*?window\.brightdesk\.openApplication\(item\.id\)/);
-  assert.match(app, /const suitePage = home \|\| manager \|\| files/);
+  assert.match(app, /const suitePage = home \\|\\| manager \\|\\| settings \\|\\| files \\|\\| languages;/);
 });
 test('one Brightdesk Home artwork combines the suite sidebar and ten-product grid', () => {
   const svg = read('assets/product-experience/brightdesk-home.svg');
   assert.equal((svg.match(/id="sidebar-applications"/g) || []).length, 1);
   assert.doesNotMatch(svg, /id="sidebar-(?:pages|sheets|decks|notes|database|forms|lists|planner|todo|workspace)-/);
-  assert.match(svg, /A narrow, full-height solid deep-navy navigation rail/);
-  assert.match(svg, /Home, Apps and Files are three vertically stacked destinations/);
+  assert.match(svg, /A 238 px wide, full-height solid deep-navy sidebar/);
+  assert.match(svg, /contains three horizontal navigation entries: Home, Apps and Files/);
   assert.match(svg, /id="settings-cogwheel"/);
   assert.match(svg, /id="notifications-bell"/);
-  assert.match(read('src/styles.css'), /\.sidebar\{background:#14233f/);
+  assert.match(read('src/styles.css'), /body\.suite-navigation \.sidebar\s*\{[^}]*background:\s*#14233f/s);
   const home = read('assets/product-experience/brightdesk-home.svg');
   assert.match(home, /Your apps/);
   assert.match(home, /Your products/);
@@ -103,11 +103,31 @@ test('Apps cards use the approved icon-first layout without concept preview imag
   assert.match(styles, /\.app-card\{[^}]*border-radius:16px/);
   assert.doesNotMatch(styles, /app-preview/);
 });
+test('Suite Home, Apps, Files and Settings show the correct page and navigation state', () => {
+  const app = read('src/app.js');
+  const capture = read('src/screenshot-capture.js');
+
+  assert.match(app, /const home = state\.view === 'home';/);
+  assert.match(app, /const manager = state\.view === 'manager';/);
+  assert.match(app, /const settings = state\.view === 'settings';/);
+  assert.ok(app.includes("$('settings-manager').hidden = !settings;"));
+  assert.match(app, /\$\('app-manager'\)\.hidden = !\(home \|\| manager\)/);
+  assert.match(app, /const suitePage = home \|\| manager \|\| settings \|\| files \|\| languages;/);
+  assert.match(app, /\$\('home-nav'\)\.classList\.toggle\('active', home\)/);
+  assert.match(app, /\$\('app-centre-nav'\)\.classList\.toggle\('active', manager\)/);
+  assert.match(app, /\$\('files-nav'\)\.classList\.toggle\('active', files\)/);
+  assert.match(app, /state\.view='settings';render\(\)/);
+  assert.match(app, /settings \? 'Settings'/);
+  assert.match(capture, /settings: null/);
+  assert.match(capture, /notifications: '#home-nav'/);
+  assert.match(capture, /const navigationSelected = navSelectors\.every/);
+});
+
 test('README and visual standard explain the contextual product-switching rule', () => {
   const readme = read('README.md');
   const standard = read('docs/BRIGHTDESK_VISUAL_STANDARD.md');
   const home = read('assets/product-experience/brightdesk-home.svg');
-  assert.match(readme, /76 px rail/);
+  assert.match(readme, /238 px.*sidebar/);
   assert.match(readme, /in the \*\*Switch product\*\*/);
   assert.ok(readme.includes('Hiding a product removes it from the contextual navigation shown in the **Switch product** sidebar'));
   assert.equal((readme.match(/assets\/product-experience\/brightdesk-home\.svg/g) || []).length, 1);
@@ -116,9 +136,10 @@ test('README and visual standard explain the contextual product-switching rule',
   assert.match(standard, /Home.*Apps.*Files/);
   assert.match(standard, /Create.*navigation item/);
   assert.match(standard, /online-service destinations/);
-  assert.match(home, /Home, Apps and Files are three vertically stacked destinations/);
+  assert.match(home, /contains three horizontal navigation entries: Home, Apps and Files/);
   assert.doesNotMatch(home, /Create<\/text>/);
-  assert.ok(standard.includes("In the Suite's own workspace context"));
+  assert.ok(standard.includes('In a Suite-launched product window'));
+  assert.ok(standard.includes('separately packaged product application'));
   assert.ok(standard.includes('Switch product'));
 });
 test('production Home artwork matches the live desktop headings and card layout', () => {
@@ -128,7 +149,7 @@ test('production Home artwork matches the live desktop headings and card layout'
   const guide = read('docs/BRIGHTDESK_VISUAL_STANDARD.md');
   const home = read('assets/product-experience/brightdesk-home.svg');
   assert.ok(html.includes('<h1 id="app-title">Your apps</h1>'));
-  assert.ok(home.includes('y="65" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2" fill="#7786A0">YOUR WORKSPACE</text>'));
+  assert.ok(home.includes('y="65" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2" fill="#5F6F88">YOUR WORKSPACE</text>'));
   assert.ok(home.includes('y="111" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#1B2941">Your apps</text>'));
   assert.ok(home.includes('y="202" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#1B2941">Your products</text>'));
   assert.ok(home.includes('Ten focused tools, connected by one Brightdesk experience.'));
@@ -138,9 +159,9 @@ test('production Home artwork matches the live desktop headings and card layout'
   assert.ok(styles.includes('min(100%, 240px)'));
   assert.ok(styles.includes('gap: 16px;'));
   assert.ok(styles.includes('min-height: 240px;'));
-  assert.ok(readme.includes('refreshed Home screen design reference'));
+  assert.ok(readme.includes('approved Brightdesk Suite Home reference'));
   assert.ok(readme.includes('top bar reads **Your apps**'));
-  assert.ok(readme.includes('76 px solid-navy rail'));
+  assert.ok(readme.includes('238 px dark-navy sidebar'));
   assert.ok(readme.includes('38 px circular Notifications and Settings controls'));
   assert.ok(guide.includes('top-bar eyebrow **YOUR WORKSPACE** and heading **Your apps**'));
 });
@@ -152,7 +173,7 @@ test('production Home activates its dedicated shell layout and circular utility 
   assert.equal(html.includes('brand-mark-image'), false);
   assert.ok(!html.includes('<small data-i18n="sidebar.workspace">YOUR WORKSPACE</small>'));
   assert.ok(app.includes("document.body.classList.toggle('suite-home', home)"));
-  assert.ok(styles.includes('width: 76px;'));
+  assert.ok(styles.includes('width: 238px;'));
   assert.ok(styles.includes('body.suite-navigation .sidebar'));
   assert.ok(app.includes("document.body.classList.toggle('suite-navigation', suitePage && !launchAppId)"));
   assert.ok(styles.includes('width: 38px;'));
@@ -176,10 +197,10 @@ test('Suite navigation rail hides sidebar extras and keeps the compact icon labe
   assert.ok(styles.includes('body.suite-navigation .sidebar .sidebar-bottom'));
   assert.ok(styles.includes('body.suite-navigation .sidebar > .nav > span'));
   assert.ok(styles.includes('body.suite-navigation .sidebar > .nav {'));
-  assert.ok(readme.includes('76 px wide'));
-  assert.ok(readme.includes('icon above its name'));
+  assert.ok(readme.includes('238 px wide'));
+  assert.ok(readme.includes('20 px icon sits beside its text-only label'));
 });
-test('Suite-level navigation uses a solid 76 px rail with vertically stacked icon labels', () => {
+test('Suite-level navigation uses a solid 238 px sidebar with horizontal icon-and-label rows', () => {
   const html = read('src/index.html');
   const app = read('src/app.js');
   const styles = read('src/styles.css');
@@ -189,13 +210,13 @@ test('Suite-level navigation uses a solid 76 px rail with vertically stacked ico
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(app, /document\.body\.classList\.toggle\('suite-navigation', suitePage && !launchAppId\)/);
-  assert.match(styles, /body\.suite-navigation \.sidebar\s*\{[^}]*width: 76px;[^}]*background: #14233f;/s);
-  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav\s*\{[^}]*flex-direction: column;/s);
-  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav \.app-icon-image\s*\{[^}]*width: 24px;/s);
-  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav > span\s*\{[^}]*text-align: center;/s);
+  assert.match(styles, /body\.suite-navigation \.sidebar\s*\{[^}]*width: 238px;[^}]*background: #14233f;/s);
+  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav\s*\{[^}]*flex-direction: row;/s);
+  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav \.app-icon-image\s*\{[^}]*width: 20px;/s);
+  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav > span\s*\{[^}]*text-align: left;/s);
   assert.match(styles, /body\.suite-navigation \.sidebar \.sidebar-bottom\s*\{[^}]*display: none;/s);
-  assert.match(readme, /76 px wide/);
-  assert.match(guide, /76 px.*solid.*navy/i);
+  assert.match(readme, /238 px wide/);
+  assert.match(guide, /238 px.*solid.*navy/i);
 });
 test('Home product section uses one clear heading without the Apps eyebrow', () => {
   const styles = read('src/styles.css');
@@ -204,4 +225,9 @@ test('Home product section uses one clear heading without the Apps eyebrow', () 
   assert.ok(styles.includes('body.suite-home .app-manager.home-view .manager-hero .eyebrow { display: none; }'));
   assert.ok(readme.includes('redundant **MY APPS** label is hidden on Home'));
   assert.ok(guide.includes('Do not place an additional eyebrow label above this heading.'));
+});
+
+test('a missing legacy export button cannot stop the Suite renderer booting', () => {
+  const app = read('src/app.js');
+  assert.match(app, /\$\('export-button'\)\?\.addEventListener\('click',\s*exportCurrent\)/);
 });

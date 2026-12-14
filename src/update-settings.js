@@ -25,7 +25,7 @@
       </section>
       <section class="update-settings-section" aria-labelledby="included-apps-update-heading">
         <h3 id="included-apps-update-heading">Applications included in the suite</h3>
-        <p>Pages, Sheets, Decks and Notes are updated with the Brightdesk Office Suite release. They do not have separate update downloads or settings in the suite, so an application update will not be applied independently.</p>
+        <p>All ten Suite workspaces — Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace — are updated with the Brightdesk Office Suite release. Suite-launched product windows do not have separate update downloads or settings; update the Suite to update all ten.</p>
       </section>`;
     byId('close-update-settings').addEventListener('click', () => { panel.hidden = true; });
     ['update-auto-check'].forEach(id => {
@@ -83,7 +83,11 @@
     renderSections();
     const panel = byId('update-settings-panel');
     panel.hidden = !panel.hidden;
-    if (!panel.hidden) await loadSettings();
+    if (!panel.hidden) {
+      panel.dataset.settingsLoaded = 'false';
+      await loadSettings();
+      panel.dataset.settingsLoaded = 'true';
+    }
   });
 
   window.brightdesk.onUpdateState?.((state) => {
