@@ -158,7 +158,7 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
     settings: ['#open-settings'],
     languages: ['#open-settings', '#manage-languages'],
     'update-settings': ['#open-settings', '#update-settings-button'],
-    notifications: ['#open-settings', '#open-notifications']
+    notifications: ['#home-nav', '#open-notifications']
   };
   if (!Object.hasOwn(controls, view)) {
     return Promise.reject(new Error('Unsupported Suite screenshot view: ' + view));
@@ -168,10 +168,10 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
     home: '#home-nav',
     apps: '#app-centre-nav',
     files: '#files-nav',
-    settings: '#app-centre-nav',
+    settings: null,
     languages: null,
-    'update-settings': '#app-centre-nav',
-    notifications: '#app-centre-nav'
+    'update-settings': null,
+    notifications: '#home-nav'
   };
 
   if (view !== 'update-settings') {
@@ -182,6 +182,14 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
   const notificationPanel = document.querySelector('#notification-panel');
   const notificationButton = document.querySelector('#open-notifications');
   if (notificationPanel && !notificationPanel.hidden && notificationButton) notificationButton.click();
+
+  if (view !== 'update-settings') {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (scroller) scroller.scrollTop = 0;
+    document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+    window.scrollTo?.(0, 0);
+  }
 
   const controlSelectors = controls[view].slice();
   const updatePanel = document.querySelector('#update-settings-panel');
@@ -198,22 +206,45 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
   return new Promise((resolve, reject) => {
     const timeout = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 10000;
     const deadline = Date.now() + timeout;
+    const navSelectors = ['#home-nav', '#app-centre-nav', '#files-nav'];
     function check() {
       const screen = document.querySelector(screenSelector);
+      const manager = document.querySelector('#app-manager');
       const correctAppManagerMode = view === 'home'
-        ? screen?.classList.contains('home-view')
-        : (view === 'apps' ? !screen?.classList.contains('home-view') : true);
-      const settingsLoaded = view !== 'update-settings' || (screen?.dataset.sectionsReady === 'true' && screen?.dataset.settingsLoaded === 'true');
+        ? manager?.classList.contains('home-view')
+        : (view === 'apps' || view === 'settings' || view === 'update-settings'
+          ? !manager?.classList.contains('home-view')
+          : true);
+      const settingsLoaded = view !== 'update-settings' ||
+        (screen?.dataset.sectionsReady === 'true' && screen?.dataset.settingsLoaded === 'true');
       const navSelector = selectedNavigation[view];
-      const nav = navSelector ? document.querySelector(navSelector) : null;
-      const navigationSelected = !navSelector || (nav?.classList.contains('active') && nav?.getAttribute('aria-current') === 'page');
+      const navigationSelected = navSelectors.every(selector => {
+        const button = document.querySelector(selector);
+        const expected = selector === navSelector;
+        return Boolean(button) &&
+          button.classList.contains('active') === expected &&
+          button.getAttribute('aria-current') === (expected ? 'page' : 'false');
+      });
       if (screen && !screen.hidden && correctAppManagerMode && settingsLoaded && navigationSelected) {
-        if (view === 'update-settings') screen.scrollIntoView?.({ block: 'center', inline: 'nearest', behavior: 'instant' });
-        resolve({ view, active: true, screenVisible: true, navigationSelected: true, selectedNavigation: navSelector });
+        if (view === 'update-settings') {
+          screen.scrollIntoView?.({ block: 'start', inline: 'nearest', behavior: 'instant' });
+        }
+        // Force the selected navigation styles to resolve before the hidden-page capture.
+        for (const selector of navSelectors) {
+          const button = document.querySelector(selector);
+          if (button) window.getComputedStyle(button).backgroundColor;
+        }
+        window.setTimeout(() => resolve({
+          view,
+          active: true,
+          screenVisible: true,
+          navigationSelected: true,
+          selectedNavigation: navSelector
+        }), 160);
         return;
       }
       if (Date.now() >= deadline) {
-        reject(new Error('The Suite ' + view + ' screen or its expected active navigation did not become ready.'));
+        reject(new Error('The Suite ' + view + ' screen, its viewport position or its expected active navigation did not become ready.'));
         return;
       }
       window.setTimeout(check, 50);
