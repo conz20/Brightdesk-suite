@@ -100,3 +100,30 @@ test('glob 7 honours an absolute subtree ignore when cwd contains brackets', () 
     fs.rmSync(temporaryDirectory, { recursive: true, force: true });
   }
 });
+
+test('glob 7 keeps full absolute ignores working beneath a brace-containing root', () => {
+  const temporaryDirectory = fs.mkdtempSync(
+    path.join(os.tmpdir(), 'brightdesk-glob-full-absolute-ignore-')
+  );
+  const root = path.join(temporaryDirectory, 'root{7,8}');
+  const excludedFile = path.join(root, 'skip.log');
+  const includedFile = path.join(root, 'keep.txt');
+
+  fs.mkdirSync(root, { recursive: true });
+  fs.writeFileSync(excludedFile, 'private sample');
+  fs.writeFileSync(includedFile, 'public sample');
+
+  try {
+    const matches = glob.sync('/**/*', {
+      root,
+      ignore: [excludedFile],
+      nodir: true
+    });
+    const absoluteMatches = matches.map((match) => path.resolve(root, match));
+
+    assert.ok(!absoluteMatches.includes(excludedFile));
+    assert.ok(absoluteMatches.includes(includedFile));
+  } finally {
+    fs.rmSync(temporaryDirectory, { recursive: true, force: true });
+  }
+});
