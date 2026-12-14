@@ -561,15 +561,89 @@ body.suite-home .main > footer { display: none; }
 body.suite-home .app-manager.home-view .manager-hero .eyebrow { display: none; }
 
 
-/* Compact Suite navigation rail: matches the approved 76 px Home artwork. */
-body.suite-navigation .sidebar {
-  width: 76px;
-  min-width: 76px;
-  min-height: 100vh;
-  flex: 0 0 76px;
-  align-items: center;
+/* Match the approved Home card composition without changing the Apps manager cards. */
+.app-manager.home-view .app-card {
+  min-height: 240px;
+  padding: 16px 17px;
   gap: 0;
-  padding: 12px 7px 12px 8px;
+}
+.app-manager.home-view .app-card-header {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  padding-right: 0;
+  margin-top: 0;
+}
+.app-manager.home-view .app-card-header .app-card-app-icon {
+  flex: 0 0 70px;
+  width: 70px;
+  height: 70px;
+  padding: 0;
+  border-radius: 17px;
+  background: transparent;
+  filter: none;
+}
+.app-manager.home-view .app-card-heading {
+  min-width: 0;
+  width: 100%;
+  padding-top: 10px;
+}
+.app-manager.home-view .app-card-heading b {
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+.app-manager.home-view .app-card-heading small {
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.app-manager.home-view .app-status-chip {
+  min-height: 22px;
+  margin-top: 11px;
+  padding: 4px 9px;
+  font-size: 10px;
+}
+.app-manager.home-view .app-card-footer {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 0;
+}
+.app-manager.home-view .app-card-footer .app-install-action {
+  min-height: 34px;
+  padding: 8px 10px;
+  font-size: 11px;
+}
+.app-manager.home-view .app-card-footer [data-action="open"] {
+  min-width: 92px;
+}
+.app-manager.home-view .app-card-footer [data-action="remove-from-suite"] {
+  min-width: 106px;
+}
+.app-manager.home-view .app-card-footer [data-action="add-to-suite"] {
+  min-width: 145px;
+}
+@media (max-width: 700px) {
+  .app-manager.home-view .app-card {
+    min-height: 220px;
+    padding: 16px;
+  }
+}
+
+/* Approved Suite navigation: 238 px deep-navy sidebar with labels beside original icons. */
+body.suite-navigation .sidebar {
+  width: 238px;
+  min-width: 238px;
+  min-height: 100vh;
+  flex: 0 0 238px;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 0;
+  padding: 27px 15px;
   background: #14233f;
   border-right: 1px solid #253957;
 }
@@ -580,18 +654,18 @@ body.suite-navigation .sidebar .sidebar-bottom {
 }
 body.suite-navigation .sidebar > .nav {
   display: flex;
-  width: 60px;
-  min-width: 60px;
-  min-height: 64px;
-  flex: 0 0 64px;
-  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  flex: 0 0 48px;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  justify-content: flex-start;
+  gap: 12px;
   margin: 0 0 8px;
-  padding: 6px 4px;
+  padding: 7px 11px;
   border-radius: 9px;
-  text-align: center;
+  text-align: left;
   color: #c4cfe2;
 }
 body.suite-navigation .sidebar > .nav[hidden] {
@@ -599,23 +673,24 @@ body.suite-navigation .sidebar > .nav[hidden] {
 }
 body.suite-navigation .sidebar > .nav .app-icon-image {
   display: block;
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
   border-radius: 0;
   object-fit: contain;
   filter: none;
 }
 body.suite-navigation .sidebar > .nav > span {
   display: block;
-  width: 100%;
-  text-align: center;
+  width: auto;
+  flex: 1 1 auto;
+  text-align: left;
 }
 body.suite-navigation .sidebar > .nav b {
   display: block;
   color: inherit;
-  font-size: 10.5px;
-  line-height: 1.15;
+  font-size: 14px;
+  line-height: 1.25;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -640,7 +715,14 @@ body.suite-navigation .main {
   flex: 1 1 auto;
 }
 
-/* Keep the rail usable on narrow windows while retaining icon-over-label rows. */
+/* Keep the sidebar usable at tablet widths and retain icon-label navigation on mobile. */
+@media (max-width: 900px) and (min-width: 701px) {
+  body.suite-navigation .sidebar {
+    width: 210px;
+    min-width: 210px;
+    flex-basis: 210px;
+  }
+}
 @media (max-width: 700px) {
   body.suite-navigation .sidebar {
     width: 100%;
@@ -649,14 +731,28 @@ body.suite-navigation .main {
     height: auto;
     flex: 0 0 auto;
     flex-direction: row;
+    align-items: center;
     justify-content: flex-start;
+    gap: 4px;
+    overflow-x: auto;
     padding: 10px;
   }
   body.suite-navigation .sidebar > .nav {
-    width: 60px;
-    min-width: 60px;
-    min-height: 64px;
-    flex: 0 0 60px;
-    margin: 0 6px 0 0;
+    width: auto;
+    min-width: max-content;
+    min-height: 42px;
+    flex: 0 0 auto;
+    flex-direction: row;
+    gap: 8px;
+    margin: 0 2px 0 0;
+    padding: 8px 10px;
+  }
+  body.suite-navigation .sidebar > .nav .app-icon-image {
+    width: 18px;
+    height: 18px;
+    flex-basis: 18px;
+  }
+  body.suite-navigation .sidebar > .nav b {
+    font-size: 12px;
   }
 }
