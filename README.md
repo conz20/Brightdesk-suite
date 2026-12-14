@@ -36,11 +36,11 @@ The Home artwork is the approved visual reference for the running Suite Home exp
 
 ## Free forever and private by design
 
-Brightdesk is **free forever**. There are no subscriptions, trials, paid tiers or billing. Customers do not create accounts, sign in, set passwords or profiles, enter activation codes or serial numbers, or contact a licence server.
+Brightdesk is **free forever**. There are no subscriptions, trials, paid tiers or billing. Customers do not create accounts, sign in, set passwords or profiles, or use activation codes, serial numbers or activation servers.
 
-There is no telemetry, analytics, advertising, crash reporting, cloud sync or online collaboration. Brightdesk does not send customer text or documents to remote services and does not use remote AI on customer content. Product data and spelling checks stay on the device.
+No telemetry, analytics, advertising, crash reporting, cloud sync or collaboration is collected or provided. Brightdesk does not send customer text or documents to remote services and does not use remote AI on customer content. Product data and spelling checks stay on the device.
 
-Internet access is limited to Brightdesk-controlled product-update and language-resource services. Third-party dictionary downloads are disabled. New dictionary packs can be offered only after Brightdesk has built, licence-reviewed, integrity-checked and published them through an official Brightdesk resource release.
+Only Brightdesk-controlled product-update and language-resource services may be contacted. Third-party dictionary downloads are disabled. New dictionary packs can be offered only after Brightdesk has built, reviewed their redistribution rights, integrity-checked and published them through an official Brightdesk resource release.
 
 Brightdesk does not use Adobe applications, services, runtime dependencies or integrations. Microsoft product conventions are internal workflow references only. Brightdesk keeps its own original names, code, interface, icons, fonts and artwork. See [the permanent product scope lock](PRODUCT_SCOPE_LOCK.md).
 
