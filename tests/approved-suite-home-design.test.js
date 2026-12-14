@@ -7,6 +7,18 @@ const path = require('node:path');
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
+test('the Suite README and scope lock adopt the canonical 29-repository Portfolio Charter', () => {
+  const readme = read('README.md');
+  const scope = read('PRODUCT_SCOPE_LOCK.md');
+  const charter = read('docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md');
+
+  assert.match(readme, /Portfolio contract:.*Brightdesk Portfolio Charter/);
+  assert.match(scope, /portfolio-wide.*Brightdesk Portfolio Charter/);
+  assert.match(charter, /exactly these 29 repositories/);
+  assert.match(charter, /These are the only ten customer applications/);
+  assert.match(charter, /Brightdesk-AI.*not product #11/);
+});
+
 test('Suite navigation uses the approved 238 px sidebar with horizontal icon-and-label rows', () => {
   const styles = read('src/styles.css');
   const start = styles.lastIndexOf('/* Approved 238 px Suite navigation');
