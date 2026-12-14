@@ -139,83 +139,153 @@ function switchToProduct(appId, workspaceSelector) {
   });
 }
 
-async function runScreenshotCaptureTest({ app, packageVersion, readTerms, readBundledLanguagePack, createWindow, getMainWindow }) {
+function waitForProductWorkspace(appId, workspaceSelector, expectation = {}, timeoutMs = 20000) {
+  if (typeof expectation === 'number') { timeoutMs = expectation; expectation = {}; }
+  return new Promise((resolve, reject) => {
+    const timeout = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 20000;
+    const deadline = Date.now() + timeout;
+    function check() {
+      const bridge = window.brightdesk;
+      const workspace = document.querySelector('#workspace');
+      const productView = document.querySelector(workspaceSelector);
+      const appTitle = document.querySelector('#app-title')?.textContent.trim() || '';
+      const documentTitle = document.querySelector('#doc-title')?.value?.trim() || '';
+      let sampleContent = productView?.textContent || '';
+      if (productView) {
+        for (const field of productView.querySelectorAll('input, textarea, select')) sampleContent += ' ' + (field.value || '');
+      }
+      const appTitleReady = !expectation.appTitle || appTitle === expectation.appTitle;
+      const documentTitleReady = !expectation.documentTitle || documentTitle === expectation.documentTitle;
+      const sampleContentReady = !expectation.sampleText || sampleContent.includes(expectation.sampleText);
+      if (bridge?.launchAppId === appId && bridge?.suiteLaunchedProduct === true &&
+          workspace && !workspace.hidden && productView && !productView.hidden &&
+          appTitleReady && documentTitleReady && sampleContentReady) {
+        resolve({ appId, active: true, appTitle, documentTitle, workspaceVisible: true, productViewVisible: true, sampleContentVerified: sampleContentReady });
+        return;
+      }
+      if (Date.now() >= deadline) {
+        reject(new Error(appId + ' workspace did not finish rendering. appTitle="' + appTitle +
+          '", documentTitle="' + documentTitle + '", sampleContentReady=' + sampleContentReady + '.'));
+        return;
+      }
+      window.setTimeout(check, 50);
+    }
+    check();
+  });
+}
+
+function assertScreenshotSize(size, productName = 'Brightdesk') {
+  if (!size || size.width !== 1600 || size.height !== 900) {
+    const width = size?.width ?? 'unknown';
+    const height = size?.height ?? 'unknown';
+    throw new Error(productName + ' screenshot must be captured at 1600 × 900; received ' + width + ' × ' + height + '.');
+  }
+  return size;
+}
+
+async function runScreenshotCaptureTest({ app, packageVersion, readTerms, readBundledLanguagePack, createWindow, getMainWindow, openProductWindow }) {
   let window;
+  let activeProductWindow;
+  let captureStage = 'initialising screenshot capture';
+  const watchRendererConsole = (contents, label) => {
+    contents.on('console-message', (...args) => {
+      const details = args[1];
+      const level = details && typeof details === 'object' ? details.level : args[1];
+      const message = details && typeof details === 'object' ? details.message : args[2];
+      const source = details && typeof details === 'object' && details.sourceId
+        ? details.sourceId + ':' + (details.lineNumber || 0) + ': '
+        : '';
+      if (Number(level) >= 2 || level === 'error') console.error('[' + label + ' renderer] ' + source + (message || 'Renderer console error'));
+    });
+  };
   try {
+    if (typeof openProductWindow !== 'function') throw new Error('Screenshot capture requires the Suite product-window manager.');
     const outputDir = process.env.BRIGHTDESK_SCREENSHOT_OUTPUT_DIR;
-    const sourceCommit = process.env.GITHUB_SHA;
+    const sourceCommit = process.env.BRIGHTDESK_SOURCE_COMMIT;
     if (!outputDir || !require('node:path').isAbsolute(outputDir)) throw new Error('Screenshot capture requires an absolute output directory.');
-    if (!sourceCommit || !/^[a-f0-9]{40}$/i.test(sourceCommit)) throw new Error('Screenshot capture requires the exact GitHub source commit.');
+    if (!sourceCommit || !/^[a-f0-9]{40}$/i.test(sourceCommit)) throw new Error('Screenshot capture requires the exact source commit.');
+    captureStage = 'checking the packaged application version';
     assertPackagedVersion(app.getVersion(), packageVersion);
+    captureStage = 'reading the local terms';
     await readTerms();
+    captureStage = 'loading the bundled Australian English language pack';
     await readBundledLanguagePack('en-AU');
+    captureStage = 'opening the hidden Suite Home window';
     await createWindow({ show: false });
     window = getMainWindow();
     if (!window || window.isDestroyed()) throw new Error('The Brightdesk Electron window did not open.');
-
+    watchRendererConsole(window.webContents, 'Suite');
+    captureStage = 'seeding fictional screenshot data in the Suite renderer';
     const seed = await window.webContents.executeJavaScript('(' + seedRendererStorage.toString() + ')()', true);
     if (!seed || seed.installedApps !== 10 || seed.taskCount !== 3 || seed.listCount !== 1) {
       throw new Error('The fictional screenshot sample data could not be prepared.');
     }
+    captureStage = 'reloading the Suite with its fictional screenshot data';
     await new Promise((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error('The Suite window did not reload its screenshot sample data.')), 20000);
       window.webContents.once('did-finish-load', () => { clearTimeout(timeout); resolve(); });
       window.webContents.reload();
     });
+    captureStage = 'waiting for the ten-product Suite Home';
     const home = await window.webContents.executeJavaScript('(' + waitForSuiteHome.toString() + ')()', true);
     if (home.productCards !== 10) throw new Error('Suite Home does not contain all ten products.');
-
     const osName = ({ darwin: 'macOS', win32: 'Windows', linux: 'Linux' })[process.platform] || process.platform;
     const osInfo = { name: osName, version: require('node:os').release(), architecture: require('node:os').arch() };
     for (const target of SCREENSHOT_TARGETS) {
+      captureStage = 'opening ' + target.productName + ' for capture';
+      let captureWindow = window;
       if (target.appId) {
-        const state = await window.webContents.executeJavaScript(
-          '(' + switchToProduct.toString() + ')(' + JSON.stringify(target.appId) + ',' + JSON.stringify(target.workspaceSelector) + ')',
+        activeProductWindow = await openProductWindow(target.appId);
+        if (!activeProductWindow || activeProductWindow.isDestroyed()) throw new Error('The ' + target.productName + ' product window did not open.');
+        captureWindow = activeProductWindow;
+        watchRendererConsole(captureWindow.webContents, target.productName);
+        captureStage = 'waiting for the real ' + target.productName + ' Suite window';
+        const readiness = await captureWindow.webContents.executeJavaScript(
+          '(' + waitForProductWorkspace.toString() + ')(' + JSON.stringify(target.appId) + ',' +
+          JSON.stringify(target.workspaceSelector) + ',' + JSON.stringify({
+            documentTitle: target.expectedDocumentTitle,
+            sampleText: target.expectedText
+          }) + ')',
           true
         );
-        if (!state.active || !state.workspaceVisible || !state.productViewVisible) {
-          throw new Error('The ' + target.productName + ' workspace was not visible before capture.');
+        if (!readiness.active || !readiness.workspaceVisible || !readiness.productViewVisible) {
+          throw new Error('The ' + target.productName + ' workspace was not ready in its own product window.');
         }
       } else {
-        const visible = await window.webContents.executeJavaScript(
+        const visible = await captureWindow.webContents.executeJavaScript(
           'Boolean(document.querySelector("#app-manager") && !document.querySelector("#app-manager").hidden && document.querySelector("#app-manager-grid")?.children.length === 10)',
           true
         );
         if (!visible) throw new Error('Suite Home was not visible before capture.');
       }
-
-      await window.webContents.executeJavaScript(
-        'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))',
-        true
-      );
-      const image = await window.webContents.capturePage();
+      captureStage = 'capturing ' + target.productName;
+      await captureWindow.webContents.executeJavaScript('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))', true);
+      const image = await captureWindow.webContents.capturePage(undefined, { stayHidden: true });
+      if (image.isEmpty()) throw new Error(target.productName + ' capture is empty.');
       const size = image.getSize();
-      if (image.isEmpty() || size.width < 1000 || size.height < 650) {
-        throw new Error(target.productName + ' capture is empty or too small (' + size.width + ' × ' + size.height + ').');
-      }
+      assertScreenshotSize(size, target.productName);
+      captureStage = 'writing screenshot evidence for ' + target.productName;
       const imageBytes = image.toPNG();
       const evidence = createScreenshotEvidence({
-        targetId: target.id,
-        imageBytes,
-        appVersion: app.getVersion(),
-        sourceCommit,
-        operatingSystem: osInfo,
-        capturedAt: new Date().toISOString(),
-        workflow: target.workflow,
-        sampleDataDescription: SAMPLE_DATA_DESCRIPTION
+        targetId: target.id, imageBytes, appVersion: app.getVersion(), sourceCommit,
+        operatingSystem: osInfo, capturedAt: new Date().toISOString(),
+        workflow: target.workflow, sampleDataDescription: SAMPLE_DATA_DESCRIPTION
       });
       writeScreenshotEvidence({ outputDir, targetId: target.id, imageBytes, evidence });
       console.log('Captured pending-review image:', target.productName, size.width + 'x' + size.height);
+      if (activeProductWindow && !activeProductWindow.isDestroyed()) activeProductWindow.destroy();
+      activeProductWindow = null;
     }
     const result = verifyScreenshotSet(outputDir);
     console.log('Brightdesk screenshot capture completed:', result.screenshotCount, 'images with pending-review evidence.');
     if (window && !window.isDestroyed()) window.destroy();
     app.exit(0);
   } catch (error) {
-    console.error('Brightdesk screenshot capture failed:', error.stack || error.message);
+    console.error('Brightdesk screenshot capture failed during ' + captureStage + ':', error.stack || error.message);
+    if (activeProductWindow && !activeProductWindow.isDestroyed()) activeProductWindow.destroy();
     if (window && !window.isDestroyed()) window.destroy();
     app.exit(1);
   }
 }
 
-module.exports = { seedRendererStorage, waitForSuiteHome, switchToProduct, runScreenshotCaptureTest };
+module.exports = { seedRendererStorage, waitForSuiteHome, switchToProduct, waitForProductWorkspace, assertScreenshotSize, runScreenshotCaptureTest };

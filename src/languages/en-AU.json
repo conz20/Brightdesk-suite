@@ -180,6 +180,12 @@
     "common.zoomIn": "Zoom in",
     "common.zoomOut": "Zoom out",
     "sidebar.applications": "Apps",
-    "sidebar.applicationsDescription": "All your apps"
+    "sidebar.applicationsDescription": "All your apps",
+    "apps.database": "Database",
+    "apps.forms": "Forms",
+    "apps.lists": "Lists",
+    "apps.planner": "Planner",
+    "apps.todo": "To Do",
+    "apps.loop": "Workspace"
   }
 }
