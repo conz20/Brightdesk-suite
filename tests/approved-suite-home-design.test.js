@@ -100,7 +100,7 @@ test('the scope lock preserves free-forever, privacy, network and brand boundari
     /No remote AI service or customer document uploads/,
     /Network access is limited to Brightdesk-controlled product-update and language-resource services/,
     /Do not add Adobe applications, services, runtime dependencies or integrations/,
-    /Microsoft products may be used as internal workflow references only/
+    /Microsoft products may be used as internal workflow references only/,
     /Brightdesk-AI is internal engineering tooling only and is not product #11/,
     /Do not add PDF conversion features or workflows/,
     /Do not add usage quotas, credits, feature-gated tiers or metered AI minutes/
@@ -113,7 +113,7 @@ test('the scope lock preserves free-forever, privacy, network and brand boundari
 test('the internal Wiki uses the ten-product scope and the original Brightdesk identity', () => {
   const wiki = read('apps/wiki/index.html');
   assert.match(wiki, /ten approved product workspaces/);
-  assert.match(wiki, /top-level window inside the Suite process/);
+  assert.match(wiki, /top-level windows inside the Suite process/);
   assert.match(wiki, /original Brightdesk design system/);
   assert.doesNotMatch(wiki, /10 standalone productivity applications|Microsoft 365, Adobe, and Craft|Standalone Apps/i);
 });
