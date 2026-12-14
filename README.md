@@ -101,6 +101,8 @@ Brightdesk development, tests, installer builds, artifact verification and relea
 
 The included GitHub Actions usage is the only approved compute budget. Do not enable paid usage, purchase runner minutes or fall back to a personal/self-hosted runner if capacity is unavailable. When GitHub-hosted capacity is exhausted or a job cannot be allocated, report the blocker and wait for included capacity to be available. Publishing remains a separate, explicit owner-approved action; the release workflow defaults to no publishing.
 
+Portfolio maintenance records live in `docs/operations/`. `docs/operations/tools/` holds read-only GitHub REST scripts that list open pull requests across Brightdesk repositories and classify them as duplicate, superseded, overlapping or still useful; they change no pull request and are not part of the product build.
+
 The Suite lockfile also pins ExcelJS's nested archive reader to the patched `unzipper` **0.12.5** release. A regression test checks the exact production dependency entries; the release validation runs `npm audit --audit-level=high` before any platform build.
 
 
