@@ -14,7 +14,7 @@ This is the shared design contract for Brightdesk Office Suite and all ten appro
 
 ## Ten application identities
 
-Each product opened from the Suite must open in its own top-level window inside the Suite process, with its own product name and original icon, while sharing the Suite's on-device data store. Opening a product must never replace the Suite Home window. A separately packaged product retains its own native operating-system identity and can run independently.
+Each product opened from the Suite must open in its own top-level application window inside the Suite process, with its own product name and original icon, while sharing the Suite's on-device data store. Opening a product must never silently replace the Suite Home window. A separately packaged product retains its own native operating-system identity and can run independently.
 
 
 | Product | Icon metaphor | Accent family |
