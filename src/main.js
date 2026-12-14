@@ -27,7 +27,7 @@ const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require(
 const { DictionaryService } = require('./dictionary-service');
 const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, getUpdaterPreferences } = require('./update-policy');
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
-const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
+const { launchProduct, launchProductOrFallback, PRODUCT_MANIFEST } = require('./product-launcher');
 const { createProductWindowManager } = require('./product-window-manager');
 let mainWindow;
 let agreementWindow;
@@ -160,8 +160,10 @@ ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (!supportedApplications.has(requestedApplicationId)) throw new Error('Unsupported Brightdesk application.');
 
-  // A separately packaged product keeps its own native OS application identity.
-  // The Suite opens its bundled products as independent windows in the Suite process.
+  // A standalone product has its own files, runtime and native application identity.
+  // Prefer that installed application so the Suite opens the latest product repository
+  // build. Keep the in-Suite workspace as a safe fallback until a standalone installer
+  // has registered the product with the operating system.
   if (applicationId) {
     return launchProduct(requestedApplicationId, {
       platform: process.platform,
@@ -170,14 +172,23 @@ ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
     });
   }
 
-  const opened = productWindowManager.open(requestedApplicationId);
-  await opened.ready;
-  return {
-    ok: true,
-    applicationId: requestedApplicationId,
-    kind: 'suite-product-window',
-    created: opened.created
-  };
+  return launchProductOrFallback(requestedApplicationId, {
+    launchOptions: {
+      platform: process.platform,
+      env: process.env,
+      homeDir: app.getPath('home')
+    },
+    openFallback: async () => {
+      const opened = productWindowManager.open(requestedApplicationId);
+      await opened.ready;
+      return {
+        ok: true,
+        applicationId: requestedApplicationId,
+        kind: 'suite-product-window',
+        created: opened.created
+      };
+    }
+  });
 });
 ipcMain.handle('native:engine-info', event => {
   if (!senderIsMain(event)) throw new Error('Unauthorized native engine request.');

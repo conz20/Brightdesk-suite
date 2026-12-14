@@ -4,7 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   PRODUCT_MANIFEST,
-  buildProductLaunchRequest
+  buildProductLaunchRequest,
+  launchProductOrFallback
 } = require('../src/product-launcher');
 
 const ids = ['pages', 'sheets', 'slides', 'notes', 'database', 'forms', 'lists', 'planner', 'todo', 'loop'];
@@ -150,4 +151,42 @@ test('a failed native launch returns an actionable not-installed result', async 
   await assert.rejects(result, error =>
     error.code === 'PRODUCT_NOT_INSTALLED' && /Install it with its Brightdesk product installer/i.test(error.message)
   );
+});
+
+
+test('Suite opens an installed standalone product instead of using its embedded workspace', async () => {
+  let fallbackOpened = false;
+  const result = await launchProductOrFallback('pages', {
+    launch: async applicationId => ({ ok: true, applicationId, kind: 'macos-bundle' }),
+    openFallback: async () => { fallbackOpened = true; return { kind: 'suite-product-window' }; }
+  });
+
+  assert.deepEqual(result, { ok: true, applicationId: 'pages', kind: 'standalone-product', launchKind: 'macos-bundle' });
+  assert.equal(fallbackOpened, false);
+});
+
+test('Suite falls back to its embedded workspace only when the standalone product is not installed', async () => {
+  let fallbackOpened = false;
+  const notInstalled = Object.assign(new Error('Product is not installed.'), { code: 'PRODUCT_NOT_INSTALLED' });
+  const result = await launchProductOrFallback('notes', {
+    launch: async () => { throw notInstalled; },
+    openFallback: async () => { fallbackOpened = true; return { kind: 'suite-product-window', applicationId: 'notes' }; }
+  });
+
+  assert.deepEqual(result, { kind: 'suite-product-window', applicationId: 'notes' });
+  assert.equal(fallbackOpened, true);
+});
+
+test('Suite does not hide real standalone launch failures behind an embedded fallback', async () => {
+  let fallbackOpened = false;
+  const launchFailure = Object.assign(new Error('The operating system refused to start the application.'), { code: 'EACCES' });
+
+  await assert.rejects(
+    launchProductOrFallback('sheets', {
+      launch: async () => { throw launchFailure; },
+      openFallback: async () => { fallbackOpened = true; return { kind: 'suite-product-window' }; }
+    }),
+    error => error === launchFailure
+  );
+  assert.equal(fallbackOpened, false);
 });

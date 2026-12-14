@@ -126,4 +126,32 @@ function launchProduct(applicationId, options = {}) {
   });
 }
 
-module.exports = { PRODUCT_MANIFEST, buildProductLaunchRequest, launchProduct };
+async function launchProductOrFallback(applicationId, options = {}) {
+  if (!PRODUCT_MANIFEST[applicationId]) throw new Error('Unsupported Brightdesk product.');
+
+  const launch = options.launch || launchProduct;
+  const openFallback = options.openFallback;
+  if (typeof launch !== 'function') throw new TypeError('A standalone product launcher is required.');
+  if (typeof openFallback !== 'function') throw new TypeError('A Suite workspace fallback is required.');
+
+  let result;
+  try {
+    result = await launch(applicationId, options.launchOptions || {});
+  } catch (error) {
+    if (error?.code === 'PRODUCT_NOT_INSTALLED') return openFallback(error);
+    throw error;
+  }
+
+  return {
+    ...result,
+    kind: 'standalone-product',
+    launchKind: result?.kind || null
+  };
+}
+
+module.exports = {
+  PRODUCT_MANIFEST,
+  buildProductLaunchRequest,
+  launchProduct,
+  launchProductOrFallback
+};

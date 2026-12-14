@@ -140,7 +140,7 @@ test('Electron main process accepts every approved standalone app', () => {
   const path = require('node:path');
   const main = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
   const { PRODUCT_MANIFEST } = require('../src/product-launcher');
-  assert.ok(main.includes("const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher')"));
+  assert.ok(main.includes("const { launchProduct, launchProductOrFallback, PRODUCT_MANIFEST } = require('./product-launcher')"));
   assert.ok(main.includes('const supportedApplications = new Set(Object.keys(PRODUCT_MANIFEST));'));
   assert.deepEqual(Object.keys(PRODUCT_MANIFEST), catalog.map(app => app.id));
   for (const [id, name] of [

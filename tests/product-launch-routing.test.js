@@ -66,7 +66,7 @@ test('the actual Electron preload exposes the correct launch ID for all ten prod
 test('Electron main process routes only the ten approved product IDs', () => {
   const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
   const { PRODUCT_MANIFEST } = require('../src/product-launcher');
-  assert.ok(main.includes("const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher')"));
+  assert.ok(main.includes("const { launchProduct, launchProductOrFallback, PRODUCT_MANIFEST } = require('./product-launcher')"));
   assert.ok(main.includes('const supportedApplications = new Set(Object.keys(PRODUCT_MANIFEST));'));
   assert.deepEqual(Object.keys(PRODUCT_MANIFEST), catalog.map(product => product.id));
 });
@@ -78,6 +78,8 @@ test('the Suite opens one independent product window per approved product', () =
   assert.ok(main.includes('function createSuiteProductWindow(requestedApplicationId)'));
   assert.ok(main.includes("additionalArguments: [`--brightdesk-app=${requestedApplicationId}`, '--brightdesk-suite-window=1']"));
   assert.ok(main.includes('const productWindowManager = createProductWindowManager({'));
+  assert.ok(main.includes('return launchProductOrFallback(requestedApplicationId, {'));
+  assert.ok(main.includes('openFallback: async () => {'));
   assert.ok(main.includes('const opened = productWindowManager.open(requestedApplicationId);'));
   assert.ok(main.includes('kind: \'suite-product-window\''));
   assert.ok(main.includes('authorizedApplicationWindows.has(event.sender)'));
