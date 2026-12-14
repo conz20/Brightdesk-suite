@@ -125,3 +125,12 @@ The automated screenshot capture and screenshot-evidence helpers remain in `src/
 ## Microsoft open-source reuse
 
 Brightdesk's portfolio-wide record of selected Microsoft-published source, product destinations, source provenance, runtime-integration boundaries and screened alternatives is maintained in [the Microsoft open-source reuse register](docs/MICROSOFT_OPEN_SOURCE_REUSE_REGISTER.md). Product-local source maps record the actual files preserved in each product. A source snapshot is not a completed or verified runtime feature.
+
+
+## Dependency security compatibility
+
+The locked `glob@7.2.3` CommonJS dependency is used by the desktop packaging toolchain. Its absolute-ignore handling has a published moderate advisory when directory names contain braces or brackets. Brightdesk applies a small, version-checked backport to that installed dependency from the root `postinstall` script. The backport preserves the existing dependency version and CommonJS API; it does not replace glob with an incompatible major release.
+
+The regression suite checks that absolute ignore rules continue to exclude the intended files under brace-containing paths and that relative ignore patterns still work. The install hook refuses to patch an unexpected glob version or source layout rather than silently skipping the fix.
+
+**Audit status:** npm audit still reports the advisory against the unchanged upstream package version. The behavioral backport is tested in CI, but the advisory remains visible in npm's report until a patched upstream release or a supported dependency migration replaces the affected package. Do not use `npm audit fix --force` to downgrade the approved Electron packaging toolchain.
