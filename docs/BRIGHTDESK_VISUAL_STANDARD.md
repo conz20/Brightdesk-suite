@@ -2,6 +2,8 @@
 
 This is the shared design contract for Brightdesk Office Suite and all ten approved applications. It draws on familiar productivity-software conventions while keeping Brightdesk's own brand, layout, icon artwork and interaction language. It must not copy proprietary Microsoft, Adobe or ArtCraft code, logos, screenshots or distinctive trade dress.
 
+This Suite-specific design contract implements the portfolio-wide [Brightdesk Portfolio Charter](../docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md). Where this file defines the Suite's Home layout or integrated product-window behaviour, those details are the Suite's concrete implementation of the charter.
+
 ## Brand foundation
 
 - Keep the Suite's Brightdesk Office Suite name and original icon in its native application identity and window title so it is recognisable when opened or closed. Do not repeat the Suite logo or wordmark inside the Suite Home interface, README hero or Home SVG artwork.
