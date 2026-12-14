@@ -10,8 +10,8 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 test('every static renderer element reference has a matching HTML element', () => {
   const html = read('src/index.html');
   const app = read('src/app.js');
-  const htmlIds = new Set([...html.matchAll(new RegExp(String.raw\`\\bid="([^"]+)"\`, 'g'))].map(match => match[1]));
-  const referencedIds = [...app.matchAll(new RegExp(String.raw\`\\$\\('([^']+)'\\)\`, 'g'))].map(match => match[1]);
+  const htmlIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
+  const referencedIds = [...app.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]);
   const optionalElements = new Set(['formula-input']);
   const missing = [...new Set(referencedIds.filter(id => !htmlIds.has(id) && !optionalElements.has(id)))].sort();
 
@@ -24,7 +24,7 @@ test('the export action is wired and its supported document UI elements exist', 
   const html = read('src/index.html');
   const app = read('src/app.js');
   for (const id of ['export-button', 'todo-task-count', 'proofing-status', 'welcome-copy']) {
-    assert.ok(html.includes(\`id="\${id}"\`), \`missing HTML element: \${id}\`);
+    assert.ok(html.includes('id="' + id + '"'), 'missing HTML element: ' + id);
   }
   assert.ok(app.includes("$('export-button').addEventListener('click',exportCurrent)"));
   assert.ok(app.includes("$('todo-task-count').textContent"));
