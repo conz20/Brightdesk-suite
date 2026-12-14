@@ -836,7 +836,7 @@ function render() {
   const settings = state.view === 'settings';
   const files = state.view === 'files';
   const languages = state.view === 'languages';
-  const suitePage = home || manager || settings || files;
+  const suitePage = home || manager || settings || files || languages;
   document.body.classList.toggle('suite-navigation', suitePage && !launchAppId);
   $('sidebar-section-label').textContent = languages ? t('sidebar.settings') : (suitePage ? t('sidebar.workspace') : t('sidebar.yourApps'));
   $('sidebar-section-label').hidden = Boolean(launchAppId) || suitePage;
