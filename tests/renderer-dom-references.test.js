@@ -26,7 +26,7 @@ test('the export action is wired and its supported document UI elements exist', 
   for (const id of ['export-button', 'todo-task-count', 'proofing-status', 'welcome-copy']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing HTML element: ' + id);
   }
-  assert.ok(app.includes("$('export-button').addEventListener('click',exportCurrent)"));
+  assert.ok(app.includes("$('export-button')?.addEventListener('click',exportCurrent)"));
   assert.ok(app.includes("$('todo-task-count').textContent"));
   assert.ok(app.includes("$('proofing-status').textContent"));
   assert.ok(app.includes("$('welcome-copy').textContent"));
