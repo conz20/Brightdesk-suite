@@ -342,3 +342,32 @@ test('customer product toolbars expose only approved document actions', () => {
   assert.doesNotMatch(main, /file:pdf|printToPDF/i);
   assert.doesNotMatch(translations, /common\.pdf/i);
 });
+
+
+test('all ten separately packaged products use the approved customer toolbar', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const products = [
+    'Brightdesk-Pages', 'Brightdesk-Sheets', 'Brightdesk-Decks',
+    'Brightdesk-Notes', 'Brightdesk-Database', 'Brightdesk-Forms',
+    'Brightdesk-Lists', 'Brightdesk-Planner', 'Brightdesk-To-Do',
+    'Brightdesk-Workspace'
+  ];
+
+  for (const product of products) {
+    const read = file => fs.readFileSync(path.join(root, product, file), 'utf8');
+    const renderer = read('src/app.js');
+    const main = read('src/main.js');
+    const preload = read('src/preload.js');
+    const languageService = read('src/language-service.js');
+    assert.doesNotMatch(renderer, /exportPdf|Export PDF|Export as PDF/i, product);
+    assert.doesNotMatch(main, /file:pdf|printToPDF/i, product);
+    assert.doesNotMatch(preload, /exportPdf|file:pdf/i, product);
+    assert.doesNotMatch(languageService, /common\\.pdf/i, product);
+    for (const locale of ['en-AU', 'de-DE', 'es-ES', 'fr-FR']) {
+      const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+      assert.equal(Object.hasOwn(pack.translations, 'common.pdf'), false, product + ' / ' + locale);
+    }
+  }
+});
