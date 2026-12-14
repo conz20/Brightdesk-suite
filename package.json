@@ -172,7 +172,7 @@
         "AppImage",
         "deb"
       ],
-      "depends": ["libfontconfig1"],
+      "depends": ["default", "libfontconfig1"],
       "category": "Office",
       "artifactName": "brightdesk-office-suite-${version}-${arch}.${ext}",
       "icon": "suite.svg"
