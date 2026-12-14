@@ -12,15 +12,37 @@ test('screenshot runner uses a fresh disposable profile and does not publish any
   assert.match(runner, /BRIGHTDESK_SCREENSHOT_TEST_DATA_DIR/);
   assert.match(runner, /fs\.rmSync\(profileDir, \{ recursive: true, force: true \}\)/);
   assert.match(runner, /verifyScreenshotSet\(outputDir\)/);
+  assert.match(runner, /BRIGHTDESK_SOURCE_COMMIT: sourceCommit/);
   assert.doesNotMatch(runner, /gh release create|createRelease|uploadReleaseAsset/);
 });
 
-test('screenshot capture is optional CI evidence and only runs on main pushes', () => {
+test('screenshot capture opens and captures the real managed product windows', () => {
+  const capture = fs.readFileSync(path.join(root, 'src', 'screenshot-capture.js'), 'utf8');
+  const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
+  const run = capture.slice(capture.indexOf('async function runScreenshotCaptureTest'));
+  assert.match(main, /openProductWindow:\s*async\s+applicationId\s*=>\s*\{/);
+  assert.match(main, /productWindowManager\.open\(applicationId\)/);
+  assert.match(run, /openProductWindow\(target\.appId\)/);
+  assert.match(run, /captureWindow = activeProductWindow/);
+  assert.match(run, /captureWindow\.webContents\.capturePage\(undefined, \{ stayHidden: true \}\)/);
+  assert.doesNotMatch(run, /switchToProduct/);
+  assert.match(run, /assertScreenshotSize\(size, target\.productName\)/);
+});
+
+test('screenshot evidence runs on same-repository PRs and main pushes with the exact source SHA', () => {
   const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), 'utf8');
   const manifest = require('../package.json');
   assert.equal(manifest.scripts['capture:screenshots'], 'node scripts/capture-suite-screenshots.js');
-  assert.match(workflow, /github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
+  assert.ok(workflow.includes("github.event_name == 'pull_request'"));
+  assert.ok(workflow.includes('github.event.pull_request.head.repo.full_name == github.repository'));
+  assert.ok(workflow.includes('ref: ${{ github.event.pull_request.head.sha || github.sha }}'));
+  assert.ok(workflow.includes('BRIGHTDESK_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}'));
+  assert.ok(workflow.includes("github.event_name == 'push' && github.ref == 'refs/heads/main'"));
   assert.match(workflow, /actions\/upload-artifact@[a-f0-9]{40}/);
   assert.match(workflow, /retention-days: 14/);
-  assert.match(workflow, /continue-on-error: true/);
+  assert.match(workflow, /continue-on-error: ${\{ github\.event_name == 'push' \}\}/);
+  const runner = fs.readFileSync(path.join(root, 'scripts', 'capture-suite-screenshots.js'), 'utf8');
+  assert.match(runner, /BRIGHTDESK_SOURCE_COMMIT: sourceCommit/);
+  const capture = fs.readFileSync(path.join(root, 'src', 'screenshot-capture.js'), 'utf8');
+  assert.match(capture, /process\.env\.BRIGHTDESK_SOURCE_COMMIT/);
 });

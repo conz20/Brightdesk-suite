@@ -586,7 +586,12 @@ app.whenReady().then(async () => {
       readTerms,
       readBundledLanguagePack,
       createWindow,
-      getMainWindow: () => mainWindow
+      getMainWindow: () => mainWindow,
+      openProductWindow: async applicationId => {
+        const opened = productWindowManager.open(applicationId);
+        await opened.ready;
+        return opened.window;
+      }
     });
     return;
   }

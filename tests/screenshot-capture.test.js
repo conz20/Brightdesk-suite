@@ -9,7 +9,7 @@ const forms = require('../src/forms-service');
 const planner = require('../src/planner-service');
 const database = require('../src/database-service');
 const workspace = require('../src/workspace-service');
-const { seedRendererStorage, switchToProduct, waitForSuiteHome } = require('../src/screenshot-capture');
+const { seedRendererStorage, switchToProduct, waitForSuiteHome, waitForProductWorkspace, assertScreenshotSize } = require('../src/screenshot-capture');
 const { SCREENSHOT_TARGETS } = require('../src/screenshot-evidence');
 
 test('renderer seed creates fictional local records for all ten approved products', () => {
@@ -69,4 +69,36 @@ test('screenshot targets match the Suite and exactly ten approved products', () 
   assert.deepEqual(SCREENSHOT_TARGETS.map(item => item.id), ['suite','pages','sheets','decks','notes','database','forms','lists','planner','todo','workspace']);
   assert.equal(SCREENSHOT_TARGETS.find(item => item.id === 'decks').appId, 'slides');
   assert.equal(SCREENSHOT_TARGETS.find(item => item.id === 'workspace').appId, 'loop');
+});
+
+test('product window capture readiness requires the expected managed Suite product window', async () => {
+  const dom = new JSDOM('<main id="workspace"><section id="editor">Website launch brief</section></main><h1 id="app-title">Pages</h1><input id="doc-title" value="Project brief">', { url: 'https://brightdesk.local', runScripts: 'outside-only' });
+  dom.window.brightdesk = { launchAppId: 'pages', suiteLaunchedProduct: true };
+  try {
+    const state = await dom.window.eval('(' + waitForProductWorkspace.toString() + ')("pages", "#editor", { appTitle: "Pages", documentTitle: "Project brief", sampleText: "Website launch brief" }, 100)');
+    assert.deepEqual({
+      appId: state.appId,
+      active: state.active,
+      appTitle: state.appTitle,
+      documentTitle: state.documentTitle,
+      workspaceVisible: state.workspaceVisible,
+      productViewVisible: state.productViewVisible,
+      sampleContentVerified: state.sampleContentVerified
+    }, {
+      appId: 'pages',
+      active: true,
+      appTitle: 'Pages',
+      documentTitle: 'Project brief',
+      workspaceVisible: true,
+      productViewVisible: true,
+      sampleContentVerified: true
+    });
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('screenshot evidence requires an exact 1600 by 900 capture', () => {
+  assert.deepEqual(assertScreenshotSize({ width: 1600, height: 900 }), { width: 1600, height: 900 });
+  assert.throws(() => assertScreenshotSize({ width: 1440, height: 920 }, 'Brightdesk Pages'), /must be captured at 1600 × 900/);
 });

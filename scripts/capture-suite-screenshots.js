@@ -21,7 +21,7 @@ function runCapture() {
   }
   fs.mkdirSync(outputDir, { recursive: true });
 
-  const sourceCommit = process.env.GITHUB_SHA ||
+  const sourceCommit = process.env.BRIGHTDESK_SOURCE_COMMIT || process.env.GITHUB_SHA ||
     execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
   if (!/^[a-f0-9]{40}$/i.test(sourceCommit)) {
     throw new Error('Could not determine the exact 40-character source commit.');
@@ -37,7 +37,7 @@ function runCapture() {
       cwd: root,
       env: {
         ...process.env,
-        GITHUB_SHA: sourceCommit,
+        BRIGHTDESK_SOURCE_COMMIT: sourceCommit,
         BRIGHTDESK_SCREENSHOT_CAPTURE_TEST: '1',
         BRIGHTDESK_SCREENSHOT_OUTPUT_DIR: outputDir,
         BRIGHTDESK_SCREENSHOT_TEST_DATA_DIR: profileDir
