@@ -859,6 +859,7 @@ function render() {
   $('save-status').hidden = suitePage || files || languages;
   $('open-button').hidden = suitePage || files || languages;
   $('save-project').hidden = suitePage || files || languages;
+  $('export-button').hidden = suitePage || !['pages','sheets','slides','notes'].includes(state.app);
   if (home || manager) {
     $('save-status').textContent = home ? t('home.title') : t('manager.manageTitle');
     renderAppManager();
