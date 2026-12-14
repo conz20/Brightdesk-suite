@@ -110,6 +110,8 @@ test('Suite Home, Apps, Files and Settings show the correct page and navigation 
   assert.match(app, /const home = state\.view === 'home';/);
   assert.match(app, /const manager = state\.view === 'manager';/);
   assert.match(app, /const settings = state\.view === 'settings';/);
+  assert.ok(app.includes("$('settings-manager').hidden = !settings;"));
+  assert.match(app, /\$\('app-manager'\)\.hidden = !\(home \|\| manager\)/);
   assert.match(app, /const suitePage = home \|\| manager \|\| settings \|\| files;/);
   assert.match(app, /\$\('home-nav'\)\.classList\.toggle\('active', home\)/);
   assert.match(app, /\$\('app-centre-nav'\)\.classList\.toggle\('active', manager\)/);
