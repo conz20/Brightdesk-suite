@@ -166,9 +166,9 @@ function childrenIgnored (self, path) {
         tail = normalizedPattern
         normalizedRoot = ''
       }
-      if (!tail || tail.charAt(0) !== '/')
+      if (!tail || (normalizedRoot && normalizedRoot !== '/' && tail.charAt(0) !== '/'))
         tail = '/' + tail
-      var escapedRoot = normalizedRoot === '/' ? '' : escapePath(normalizedRoot)
+      var escapedRoot = !normalizedRoot || normalizedRoot === '/' ? '' : escapePath(normalizedRoot)
       var absolutePattern = escapedRoot + tail
       item.amatcher = new Minimatch(absolutePattern, { dot: true })
       if (absolutePattern.slice(-3) === '/**') {
