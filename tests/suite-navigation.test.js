@@ -107,7 +107,7 @@ test('README and visual standard explain the contextual product-switching rule',
   const readme = read('README.md');
   const standard = read('docs/BRIGHTDESK_VISUAL_STANDARD.md');
   const home = read('assets/product-experience/brightdesk-home.svg');
-  assert.match(readme, /238 px sidebar/);
+  assert.match(readme, /238 px.*sidebar/);
   assert.match(readme, /in the \*\*Switch product\*\*/);
   assert.ok(readme.includes('Hiding a product removes it from the contextual navigation shown in the **Switch product** sidebar'));
   assert.equal((readme.match(/assets\/product-experience\/brightdesk-home\.svg/g) || []).length, 1);
@@ -138,7 +138,7 @@ test('production Home artwork matches the live desktop headings and card layout'
   assert.ok(styles.includes('min(100%, 240px)'));
   assert.ok(styles.includes('gap: 16px;'));
   assert.ok(styles.includes('min-height: 240px;'));
-  assert.ok(readme.includes('refreshed Home screen design reference'));
+  assert.ok(readme.includes('approved Brightdesk Suite Home reference'));
   assert.ok(readme.includes('top bar reads **Your apps**'));
   assert.ok(readme.includes('238 px dark-navy sidebar'));
   assert.ok(readme.includes('38 px circular Notifications and Settings controls'));
@@ -177,7 +177,7 @@ test('Suite navigation rail hides sidebar extras and keeps the compact icon labe
   assert.ok(styles.includes('body.suite-navigation .sidebar > .nav > span'));
   assert.ok(styles.includes('body.suite-navigation .sidebar > .nav {'));
   assert.ok(readme.includes('238 px wide'));
-  assert.ok(readme.includes('icon beside its label'));
+  assert.ok(readme.includes('20 px icon sits beside its text-only label'));
 });
 test('Suite-level navigation uses a solid 238 px sidebar with horizontal icon-and-label rows', () => {
   const html = read('src/index.html');
