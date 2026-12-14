@@ -43,6 +43,12 @@ When a standalone Brightdesk product is installed and registered with the operat
 
 The Suite keeps one window per product when using its bundled fallback, focuses an already-open product window, and lets each product window close independently. Installing, hiding or closing a product remains separate from the local documents it owns.
 
+## Product update status
+
+The Suite's update settings list all ten standalone Brightdesk applications and clearly separate Suite updates from product updates. The available Suite update check, download and installation controls apply only to the Suite installation; they do not update the ten independent product installations.
+
+As checked on 15 December 2026, none of the ten individual product repositories has a published GitHub Release. Until each product has a verified release and update feed, the Suite must not display a standalone product as up to date or offer an unverified in-app download or installation. The product repositories remain independently maintained and can still be opened from the Suite when installed.
+
 ## The ten Brightdesk products
 
 These are the only products in the approved suite. The ten-product lineup is complete.
