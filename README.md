@@ -43,6 +43,10 @@ When a standalone Brightdesk product is installed and registered with the operat
 
 The Suite keeps one window per product when using its bundled fallback, focuses an already-open product window, and lets each product window close independently. Installing, hiding or closing a product remains separate from the local documents it owns.
 
+The native launcher checks the registrations produced by both the Suite's combined product packaging and the individual product repositories. On Windows it recognises the Brightdesk Start Menu group and a product shortcut placed directly in Programs. On macOS it uses the product's `org.brightdesk.<app-id>` bundle identifier. On Linux it recognises the canonical `org.brightdesk.<app-id>.desktop` entry and the standalone package's executable-name fallback. This keeps the Suite's **Open** action connected when a product was installed from either approved packaging path.
+
+Opening a registered app is a launch operation, not an update or installation operation: the Suite starts the standalone build already installed on that device. An updated product installer must be delivered through the approved Brightdesk release process before the installed app itself changes.
+
 ## The ten Brightdesk products
 
 These are the only products in the approved suite. The ten-product lineup is complete.
