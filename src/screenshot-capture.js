@@ -120,7 +120,7 @@ function waitForSuiteHome() {
       const sidebar = document.querySelector('.sidebar');
       const titleFontSize = title ? Number.parseFloat(window.getComputedStyle(title).fontSize) : 0;
       const mainPaddingTop = main ? Number.parseFloat(window.getComputedStyle(main).paddingTop) : 0;
-      const sidebarWidth = sidebar ? sidebar.getBoundingClientRect().width : 0;
+      const sidebarWidth = sidebar ? Number.parseFloat(window.getComputedStyle(sidebar).width) : 0;
       const homeGeometryReady = window.innerWidth < 1500 ||
         (titleFontSize >= 33.5 && mainPaddingTop >= 55 && sidebarWidth >= 237);
       const homeShellReady = Boolean(homeShellClassesReady && homeGeometryReady);
@@ -247,7 +247,7 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
       const homeSidebar = document.querySelector('.sidebar');
       const homeTitleFontSize = homeTitle ? Number.parseFloat(window.getComputedStyle(homeTitle).fontSize) : 0;
       const homeMainPaddingTop = homeMain ? Number.parseFloat(window.getComputedStyle(homeMain).paddingTop) : 0;
-      const homeSidebarWidth = homeSidebar ? homeSidebar.getBoundingClientRect().width : 0;
+      const homeSidebarWidth = homeSidebar ? Number.parseFloat(window.getComputedStyle(homeSidebar).width) : 0;
       const homeGeometryReady = window.innerWidth < 1500 ||
         (homeTitleFontSize >= 33.5 && homeMainPaddingTop >= 55 && homeSidebarWidth >= 237);
       const homeShellReady = !homeShellExpected || Boolean(
