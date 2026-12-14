@@ -122,6 +122,10 @@ The Suite's Node-API module is generated from the root `rust/` workspace by `scr
 
 The automated screenshot capture and screenshot-evidence helpers remain in `src/` for GitHub CI and regression tests. They load only when the explicit screenshot-test environment flag is enabled and are excluded from customer installer packages.
 
+## Shared typography source hand-off
+
+The Suite contains a pinned, offline source snapshot of the Brightdesk Type Preview system-font metadata contract and secure native-helper adapters under `vendor/brightdesk-type-preview/`. Its exact upstream commit and source blob IDs are recorded in [the vendor provenance note](vendor/brightdesk-type-preview/VENDOR.md). This is a source and test foundation only: the Electron runtime and product installers do not yet invoke or package the native collectors. Aptos remains local-system-only; no Aptos font binaries are included or redistributed. Do not describe dynamic Aptos detection as active until the native helpers are packaged, registered and accepted on Windows, macOS and Linux.
+
 ## Microsoft open-source reuse
 
 Brightdesk's portfolio-wide record of selected Microsoft-published source, product destinations, source provenance, runtime-integration boundaries and screened alternatives is maintained in [the Microsoft open-source reuse register](docs/MICROSOFT_OPEN_SOURCE_REUSE_REGISTER.md). Product-local source maps record the actual files preserved in each product. A source snapshot is not a completed or verified runtime feature.
