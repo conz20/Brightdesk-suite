@@ -209,11 +209,16 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
     function check() {
       const screen = document.querySelector(screenSelector);
       const manager = document.querySelector('#app-manager');
+      const settingsManager = document.querySelector('#settings-manager');
       const correctAppManagerMode = view === 'home'
         ? manager?.classList.contains('home-view')
-        : (view === 'apps' || view === 'settings' || view === 'update-settings'
+        : view === 'apps'
           ? !manager?.classList.contains('home-view')
-          : true);
+          : view === 'settings'
+            ? settingsManager && !settingsManager.hidden && manager?.hidden
+            : view === 'update-settings'
+              ? settingsManager && !settingsManager.hidden && manager?.hidden
+              : true;
       const settingsLoaded = view !== 'update-settings' ||
         (screen?.dataset.sectionsReady === 'true' && screen?.dataset.settingsLoaded === 'true');
       const navSelector = selectedNavigation[view];
