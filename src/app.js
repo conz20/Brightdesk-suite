@@ -42,26 +42,28 @@ const state = {
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
+const commonJsonStorage = window.BrightdeskCommonLibs;
+if (!commonJsonStorage) throw new Error('Brightdesk common storage helper was not loaded.');
 
-function clone(value) { return JSON.parse(JSON.stringify(value)); }
+function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
 function activeDoc() { return state.docs[state.app]; }
 function setStatus(message) { $('save-status').textContent = message; }
 function persist() {
   try {
-    if (launchAppId) localStorage.setItem(`brightdesk-doc-${launchAppId}-v1`, JSON.stringify(state.docs[launchAppId]));
-    else localStorage.setItem('brightdesk-docs-v3', JSON.stringify(state.docs));
+    if (launchAppId) commonJsonStorage.writeJsonValue(localStorage, `brightdesk-doc-${launchAppId}-v1`, state.docs[launchAppId]);
+    else commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs);
     setStatus('Saved on this device'); return true;
   }
   catch (error) { setStatus('Could not save locally'); console.error(error); return false; }
 }
 function loadLocal() {
   try {
-    const stored = JSON.parse(localStorage.getItem('brightdesk-docs-v3') || localStorage.getItem('brightdesk-docs-v2') || 'null');
+    const stored = commonJsonStorage.readJsonValue(localStorage, 'brightdesk-docs-v3', { fallbackKeys: ['brightdesk-docs-v2'], fallbackValue: null });
     if (stored && typeof stored === 'object') state.docs = { ...clone(defaults), ...stored };
     for (const id of Object.keys(defaults)) {
-      try { const separate = JSON.parse(localStorage.getItem(`brightdesk-doc-${id}-v1`) || 'null'); if (separate && typeof separate === 'object') state.docs[id] = separate; } catch { /* Keep the last valid document data. */ }
+      try { const separate = commonJsonStorage.readJsonValue(localStorage, `brightdesk-doc-${id}-v1`, { fallbackValue: null }); if (separate && typeof separate === 'object') state.docs[id] = separate; } catch { /* Keep the last valid document data. */ }
     }
-    const appSetup = JSON.parse(localStorage.getItem('brightdesk-app-setup-v1') || 'null');
+    const appSetup = commonJsonStorage.readJsonValue(localStorage, 'brightdesk-app-setup-v1', { fallbackValue: null });
     const resolvedSetup = resolveAppSetup(appSetup, launchAppId, installableCatalog.map(item => item.id), window.brightdesk.suiteLaunchedProduct);
     state.installedApps = resolvedSetup.installedApps;
     state.hiddenProducts = Array.isArray(appSetup?.hiddenProducts) ? appSetup.hiddenProducts.filter(id => state.installedApps.includes(id)) : [];
@@ -79,7 +81,7 @@ function loadLocal() {
   } catch (error) { console.warn('Local project or app settings could not be read.', error); state.view = 'manager'; }
 }
 function saveAppSetup() {
-  localStorage.setItem('brightdesk-app-setup-v1', JSON.stringify({ schemaVersion: 2, installedApps: state.installedApps, hiddenProducts: state.hiddenProducts, setupComplete: state.setupComplete }));
+  commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-app-setup-v1', { schemaVersion: 2, installedApps: state.installedApps, hiddenProducts: state.hiddenProducts, setupComplete: state.setupComplete });
 }
 function installedApp(id) { return state.installedApps.includes(id); }
 function appLabel(id) { return catalog.find(item => item.id === id)?.name || id; }
