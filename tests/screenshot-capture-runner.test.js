@@ -19,7 +19,9 @@ test('screenshot runner uses a fresh disposable profile and does not publish any
 test('screenshot capture opens and captures the real managed product windows', () => {
   const capture = fs.readFileSync(path.join(root, 'src', 'screenshot-capture.js'), 'utf8');
   const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
-  const run = capture.slice(capture.indexOf('async function runScreenshotCaptureTest'));
+  const runStart = capture.indexOf('async function runScreenshotCaptureTest');
+  const runEnd = capture.indexOf('\\nmodule.exports', runStart);
+  const run = capture.slice(runStart, runEnd);
   assert.match(main, /openProductWindow:\s*async\s+applicationId\s*=>\s*\{/);
   assert.match(main, /productWindowManager\.open\(applicationId\)/);
   assert.match(run, /openProductWindow\(target\.appId\)/);
