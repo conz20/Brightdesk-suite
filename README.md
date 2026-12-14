@@ -37,6 +37,18 @@ Home opens to the ten-product grid. Apps opens product management. Files provide
 
 The Home artwork is the approved visual reference for the running Suite Home experience. Keep the live Home, Apps and Files rail aligned with this design.
 
+## Independent application launching
+
+When a standalone Brightdesk product is installed and registered with the operating system, choosing **Open** in the Suite launches that product as its own desktop application. It uses that product repository's installed build, rather than rendering the Suite's embedded workspace. If the standalone product is not installed, the Suite opens its bundled workspace instead. A genuine launch error is reported rather than silently switching to a different implementation.
+
+The Suite keeps one window per product when using its bundled fallback, focuses an already-open product window, and lets each product window close independently. Installing, hiding or closing a product remains separate from the local documents it owns.
+
+## Product update status
+
+The Suite's update settings list all ten standalone Brightdesk applications and clearly separate Suite updates from product updates. The available Suite update check, download and installation controls apply only to the Suite installation; they do not update the ten independent product installations.
+
+As checked on 15 December 2026, none of the ten individual product repositories has a published GitHub Release. Until each product has a verified release and update feed, the Suite must not display a standalone product as up to date or offer an unverified in-app download or installation. The product repositories remain independently maintained and can still be opened from the Suite when installed.
+
 ## The ten Brightdesk products
 
 These are the only products in the approved suite. The ten-product lineup is complete.
