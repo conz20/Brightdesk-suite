@@ -97,6 +97,8 @@ test('Suite-launched products remain top-level windows inside Suite and share lo
   assert.match(standard, /top-level application window inside the Suite process/i);
   assert.match(standard, /share the Suite's on-device data store/i);
   assert.match(standard, /A separately packaged product retains its own native operating-system identity/i);
+  assert.match(standard, /Selecting another product must open or focus its own top-level product window inside the existing Suite process/i);
+  assert.match(standard, /Selecting another product must launch or focus that product's separately installed native operating-system application/i);
   assert.doesNotMatch(standard, /Do not create product windows inside the Suite process/);
 });
 
