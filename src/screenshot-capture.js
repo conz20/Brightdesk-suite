@@ -21,7 +21,7 @@ const APP_IDS = ['pages', 'sheets', 'slides', 'notes', 'database', 'forms', 'lis
 function seedRendererStorage() {
   const appIds = (window.BrightdeskAppCatalog || []).map(item => item.id);
   if (appIds.length !== 10) throw new Error('The screenshot renderer must load exactly ten approved Brightdesk products.');
-  const now = new Date('2026-11-14T10:00:00.000Z');
+  const now = new Date('2026-12-14T10:00:00.000Z');
   const docs = {
     pages: {
       title: 'Project brief',
@@ -51,14 +51,14 @@ function seedRendererStorage() {
   }
 
   docs.todo.tasks = [
-    window.BrightdeskTodoService.createTask({ title: 'Review the Help guides', notes: 'Check the ten product pages.', myDay: true, priority: 'high', dueDate: '2026-11-18' }, { id: 'capture-todo-1', now }),
-    window.BrightdeskTodoService.createTask({ title: 'Prepare release notes', notes: 'Write a short summary of the changes.', myDay: true, priority: 'normal', dueDate: '2026-11-19' }, { id: 'capture-todo-2', now }),
-    window.BrightdeskTodoService.createTask({ title: 'Check product pages', notes: 'Review links and headings.', myDay: false, priority: 'low', dueDate: '2026-11-20' }, { id: 'capture-todo-3', now })
+    window.BrightdeskTodoService.createTask({ title: 'Review the Help guides', notes: 'Check the ten product pages.', myDay: true, priority: 'high', dueDate: '2026-12-18' }, { id: 'capture-todo-1', now }),
+    window.BrightdeskTodoService.createTask({ title: 'Prepare release notes', notes: 'Write a short summary of the changes.', myDay: true, priority: 'normal', dueDate: '2026-12-19' }, { id: 'capture-todo-2', now }),
+    window.BrightdeskTodoService.createTask({ title: 'Check product pages', notes: 'Review links and headings.', myDay: false, priority: 'low', dueDate: '2026-12-20' }, { id: 'capture-todo-3', now })
   ];
 
   let list = window.BrightdeskListsService.createList({ title: 'Launch checklist', description: 'Fictional tasks for a product release.' }, { id: 'capture-list', now });
-  list = window.BrightdeskListsService.addItem(list, { values: { title: 'Review Help guides', status: 'In progress', priority: 'High', 'due-date': '2026-11-18', notes: 'Check clarity and accessibility.' } }, { id: 'capture-list-item-1', now });
-  list = window.BrightdeskListsService.addItem(list, { values: { title: 'Prepare release notes', status: 'Not started', priority: 'Normal', 'due-date': '2026-11-19', notes: 'Summarise the changes.' } }, { id: 'capture-list-item-2', now });
+  list = window.BrightdeskListsService.addItem(list, { values: { title: 'Review Help guides', status: 'In progress', priority: 'High', 'due-date': '2026-12-18', notes: 'Check clarity and accessibility.' } }, { id: 'capture-list-item-1', now });
+  list = window.BrightdeskListsService.addItem(list, { values: { title: 'Prepare release notes', status: 'Not started', priority: 'Normal', 'due-date': '2026-12-19', notes: 'Summarise the changes.' } }, { id: 'capture-list-item-2', now });
   docs.lists.lists = [list];
 
   let form = window.BrightdeskFormsService.createForm({ title: 'Help guide feedback', description: 'A fictional sample form for visual review.' }, { id: 'capture-form', now });
@@ -70,8 +70,8 @@ function seedRendererStorage() {
   let plan = window.BrightdeskPlannerService.createPlan({ title: 'Website launch', description: 'A fictional three-stage delivery plan.' }, { id: 'capture-plan', bucketId: 'capture-bucket-todo', now });
   plan = window.BrightdeskPlannerService.addBucket(plan, { name: 'In progress' }, { id: 'capture-bucket-progress', now });
   plan = window.BrightdeskPlannerService.addBucket(plan, { name: 'Complete' }, { id: 'capture-bucket-done', now });
-  plan = window.BrightdeskPlannerService.addTask(plan, { title: 'Review the Help guides', bucketId: 'capture-bucket-progress', priority: 'high', progress: 'in-progress', dueDate: '2026-11-18', assignedTo: 'Sample owner', description: 'Check the product pages.' }, { id: 'capture-plan-task-1', now });
-  plan = window.BrightdeskPlannerService.addTask(plan, { title: 'Prepare release notes', bucketId: 'capture-bucket-todo', priority: 'normal', progress: 'not-started', dueDate: '2026-11-19', assignedTo: 'Sample owner', description: 'Summarise the changes.' }, { id: 'capture-plan-task-2', now });
+  plan = window.BrightdeskPlannerService.addTask(plan, { title: 'Review the Help guides', bucketId: 'capture-bucket-progress', priority: 'high', progress: 'in-progress', dueDate: '2026-12-18', assignedTo: 'Sample owner', description: 'Check the product pages.' }, { id: 'capture-plan-task-1', now });
+  plan = window.BrightdeskPlannerService.addTask(plan, { title: 'Prepare release notes', bucketId: 'capture-bucket-todo', priority: 'normal', progress: 'not-started', dueDate: '2026-12-19', assignedTo: 'Sample owner', description: 'Summarise the changes.' }, { id: 'capture-plan-task-2', now });
   localStorage.setItem('brightdesk-planner-v1', JSON.stringify([plan]));
 
   let database = window.BrightdeskDatabaseService.createDatabase({ name: 'Project register', description: 'Fictional project delivery records.' }, { id: 'capture-database', tableId: 'capture-projects', now });
