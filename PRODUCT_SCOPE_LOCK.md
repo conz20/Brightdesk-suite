@@ -36,7 +36,7 @@ This scope can change only when the user explicitly instructs. Do not infer appr
 Brightdesk is independent and is not affiliated with Microsoft. Use original code, product names, interface design and assets. Microsoft product names may be used only as internal comparisons to explain familiar workflows.
 ## Permanent free, privacy and network rules
 
-- Brightdesk is **Free forever**. There are no subscriptions, trials, paid tiers or billing.
+- Brightdesk is **Free forever**. No subscriptions, trials, paid tiers or billing.
 - No customer accounts, sign-in, passwords, profiles, activation codes, serial numbers or activation servers.
 - No telemetry, analytics, advertising, crash reporting, cloud sync, collaboration or customer text uploads.
 - No remote AI service or customer document uploads. Keep product data and spelling checks on the customer's device.
