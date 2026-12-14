@@ -14,7 +14,7 @@ test('Suite navigation uses the approved 238 px sidebar with horizontal icon-and
   const suiteNavigation = styles.slice(start);
 
   assert.match(suiteNavigation, /body\.suite-navigation \.sidebar\s*\{[^}]*width:\s*238px;[^}]*background:\s*#14233f;/s);
-  assert.match(suiteNavigation, /body\\.suite-navigation \\.sidebar\\s*\\{[^}]*border-right:\\s*0;/s);
+  assert.match(suiteNavigation, /body\.suite-navigation \.sidebar\s*\{[^}]*border-right:\s*0;/s);
   assert.match(suiteNavigation, /body\.suite-navigation \.sidebar > \.nav\s*\{[^}]*flex-direction:\s*row;/s);
   assert.match(suiteNavigation, /body\.suite-navigation \.sidebar > \.nav \.app-icon-image\s*\{[^}]*width:\s*20px;[^}]*height:\s*20px;/s);
   assert.match(suiteNavigation, /body\.suite-navigation \.sidebar > \.nav > span\s*\{[^}]*text-align:\s*left;/s);
@@ -56,7 +56,7 @@ test('Home artwork and live cards use short product names and the correct Suite 
   assert.equal(labels.filter(label => label === 'IN YOUR SUITE').length, 10);
   assert.equal(labels.filter(label => label === 'Open').length, 10);
   assert.equal(labels.filter(label => label === 'Remove from Suite').length, 10);
-  assert.ok(app.includes("name.textContent = homeView ? item.name.replace(/^Brightdesk\\\\s+/, '') : item.name;"));
+  assert.ok(app.includes(String.raw`name.textContent = homeView ? item.name.replace(/^Brightdesk\s+/, '') : item.name;`));
   assert.doesNotMatch(home, /Local-first · Your files stay here|Uninstall|AVAILABLE TO INSTALL/);
 });
 
