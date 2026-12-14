@@ -8,6 +8,7 @@ const path = require('node:path');
 
 const vendorRoot = path.resolve(__dirname, '..', 'vendor', 'brightdesk-type-preview');
 const nativeWorkflow = fs.readFileSync(path.resolve(__dirname, '..', '.github', 'workflows', 'native-system-font-discovery.yml'), 'utf8');
+const macInstallerWorkflow = fs.readFileSync(path.resolve(__dirname, '..', '.github', 'workflows', 'verify-macos-installer.yml'), 'utf8');
 const packageConfig = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'package.json'), 'utf8'));
 const appBuilderConfig = fs.readFileSync(path.resolve(__dirname, '..', 'electron-builder.app.config.js'), 'utf8');
 const apiPromise = import('../vendor/brightdesk-type-preview/src/index.mjs');
@@ -303,4 +304,8 @@ test('Suite and standalone product installers package the JS contract and extern
   assert.match(appBuilderConfig, /from: 'native\/system-font-discovery'/);
   assert.match(appBuilderConfig, /to: 'native\/system-font-discovery'/);
   assert.match(appBuilderConfig, /deb: \{ depends: \['default', 'libfontconfig1'\] \}/);
+});
+
+test('the macOS installer workflow verifies the native helper inside the packaged universal app', () => {
+  assert.ok(macInstallerWorkflow.includes('node scripts/verify-macos-system-font-helper.js release'));
 });
