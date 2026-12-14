@@ -83,8 +83,8 @@ test('one Brightdesk Home artwork combines the suite sidebar and ten-product gri
   const svg = read('assets/product-experience/brightdesk-home.svg');
   assert.equal((svg.match(/id="sidebar-applications"/g) || []).length, 1);
   assert.doesNotMatch(svg, /id="sidebar-(?:pages|sheets|decks|notes|database|forms|lists|planner|todo|workspace)-/);
-  assert.match(svg, /A narrow, full-height solid deep-navy navigation rail/);
-  assert.match(svg, /Home, Apps and Files are three vertically stacked destinations/);
+  assert.match(svg, /238 px deep-navy sidebar/);
+  assert.match(svg, /Home, Apps and Files are horizontal destinations with the icon beside the label/);
   assert.match(svg, /id="settings-cogwheel"/);
   assert.match(svg, /id="notifications-bell"/);
   assert.match(read('src/styles.css'), /\.sidebar\{background:#14233f/);
@@ -107,7 +107,7 @@ test('README and visual standard explain the contextual product-switching rule',
   const readme = read('README.md');
   const standard = read('docs/BRIGHTDESK_VISUAL_STANDARD.md');
   const home = read('assets/product-experience/brightdesk-home.svg');
-  assert.match(readme, /76 px rail/);
+  assert.match(readme, /238 px sidebar/);
   assert.match(readme, /in the \*\*Switch product\*\*/);
   assert.ok(readme.includes('Hiding a product removes it from the contextual navigation shown in the **Switch product** sidebar'));
   assert.equal((readme.match(/assets\/product-experience\/brightdesk-home\.svg/g) || []).length, 1);
@@ -116,7 +116,7 @@ test('README and visual standard explain the contextual product-switching rule',
   assert.match(standard, /Home.*Apps.*Files/);
   assert.match(standard, /Create.*navigation item/);
   assert.match(standard, /online-service destinations/);
-  assert.match(home, /Home, Apps and Files are three vertically stacked destinations/);
+  assert.match(home, /Home, Apps and Files are horizontal destinations with the icon beside the label/);
   assert.doesNotMatch(home, /Create<\/text>/);
   assert.ok(standard.includes("In the Suite's own workspace context"));
   assert.ok(standard.includes('Switch product'));
@@ -152,7 +152,7 @@ test('production Home activates its dedicated shell layout and circular utility 
   assert.equal(html.includes('brand-mark-image'), false);
   assert.ok(!html.includes('<small data-i18n="sidebar.workspace">YOUR WORKSPACE</small>'));
   assert.ok(app.includes("document.body.classList.toggle('suite-home', home)"));
-  assert.ok(styles.includes('width: 76px;'));
+  assert.ok(styles.includes('width: 238px;'));
   assert.ok(styles.includes('body.suite-navigation .sidebar'));
   assert.ok(app.includes("document.body.classList.toggle('suite-navigation', suitePage && !launchAppId)"));
   assert.ok(styles.includes('width: 38px;'));
@@ -176,10 +176,10 @@ test('Suite navigation rail hides sidebar extras and keeps the compact icon labe
   assert.ok(styles.includes('body.suite-navigation .sidebar .sidebar-bottom'));
   assert.ok(styles.includes('body.suite-navigation .sidebar > .nav > span'));
   assert.ok(styles.includes('body.suite-navigation .sidebar > .nav {'));
-  assert.ok(readme.includes('76 px wide'));
-  assert.ok(readme.includes('icon above its name'));
+  assert.ok(readme.includes('238 px wide'));
+  assert.ok(readme.includes('icon beside its name'));
 });
-test('Suite-level navigation uses a solid 76 px rail with vertically stacked icon labels', () => {
+test('Suite-level navigation uses the approved 238 px deep-navy sidebar with horizontal icon labels', () => {
   const html = read('src/index.html');
   const app = read('src/app.js');
   const styles = read('src/styles.css');
@@ -189,13 +189,14 @@ test('Suite-level navigation uses a solid 76 px rail with vertically stacked ico
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(app, /document\.body\.classList\.toggle\('suite-navigation', suitePage && !launchAppId\)/);
-  assert.match(styles, /body\.suite-navigation \.sidebar\s*\{[^}]*width: 76px;[^}]*background: #14233f;/s);
-  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav\s*\{[^}]*flex-direction: column;/s);
-  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav \.app-icon-image\s*\{[^}]*width: 24px;/s);
-  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav > span\s*\{[^}]*text-align: center;/s);
+  assert.match(styles, /body\.suite-navigation \.sidebar\s*\{[^}]*width: 238px;[^}]*background: #14233f;/s);
+  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav\s*\{[^}]*flex-direction: row;[^}]*align-items: center;/s);
+  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav \.app-icon-image\s*\{[^}]*width: 20px;/s);
+  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav > span\s*\{[^}]*text-align: left;/s);
+  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav small\s*\{[^}]*display: none;/s);
   assert.match(styles, /body\.suite-navigation \.sidebar \.sidebar-bottom\s*\{[^}]*display: none;/s);
-  assert.match(readme, /76 px wide/);
-  assert.match(guide, /76 px.*solid.*navy/i);
+  assert.match(readme, /238 px wide/);
+  assert.match(guide, /238 px-wide.*solid.*navy/i);
 });
 test('Home product section uses one clear heading without the Apps eyebrow', () => {
   const styles = read('src/styles.css');
@@ -204,4 +205,59 @@ test('Home product section uses one clear heading without the Apps eyebrow', () 
   assert.ok(styles.includes('body.suite-home .app-manager.home-view .manager-hero .eyebrow { display: none; }'));
   assert.ok(readme.includes('redundant **MY APPS** label is hidden on Home'));
   assert.ok(guide.includes('Do not place an additional eyebrow label above this heading.'));
+});
+
+test('Home product cards use concise product names, approved subtitles and truthful Suite actions', () => {
+  const app = read('src/app.js');
+  const catalogue = read('src/app-catalog.js');
+  const english = read('src/i18n.js');
+  const enAu = JSON.parse(read('src/languages/en-AU.json')).translations;
+  assert.match(app, /function productCardName\(item\)/);
+  assert.match(app, /name\.textContent = productCardName\(item\)/);
+  assert.match(app, /if \(!homeView\) footer\.append\(version\)/);
+  assert.match(app, /if \(!homeView\) card\.append\(description\)/);
+  assert.match(app, /open\.dataset\.action = 'open'/);
+  assert.match(app, /action\.dataset\.action = isInstalled \? 'remove-from-suite' : 'add-to-suite'/);
+  assert.match(app, /menuTrigger\.title = 'Product settings'/);
+  assert.match(app, /More options for \$\{item\.name\}/);
+  const subtitles = [
+    'Documents & writing', 'Spreadsheets & formulas', 'Presentations & slides',
+    'Notes & ideas', 'Tables & structured records', 'Forms, surveys & quizzes',
+    'Lists & tracking', 'Projects & planning', 'Daily tasks & reminders',
+    'Your connected workspace'
+  ];
+  for (const subtitle of subtitles) assert.ok(catalogue.includes("subtitle: '" + subtitle + "'"), subtitle);
+  const approvedLabels = {
+    'manager.install': 'Add to Suite',
+    'manager.remove': 'Remove from Suite',
+    'manager.inWorkspace': 'In your Suite',
+    'manager.notInstalled': 'Available to add'
+  };
+  for (const [key, value] of Object.entries(approvedLabels)) {
+    assert.ok(english.includes("'" + key + "':'" + value + "'"), key + ' English fallback');
+    assert.equal(enAu[key], value, key + ' packaged Australian English');
+  }
+});
+
+test('Home geometry fits five 240 px cards in the 1600 px reference viewport', () => {
+  const styles = read('src/styles.css');
+  const home = read('assets/product-experience/brightdesk-home.svg');
+  assert.match(styles, /body\.suite-navigation \.sidebar\s*\{[^}]*width: 238px;/s);
+  assert.ok(styles.includes('padding: 56px 4.125vw 20px 2vw;'));
+  assert.ok(styles.includes('grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));'));
+  assert.ok(styles.includes('column-gap: 16px;'));
+  assert.ok(styles.includes('row-gap: 18px;'));
+  assert.ok(styles.includes('min-height: 240px;'));
+  const available = 1600 - 238 - (1600 * 0.02) - (1600 * 0.04125);
+  const cardWidth = (available - (4 * 16)) / 5;
+  assert.equal(cardWidth, 240);
+  assert.match(home, /<rect width="238" height="900" fill="url\(#side\)"\/>/);
+  assert.doesNotMatch(home, /translate\(-102 0\)/);
+});
+
+test('Home navigation remains responsive and keyboard visible without secondary captions', () => {
+  const styles = read('src/styles.css');
+  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav:focus-visible\s*\{[^}]*outline: 2px solid/s);
+  assert.match(styles, /@media \(max-width: 700px\)\s*\{[\s\S]*?body\.suite-navigation \.sidebar\s*\{[^}]*width: 100%;[\s\S]*?body\.suite-navigation \.sidebar > \.nav\s*\{[^}]*flex-direction: row;/s);
+  assert.match(styles, /body\.suite-navigation \.sidebar > \.nav small\s*\{[^}]*display: none;/s);
 });
