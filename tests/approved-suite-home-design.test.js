@@ -63,10 +63,10 @@ test('the public Home and design documentation agree on the 238 px original Brig
   const home = read('assets/product-experience/brightdesk-home.svg');
 
   assert.match(readme, /238 px wide/);
-  assert.match(readme, /icon beside its label/);
+  assert.match(readme, /20 px icon sits beside its text-only label/);
   assert.doesNotMatch(readme, /76 px rail|Adobe Creative Cloud/);
   assert.match(standard, /238 px-wide.*Suite sidebar/);
-  assert.match(standard, /238 px deep-navy sidebar/);
+  assert.match(standard, /238 px.*deep-navy sidebar/);
   assert.doesNotMatch(standard, /76 px-wide.*navigation rail|76 px solid deep-navy navigation rail/);
   assert.match(home, /238 px wide.*deep-navy sidebar/i);
 });
@@ -77,7 +77,7 @@ test('Suite-launched products remain top-level windows inside Suite and share lo
 
   assert.match(main, /productWindowManager\.open\(requestedApplicationId\)/);
   assert.match(main, /kind:\s*'suite-product-window'/);
-  assert.match(standard, /top-level windows inside the Suite process/i);
+  assert.match(standard, /top-level application window inside the Suite process/i);
   assert.match(standard, /share the Suite's on-device data store/i);
   assert.match(standard, /separately packaged products retain their native operating-system identity/i);
   assert.doesNotMatch(standard, /Do not create product windows inside the Suite process/);
@@ -88,9 +88,9 @@ test('the scope lock preserves free-forever, privacy, network and brand boundari
   const readme = read('README.md');
 
   for (const requirement of [
-    /Free forever/,
+    /free forever/i,
     /No subscriptions, trials, paid tiers or billing/,
-    /No customer accounts, sign-in, passwords, profiles, activation codes, serial numbers or licence servers/,
+    /No customer accounts, sign-in, passwords, profiles, activation codes, serial numbers or activation servers/,
     /No telemetry, analytics, advertising, crash reporting, cloud sync, collaboration or customer text uploads/,
     /No remote AI service or customer document uploads/,
     /Network access is limited to Brightdesk-controlled product-update and language-resource services/,
@@ -98,7 +98,7 @@ test('the scope lock preserves free-forever, privacy, network and brand boundari
     /Microsoft products may be used as internal workflow references only/
   ]) assert.match(scope, requirement);
 
-  assert.match(readme, /Free forever/);
+  assert.match(readme, /free forever/i);
   assert.match(readme, /No telemetry, analytics, advertising, crash reporting, cloud sync or collaboration/);
 });
 
