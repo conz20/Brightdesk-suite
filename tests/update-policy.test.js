@@ -75,3 +75,9 @@ test('turning automatic checks off stops focus and scheduled background checks',
   assert.match(main, /configureAutomaticUpdateChecks\(settings\.autoCheck !== false\)/);
   assert.match(main, /configureAutomaticUpdateChecks\(settings\.autoCheck\)/);
 });
+
+test('Update Settings exposes readiness only after preferences finish loading', () => {
+  const path = require('node:path');
+  const ui = fs.readFileSync(path.join(__dirname, '../src/update-settings.js'), 'utf8');
+  assert.match(ui, /panel\.dataset\.settingsLoaded = 'false';[\s\S]*await loadSettings\(\);[\s\S]*panel\.dataset\.settingsLoaded = 'true';/);
+});
