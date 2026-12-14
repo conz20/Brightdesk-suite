@@ -21,6 +21,7 @@ const base = {
 test('the capture plan contains seven Suite views and exactly the ten approved products', () => {
   assert.equal(SCREENSHOT_TARGETS.length, 17);
   assert.deepEqual(SCREENSHOT_TARGETS.map(item => item.id), ['suite','suite-apps','suite-files','suite-settings','suite-languages','suite-update-settings','suite-notifications','pages','sheets','decks','notes','database','forms','lists','planner','todo','workspace']);
+  assert.equal(SCREENSHOT_TARGETS.find(item => item.id === 'suite-settings').workspaceSelector, '.settings-toolbar');
 });
 
 test('evidence records identify the product, exact commit and image checksum', () => {
