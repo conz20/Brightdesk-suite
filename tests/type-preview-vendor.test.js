@@ -261,11 +261,9 @@ test('the public Suite workflow builds and tests all three native collectors wit
   assert.ok(nativeWorkflow.includes('macos-latest'));
   assert.ok(nativeWorkflow.includes('windows-latest'));
   assert.ok(nativeWorkflow.includes('node-version: "26.14.0"'));
-  assert.ok(nativeWorkflow.includes('make -C vendor/brightdesk-type-preview/native/linux-font-discovery all'));
+  assert.ok(nativeWorkflow.includes('node scripts/build-system-font-discovery.js'));
   assert.ok(nativeWorkflow.includes('native/linux-font-discovery/test/collector.test.mjs'));
-  assert.ok(nativeWorkflow.includes('swift build -c release'));
   assert.ok(nativeWorkflow.includes('native/macos-font-discovery/test/collector.test.mjs'));
-  assert.ok(nativeWorkflow.includes('cmake --build vendor/brightdesk-type-preview/native/windows-font-discovery/build --config Release'));
   assert.ok(nativeWorkflow.includes('native/windows-font-discovery/test/collector.test.mjs'));
   assert.doesNotMatch(nativeWorkflow, /npm publish|gh release create|git push/);
 });
