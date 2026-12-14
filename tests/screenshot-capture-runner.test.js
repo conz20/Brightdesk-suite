@@ -20,7 +20,7 @@ test('screenshot capture opens and captures the real managed product windows', (
   const capture = fs.readFileSync(path.join(root, 'src', 'screenshot-capture.js'), 'utf8');
   const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
   const runStart = capture.indexOf('async function runScreenshotCaptureTest');
-  const runEnd = capture.indexOf('\\nmodule.exports', runStart);
+  const runEnd = capture.indexOf('\nmodule.exports', runStart);
   const run = capture.slice(runStart, runEnd);
   assert.match(main, /openProductWindow:\s*async\s+applicationId\s*=>\s*\{/);
   assert.match(main, /productWindowManager\.open\(applicationId\)/);
@@ -42,7 +42,7 @@ test('screenshot evidence runs on same-repository PRs and main pushes with the e
   assert.ok(workflow.includes("github.event_name == 'push' && github.ref == 'refs/heads/main'"));
   assert.match(workflow, /actions\/upload-artifact@[a-f0-9]{40}/);
   assert.match(workflow, /retention-days: 14/);
-  assert.match(workflow, /continue-on-error: ${\{ github\.event_name == 'push' \}\}/);
+  assert.ok(workflow.includes("continue-on-error: ${{ github.event_name == 'push' }}"));
   const runner = fs.readFileSync(path.join(root, 'scripts', 'capture-suite-screenshots.js'), 'utf8');
   assert.match(runner, /BRIGHTDESK_SOURCE_COMMIT: sourceCommit/);
   const capture = fs.readFileSync(path.join(root, 'src', 'screenshot-capture.js'), 'utf8');
