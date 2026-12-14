@@ -8,6 +8,8 @@ const path = require('node:path');
 
 const vendorRoot = path.resolve(__dirname, '..', 'vendor', 'brightdesk-type-preview');
 const nativeWorkflow = fs.readFileSync(path.resolve(__dirname, '..', '.github', 'workflows', 'native-system-font-discovery.yml'), 'utf8');
+const packageConfig = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'package.json'), 'utf8'));
+const appBuilderConfig = fs.readFileSync(path.resolve(__dirname, '..', 'electron-builder.app.config.js'), 'utf8');
 const apiPromise = import('../vendor/brightdesk-type-preview/src/index.mjs');
 const systemFontBuildScript = fs.readFileSync(path.resolve(__dirname, '..', 'scripts', 'build-system-font-discovery.js'), 'utf8');
 
@@ -281,4 +283,17 @@ test('the native helper staging script builds platform collectors and a universa
   assert.ok(systemFontBuildScript.includes('brightdesk-font-discovery'));
   assert.ok(systemFontBuildScript.includes('brightdesk-fontconfig-discovery'));
   assert.ok(systemFontBuildScript.includes('native/system-font-discovery'));
+});
+
+test('Suite and standalone product installers package the JS contract and external native helpers', () => {
+  const suiteFiles = packageConfig.build.files;
+  assert.ok(suiteFiles.includes('vendor/brightdesk-type-preview/src/**/*'));
+  assert.ok(packageConfig.build.extraResources.some(item =>
+    item.from === 'native/system-font-discovery' &&
+    item.to === 'native/system-font-discovery'
+  ));
+  assert.match(appBuilderConfig, /vendor\/brightdesk-type-preview\/src\/\*\*\*/);
+  assert.match(appBuilderConfig, /extraResources/);
+  assert.match(appBuilderConfig, /from: 'native\/system-font-discovery'/);
+  assert.match(appBuilderConfig, /to: 'native\/system-font-discovery'/);
 });
