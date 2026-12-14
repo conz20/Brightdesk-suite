@@ -40,7 +40,7 @@ test('the 1600 px Home reference fits five 240 px cards and four 16 px gaps exac
 
   assert.match(styles, /body\.suite-home \.main\s*\{[^}]*padding:\s*56px 4\.125vw 20px 2vw;/s);
   assert.match(styles, /body\.suite-home \.app-manager\.home-view \.manager-grid\s*\{[^}]*column-gap:\s*16px;[^}]*row-gap:\s*18px;/s);
-  assert.match(home, /<rect width="238" height="900" fill="#14233F"\\/>/);
+  assert.match(home, /<rect width="238" height="900" fill="#14233F"\/>/);
   assert.match(home, /Your apps/);
   assert.match(home, /Your products/);
   assert.match(home, /Ten focused tools, connected by one Brightdesk experience\./);
