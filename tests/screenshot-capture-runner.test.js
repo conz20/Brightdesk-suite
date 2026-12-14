@@ -33,10 +33,13 @@ test('screenshot evidence opens and captures actual hidden Suite product windows
 
   assert.ok(main.includes('openProductWindow: async applicationId => {'));
   assert.ok(main.includes('productWindowManager.open(applicationId)'));
-  assert.ok(main.includes('offscreen: screenshotCapture ? { deviceScaleFactor: 1 } : false'));
+  assert.ok(main.includes('show: screenshotCapture ? false : show'));
+  assert.ok(main.includes('paintWhenInitiallyHidden: true'));
+  assert.doesNotMatch(main, /offscreen:\\s*screenshotCapture/);
   assert.ok(capture.includes('activeProductWindow = await openProductWindow(target.appId)'));
   assert.ok(capture.includes('captureWindow.webContents.capturePage(undefined, { stayHidden: true })'));
   assert.ok(capture.includes('waitForProductWorkspace'));
+  assert.ok(capture.includes('await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))'));
   assert.ok(capture.includes('assertScreenshotSize(size, target.productName)'));
   assert.ok(capture.includes('process.env.BRIGHTDESK_SOURCE_COMMIT || process.env.GITHUB_SHA'));
 });
