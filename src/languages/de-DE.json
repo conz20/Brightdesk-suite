@@ -83,7 +83,7 @@
     "language.proofingUnavailable": "Dieses Sprachpaket ist installiert, aber in dieser Version ist kein passendes Rechtschreibwörterbuch verfügbar. Die Sprache des Editors wird trotzdem festgelegt.",
     "language.selectDisplay": "Anzeigesprache auswählen",
     "language.selectProofing": "Korrektursprache auswählen",
-    "language.backToApps": "Zurück zu Apps",
+    "language.backToSettings": "Zurück zu den Einstellungen",
     "language.packImported": "Sprachpaket importiert.",
     "language.packInstalled": "Sprachpaket installiert.",
     "language.packRemoved": "Sprachpaket entfernt.",
