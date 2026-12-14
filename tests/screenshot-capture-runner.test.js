@@ -34,8 +34,9 @@ test('screenshot evidence opens and captures actual hidden Suite product windows
   assert.ok(main.includes('openProductWindow: async applicationId => {'));
   assert.ok(main.includes('productWindowManager.open(applicationId)'));
   assert.ok(main.includes('show: screenshotCapture ? false : show'));
+  assert.ok(main.includes('show: !screenshotCapture'));
   assert.ok(main.includes('paintWhenInitiallyHidden: true'));
-  assert.doesNotMatch(main, /offscreen:\\s*screenshotCapture/);
+  assert.ok(!main.includes('offscreen:'));
   assert.ok(capture.includes('activeProductWindow = await openProductWindow(target.appId)'));
   assert.ok(capture.includes('captureWindow.webContents.capturePage(undefined, { stayHidden: true })'));
   assert.ok(capture.includes('waitForProductWorkspace'));
