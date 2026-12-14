@@ -71,12 +71,14 @@ test('screenshot capture mode isolates Electron profile paths and invokes the re
   assert.match(source, /await runScreenshotCaptureTest/);
 });
 
-test('main-branch CI uploads only pending-review screenshot evidence', () => {
+test('main screenshots stay non-blocking while same-repository PR screenshots are required', () => {
   const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), 'utf8');
   const manifest = require('../package.json');
   assert.equal(manifest.scripts['capture:screenshots'], 'node scripts/capture-suite-screenshots.js');
   assert.ok(workflow.includes("if: github.event_name == 'push' && github.ref == 'refs/heads/main'"));
   assert.match(workflow, /actions\/upload-artifact@[a-f0-9]{40}/);
   assert.ok(workflow.includes('retention-days: 14'));
-  assert.ok(workflow.includes('continue-on-error: true'));
+  assert.ok(workflow.includes("continue-on-error: ${{ github.event_name == 'push' }}"));
+  assert.ok(workflow.includes('github.event.pull_request.head.repo.full_name == github.repository'));
+  assert.ok(workflow.includes('BRIGHTDESK_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}'));
 });
