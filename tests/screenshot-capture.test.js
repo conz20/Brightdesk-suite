@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { EventEmitter } = require('node:events');
 const { JSDOM } = require('jsdom');
 const todo = require('../src/todo-service');
 const lists = require('../src/lists-service');
@@ -9,9 +10,46 @@ const forms = require('../src/forms-service');
 const planner = require('../src/planner-service');
 const database = require('../src/database-service');
 const workspace = require('../src/workspace-service');
-const { seedRendererStorage, waitForProductWorkspace, waitForSuiteHome, waitForSuiteScreen, assertScreenshotSize } = require('../src/screenshot-capture');
+const { seedRendererStorage, waitForProductWorkspace, waitForSuiteHome, waitForSuiteScreen, waitForOffscreenPaint, assertScreenshotSize } = require('../src/screenshot-capture');
 const { SCREENSHOT_TARGETS } = require('../src/screenshot-evidence');
 
+
+test('offscreen screenshot capture waits for a fresh painted frame after invalidation', async () => {
+  class FakeOffscreenContents extends EventEmitter {
+    constructor() {
+      super();
+      this.invalidations = 0;
+    }
+    isOffscreen() { return true; }
+    invalidate() {
+      this.invalidations += 1;
+      this.emit('paint', {}, { x: 0, y: 0, width: 1600, height: 900 }, {
+        isEmpty: () => false,
+        getSize: () => ({ width: 1600, height: 900 })
+      });
+    }
+  }
+
+  const contents = new FakeOffscreenContents();
+  const result = await waitForOffscreenPaint(contents, 100);
+  assert.equal(contents.invalidations, 1);
+  assert.equal(result.painted, true);
+  assert.deepEqual(result.size, { width: 1600, height: 900 });
+});
+
+test('offscreen screenshot capture rejects empty paint frames', async () => {
+  class EmptyOffscreenContents extends EventEmitter {
+    isOffscreen() { return true; }
+    invalidate() {
+      this.emit('paint', {}, { x: 0, y: 0, width: 1600, height: 900 }, {
+        isEmpty: () => true,
+        getSize: () => ({ width: 1600, height: 900 })
+      });
+    }
+  }
+
+  await assert.rejects(waitForOffscreenPaint(new EmptyOffscreenContents(), 100), /empty paint frame/i);
+});
 
 test('screenshot capture enforces the approved 1600 by 900 reference size', () => {
   assert.deepEqual(assertScreenshotSize({ width: 1600, height: 900 }, 'Suite Home'), { width: 1600, height: 900 });

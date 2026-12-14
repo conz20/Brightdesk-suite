@@ -7,6 +7,38 @@ const SAMPLE_DATA_DESCRIPTION = 'Fictional Brightdesk sample records created for
 
 const APPROVED_SCREENSHOT_SIZE = Object.freeze({ width: 1600, height: 900 });
 
+function waitForOffscreenPaint(contents, timeoutMs = 10000) {
+  if (!contents || typeof contents.isOffscreen !== 'function' || !contents.isOffscreen()) {
+    return Promise.resolve({ offscreen: false, painted: false });
+  }
+  return new Promise((resolve, reject) => {
+    let timer;
+    const cleanup = () => {
+      clearTimeout(timer);
+      contents.removeListener('paint', onPaint);
+    };
+    const onPaint = (event, dirtyRect, image) => {
+      cleanup();
+      if (!image || image.isEmpty?.()) {
+        reject(new Error('The offscreen renderer produced an empty paint frame.'));
+        return;
+      }
+      resolve({ offscreen: true, painted: true, dirtyRect, size: image.getSize?.() || null });
+    };
+    timer = setTimeout(() => {
+      cleanup();
+      reject(new Error('The offscreen renderer did not paint a fresh frame before capture.'));
+    }, timeoutMs);
+    contents.once('paint', onPaint);
+    try {
+      contents.invalidate();
+    } catch (error) {
+      cleanup();
+      reject(error);
+    }
+  });
+}
+
 function assertScreenshotSize(size, productName = 'Brightdesk') {
   if (!size || size.width !== APPROVED_SCREENSHOT_SIZE.width || size.height !== APPROVED_SCREENSHOT_SIZE.height) {
     const width = size?.width ?? 'unknown';
@@ -352,6 +384,10 @@ async function runScreenshotCaptureTest({ app, packageVersion, readTerms, readBu
         'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))',
         true
       );
+      const paintedFrame = await waitForOffscreenPaint(captureWindow.webContents);
+      if (captureWindow.webContents.isOffscreen?.() && !paintedFrame.painted) {
+        throw new Error(target.productName + ' did not produce a fresh offscreen frame before capture.');
+      }
       const image = await captureWindow.webContents.capturePage(undefined, { stayHidden: true });
       const size = image.getSize();
       if (image.isEmpty()) throw new Error(target.productName + ' capture is empty.');
@@ -385,4 +421,4 @@ async function runScreenshotCaptureTest({ app, packageVersion, readTerms, readBu
   }
 }
 
-module.exports = { seedRendererStorage, waitForSuiteHome, waitForSuiteScreen, waitForProductWorkspace, assertScreenshotSize, runScreenshotCaptureTest };
+module.exports = { seedRendererStorage, waitForSuiteHome, waitForSuiteScreen, waitForProductWorkspace, waitForOffscreenPaint, assertScreenshotSize, runScreenshotCaptureTest };
