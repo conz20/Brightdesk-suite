@@ -188,8 +188,9 @@ test('suite screenshot navigation opens every Suite screen before capture', asyn
     doc.querySelector('#update-settings-button').addEventListener('click', () => {
       doc.querySelector('#settings-manager').hidden = false;
       doc.querySelector('#update-settings-panel').hidden = false;
-      doc.querySelector('#update-settings-panel').dataset.sectionsReady = 'true';
-      doc.querySelector('#update-settings-panel').dataset.settingsLoaded = 'true';
+      const panel = doc.querySelector('#update-settings-panel');
+      panel.dataset.sectionsReady = 'true';
+      doc.defaultView.setTimeout(() => { panel.dataset.settingsLoaded = 'true'; }, 20);
     });
     doc.querySelector('#close-update-settings').addEventListener('click', () => { doc.querySelector('#update-settings-panel').hidden = true; });
     doc.querySelector('#open-notifications').addEventListener('click', () => {
