@@ -189,6 +189,7 @@ test('suite screenshot navigation opens every Suite screen before capture', asyn
       doc.querySelector('#settings-manager').hidden = false;
       doc.querySelector('#update-settings-panel').hidden = false;
       const panel = doc.querySelector('#update-settings-panel');
+      panel.scrollIntoView = () => { panel.dataset.scrolledIntoView = 'true'; };
       panel.dataset.sectionsReady = 'true';
       doc.defaultView.setTimeout(() => { panel.dataset.settingsLoaded = 'true'; }, 20);
     });
@@ -214,6 +215,7 @@ test('suite screenshot navigation opens every Suite screen before capture', asyn
       if (view === 'update-settings') {
         assert.equal(doc.querySelector(selector).dataset.sectionsReady, 'true', 'Update Settings must finish rendering its sections before capture');
         assert.equal(doc.querySelector(selector).dataset.settingsLoaded, 'true', 'Update Settings preferences must finish loading before capture');
+        assert.equal(doc.querySelector(selector).dataset.scrolledIntoView, 'true', 'Update Settings panel must be brought into the screenshot viewport');
       }
       if (view === 'notifications') {
         const repeated = await dom.window.eval('(' + waitForSuiteScreen.toString() + ')(' + JSON.stringify(view) + ',' + JSON.stringify(selector) + ',100)');

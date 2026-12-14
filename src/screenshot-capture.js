@@ -195,6 +195,7 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
         : (view === 'apps' ? !screen?.classList.contains('home-view') : true);
       const settingsLoaded = view !== 'update-settings' || (screen?.dataset.sectionsReady === 'true' && screen?.dataset.settingsLoaded === 'true');
       if (screen && !screen.hidden && correctAppManagerMode && settingsLoaded) {
+        if (view === 'update-settings') screen.scrollIntoView?.({ block: 'center', inline: 'nearest', behavior: 'instant' });
         resolve({ view, active: true, screenVisible: true });
         return;
       }
