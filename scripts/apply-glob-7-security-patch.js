@@ -5,17 +5,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-function escapePath(pattern) {
-  let escaped = '';
-  for (const character of pattern) {
-    if ('*?[]{}()!+@'.includes(character)) {
-      escaped += '\\';
-    }
-    escaped += character;
-  }
-  return escaped;
-}
-
 function main() {
   const globEntry = require.resolve('glob');
   const globDirectory = path.dirname(globEntry);
@@ -64,7 +53,7 @@ function escapePath (pattern) {
   var escaped = ''
   for (var i = 0; i < pattern.length; i++) {
     var character = pattern.charAt(i)
-    if ('*?[]{}()!+@'.indexOf(character) !== -1)
+    if ('\\\\*?[]{}()!+@'.indexOf(character) !== -1)
       escaped += '\\\\'
     escaped += character
   }
