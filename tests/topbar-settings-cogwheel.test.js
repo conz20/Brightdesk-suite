@@ -36,6 +36,9 @@ test('top-right controls clearly identify notifications, saving and Settings', (
   assert.match(app, /\$\('open-notifications'\)\.hidden\s*=\s*Boolean\(launchAppId\)/);
   assert.match(app, /\$\('open-settings'\)\.addEventListener\('click',[\s\S]*?state\.view='settings';render\(\)/);
   assert.match(app, /const settings = state\.view === 'settings';/);
+  assert.ok(html.includes('id="settings-manager"'));
+  assert.ok(html.includes('id="manage-languages"') && html.includes('id="updates-button"') && html.includes('id="update-settings-button"'));
+  assert.ok(!html.includes('class="settings-toolbar"'), 'Settings must have its own page, not the Apps manager toolbar');
   assert.match(app, /\$\('top-actions'\)\.hidden = false;/);
   assert.match(app, /if \(pageEyebrow\) pageEyebrow\.textContent = settings \|\| languages \?/);
   assert.doesNotMatch(app, /manage-apps/, 'Settings must open directly from the top-right control');
