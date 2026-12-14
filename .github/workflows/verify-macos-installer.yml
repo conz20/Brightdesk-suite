@@ -9,6 +9,15 @@ on:
       - "tests/dependency-security.test.js"
       - "scripts/prepare-release-assets.js"
       - "scripts/verify-release-artifacts.js"
+      - "scripts/build-system-font-discovery.js"
+      - "scripts/verify-macos-system-font-helper.js"
+      - "scripts/verify-system-font-helper-packaging.js"
+      - "tests/system-font-helper-packaging.test.js"
+      - "tests/type-preview-vendor.test.js"
+      - "electron-builder.app.config.js"
+      - "src/system-font-discovery.js"
+      - "vendor/brightdesk-type-preview/native/**"
+      - "vendor/brightdesk-type-preview/src/**"
       - ".github/workflows/verify-macos-installer.yml"
 
 permissions:
@@ -49,6 +58,9 @@ jobs:
         run: |
           npm run dist:mac
           npm run release:prepare -- mac
+
+      - name: Verify universal system-font helper inside packaged app
+        run: node scripts/verify-system-font-helper-packaging.js mac release 1
 
       - name: Verify installer files and generate SHA-256 checksums
         run: npm run release:verify:mac

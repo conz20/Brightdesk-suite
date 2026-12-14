@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   version: ipcRenderer.sendSync('app:version-sync'),
   getVersion: () => ipcRenderer.invoke('app:version'),
   getNativeEngineInfo: () => ipcRenderer.invoke('native:engine-info'),
+  discoverSystemFonts: () => ipcRenderer.invoke('system-fonts:discover'),
   chunkSource: (source, maxBytes) => ipcRenderer.invoke('native:chunk-source', source, maxBytes),
   analyzeSource: (source) => ipcRenderer.invoke('native:analyze-source', source),
   normalizeEmbedding: (values) => ipcRenderer.invoke('native:normalize-embedding', values),

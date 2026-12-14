@@ -38,7 +38,7 @@
     "setup:dev": "node scripts/setup/bootstrap-dev.js",
     "rea:inspect": "node scripts/brightdesk-rea.js inspect",
     "fix:app-js": "node scripts/fix-app-js.js",
-    "native:build": "node scripts/build-native.js",
+    "native:build": "node scripts/build-native.js && node scripts/build-system-font-discovery.js",
     "release": "npm run release:prepare:icons && npm run native:build && npm run verify:licenses && electron-builder --publish never",
     "dist:pages:win": "npm run native:build && node scripts/build-app.js pages win",
     "dist:pages:mac": "npm run native:build && node scripts/build-app.js pages mac",
@@ -109,6 +109,7 @@
     "asar": true,
     "files": [
       "src/**/*",
+      "vendor/brightdesk-type-preview/src/**/*",
       "!src/screenshot-capture.js",
       "!src/screenshot-evidence.js",
       "native/brightdesk_engine.node",
@@ -125,6 +126,13 @@
       "buildResources": "assets/platform-icons/native"
     },
     "publish": [],
+    "extraResources": [
+      {
+        "from": "native/system-font-discovery",
+        "to": "native/system-font-discovery",
+        "filter": ["**/*"]
+      }
+    ],
     "win": {
       "target": [
         "nsis"
@@ -138,6 +146,9 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "license": "TERMS_AND_CONDITIONS.txt"
+    },
+    "deb": {
+      "depends": ["default", "libfontconfig1"]
     },
     "mac": {
       "target": [

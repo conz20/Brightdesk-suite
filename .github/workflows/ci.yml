@@ -107,7 +107,12 @@ jobs:
           cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings
           cargo test --manifest-path rust/Cargo.toml --workspace
 
-      - name: Build the Linux native Node-API engine
+      - name: Install Linux Fontconfig runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends fontconfig libfontconfig1
+
+      - name: Build the Linux native Node-API engine and system-font helper
         run: npm run native:build
 
       - name: Build and type-check approved product workspaces
