@@ -114,6 +114,7 @@ function waitForSuiteHome() {
       const manager = document.querySelector('#app-manager');
       const grid = document.querySelector('#app-manager-grid');
       const home = document.querySelector('#home-nav');
+      const homeShellReady = document.body?.classList.contains('suite-home') && document.body?.classList.contains('suite-navigation');
       const columns = grid ? window.getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).filter(Boolean).length : 0;
       const cardRects = grid ? [...grid.children].map(card => card.getBoundingClientRect()) : [];
       const allCardsVisible = cardRects.length === 10 && cardRects.every(rect =>
@@ -121,8 +122,8 @@ function waitForSuiteHome() {
         rect.left >= 0 && rect.top >= 0 &&
         rect.right <= window.innerWidth && rect.bottom <= window.innerHeight
       );
-      if (manager && !manager.hidden && grid && grid.children.length === 10 && columns === 5 && allCardsVisible && home && home.classList.contains('active')) {
-        resolve({ title: document.title, productCards: grid.children.length, columns, allCardsVisible });
+      if (manager && !manager.hidden && grid && grid.children.length === 10 && columns === 5 && allCardsVisible && home && home.classList.contains('active') && homeShellReady) {
+        resolve({ title: document.title, productCards: grid.children.length, columns, allCardsVisible, homeShellReady: true });
         return;
       }
       if (Date.now() >= deadline) {
@@ -139,6 +140,8 @@ function waitForSuiteHome() {
           grid: rectSummary(grid),
           gridTemplateColumns: grid ? window.getComputedStyle(grid).gridTemplateColumns : null,
           productCards: grid?.children.length || 0,
+          homeShellReady,
+          bodyClasses: document.body ? [...document.body.classList] : [],
           cards: cardRects.map(rect => ({ left: rect.left, top: rect.top, width: rect.width, height: rect.height, right: rect.right, bottom: rect.bottom }))
         };
         reject(new Error('Suite Home did not load ten product cards in the approved five-column layout: ' + JSON.stringify(diagnostics)));
@@ -229,7 +232,9 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
           button.classList.contains('active') === expected &&
           button.getAttribute('aria-current') === (expected ? 'page' : 'false');
       });
-      if (screen && !screen.hidden && correctAppManagerMode && settingsLoaded && navigationSelected) {
+      const homeShellExpected = view === 'home' || view === 'notifications';
+      const homeShellReady = !homeShellExpected || Boolean(document.body?.classList.contains('suite-home') && document.body?.classList.contains('suite-navigation'));
+      if (screen && !screen.hidden && correctAppManagerMode && settingsLoaded && navigationSelected && homeShellReady) {
         if (view === 'update-settings') {
           screen.scrollIntoView?.({ block: 'start', inline: 'nearest', behavior: 'instant' });
         }
@@ -243,7 +248,8 @@ function waitForSuiteScreen(view, screenSelector, timeoutMs = 10000) {
           active: true,
           screenVisible: true,
           navigationSelected: true,
-          selectedNavigation: navSelector
+          selectedNavigation: navSelector,
+          homeShellReady
         }), 160);
         return;
       }
