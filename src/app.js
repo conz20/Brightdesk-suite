@@ -835,7 +835,7 @@ function render() {
   const suitePage = home || manager || files;
   document.body.classList.toggle('suite-navigation', suitePage && !launchAppId);
   $('sidebar-section-label').textContent = languages ? t('sidebar.settings') : (suitePage ? t('sidebar.workspace') : t('sidebar.yourApps'));
-  $('sidebar-section-label').hidden = Boolean(launchAppId);
+  $('sidebar-section-label').hidden = Boolean(launchAppId) || suitePage;
   $('home-nav').hidden = !suitePage || Boolean(launchAppId);
   $('app-centre-nav').hidden = !suitePage || Boolean(launchAppId);
   $('files-nav').hidden = !suitePage || Boolean(launchAppId);
