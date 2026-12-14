@@ -8,6 +8,11 @@ on:
       - "vendor/brightdesk-type-preview/native/**"
       - "vendor/brightdesk-type-preview/src/system-fonts.mjs"
       - "tests/type-preview-vendor.test.js"
+      - "tests/system-font-discovery-live.test.js"
+      - "scripts/build-system-font-discovery.js"
+      - "package.json"
+      - "package-lock.json"
+      - "electron-builder.app.config.js"
   push:
     branches: [main]
     paths:
@@ -15,6 +20,11 @@ on:
       - "vendor/brightdesk-type-preview/native/**"
       - "vendor/brightdesk-type-preview/src/system-fonts.mjs"
       - "tests/type-preview-vendor.test.js"
+      - "tests/system-font-discovery-live.test.js"
+      - "scripts/build-system-font-discovery.js"
+      - "package.json"
+      - "package-lock.json"
+      - "electron-builder.app.config.js"
   workflow_dispatch:
 
 permissions:
