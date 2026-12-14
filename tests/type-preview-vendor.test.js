@@ -9,6 +9,7 @@ const path = require('node:path');
 const vendorRoot = path.resolve(__dirname, '..', 'vendor', 'brightdesk-type-preview');
 const nativeWorkflow = fs.readFileSync(path.resolve(__dirname, '..', '.github', 'workflows', 'native-system-font-discovery.yml'), 'utf8');
 const apiPromise = import('../vendor/brightdesk-type-preview/src/index.mjs');
+const systemFontBuildScript = fs.readFileSync(path.resolve(__dirname, '..', 'scripts', 'build-system-font-discovery.js'), 'utf8');
 
 const aptosFamilies = [
   {
@@ -267,4 +268,19 @@ test('the public Suite workflow builds and tests all three native collectors wit
   assert.ok(nativeWorkflow.includes('cmake --build vendor/brightdesk-type-preview/native/windows-font-discovery/build --config Release'));
   assert.ok(nativeWorkflow.includes('native/windows-font-discovery/test/collector.test.mjs'));
   assert.doesNotMatch(nativeWorkflow, /npm publish|gh release create|git push/);
+});
+
+test('the native helper staging script builds platform collectors and a universal macOS executable', () => {
+  assert.ok(systemFontBuildScript.includes('make'));
+  assert.ok(systemFontBuildScript.includes('native/linux-font-discovery'));
+  assert.ok(systemFontBuildScript.includes('cmake'));
+  assert.ok(systemFontBuildScript.includes('native/windows-font-discovery'));
+  assert.ok(systemFontBuildScript.includes('arm64-apple-macosx10.15'));
+  assert.ok(systemFontBuildScript.includes('x86_64-apple-macosx10.15'));
+  assert.ok(systemFontBuildScript.includes('xcrun'));
+  assert.ok(systemFontBuildScript.includes('lipo'));
+  assert.ok(systemFontBuildScript.includes('brightdesk-directwrite-discovery.exe'));
+  assert.ok(systemFontBuildScript.includes('brightdesk-font-discovery'));
+  assert.ok(systemFontBuildScript.includes('brightdesk-fontconfig-discovery'));
+  assert.ok(systemFontBuildScript.includes('native/system-font-discovery'));
 });
