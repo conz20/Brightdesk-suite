@@ -55,5 +55,8 @@ jobs:
           npm run dist:mac
           npm run release:prepare -- mac
 
+      - name: Verify universal system-font helper inside packaged app
+        run: node scripts/verify-macos-system-font-helper.js release
+
       - name: Verify installer files and generate SHA-256 checksums
         run: npm run release:verify:mac
