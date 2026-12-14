@@ -327,6 +327,9 @@ test('standalone product runtimes share protected language and dictionary resour
 
 
 test('customer product toolbars expose only approved document actions', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
   const app = fs.readFileSync(path.join(root, 'src', 'app.js'), 'utf8');
   const preload = fs.readFileSync(path.join(root, 'src', 'preload.js'), 'utf8');
   const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
