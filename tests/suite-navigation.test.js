@@ -84,7 +84,7 @@ test('one Brightdesk Home artwork combines the suite sidebar and ten-product gri
   assert.equal((svg.match(/id="sidebar-applications"/g) || []).length, 1);
   assert.doesNotMatch(svg, /id="sidebar-(?:pages|sheets|decks|notes|database|forms|lists|planner|todo|workspace)-/);
   assert.match(svg, /A 238 px wide, full-height solid deep-navy sidebar/);
-  assert.match(svg, /Home, Apps and Files are three horizontal navigation entries/);
+  assert.match(svg, /contains three horizontal navigation entries: Home, Apps and Files/);
   assert.match(svg, /id="settings-cogwheel"/);
   assert.match(svg, /id="notifications-bell"/);
   assert.match(read('src/styles.css'), /body\.suite-navigation \.sidebar\s*\{[^}]*background:\s*#14233f/s);
@@ -116,7 +116,7 @@ test('README and visual standard explain the contextual product-switching rule',
   assert.match(standard, /Home.*Apps.*Files/);
   assert.match(standard, /Create.*navigation item/);
   assert.match(standard, /online-service destinations/);
-  assert.match(home, /Home, Apps and Files are three horizontal navigation entries/);
+  assert.match(home, /contains three horizontal navigation entries: Home, Apps and Files/);
   assert.doesNotMatch(home, /Create<\/text>/);
   assert.ok(standard.includes("In the Suite's own workspace context"));
   assert.ok(standard.includes('Switch product'));
