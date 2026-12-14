@@ -188,7 +188,7 @@ test('suite screenshot navigation opens every Suite screen before capture', asyn
     doc.querySelector('#update-settings-button').addEventListener('click', () => {
       doc.querySelector('#settings-manager').hidden = false;
       doc.querySelector('#update-settings-panel').hidden = false;
-      doc.querySelector('#update-settings-panel').dataset.settingsLoaded = 'true';
+      doc.querySelector('#update-settings-panel').dataset.sectionsReady = 'true';
     });
     doc.querySelector('#close-update-settings').addEventListener('click', () => { doc.querySelector('#update-settings-panel').hidden = true; });
     doc.querySelector('#open-notifications').addEventListener('click', () => {
@@ -209,6 +209,7 @@ test('suite screenshot navigation opens every Suite screen before capture', asyn
       const result = await dom.window.eval('(' + waitForSuiteScreen.toString() + ')(' + JSON.stringify(view) + ',' + JSON.stringify(selector) + ',100)');
       assert.equal(result.active, true, view + ' must be visible before screenshot capture');
       assert.equal(doc.querySelector(selector).hidden, false, view + ' must not remain hidden');
+      if (view === 'update-settings') assert.equal(doc.querySelector(selector).dataset.sectionsReady, 'true', 'Update Settings must finish rendering its sections before capture');
       if (view === 'notifications') {
         const repeated = await dom.window.eval('(' + waitForSuiteScreen.toString() + ')(' + JSON.stringify(view) + ',' + JSON.stringify(selector) + ',100)');
         assert.equal(repeated.active, true, 'Notifications capture navigation must be repeatable');
