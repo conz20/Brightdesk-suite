@@ -196,7 +196,8 @@ test('suite screenshot navigation resets the viewport and captures the correct a
     doc.querySelector('#open-settings').addEventListener('click', () => activate('#settings-manager', 'settings'));
     doc.querySelector('#manage-languages').addEventListener('click', () => activate('#language-manager', 'languages'));
     doc.querySelector('#update-settings-button').addEventListener('click', () => {
-      manager.hidden = false;
+      settingsManager.hidden = false;
+      manager.hidden = true;
       const panel = doc.querySelector('#update-settings-panel');
       panel.hidden = false;
       panel.scrollIntoView = options => { panel.dataset.scrollBlock = options.block; };
