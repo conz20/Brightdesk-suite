@@ -3,29 +3,45 @@
   const byId = (id) => document.getElementById(id);
   const message = () => byId('update-message');
 
+  const standaloneProducts = [
+    'Brightdesk Pages',
+    'Brightdesk Sheets',
+    'Brightdesk Decks',
+    'Brightdesk Notes',
+    'Brightdesk Database',
+    'Brightdesk Forms',
+    'Brightdesk Lists',
+    'Brightdesk Planner',
+    'Brightdesk To Do',
+    'Brightdesk Workspace'
+  ];
+
   function renderSections() {
     const panel = byId('update-settings-panel');
     if (!panel || panel.dataset.sectionsReady === 'true') return;
     panel.dataset.sectionsReady = 'true';
+    const productItems = standaloneProducts.map(name => `<li>${name}</li>`).join('');
     panel.innerHTML = `
       <section class="update-settings-section" aria-labelledby="suite-update-heading">
         <div class="update-settings-header">
           <div>
             <h3 id="suite-update-heading">Brightdesk Office Suite updates</h3>
-            <p>Choose whether this suite checks for updates automatically. Downloads and installation always require your confirmation.</p>
+            <p>Choose whether this Suite installation checks for its own updates automatically. Downloads and installation always require your confirmation.</p>
           </div>
           <button class="secondary small-action" id="close-update-settings" type="button">Close</button>
         </div>
-        <label class="toggle-row"><input type="checkbox" id="update-auto-check" /> Check for suite updates automatically</label>
+        <label class="toggle-row"><input type="checkbox" id="update-auto-check" /> Check for Suite updates automatically</label>
         <div class="update-settings-actions">
-          <button class="primary small-action" id="update-manual-check" type="button">Check for suite updates now</button>
-          <button class="secondary small-action" id="update-manual-download" type="button">Download suite update</button>
-          <button class="secondary small-action" id="update-manual-install" type="button">Install suite update</button>
+          <button class="primary small-action" id="update-manual-check" type="button">Check for Suite updates now</button>
+          <button class="secondary small-action" id="update-manual-download" type="button">Download Suite update</button>
+          <button class="secondary small-action" id="update-manual-install" type="button">Install Suite update</button>
         </div>
       </section>
-      <section class="update-settings-section" aria-labelledby="included-apps-update-heading">
-        <h3 id="included-apps-update-heading">Applications included in the suite</h3>
-        <p>Pages, Sheets, Decks and Notes are updated with the Brightdesk Office Suite release. They do not have separate update downloads or settings in the suite, so an application update will not be applied independently.</p>
+      <section class="update-settings-section" aria-labelledby="standalone-apps-update-heading">
+        <h3 id="standalone-apps-update-heading">The 10 standalone Brightdesk applications</h3>
+        <p>These applications remain separate products and can be opened individually from the Suite:</p>
+        <ul class="update-app-list">${productItems}</ul>
+        <p>The update controls above check and update the Brightdesk Office Suite installation only. They do not update the separately installed applications. Each standalone application needs its own verified release and update feed before it can be checked, downloaded or updated here. No standalone application is reported as up to date by this panel.</p>
       </section>`;
     byId('close-update-settings').addEventListener('click', () => { panel.hidden = true; });
     ['update-auto-check'].forEach(id => {
@@ -92,7 +108,7 @@
     status.hidden = false;
     status.textContent = state.message || 'Update status is available.';
     if (state.status === 'available' || state.status === 'downloaded') {
-      status.textContent += ' Manage suite update actions in Update settings.';
+      status.textContent += ' Manage Suite update actions in Update settings.';
     }
   });
 })();
