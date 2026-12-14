@@ -1,5 +1,7 @@
 # Brightdesk product scope lock
 
+This repository-specific scope implements the portfolio-wide [Brightdesk Portfolio Charter](docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md) and does not extend its fixed ten-customer-product boundary.
+
 The approved Brightdesk product scope contains exactly these ten apps:
 
 1. Brightdesk Pages
