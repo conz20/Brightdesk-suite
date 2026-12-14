@@ -23,6 +23,7 @@ test('screenshot capture is required CI evidence on pull requests and main pushe
   assert.match(workflow, /actions\/upload-artifact@[a-f0-9]{40}/);
   assert.match(workflow, /retention-days: 14/);
   assert.doesNotMatch(workflow, /continue-on-error: true/);
+  assert.match(workflow, /BRIGHTDESK_SOURCE_COMMIT: \\$\{\\{ github\\.event\\.pull_request\\.head\\.sha \\|\\| github\\.sha \\}\\}/);
 });
 
 
@@ -37,4 +38,5 @@ test('screenshot evidence opens and captures actual hidden Suite product windows
   assert.ok(capture.includes('captureWindow.webContents.capturePage(undefined, { stayHidden: true })'));
   assert.ok(capture.includes('waitForProductWorkspace'));
   assert.ok(capture.includes('assertScreenshotSize(size, target.productName)'));
+  assert.ok(capture.includes('process.env.BRIGHTDESK_SOURCE_COMMIT || process.env.GITHUB_SHA'));
 });
