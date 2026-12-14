@@ -292,8 +292,14 @@ test('Suite and standalone product installers package the JS contract and extern
     item.from === 'native/system-font-discovery' &&
     item.to === 'native/system-font-discovery'
   ));
+  assert.equal(
+    packageConfig.scripts['native:build'],
+    'node scripts/build-native.js && node scripts/build-system-font-discovery.js'
+  );
+  assert.deepEqual(packageConfig.build.linux.depends, ['default', 'libfontconfig1']);
   assert.match(appBuilderConfig, /vendor\/brightdesk-type-preview\/src\/\*\*\*/);
   assert.match(appBuilderConfig, /extraResources/);
   assert.match(appBuilderConfig, /from: 'native\/system-font-discovery'/);
   assert.match(appBuilderConfig, /to: 'native\/system-font-discovery'/);
+  assert.match(appBuilderConfig, /depends: \\['default', 'libfontconfig1'\\]/);
 });
