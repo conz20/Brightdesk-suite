@@ -16,6 +16,9 @@ test('locked glob 7 security backport is applied after every dependency install'
   const patcher = read('scripts/apply-glob-7-security-patch.js');
   assert.match(patcher, /packageMetadata\.version !== '7\.2\.3'/);
   assert.match(patcher, /function escapePath/);
+  assert.match(patcher, /item\.pattern\.charAt\(0\) === '\/'/);
+  assert.match(patcher, /allowWindowsEscape: true/);
+  assert.match(patcher, /Resolve root-relative absolute ignore patterns/);
   assert.match(patcher, /amatcher: amatcher/);
   assert.match(patcher, /agmatcher: agmatcher/);
   assert.match(patcher, /refusing to patch/);
