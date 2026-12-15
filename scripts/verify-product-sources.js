@@ -18,6 +18,23 @@ function verifyProductSource(productId, folder, rootDirectory = root) {
       .some(entry => entry.isFile() && entry.name.endsWith('.css'));
   if (!hasStyles) missing.push(path.join(sourceRoot, '*.css'));
 
+  const htmlPath = path.join(sourceRoot, 'index.html');
+  if (fs.existsSync(htmlPath)) {
+    const html = fs.readFileSync(htmlPath, 'utf8');
+    const references = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/gi)]
+      .map(match => match[1])
+      .filter(reference => !/^(?:https?:|data:|#|mailto:|javascript:)/i.test(reference));
+    for (const reference of references) {
+      const cleanReference = decodeURIComponent(reference.split(/[?#]/, 1)[0]);
+      const assetPath = path.resolve(sourceRoot, cleanReference);
+      if (!assetPath.startsWith(sourceRoot + path.sep)) {
+        missing.push(`unsafe renderer asset reference: ${reference}`);
+      } else if (!fs.existsSync(assetPath)) {
+        missing.push(`missing renderer asset: ${reference}`);
+      }
+    }
+  }
+
   if (productId === 'slides') {
     for (const file of ['presenter.html', 'audience.html', 'presenter-preload.js', 'audience-preload.js']) {
       const fullPath = path.join(sourceRoot, file);
