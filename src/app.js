@@ -171,13 +171,14 @@ function normalizeNotesDocument(value) {
 }
 
 function activeNotesNotebook(doc = activeDoc()) {
-  const normalized = normalizeNotesDocument(doc);
-  return normalized.notebooks.find(notebook => notebook.id === normalized.activeNotebookId) || normalized.notebooks[0];
+  const notebooks = Array.isArray(doc?.notebooks) ? doc.notebooks : [];
+  return notebooks.find(notebook => notebook.id === doc.activeNotebookId) || notebooks[0];
 }
 
 function activeNotesPage(doc = activeDoc()) {
   const notebook = activeNotesNotebook(doc);
-  return notebook.pages.find(page => page.id === doc.activePageId) || notebook.pages[0];
+  const pages = Array.isArray(notebook?.pages) ? notebook.pages : [];
+  return pages.find(page => page.id === doc.activePageId) || pages[0];
 }
 
 function renderNotesPageTree() {

@@ -122,6 +122,11 @@ test('Notes notebook and page navigation are integrated with local storage migra
     'normalizeNotesDocument', 'createNotesNotebook', 'createNotesPage',
     'deleteActiveNotesPage', 'updateActiveNotesPageText'
   ]) assert.ok(app.includes(symbol), symbol + ' is wired into the Notes workspace');
+  assert.match(app, /function activeNotesNotebook\(doc = activeDoc\(\)\) \{[\s\S]*?return notebooks\.find/);
+  for (const symbol of [
+    'normalizeNotesDocument', 'createNotesNotebook', 'createNotesPage',
+    'deleteActiveNotesPage', 'updateActiveNotesPageText'
+  ]) assert.ok(app.includes(symbol), symbol + ' is wired into the Notes workspace');
   assert.ok(html.includes('notes-workspace.css'), 'Notes workspace stylesheet is linked');
   assert.ok(fs.existsSync(path.join(root, 'src', 'notes-workspace.css')), 'Notes workspace stylesheet exists');
 });
