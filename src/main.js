@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, dialog, Notification } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, Notification, screen, shell } = require('electron');
 const packageConfig = require('../package.json');
 const nativeEngine = require('./rust-engine');
 const { assertPackagedVersion, assertMainWindowReady } = require('./startup-smoke');
@@ -22,7 +22,9 @@ if (process.env.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1') {
   app.setPath('userData', userDataPath);
   app.setPath('appData', appDataPath);
 }
-const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = require('./file-service');
+const rootFileService = require('./file-service');
+const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = rootFileService;
+const { getProductSourceDirectory, resolveProductRendererPath } = require('./product-source');
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
 const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, getUpdaterPreferences } = require('./update-policy');
@@ -40,6 +42,20 @@ let updateCheckTimeout = null;
 let updateCheckInterval = null;
 let automaticUpdateChecksEnabled = DEFAULT_UPDATE_SETTINGS.autoCheck;
 let dictionaryService;
+let docxPackageStore;
+let recoveryService;
+let pagesFeatureModules;
+let deckFeatureModules;
+let presenterWindow;
+let audienceWindow;
+let presentationState = null;
+let presentationSessionId = 0;
+let closingPresentation = false;
+let presentationOwnerWindow = null;
+const productIdByWebContents = new WeakMap();
+const presentationWebContents = new WeakSet();
+const speechArmedUntil = new WeakMap();
+const speechPermissionSessions = new WeakSet();
 const supportedApplications = new Set(Object.keys(PRODUCT_MANIFEST));
 const authorizedApplicationWindows = new Set();
 const applicationId = packageConfig.brightdeskAppId || null;
