@@ -41,7 +41,7 @@ test('all ten standalone repositories are linked, without treating their indepen
   const guide = read('docs/PRODUCT-SOURCE-REPOSITORIES.md');
   assert.ok(guide.includes('Each product directory contains its own complete `src/` renderer'));
   assert.match(guide, /The Suite installer packages all ten product renderer source folders/);
-  assert.match(guide, /each standalone app installer packages only its own product renderer/i);
+  assert.ok(guide.includes('A single-app installer packages only its selected product renderer'));
   assert.match(guide, /does not itself rebuild or install an application/i);
 });
 
