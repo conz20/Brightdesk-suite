@@ -55,3 +55,17 @@ test('product source guide documents numbered paths and unchanged remote reposit
   for (const folder of folders) assert.ok(guide.includes(folder), `guide missing ${folder}`);
   for (const repository of repositories) assert.ok(guide.includes(`https://github.com/${canonicalOwner}/${repository}`));
 });
+
+test('Suite architecture documents use canonical Brightdesk GitHub links', () => {
+  for (const file of [
+    'README.md',
+    'README-START-HERE.md',
+    'docs/DEVELOPER_ECOSYSTEM_ARCHITECTURE.md',
+    'docs/REFERENCE_PRODUCT_INTEGRATION_MAP.md',
+    'docs/RUST_ENGINE_INTEGRATION.md'
+  ]) {
+    const content = read(file);
+    assert.ok(!content.includes(legacyOwner), file + ' contains a stale account reference');
+    assert.ok(content.includes(`github.com/${canonicalOwner}/`), file + ' must use canonical Brightdesk repository links');
+  }
+});
