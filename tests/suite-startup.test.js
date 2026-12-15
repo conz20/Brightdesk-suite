@@ -1,0 +1,80 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { JSDOM, VirtualConsole } = require('jsdom');
+
+const PAGE = path.join(__dirname, '..', 'src', 'index.html');
+const PRODUCT_WORKSPACES = {
+  pages: 'editor', sheets: 'sheet-wrap', slides: 'slide-wrap', notes: 'notes-wrap', database: 'database-wrap',
+  forms: 'forms-wrap', lists: 'lists-wrap', planner: 'planner-wrap', todo: 'todo-wrap', loop: 'workspace-app-wrap'
+};
+
+// Runs the real page and its scripts with a stand-in for the Electron preload bridge.
+async function startSuite(launchAppId) {
+  const problems = [];
+  const virtualConsole = new VirtualConsole();
+  virtualConsole.on('jsdomError', error => problems.push(error.detail?.message || error.message));
+  virtualConsole.on('error', (...values) => problems.push(values.map(String).join(' ')));
+  const replies = {
+    getVersion: '1.0.0',
+    listLanguagePacks: { available: [], installed: [], spellCheckerLanguages: [] },
+    listDictionaries: [],
+    listDictionaryCatalogue: []
+  };
+  const dom = await JSDOM.fromFile(PAGE, {
+    url: pathToFileURL(PAGE).href,
+    runScripts: 'dangerously',
+    resources: 'usable',
+    virtualConsole,
+    beforeParse(window) {
+      window.structuredClone = structuredClone;
+      // jsdom offers no localStorage for file: pages; Electron does.
+      const stored = new Map();
+      Object.defineProperty(window, 'localStorage', { value: {
+        getItem: key => stored.get(String(key)) ?? null,
+        setItem: (key, value) => { stored.set(String(key), String(value)); },
+        removeItem: key => { stored.delete(String(key)); }
+      } });
+      window.brightdesk = new Proxy({ launchAppId }, {
+        get: (target, key) => key in target ? target[key]
+          : String(key).startsWith('on') ? () => () => {}
+            : () => Promise.resolve(replies[key] ?? null)
+      });
+    }
+  });
+  if (dom.window.document.readyState !== 'complete') {
+    await new Promise(resolve => dom.window.addEventListener('load', resolve, { once: true }));
+  }
+  await new Promise(resolve => setTimeout(resolve, 50));
+  return { dom, problems };
+}
+
+test('the Suite window starts without script errors and shows the app manager on first run', async () => {
+  const { dom, problems } = await startSuite(null);
+  try {
+    assert.deepEqual(problems, []);
+    assert.equal(dom.window.document.getElementById('app-manager').hidden, false);
+    for (const id of ['open-button', 'save-project', 'export-button']) {
+      assert.equal(dom.window.document.getElementById(id).hidden, true, `${id} must stay hidden outside a document`);
+    }
+  } finally {
+    dom.window.close();
+  }
+});
+
+for (const [productId, workspaceId] of Object.entries(PRODUCT_WORKSPACES)) {
+  test(`the ${productId} workspace opens without script errors`, async () => {
+    const { dom, problems } = await startSuite(productId);
+    try {
+      assert.deepEqual(problems, []);
+      for (const id of Object.values(PRODUCT_WORKSPACES)) {
+        assert.equal(dom.window.document.getElementById(id).hidden, id !== workspaceId, id);
+      }
+    } finally {
+      dom.window.close();
+    }
+  });
+}
