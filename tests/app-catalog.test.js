@@ -344,7 +344,7 @@ test('customer-facing product names keep the full Brightdesk brand and approved 
   const path = require('node:path');
   const root = path.join(__dirname, '..');
   const todoSample = fs.readFileSync(path.join(root, 'apps', 'todo', 'index.html'), 'utf8');
-  assert.match(todoSample, /<title>Brightdesk To Do<\\/title>/);
+  assert.ok(todoSample.includes('<title>Brightdesk To Do</title>'));
   assert.doesNotMatch(todoSample, /Brightdesk Todo/);
 
   const standard = fs.readFileSync(path.join(root, 'docs', 'BRIGHTDESK_VISUAL_STANDARD.md'), 'utf8');
