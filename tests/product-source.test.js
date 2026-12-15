@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const {
   PRODUCT_SOURCE_FOLDERS,
   getProductSourceDirectory,
@@ -59,4 +60,25 @@ test('unknown application identifiers cannot select an arbitrary source director
     srcDirectory: '/suite/src',
     exists: () => true
   }), '/suite/src/index.html');
+});
+
+test('Suite and single-product installers package the correct embedded product renderers', () => {
+  const suiteManifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+  const suiteFiles = suiteManifest.build.files;
+  for (const folder of Object.values(products)) {
+    assert.ok(suiteFiles.includes(`${folder}/src/**/*`), `Suite installer must include ${folder}`);
+  }
+
+  const configPath = path.join(__dirname, '..', 'electron-builder.app.config.js');
+  for (const [id, folder] of Object.entries(products)) {
+    process.env.BRIGHTDESK_APP_ID = id;
+    delete require.cache[configPath];
+    const config = require(configPath);
+    assert.ok(config.files.includes(`${folder}/src/**/*`), `${id} installer must include its source renderer`);
+    for (const otherFolder of Object.values(products).filter(candidate => candidate !== folder)) {
+      assert.ok(!config.files.includes(`${otherFolder}/src/**/*`), `${id} installer must not bundle ${otherFolder}`);
+    }
+  }
+  delete process.env.BRIGHTDESK_APP_ID;
+  delete require.cache[configPath];
 });
