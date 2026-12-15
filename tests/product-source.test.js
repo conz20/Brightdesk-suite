@@ -70,15 +70,20 @@ test('Suite and single-product installers package the correct embedded product r
   }
 
   const configPath = path.join(__dirname, '..', 'electron-builder.app.config.js');
-  for (const [id, folder] of Object.entries(products)) {
-    process.env.BRIGHTDESK_APP_ID = id;
-    delete require.cache[configPath];
-    const config = require(configPath);
-    assert.ok(config.files.includes(`${folder}/src/**/*`), `${id} installer must include its source renderer`);
-    for (const otherFolder of Object.values(products).filter(candidate => candidate !== folder)) {
-      assert.ok(!config.files.includes(`${otherFolder}/src/**/*`), `${id} installer must not bundle ${otherFolder}`);
+  const originalAppId = process.env.BRIGHTDESK_APP_ID;
+  try {
+    for (const [id, folder] of Object.entries(products)) {
+      process.env.BRIGHTDESK_APP_ID = id;
+      delete require.cache[configPath];
+      const config = require(configPath);
+      assert.ok(config.files.includes(`${folder}/src/**/*`), `${id} installer must include its source renderer`);
+      for (const otherFolder of Object.values(products).filter(candidate => candidate !== folder)) {
+        assert.ok(!config.files.includes(`${otherFolder}/src/**/*`), `${id} installer must not bundle ${otherFolder}`);
+      }
     }
+  } finally {
+    if (originalAppId === undefined) delete process.env.BRIGHTDESK_APP_ID;
+    else process.env.BRIGHTDESK_APP_ID = originalAppId;
+    delete require.cache[configPath];
   }
-  delete process.env.BRIGHTDESK_APP_ID;
-  delete require.cache[configPath];
 });
