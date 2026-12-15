@@ -254,6 +254,12 @@ function senderIsMain(event) {
       && !event.sender.isDestroyed()
   );
 }
+function senderIsProduct(event, productId) {
+  return senderIsMain(event) && getProductIdForWebContents(event.sender) === productId;
+}
+function senderIsMainFrame(event) {
+  return senderIsMain(event) && event.senderFrame === event.sender.mainFrame;
+}
 ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (!supportedApplications.has(requestedApplicationId)) throw new Error('Unsupported Brightdesk application.');
@@ -607,7 +613,7 @@ ipcMain.handle('file:open', async event => {
     filters: [{ name: 'Office files', extensions: ['docx','xlsx','xlsm','csv','tsv','pptx','txt','md','html','bdesk'] }, { name: 'All files', extensions: ['*'] }]
   });
   if (result.canceled || !result.filePaths[0]) return null;
-  return openOfficeFile(result.filePaths[0]);
+  return getProductFileServiceForEvent(event).openOfficeFile(result.filePaths[0], getProductFileOpenOptions(event));
 });
 ipcMain.handle('file:export', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
@@ -621,7 +627,7 @@ ipcMain.handle('file:export', async (event, payload) => {
   const result = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), { defaultPath: cleanFileName(payload.title), filters });
   if (result.canceled || !result.filePath) return { canceled: true };
   const filePath = ensureExtension(result.filePath, filters[0]?.extensions?.[0]);
-  await exportOfficeFile(payload, filePath);
+  await getProductFileServiceForEvent(event).exportOfficeFile(payload, filePath);
   return { canceled: false, filePath };
 });
 ipcMain.handle('project:save', async (event, project) => {
@@ -629,13 +635,13 @@ ipcMain.handle('project:save', async (event, project) => {
   const result = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), { defaultPath: cleanFileName(project?.title || 'Brightdesk project') + '.bdesk', filters: [{ name: 'Brightdesk project', extensions: ['bdesk'] }] });
   if (result.canceled || !result.filePath) return { canceled: true };
   const filePath = ensureExtension(result.filePath, 'bdesk');
-  await exportOfficeFile({ project }, filePath); return { canceled: false, filePath };
+  await getProductFileServiceForEvent(event).exportOfficeFile({ project }, filePath); return { canceled: false, filePath };
 });
 ipcMain.handle('project:open', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), { properties: ['openFile'], filters: [{ name: 'Brightdesk project', extensions: ['bdesk'] }] });
   if (result.canceled || !result.filePaths[0]) return null;
-  return openOfficeFile(result.filePaths[0]);
+  return getProductFileServiceForEvent(event).openOfficeFile(result.filePaths[0], getProductFileOpenOptions(event));
 });
 ipcMain.handle('file:pdf', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
