@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="pages-workspace.css" />
   <link rel="stylesheet" href="sheets-workspace.css" />
   <link rel="stylesheet" href="decks-workspace.css" />
+  <link rel="stylesheet" href="notes-workspace.css" />
   <link rel="stylesheet" href="fonts.css" />
   <link rel="stylesheet" href="design-system.css" />
   <link rel="stylesheet" href="motion.css" />
@@ -154,8 +155,37 @@
         </div>
       </div>
       <div id="slide-wrap" class="slide-wrap" hidden></div>
-      <div id="notes-wrap" class="notes-wrap" hidden><textarea id="notes-editor" aria-label="Notes editor" placeholder="Type a note, idea or reminder…" data-i18n-placeholder="common.notesPlaceholder"></textarea></div>
-      <section id="todo-wrap" class="todo-app" aria-label="Brightdesk To Do" hidden>
+      <div id="notes-wrap" class="notes-workspace" hidden>
+        <aside class="notes-sidebar" aria-label="Notes navigation">
+          <div class="notes-sidebar-heading">
+            <div><span class="eyebrow">BRIGHTDESK NOTES</span><h2>Notebooks</h2></div>
+            <button id="notes-add-notebook" class="notes-icon-button" type="button" aria-label="Create notebook" title="Create notebook">＋</button>
+          </div>
+          <label class="notes-control-label" for="notes-notebook-select">Current notebook</label>
+          <select id="notes-notebook-select" class="notes-notebook-select" aria-label="Current notebook"></select>
+          <div class="notes-pages-heading"><b>Pages</b><button id="notes-add-page" type="button" class="notes-small-action">＋ New page</button></div>
+          <label class="notes-search-label" for="notes-page-search">Find a page</label>
+          <input id="notes-page-search" class="notes-page-search" type="search" placeholder="Search pages" autocomplete="off">
+          <nav id="notes-page-tree" class="notes-page-tree" aria-label="Notebook pages"></nav>
+          <div class="notes-sidebar-footer"><span id="notes-page-count">0 pages</span><span>Saved on this device</span></div>
+        </aside>
+        <section class="notes-editor-panel" aria-label="Note editor">
+          <header class="notes-editor-heading">
+            <div class="notes-editor-title-wrap">
+              <label class="notes-control-label" for="notes-page-title">Page title</label>
+              <input id="notes-page-title" class="notes-page-title" type="text" maxlength="200" placeholder="Untitled note" autocomplete="off">
+              <p id="notes-page-location" class="notes-page-location">Personal notebook</p>
+            </div>
+            <div class="notes-page-actions">
+              <button id="notes-add-subpage" class="secondary small-action" type="button">New subpage</button>
+              <button id="notes-delete-page" class="secondary small-action" type="button">Delete page</button>
+            </div>
+          </header>
+          <textarea id="notes-editor" class="notes-editor" aria-label="Notes editor" placeholder="Type a note, idea or reminder…" data-i18n-placeholder="common.notesPlaceholder"></textarea>
+          <div class="notes-editor-footer"><span id="notes-save-status" role="status" aria-live="polite">Your notes save automatically on this device.</span><span>Private · Local storage</span></div>
+        </section>
+      </div>
+            <section id="todo-wrap" class="todo-app" aria-label="Brightdesk To Do" hidden>
         <nav class="todo-sidebar" aria-label="Task views">
           <h2>My tasks</h2>
           <button type="button" class="todo-view active" data-todo-view="my-day">My Day</button>

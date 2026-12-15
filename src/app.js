@@ -4,7 +4,7 @@ const defaults = {
   pages: { title: 'Untitled document', html: '', styleSet: 'brightdesk', watermark: 'none', pageColor: 'white', pageBorder: 'subtle', importWarnings: [] },
   sheets: { title: 'Untitled spreadsheet', cells: Array.from({ length: 20 }, () => Array(12).fill('')) },
   slides: { title: 'Untitled presentation', slides: [{ title: 'Your presentation title', body: 'Add a subtitle or a few words to introduce your idea.' }], current: 0 },
-  notes: { title: 'Untitled note', text: '' },
+  notes: { title: 'My notes', text: '', notebooks: [], activeNotebookId: null, activePageId: null },
   todo: { title: 'My tasks', tasks: [] },
   lists: { title: 'My lists', lists: [] },
   forms: { title: 'My forms' },
@@ -69,6 +69,8 @@ const slideTypography = window.BrightdeskSlideTypography;
 const slideService = window.BrightdeskSlidesService;
 const slideObjectsService = window.BrightdeskSlideObjectsService;
 const slideShapesRenderer = window.BrightdeskSlideShapesRenderer;
+const notesWorkspace = window.BrightdeskNotesWorkspace;
+if (!notesWorkspace || typeof notesWorkspace.buildPageTree !== 'function') throw new Error('The Brightdesk Notes page hierarchy helper was not loaded.');
 if (!slideTypography || !slideService || !slideObjectsService || !slideShapesRenderer) {
   throw new Error('A required local Brightdesk Decks module was not loaded.');
 }
@@ -104,6 +106,227 @@ function persist() {
     return true;
   } catch (error) { setStatus('Could not save locally'); console.error(error); return false; }
 }
+function createNotesId(prefix) {
+  const uuid = globalThis.crypto?.randomUUID?.();
+  return prefix + '-' + (uuid || (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10)));
+}
+
+function normalizeNotesDocument(value) {
+  const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const legacyTitle = typeof source.title === 'string' && source.title.trim() && source.title !== 'My notes'
+    ? source.title.trim().slice(0, 200)
+    : 'Untitled note';
+  let notebooks = Array.isArray(source.notebooks) ? source.notebooks : [];
+  if (!notebooks.length) {
+    const legacyPages = Array.isArray(source.pages) ? source.pages : [];
+    const pages = legacyPages.length ? legacyPages : [{
+      id: createNotesId('note-page'),
+      parentId: null,
+      title: legacyTitle,
+      text: typeof source.text === 'string' ? source.text : ''
+    }];
+    notebooks = [{ id: createNotesId('notes-notebook'), title: 'Personal', pages }];
+  }
+  const usedNotebookIds = new Set();
+  const usedPageIds = new Set();
+  notebooks = notebooks.slice(0, 100).map((notebook, index) => {
+    const id = typeof notebook?.id === 'string' && notebook.id && !usedNotebookIds.has(notebook.id)
+      ? notebook.id : createNotesId('notes-notebook');
+    usedNotebookIds.add(id);
+    const title = typeof notebook?.title === 'string' && notebook.title.trim()
+      ? notebook.title.trim().slice(0, 100) : 'Notebook ' + (index + 1);
+    let pages = Array.isArray(notebook?.pages) ? notebook.pages : [];
+    pages = pages.slice(0, 5000).map((page, pageIndex) => {
+      const pageId = typeof page?.id === 'string' && page.id && !usedPageIds.has(page.id)
+        ? page.id : createNotesId('note-page');
+      usedPageIds.add(pageId);
+      return {
+        id: pageId,
+        parentId: typeof page?.parentId === 'string' && page.parentId !== pageId ? page.parentId : null,
+        title: typeof page?.title === 'string' && page.title.trim()
+          ? page.title.trim().slice(0, 200) : 'Untitled note ' + (pageIndex + 1),
+        text: typeof page?.text === 'string' ? page.text : ''
+      };
+    });
+    if (!pages.length) pages.push({ id: createNotesId('note-page'), parentId: null, title: 'Untitled note', text: '' });
+    return { id, title, pages };
+  });
+  if (!notebooks.length) notebooks = [{ id: createNotesId('notes-notebook'), title: 'Personal', pages: [{ id: createNotesId('note-page'), parentId: null, title: 'Untitled note', text: '' }] }];
+  const activeNotebookId = notebooks.some(notebook => notebook.id === source.activeNotebookId)
+    ? source.activeNotebookId : notebooks[0].id;
+  const activeNotebook = notebooks.find(notebook => notebook.id === activeNotebookId);
+  const activePageId = activeNotebook.pages.some(page => page.id === source.activePageId)
+    ? source.activePageId : activeNotebook.pages[0].id;
+  const activePage = activeNotebook.pages.find(page => page.id === activePageId);
+  return {
+    ...source,
+    title: typeof source.title === 'string' && source.title.trim() ? source.title.trim().slice(0, 200) : 'My notes',
+    text: activePage?.text || '',
+    notebooks,
+    activeNotebookId,
+    activePageId
+  };
+}
+
+function activeNotesNotebook(doc = activeDoc()) {
+  const normalized = normalizeNotesDocument(doc);
+  return normalized.notebooks.find(notebook => notebook.id === normalized.activeNotebookId) || normalized.notebooks[0];
+}
+
+function activeNotesPage(doc = activeDoc()) {
+  const notebook = activeNotesNotebook(doc);
+  return notebook.pages.find(page => page.id === doc.activePageId) || notebook.pages[0];
+}
+
+function renderNotesPageTree() {
+  const doc = activeDoc();
+  const notebook = activeNotesNotebook(doc);
+  const container = $('notes-page-tree');
+  container.replaceChildren();
+  const query = $('notes-page-search').value.trim().toLocaleLowerCase();
+  const roots = notesWorkspace.buildPageTree(notebook.pages);
+  const filter = nodes => nodes.map(node => ({
+    page: node.page,
+    children: filter(node.children)
+  })).filter(node => !query || node.page.title.toLocaleLowerCase().includes(query) || node.children.length);
+  const visibleRoots = filter(roots);
+  const appendNode = (node, depth) => {
+    const page = node.page;
+    const row = document.createElement('div');
+    row.className = 'notes-page-row';
+    row.style.setProperty('--notes-depth', String(Math.min(depth, 10)));
+    const select = document.createElement('button');
+    select.type = 'button';
+    select.className = 'notes-page-select';
+    select.classList.toggle('active', page.id === doc.activePageId);
+    select.setAttribute('aria-current', page.id === doc.activePageId ? 'page' : 'false');
+    select.textContent = page.title;
+    select.addEventListener('click', () => {
+      doc.activePageId = page.id;
+      doc.text = page.text;
+      persist();
+      renderNotesWorkspace();
+    });
+    const addChild = document.createElement('button');
+    addChild.type = 'button';
+    addChild.className = 'notes-page-add-child';
+    addChild.textContent = '+';
+    addChild.title = 'Create a subpage';
+    addChild.setAttribute('aria-label', 'Create a subpage under ' + page.title);
+    addChild.addEventListener('click', () => createNotesPage(page.id));
+    row.append(select, addChild);
+    container.append(row);
+    for (const child of node.children) appendNode(child, depth + 1);
+  };
+  for (const root of visibleRoots) appendNode(root, 0);
+  if (!visibleRoots.length) {
+    const empty = document.createElement('p');
+    empty.className = 'notes-page-empty';
+    empty.textContent = query ? 'No matching pages.' : 'This notebook has no pages yet.';
+    container.append(empty);
+  }
+  $('notes-page-count').textContent = notebook.pages.length + (notebook.pages.length === 1 ? ' page' : ' pages');
+}
+
+function renderNotesWorkspace() {
+  const doc = activeDoc();
+  doc = normalizeNotesDocument(doc);
+  state.docs.notes = doc;
+  const notebook = activeNotesNotebook(doc);
+  const notebookSelect = $('notes-notebook-select');
+  notebookSelect.replaceChildren();
+  for (const item of doc.notebooks) {
+    const option = document.createElement('option');
+    option.value = item.id;
+    option.textContent = item.title;
+    notebookSelect.append(option);
+  }
+  notebookSelect.value = notebook.id;
+  const page = activeNotesPage(doc);
+  $('notes-page-title').value = page.title;
+  $('notes-page-location').textContent = notebook.title;
+  $('notes-editor').value = page.text;
+  $('notes-add-subpage').disabled = !page;
+  $('notes-delete-page').disabled = notebook.pages.length <= 1;
+  renderNotesPageTree();
+}
+
+function selectNotesNotebook(notebookId) {
+  const doc = normalizeNotesDocument(activeDoc());
+  const notebook = doc.notebooks.find(item => item.id === notebookId);
+  if (!notebook) return;
+  doc.activeNotebookId = notebook.id;
+  doc.activePageId = notebook.pages[0].id;
+  doc.text = notebook.pages[0].text;
+  state.docs.notes = doc;
+  persist();
+  renderNotesWorkspace();
+}
+
+function createNotesNotebook() {
+  const doc = normalizeNotesDocument(activeDoc());
+  const page = { id: createNotesId('note-page'), parentId: null, title: 'Untitled note', text: '' };
+  const notebook = { id: createNotesId('notes-notebook'), title: 'New notebook', pages: [page] };
+  doc.notebooks.push(notebook);
+  doc.activeNotebookId = notebook.id;
+  doc.activePageId = page.id;
+  doc.text = '';
+  state.docs.notes = doc;
+  persist();
+  renderNotesWorkspace();
+  $('notes-notebook-select').focus();
+}
+
+function createNotesPage(parentId = null) {
+  const doc = normalizeNotesDocument(activeDoc());
+  const notebook = activeNotesNotebook(doc);
+  const page = { id: createNotesId('note-page'), parentId: parentId || null, title: 'Untitled note', text: '' };
+  notebook.pages.push(page);
+  doc.activePageId = page.id;
+  doc.activeNotebookId = notebook.id;
+  doc.text = '';
+  state.docs.notes = doc;
+  persist();
+  renderNotesWorkspace();
+  $('notes-page-title').focus();
+  $('notes-page-title').select();
+}
+
+function renameActiveNotesPage() {
+  const doc = normalizeNotesDocument(activeDoc());
+  const page = activeNotesPage(doc);
+  page.title = $('notes-page-title').value.trim().slice(0, 200) || 'Untitled note';
+  state.docs.notes = doc;
+  persist();
+  renderNotesWorkspace();
+}
+
+function deleteActiveNotesPage() {
+  const doc = normalizeNotesDocument(activeDoc());
+  const notebook = activeNotesNotebook(doc);
+  const page = activeNotesPage(doc);
+  if (!page || notebook.pages.length <= 1 || !confirm('Delete this note page?')) return;
+  for (const child of notebook.pages) {
+    if (child.parentId === page.id) child.parentId = page.parentId || null;
+  }
+  notebook.pages = notebook.pages.filter(item => item.id !== page.id);
+  const next = notebook.pages.find(item => item.id === page.parentId) || notebook.pages[0];
+  doc.activePageId = next.id;
+  doc.activeNotebookId = notebook.id;
+  doc.text = next.text;
+  state.docs.notes = doc;
+  persist();
+  renderNotesWorkspace();
+}
+
+function updateActiveNotesPageText(value) {
+  const doc = normalizeNotesDocument(activeDoc());
+  const page = activeNotesPage(doc);
+  page.text = String(value ?? '');
+  doc.text = page.text;
+  state.docs.notes = doc;
+}
+
 function loadLocal() {
   try {
     const stored = JSON.parse(localStorage.getItem('brightdesk-docs-v3') || localStorage.getItem('brightdesk-docs-v2') || 'null');
@@ -113,6 +336,7 @@ function loadLocal() {
     }
     state.docs.sheets = workbookModel.normalizeWorkbook(state.docs.sheets, defaults.sheets.cells);
     slideService.normalizePresentation(state.docs.slides);
+    state.docs.notes = normalizeNotesDocument(state.docs.notes);
     const appSetup = JSON.parse(localStorage.getItem('brightdesk-app-setup-v1') || 'null');
     const resolvedSetup = resolveAppSetup(appSetup, launchAppId, installableCatalog.map(item => item.id), window.brightdesk.suiteLaunchedProduct);
     state.installedApps = resolvedSetup.installedApps;
@@ -437,7 +661,7 @@ function renderToolbar() {
   } else if (app === 'notes') {
     if (tab === 'home') {
       const note = group('note'); addButton(note, label('exportNote'), exportCurrent);
-      addButton(note, label('clearNote'), () => { if (confirm('Clear this note?')) { $('notes-editor').value = ''; activeDoc().text = ''; persist(); } });
+      addButton(note, label('clearNote'), () => { if (confirm('Clear this note?')) { $('notes-editor').value = ''; updateActiveNotesPageText(''); persist(); } });
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
@@ -520,7 +744,7 @@ function changeEditorZoom(delta) { state.editorZoom = Math.max(70, Math.min(160,
 function applyEditorZoom() { editor.style.fontSize = `${14 * state.editorZoom / 100}px`; setStatus(`Document zoom ${state.editorZoom}%`); }
 function changeSheetZoom(delta) { state.sheetZoom = Math.max(70, Math.min(160, state.sheetZoom + delta)); applySheetZoom(); }
 function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); }
-function insertNoteText(value) { const input = $('notes-editor'); const start = input.selectionStart, end = input.selectionEnd; input.setRangeText(value, start, end, 'end'); activeDoc().text = input.value; persist(); input.focus(); }
+function insertNoteText(value) { const input = $('notes-editor'); const start = input.selectionStart, end = input.selectionEnd; input.setRangeText(value, start, end, 'end'); updateActiveNotesPageText(input.value); persist(); input.focus(); }
 function addSlideWithContent(title, body) {
   const doc = activeDoc();
   slideService.normalizePresentation(doc);
@@ -1552,9 +1776,10 @@ function render() {
     const isPlanner = state.app === 'planner';
     const isDatabase = state.app === 'database';
     const isWorkspace = state.app === 'loop';
+    const isNotes = state.app === 'notes';
     $('todo-wrap').hidden = !isTodo; $('lists-wrap').hidden = !isLists; $('forms-wrap').hidden = !isForms; $('planner-wrap').hidden = !isPlanner; $('database-wrap').hidden = !isDatabase; $('workspace-app-wrap').hidden = !isWorkspace;
     $('open-button').hidden = isTodo || isLists || isForms || isPlanner || isDatabase || isWorkspace; $('save-project').hidden = isTodo || isLists || isForms || isPlanner || isDatabase || isWorkspace; $('export-button').hidden = isTodo || isLists || isForms || isPlanner || isDatabase || isWorkspace;
-    document.querySelector('.document-bar').hidden = isTodo || isLists || isForms || isPlanner || isDatabase || isWorkspace; $('ribbon-tabs').hidden = isTodo || isLists || isForms || isPlanner || isDatabase || isWorkspace; $('toolbar').hidden = isTodo || isLists || isForms || isPlanner || isDatabase || isWorkspace;
+    document.querySelector('.document-bar').hidden = isTodo || isLists || isForms || isPlanner || isDatabase || isWorkspace || isNotes; $('ribbon-tabs').hidden = isTodo || isLists || isForms || isPlanner || isDatabase || isWorkspace; $('toolbar').hidden = isTodo || isLists || isForms || isPlanner || isDatabase || isWorkspace;
     editor.hidden = !['pages'].includes(state.app); sheetWrap.hidden = state.app !== 'sheets'; slideWrap.hidden = state.app !== 'slides'; notesWrap.hidden = !['notes'].includes(state.app);
     editor.innerHTML = state.app === 'pages' ? safeHtml(doc.html) : '';
     if (state.app === 'pages') {
@@ -1564,7 +1789,7 @@ function render() {
       renderPagesFileDetails();
       renderPagesImportWarning();
     } else editor.removeAttribute('style');
-    $('notes-editor').value = state.app === 'notes' ? (doc.text || '') : '';
+    if (state.app === 'notes') renderNotesWorkspace();
     updateDocumentLanguage();
     if (state.app === 'sheets') { renderSheet(); applySheetZoom(); updateSheetFormulaBar(); }
     if (state.app === 'slides') renderSlides();
@@ -1700,6 +1925,7 @@ function exportPayload(){
   if(state.app==='pages')return {kind:'pages',title,html:editor.innerHTML,blocks:collectDocxBlocks()};
   if(state.app==='sheets')return {kind:'sheets',title,rows:doc.cells||[]};
   if(state.app==='slides')return {kind:'slides',title,slides:doc.slides||[]};
+  if (state.app === 'notes') { const page = activeNotesPage(doc); return {kind:'notes',title:page.title || title,text:page.text || ''}; }
   return {kind:'notes',title,text:$('notes-editor').value||''};
 }
 async function exportCurrent(){try{const result=await window.brightdesk.exportFile(exportPayload());if(result?.canceled)return;setStatus('Exported successfully');}catch(error){alert(`Export failed: ${error.message}`);}}
@@ -1708,6 +1934,7 @@ function importProject(data){
   if (launchAppId && data?.kind && data.kind !== launchAppId) throw new Error(`This Brightdesk ${appLabel(launchAppId)} installation opens ${appLabel(launchAppId)} files only.`);
   if(data?.docs && typeof data.docs === 'object'){
     state.docs={...clone(defaults),...data.docs};
+    state.docs.notes = normalizeNotesDocument(state.docs.notes);
     for (const id of Object.keys(configs)) if (!state.docs[id] || typeof state.docs[id] !== 'object') state.docs[id] = clone(defaults[id]);
     const preferred = configs[state.app] ? state.app : 'pages';
     const target = state.setupComplete && installedApp(preferred) ? preferred : 'pages';
@@ -1720,7 +1947,7 @@ function importProject(data){
   if(kind==='pages')state.docs.pages={title:data.title||'Imported document',html:data.html?safeHtml(data.html):`<p>${escapeHtml(data.text||'')}</p>`};
   if(kind==='sheets')state.docs.sheets={title:data.title||'Imported spreadsheet',cells:(data.cells||[]).map(row=>row.map(v=>String(v??'')))};
   if(kind==='slides')state.docs.slides={title:data.title||'Imported presentation',slides:data.slides||clone(defaults.slides.slides),current:0};
-  if(kind==='notes')state.docs.notes={title:data.title||'Imported note',text:data.text||''};
+  if(kind==='notes')state.docs.notes=normalizeNotesDocument({title:'My notes',text:data.text||'',notebooks:[{id:createNotesId('notes-notebook'),title:'Imported notes',pages:[{id:createNotesId('note-page'),parentId:null,title:data.title||'Imported note',text:data.text||''}]}]});
   state.app=kind; state.ribbonTab='home';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -4100,7 +4327,18 @@ $('formula-input').addEventListener('change', event => {
 $('sheet-zoom-out').addEventListener('click', () => changeSheetZoom(-10));
 $('sheet-zoom-in').addEventListener('click', () => changeSheetZoom(10));
 $('sheet-zoom-reset').addEventListener('click', () => { state.sheetZoom = 100; applySheetZoom(); updateSheetFormulaBar(); });
-$('notes-editor').addEventListener('input',()=>{activeDoc().text=$('notes-editor').value;persist();});
+$('notes-notebook-select').addEventListener('change', event => selectNotesNotebook(event.currentTarget.value));
+$('notes-add-notebook').addEventListener('click', createNotesNotebook);
+$('notes-add-page').addEventListener('click', () => createNotesPage(null));
+$('notes-add-subpage').addEventListener('click', () => { const page = activeNotesPage(); if (page) createNotesPage(page.id); });
+$('notes-delete-page').addEventListener('click', deleteActiveNotesPage);
+$('notes-page-title').addEventListener('change', renameActiveNotesPage);
+$('notes-page-search').addEventListener('input', renderNotesPageTree);
+$('notes-editor').addEventListener('input', () => {
+  updateActiveNotesPageText($('notes-editor').value);
+  persist();
+  $('notes-save-status').textContent = 'Saved on this device';
+});
 $('todo-create-form').addEventListener('submit', createTodoTask);
 $('todo-search').addEventListener('input', event => { state.todoQuery = event.target.value; renderTodoWorkspace(); });
 document.querySelectorAll('[data-todo-view]').forEach(button => button.addEventListener('click', () => { state.todoView = button.dataset.todoView; renderTodoWorkspace(); }));

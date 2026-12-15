@@ -1,0 +1,35 @@
+/* Brightdesk Notes notebook and nested page workspace. */
+.notes-workspace{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:460px;flex:1;overflow:hidden;background:#fff}
+.notes-sidebar{display:flex;flex-direction:column;gap:14px;min-width:0;padding:18px 13px;background:#f8f9fc;border-right:1px solid #e7e9f0}
+.notes-sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.notes-sidebar-heading h2{margin:4px 0 0;font-size:17px;color:#303448}
+.notes-icon-button{width:32px;height:32px;border:1px solid #e1e4ed;border-radius:8px;background:#fff;color:#5555c9;font-size:20px;cursor:pointer}
+.notes-control-label,.notes-search-label{display:block;color:#71768a;font-size:10px;font-weight:700;letter-spacing:.04em}
+.notes-notebook-select,.notes-page-search,.notes-page-title{width:100%;border:1px solid #e1e4ed;border-radius:7px;background:#fff;color:#34384b;font:inherit}
+.notes-notebook-select,.notes-page-search{min-height:36px;padding:7px 9px;font-size:12px}
+.notes-pages-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px}
+.notes-pages-heading b{font-size:11px;color:#555a70;letter-spacing:.06em;text-transform:uppercase}
+.notes-small-action{border:1px solid #e0e3ed;border-radius:6px;background:#fff;color:#5555bd;padding:6px 8px;font-size:10px;font-weight:700;cursor:pointer}
+.notes-page-tree{display:flex;flex:1;min-height:100px;flex-direction:column;gap:3px;overflow:auto}
+.notes-page-row{display:flex;align-items:center;gap:4px;padding-left:calc(var(--notes-depth,0) * 14px)}
+.notes-page-select{min-width:0;flex:1;overflow:hidden;border:0;border-radius:6px;background:transparent;color:#555a6b;padding:8px 9px;text-align:left;text-overflow:ellipsis;white-space:nowrap;font:inherit;font-size:12px;cursor:pointer}
+.notes-page-select:hover{background:#eef0f7}
+.notes-page-select.active{background:#ecebff;color:#514bc7;font-weight:700}
+.notes-page-add-child{width:25px;height:25px;flex:0 0 25px;border:0;border-radius:6px;background:transparent;color:#85899c;cursor:pointer}
+.notes-page-add-child:hover{background:#e9ebf3;color:#4f52b8}
+.notes-page-empty{margin:5px 8px;color:#85899b;font-size:11px;line-height:1.5}
+.notes-sidebar-footer{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #e7e9f0;padding:10px 3px 0;color:#9397a7;font-size:9px}
+.notes-editor-panel{display:flex;min-width:0;flex-direction:column;padding:22px 4.5% 14px;background:#fff}
+.notes-editor-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;border-bottom:1px solid #eef0f4;padding-bottom:16px}
+.notes-editor-title-wrap{min-width:0;flex:1}
+.notes-page-title{margin-top:7px;border-color:transparent;background:transparent;padding:5px 0;font-size:24px;font-weight:700;letter-spacing:-.5px}
+.notes-page-title:focus{border-color:#dfe2ee;background:#fff;padding:5px 8px;outline:2px solid #7771e6;outline-offset:1px}
+.notes-page-location{margin:4px 0 0;color:#8c91a1;font-size:10px}
+.notes-page-actions{display:flex;flex-wrap:wrap;gap:7px}
+.notes-page-actions button{font-size:10px;padding:7px 9px}
+.notes-page-actions button:disabled{opacity:.45;cursor:default}
+.notes-editor{display:block;flex:1;min-height:290px;width:100%;margin-top:15px;border:0;outline:0;resize:vertical;padding:10px 2px;background:transparent;color:#303449;font:inherit;font-size:14px;line-height:1.8}
+.notes-editor-footer{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #f0f1f5;padding:9px 2px 0;color:#9a9eac;font-size:9px}
+.notes-workspace[hidden]{display:none}
+@media(max-width:780px){.notes-workspace{grid-template-columns:190px minmax(0,1fr)}.notes-sidebar{padding:12px 8px}.notes-editor-panel{padding:15px 4%}.notes-editor-heading{align-items:flex-start;flex-direction:column}.notes-page-actions{width:100%}}
+@media(max-width:560px){.notes-workspace{grid-template-columns:142px minmax(0,1fr)}.notes-sidebar{padding:9px 6px;gap:10px}.notes-page-select{font-size:10px;padding:7px 5px}.notes-page-add-child{width:20px;flex-basis:20px}.notes-page-title{font-size:18px}.notes-editor{font-size:13px}}
