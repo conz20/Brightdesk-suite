@@ -34,7 +34,7 @@ test('all product-owned invoke channels are registered by the Suite main process
   for (const [method, channel] of productApis) {
     if (channel === 'presentation:ended') {
       assert.match(preload, /ipcRenderer\.on\('presentation:ended'/);
-      assert.match(main, /webContents\.send\('presentation:ended'/);
+      assert.match(presentation, /webContents\.send\('presentation:ended'/);
     } else {
       assert.ok(
         main.includes(`ipcMain.handle('${channel}'`) || main.includes(`ipcMain.on('${channel}'`),
