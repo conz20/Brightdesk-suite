@@ -31,15 +31,15 @@
     "release:verify:win": "node scripts/verify-release-artifacts.js win",
     "release:verify:mac": "node scripts/verify-release-artifacts.js mac",
     "release:verify:linux": "node scripts/verify-release-artifacts.js linux",
-    "dist": "npm run release:prepare:icons && npm run native:build && npm run verify:licenses && electron-builder --publish never",
-    "dist:win": "npm run release:prepare:icons && npm run native:build && npm run verify:licenses && electron-builder --win nsis --x64 --publish never",
-    "dist:mac": "npm run release:prepare:icons && npm run native:build && npm run verify:licenses && electron-builder --mac dmg pkg zip --universal --publish never",
-    "dist:linux": "npm run release:prepare:icons && npm run native:build && npm run verify:licenses && electron-builder --linux AppImage deb --x64 --publish never",
+    "dist": "node scripts/verify-product-sources.js && npm run release:prepare:icons && npm run native:build && npm run verify:licenses && electron-builder --publish never",
+    "dist:win": "node scripts/verify-product-sources.js && npm run release:prepare:icons && npm run native:build && npm run verify:licenses && electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "node scripts/verify-product-sources.js && npm run release:prepare:icons && npm run native:build && npm run verify:licenses && electron-builder --mac dmg pkg zip --universal --publish never",
+    "dist:linux": "node scripts/verify-product-sources.js && npm run release:prepare:icons && npm run native:build && npm run verify:licenses && electron-builder --linux AppImage deb --x64 --publish never",
     "setup:dev": "node scripts/setup/bootstrap-dev.js",
     "rea:inspect": "node scripts/brightdesk-rea.js inspect",
     "fix:app-js": "node scripts/fix-app-js.js",
     "native:build": "node scripts/build-native.js",
-    "release": "npm run release:prepare:icons && npm run native:build && npm run verify:licenses && electron-builder --publish never",
+    "release": "node scripts/verify-product-sources.js && npm run release:prepare:icons && npm run native:build && npm run verify:licenses && electron-builder --publish never",
     "dist:pages:win": "npm run native:build && node scripts/build-app.js pages win",
     "dist:pages:mac": "npm run native:build && node scripts/build-app.js pages mac",
     "dist:pages:linux": "npm run native:build && node scripts/build-app.js pages linux",
@@ -78,7 +78,8 @@
     "release:verify:products:win": "node scripts/verify-product-artifacts.js win",
     "release:verify:products:mac": "node scripts/verify-product-artifacts.js mac",
     "release:verify:products:linux": "node scripts/verify-product-artifacts.js linux",
-    "capture:screenshots": "node scripts/capture-suite-screenshots.js"
+    "capture:screenshots": "node scripts/capture-suite-screenshots.js",
+    "verify:product-sources": "node scripts/verify-product-sources.js"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
@@ -115,7 +116,17 @@
       "package.json",
       "LICENSE",
       "THIRD_PARTY_NOTICES.md",
-      "TERMS_AND_CONDITIONS.txt"
+      "TERMS_AND_CONDITIONS.txt",
+      "Brightdesk-Pages/src/**/*",
+      "Brightdesk-Sheets/src/**/*",
+      "Brightdesk-Decks/src/**/*",
+      "Brightdesk-Notes/src/**/*",
+      "Brightdesk-Database/src/**/*",
+      "Brightdesk-Forms/src/**/*",
+      "Brightdesk-Lists/src/**/*",
+      "Brightdesk-Planner/src/**/*",
+      "Brightdesk-To-Do/src/**/*",
+      "Brightdesk-Workspace/src/**/*"
     ],
     "asarUnpack": [
       "native/brightdesk_engine.node"

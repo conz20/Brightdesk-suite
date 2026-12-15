@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   build-macos:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     name: Build and verify macOS universal installer
     runs-on: macos-latest
     timeout-minutes: 90
@@ -28,6 +29,27 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          token: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN || github.token }}
+
+      - name: Initialise private product source repositories when access is configured
+        id: product-sources
+        env:
+          PRODUCT_REPO_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
+        run: |
+          if [ -z "$PRODUCT_REPO_TOKEN" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The macOS product-integrated build is skipped because BRIGHTDESK_PROJECT_TOKEN is not configured for this repository."
+            exit 0
+          fi
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$PRODUCT_REPO_TOKEN" | base64 | tr -d '\n')"
+          echo "::add-mask::$AUTH_HEADER"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH_HEADER"
+          git submodule update --init --recursive
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 AUTH_HEADER
+          npm run verify:product-sources
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Set up required Node.js version
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -44,6 +66,7 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Build macOS universal DMG, PKG and ZIP
+        if: steps.product-sources.outputs.ready == 'true'
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
@@ -51,4 +74,5 @@ jobs:
           npm run release:prepare -- mac
 
       - name: Verify installer files and generate SHA-256 checksums
+        if: steps.product-sources.outputs.ready == 'true'
         run: npm run release:verify:mac

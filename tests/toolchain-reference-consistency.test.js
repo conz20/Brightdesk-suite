@@ -39,8 +39,10 @@ test('all ten standalone repositories are linked, without treating their indepen
     assert.ok(gitmodules.includes(`url = https://github.com/conz20/${product}.git`));
   }
   const guide = read('docs/PRODUCT-SOURCE-REPOSITORIES.md');
-  assert.match(guide, /submodules are source links for the independently maintained product repositories/);
-  assert.match(guide, /do not change the Suite's executable source tree/i);
+  assert.ok(guide.includes('Each product directory contains its own complete `src/` renderer'));
+  assert.match(guide, /The Suite installer packages all ten product renderer source folders/);
+  assert.ok(guide.includes('A single-app installer packages only its selected product renderer'));
+  assert.match(guide, /does not itself rebuild or install an application/i);
 });
 
 test('integrated Suite lock uses the patched dependency versions', () => {

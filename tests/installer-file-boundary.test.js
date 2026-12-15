@@ -29,6 +29,18 @@ const excludedDevelopmentFiles = [
 
 // The installed app needs runtime source, the generated native engine, and its
 // required legal documents. Keep all development material out of the package.
+const productRendererFiles = [
+  'Brightdesk-Pages/src/**/*',
+  'Brightdesk-Sheets/src/**/*',
+  'Brightdesk-Decks/src/**/*',
+  'Brightdesk-Notes/src/**/*',
+  'Brightdesk-Database/src/**/*',
+  'Brightdesk-Forms/src/**/*',
+  'Brightdesk-Lists/src/**/*',
+  'Brightdesk-Planner/src/**/*',
+  'Brightdesk-To-Do/src/**/*',
+  'Brightdesk-Workspace/src/**/*'
+];
 const expectedFiles = [
   'src/**/*',
   ...excludedDevelopmentFiles,
@@ -36,7 +48,8 @@ const expectedFiles = [
   'package.json',
   'LICENSE',
   'THIRD_PARTY_NOTICES.md',
-  'TERMS_AND_CONDITIONS.txt'
+  'TERMS_AND_CONDITIONS.txt',
+  ...productRendererFiles
 ];
 
 test('screenshot capture tooling remains in the repository but outside the installer', () => {
@@ -65,10 +78,21 @@ test('all ten standalone app installers use the same narrow file allow-list', ()
       delete require.cache[configPath];
       const config = require(configPath);
 
+      const productFolder = `Brightdesk-${({ pages: 'Pages', sheets: 'Sheets', slides: 'Decks', notes: 'Notes', database: 'Database', forms: 'Forms', lists: 'Lists', planner: 'Planner', todo: 'To-Do', loop: 'Workspace' })[appId]}`;
+      const expectedAppFiles = [
+        'src/**/*',
+        ...excludedDevelopmentFiles,
+        `${productFolder}/src/**/*`,
+        'native/brightdesk_engine.node',
+        'package.json',
+        'LICENSE',
+        'THIRD_PARTY_NOTICES.md',
+        'TERMS_AND_CONDITIONS.txt'
+      ];
       assert.deepEqual(
         config.files,
-        expectedFiles,
-        appId + ' installer must use the approved runtime and legal files only'
+        expectedAppFiles,
+        appId + ' installer must use the approved runtime and its own product renderer only'
       );
       assert.deepEqual(
         config.asarUnpack,
