@@ -62,6 +62,7 @@
     "slides.moveUp": "Move slide {number} up",
     "slides.moveDown": "Move slide {number} down",
     "slides.slideEditor": "Slide editor",
+    'slides.layout':'Slide layout',
   };
 
   let installedPacks = [];

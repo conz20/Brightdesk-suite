@@ -3981,13 +3981,7 @@ function reorderSlide(fromIndex, toIndex) {
   }
 }
 
-function setApp(app) {
-  if ((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app)) return;
-  if (state.app === 'pages' && app !== 'pages') stopPagesReadAloud(false);
-  state.fileBackstageOpen = false;
-  pagesFileReturnFocus = null;
-  state.app = app; state.view = 'workspace'; state.ribbonTab = 'home'; render(); persist();
-}
+function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;if(state.app==='pages'&&app!=='pages')stopPagesReadAloud(false);state.fileBackstageOpen=false;pagesFileReturnFocus=null;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();}
 document.querySelectorAll('.nav[data-app]').forEach(btn=>btn.addEventListener('click',()=>setApp(btn.dataset.app)));
 document.addEventListener('click', event => {
   if (event.target.closest('.app-card-menu-wrap')) return;
