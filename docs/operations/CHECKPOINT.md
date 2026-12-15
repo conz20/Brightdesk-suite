@@ -2,9 +2,40 @@
 
 Durable checkpoint for Brightdesk development agents. The primary copy is GitHub issue conz20/Brightdesk-suite#207; this file mirrors it on main. Every run reads both first, resumes unfinished work, and updates both at the end. If a run cannot write to #207, it updates this file and says so here.
 
-_Last updated: 15 Dec 2026, evening Sydney (cloud session). #207 was not writable from this run; this file is newer than #207._
+_Last updated: 16 Dec 2026 (scheduled cloud run)._
 
-## Latest run: 15 Dec 2026, evening (cloud session) — #207 could not be written (connector 403 on comments and PRs)
+## Latest run: 16 Dec 2026 (cloud, scheduled)
+
+### Published (verified on remote main)
+| Repo | Commit | Change | Tests (Node 22.23.5, npm 11) |
+| --- | --- | --- | --- |
+| Suite | 9d12830 + the commit that adds this entry | The Suite window crashed at start-up (c1dfe6a used `orderProductCatalog` before declaring it; 79d02fe, 3 Nov, dropped four elements `app.js` needs). Focus mode in Pages fixed. Lists link moved to 9be54cd. New `tests/suite-startup.test.js` runs the real page. | 407/407 + vitest 2/2; start-up tests fail without the fix |
+| Notes (private) | 23e620c | Repaired main after 456d771 (72 failing tests at its peak, 42 at the start of this run): undefined click handlers, clashing page scripts, attachments, NoteCraft and OneNote export, base64 stack overflow, truncated Forms markup. | 700: 697 pass, 2 skipped, **1 fail (owner decision 1)** |
+| Lists (private) | 9be54cd | Forms, Planner, Database and Workspace modules never loaded (clashing page scripts); language settings were nested in a hidden section. | 222: 203 pass, 0 fail, 19 skipped |
+
+Checked in Chromium with a stand-in for the Electron bridge: Suite, Notes and Lists open all ten workspaces without script errors. Not checked in a real Electron window. The Notes Rust helper tests were not run (Rust 1.100.1 is not available here).
+
+### Owner decisions
+1. **Notes links.** `tests/update-only-network-policy.test.js` forbids `shell.openExternal`; `tests/notes-ui-integration.test.js` requires it so that a clicked link in a note opens in the browser. Choose: allow validated, user-clicked links (then narrow the policy test), or remove the feature. Not changed by the agent. The Suite's Notes link stays on 72d4692 until this is settled.
+2. **Repository access.** Scheduled runs reach 16 of the 29 repositories. Missing: Pages, Sheets, Decks, Database, Forms, Planner, To-Do, Workspace, Design-System, Developer-Tools, Extensions, Wiki, Assets. A run cannot add them: in a new chat, ask Claude to add every repository, then replace this scheduled task with one created there.
+3. **Release-Tools PR #10** (Node 26.13.1 to 26.14.0) is marked "keep draft for owner review" and now conflicts. Say whether the agent may redo it on main.
+4. **Fonts PR #21** fixes the one failing Fonts test (expects 5 families, catalogue has 8). It came from another run, so it was not merged. Its only check failed on billing while the repo was private.
+
+### Next tasks
+1. Product repos that were out of reach: run the same start-up check. Forms, Planner, Database, Workspace and To-Do probably share the clashing scripts and truncated Forms markup (inferred from Notes and Lists, not checked). Copy `tests/page-startup.test.js` from Lists.
+2. Pages: open a PR from `fix/maintenance-suite-main` (65a2037) and merge once required checks pass.
+3. Moderate `npm audit --omit=dev` advisories: Notes 7 (fast-xml-parser, glob, uuid), Lists 5 (glob). Use the Suite's `archiver-utils` and `uuid` overrides; fast-xml-parser needs 5.12.1.
+4. Suite `rust-engine.yml` and `dependabot.yml` still match `Brightdesk-*`; folders are now `NN-Brightdesk-*` submodules, so those patterns match nothing.
+5. Public supporting repos show red main only because GitHub refused the jobs on billing while they were private; the next push runs them. Local results: AI 219, Common-Actions 19, Common-Libs 109, Localization 54, Printing 144, Release-Tools 41, Resource-Delivery 129, Services 43, Type-Preview 60, Voice 110, Archives 48, all passing. Fonts 150/151. Engine 15/18: the three failures need the Hunspell submodule and a built native library.
+
+### Toolchain notes
+- `gh api` worked in this run for the 16 attached repositories; an earlier note said the token was invalid.
+- Clones are shallow (50 commits): run `git fetch --unshallow` before `git log -S`.
+- actionlint 1.7 rejects `concurrency.queue` in Voice's workflow; a Voice test requires it. Not changed.
+- Semgrep on Suite `src/app.js`: the same `safeHtml` false positives, nothing new.
+- The Rails hook was repaired again at session start (it resets each run).
+
+## Earlier run: 15 Dec 2026, evening (cloud session) — #207 could not be written (connector 403 on comments and PRs)
 - **Step 1 status (verified via the Actions API):** Suite main ffb5f70: all 11 workflows green. Sheets, Decks, Database: green. Notes: red only because GitHub refuses to start jobs (annotation: "recent account payments have failed or your spending limit needs to be increased"), not code. Pages: only the daily private maintenance check is red.
 - Steps 2.1–2.3 confirmed complete (shell-free build-app + tests in all 10 products; Pages PR #315 merged 03:41 UTC; `.gitignore` everywhere).
 - **Pages: daily check now tests Suite from `main` — pushed to branch `fix/maintenance-suite-main` (65a2037), PR NOT opened** (connector 403). Test fails on the old workflow, passes on the new; `npm test` 600 tests: 598 pass, 0 fail, 2 skipped (Node 22.23.5, npm 11); README updated. Owner or next run: open https://github.com/conz20/Brightdesk-Pages/compare/main...fix/maintenance-suite-main and merge once its required checks pass.

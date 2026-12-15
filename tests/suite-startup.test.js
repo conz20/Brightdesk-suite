@@ -78,3 +78,19 @@ for (const [productId, workspaceId] of Object.entries(PRODUCT_WORKSPACES)) {
     }
   });
 }
+
+test('focus mode in Pages switches on without a script error', async () => {
+  const { dom, problems } = await startSuite('pages');
+  try {
+    const { document } = dom.window;
+    const button = pattern => [...document.querySelectorAll('#ribbon-tabs button, #toolbar button')]
+      .find(item => pattern.test(item.textContent.trim()));
+    button(/^(ribbon\.)?view$/i).click();
+    button(/focus ?mode$/i).click();
+    assert.deepEqual(problems, []);
+    assert.equal(document.getElementById('workspace').classList.contains('focus-mode'), true);
+    assert.equal(document.getElementById('workspace').classList.contains('todo-mode'), false);
+  } finally {
+    dom.window.close();
+  }
+});
