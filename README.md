@@ -126,6 +126,18 @@ Run `bash scripts/update-product-repositories.sh` to refresh all ten submodule p
 
 These source links are distinct from the Suite's executable source and installer inputs. The integrated Suite and its ten product installer targets continue to build from the root Suite source. Updating a submodule pin connects a standalone source revision; it does not itself rebuild, install or publish a desktop application.
 
+## Integrated product workspace capabilities
+
+The shared Suite renderer currently integrates product-specific workspace modules for Pages, Sheets and Decks. These modules load locally before the common application shell; they do not require a cloud service.
+
+- **Pages** includes a File backstage, quick-access ribbon controls, a document outline, Find and Replace, a horizontal ruler, page design settings, pagination helpers, local Read Aloud support and a basic DOCX import warning.
+- **Sheets** includes the multi-worksheet workbook model, cell-range selection, formula and name boxes, worksheet tabs, undo/redo, cell formatting, clipboard operations, sorting and filtering, structured tables, and Fill Down/Right.
+- **Decks** includes slide thumbnails and reordering, layout and font selection, speaker notes, editable shapes and connectors, grouping, object property controls, and an in-window slideshow that also renders slide shapes.
+
+The separate two-window Decks Presenter View and audience display are not yet part of the Suite integration. Pages recovery snapshots and preservation of the original DOCX package through edited exports are also not yet enabled; these need the Suite's own validated main-process and preload services before they can be exposed.
+
+The other seven products remain on their existing Suite workspace integrations in this change. This section describes renderer functionality, not a release-readiness claim: the current code, tests and build must pass review before this integration is treated as release-ready.
+
 ## Renderer service isolation
 
 The Suite loads its browser renderer files as classic scripts in a defined order. Database, Forms, Planner and Workspace service modules use private function scopes so their internal declarations cannot collide with other renderer scripts. Each module attaches only its named `Brightdesk…Service` API to the renderer window and retains its CommonJS export for tests and tooling.
