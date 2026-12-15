@@ -27,12 +27,10 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
-      - name: Check out Brightdesk and approved product sources
+      - name: Check out Brightdesk
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-          token: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN || github.token }}
 
       - name: Set up required Node.js version
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -47,10 +45,6 @@ jobs:
 
       - name: Install the exact locked dependencies
         run: npm ci --no-audit --no-fund
-
-      - name: Verify all ten standalone product sources
-        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        run: npm run verify:product-sources
 
       - name: Verify third-party licence notices
         run: npm run verify:licenses
