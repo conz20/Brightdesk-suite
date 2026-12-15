@@ -130,6 +130,18 @@ The Suite uses the product source links at runtime: when a customer opens one of
 
 The Suite installer bundles all ten product renderers; each standalone app installer bundles only its own product renderer. The installer workflow checks out all ten submodules before building. Run `node scripts/verify-product-sources.js` before a local release build. Updating the submodule pins does not itself publish installers; releases still require successful artifact verification and the owner's separate approval.
 
+## Integrated product workspace capabilities
+
+The shared Suite renderer currently integrates product-specific workspace modules for Pages, Sheets and Decks. These modules load locally before the common application shell; they do not require a cloud service.
+
+- **Pages** includes a File backstage, quick-access ribbon controls, a document outline, Find and Replace, a horizontal ruler, page design settings, pagination helpers, local Read Aloud support and a basic DOCX import warning.
+- **Sheets** includes the multi-worksheet workbook model, cell-range selection, formula and name boxes, worksheet tabs, undo/redo, cell formatting, clipboard operations, sorting and filtering, structured tables, and Fill Down/Right.
+- **Decks** includes slide thumbnails and reordering, layout and font selection, speaker notes, editable shapes and connectors, grouping, object property controls, and an in-window slideshow that also renders slide shapes.
+
+The separate two-window Decks Presenter View and audience display are not yet part of the Suite integration. Pages recovery snapshots and preservation of the original DOCX package through edited exports are also not yet enabled; these need the Suite's own validated main-process and preload services before they can be exposed.
+
+The Notes workspace now has local notebooks, a nested page tree, page search, page titles and local page editing, with migration from the older single-note document shape. To Do, Forms, Planner, Database and Workspace now also expose saved per-workspace or per-record font-family preferences using the shared offline font catalogue. The other product-specific workspaces continue to use their existing Suite editors. This section describes renderer functionality, not a release-readiness claim: the current code, tests and build must pass review before this integration is treated as release-ready.
+
 ## Renderer service isolation
 
 The Suite loads its browser renderer files as classic scripts in a defined order. Database, Forms, Planner and Workspace service modules use private function scopes so their internal declarations cannot collide with other renderer scripts. Each module attaches only its named `Brightdesk…Service` API to the renderer window and retains its CommonJS export for tests and tooling.

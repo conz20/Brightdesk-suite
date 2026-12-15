@@ -660,3 +660,23 @@ body.suite-navigation .main {
     margin: 0 6px 0 0;
   }
 }
+
+
+/* Decks slide text inherits the selected local slide font. */
+.slide-title, .slide-body {
+  font-family: inherit;
+}
+
+.todo-heading-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.todo-font-setting{display:flex;align-items:center;gap:7px;color:#73788a;font-size:10px;font-weight:650}
+.todo-font-setting select{max-width:170px;min-height:30px;border:1px solid #e3e6ee;border-radius:6px;background:#fff;color:#44495d;padding:5px 8px;font:inherit;font-size:11px}
+.todo-font-setting select:focus-visible{outline:2px solid #7771e6;outline-offset:2px}
+
+/* Saved typography preferences in Forms, Planner, Database and Workspace. */
+.forms-heading{flex-wrap:wrap}
+.forms-font-setting,.planner-font-setting,.database-font-setting,.workspace-font-setting{display:flex;align-items:center;gap:7px;color:#747a8d;font-size:10px;font-weight:650}
+.forms-font-setting select,.planner-font-setting select,.database-font-setting select,.workspace-font-setting select{max-width:170px;min-height:30px;border:1px solid #e3e6ee;border-radius:6px;background:#fff;color:#44495d;padding:5px 8px;font:inherit;font-size:11px}
+.forms-font-setting select:focus-visible,.planner-font-setting select:focus-visible,.database-font-setting select:focus-visible,.workspace-font-setting select:focus-visible{outline:2px solid #7771e6;outline-offset:2px}
+.planner-heading-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.database-heading-actions{align-items:center;flex-wrap:wrap}
+.workspace-heading-actions{align-items:center;flex-wrap:wrap}

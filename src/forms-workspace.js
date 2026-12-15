@@ -1,17 +1,30 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
+const typography=window.BrightdeskFormsTypography;
+if(!typography)throw new Error('Brightdesk Forms typography helper was not loaded.');
 let forms=[],selected=null,tab='questions';
 try{const saved=JSON.parse(localStorage.getItem('brightdesk-forms-v1')||'[]');if(Array.isArray(saved))forms=saved;}catch{}
 const current=()=>forms.find(f=>f.id===selected)||null;
 const save=()=>{try{localStorage.setItem('brightdesk-forms-v1',JSON.stringify(forms));$('forms-status').textContent='Saved on this device';return true;}catch(error){$('forms-status').textContent='Could not save forms locally: '+error.message;return false;}};
 const replace=next=>{const i=forms.findIndex(f=>f.id===next.id);if(i>=0)forms[i]=next;save();render();};
+function setupFormsFontSelector(){
+ const select=$('forms-font-family');if(!select)return;
+ select.replaceChildren();
+ const fallback=document.createElement('option');fallback.value='';fallback.textContent='Theme default (Inter)';select.append(fallback);
+ typography.FONT_FAMILIES.forEach(family=>{const option=document.createElement('option');option.value=family;option.textContent=family;select.append(option);});
+ select.addEventListener('change',()=>{const form=current();if(!form)return;replace(typography.setFormFontFamily(form,select.value));});
+}
 function setTab(value){tab=value;document.querySelectorAll('[data-forms-tab]').forEach(b=>b.classList.toggle('active',b.dataset.formsTab===tab));$('forms-questions-panel').hidden=tab!=='questions';$('forms-preview-panel').hidden=tab!=='preview';$('forms-responses-panel').hidden=tab!=='responses';if(tab==='preview')preview();if(tab==='responses')responses();}
 function render(){
  if(!selected||!forms.some(f=>f.id===selected))selected=forms[0]?.id||null;
  const side=$('forms-sidebar-items');side.innerHTML='';
  forms.forEach(f=>{const b=document.createElement('button');b.type='button';b.className='forms-side-item'+(f.id===selected?' active':'');b.textContent=f.title;b.onclick=()=>{selected=f.id;render();};side.append(b);});
  const f=current();$('forms-empty').hidden=!!f;$('forms-detail').hidden=!f;
+ const formsMain=document.querySelector('#forms-wrap .forms-main');
+ const fontSelect=$('forms-font-family');
+ if(formsMain)formsMain.style.fontFamily=typography.fontFamilyStack(f?.fontFamily);
+ if(fontSelect)fontSelect.value=typography.getFormFontFamily(f)||'';
  if(!f){$('forms-title').textContent='Your forms';$('forms-response-count').textContent='0 responses';return;}
  $('forms-title').textContent=f.title;$('forms-description').textContent=f.description||'Build a form and collect responses.';$('forms-response-count').textContent=f.responses.length+' responses';
  $('forms-title-input').value=f.title;$('forms-description-input').value=f.description||'';
@@ -58,5 +71,6 @@ $('forms-add-question-form').addEventListener('submit',e=>{e.preventDefault();co
 $('forms-question-type').addEventListener('change',()=>{$('forms-question-options').hidden=!['choice','multi-choice'].includes($('forms-question-type').value);});
 $('forms-response-form').addEventListener('submit',e=>{e.preventDefault();const f=current();if(!f)return;const answers={};f.questions.forEach(q=>{answers[q.id]=q.type==='multi-choice'?[...$('forms-response-form').querySelectorAll('[data-question-id="'+q.id+'"]:checked')].map(c=>c.value):$('forms-response-form').elements.namedItem(q.id)?.value||'';});try{replace(window.BrightdeskFormsService.submitResponse(f,answers));setTab('responses');$('forms-status').textContent='Response saved on this device.';}catch(err){$('forms-status').textContent=err.message;}});
 document.querySelectorAll('[data-forms-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.formsTab)));
+setupFormsFontSelector();
 window.BrightdeskFormsUI={render};
 })();

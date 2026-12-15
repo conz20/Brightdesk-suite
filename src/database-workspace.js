@@ -1,12 +1,22 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),KEY='brightdesk-database-v1';
+const typography=window.BrightdeskDatabaseTypography;
+if(!typography)throw new Error('Brightdesk Database typography helper was not loaded.');
 let database=null,selectedTable=null,search='',sortBy='',direction='asc';
 const service=()=>window.BrightdeskDatabaseService;
 const status=message=>{$('database-status').textContent=message;};
 function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.tables)&&saved.tables.length){database=saved;}}catch{}if(!database)database=service().createDatabase({name:'My database'});selectedTable=database.tables[0].id;save();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(database));status('Saved on this device');}catch(e){status('Could not save database: '+e.message);}}
 function current(){return database.tables.find(t=>t.id===selectedTable)||database.tables[0]||null;}
+function setupDatabaseFontSelector(){
+ const select=$('database-font-family');if(!select)return;
+ select.replaceChildren();
+ const fallback=document.createElement('option');fallback.value='';fallback.textContent='Theme default (Inter)';select.append(fallback);
+ typography.FONT_FAMILIES.forEach(family=>{const option=document.createElement('option');option.value=family;option.textContent=family;select.append(option);});
+ select.addEventListener('change',()=>{if(!database)return;database=typography.setDatabaseFontFamily(database,select.value);save();render();});
+}
+
 function apply(next){database=next;save();render();}
 function makeControl(field,value,editing=false){
  let el;if(field.type==='select'){el=document.createElement('select');const blank=document.createElement('option');blank.value='';blank.textContent='Choose…';el.append(blank);field.options.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.append(o);});}
@@ -15,6 +25,10 @@ function makeControl(field,value,editing=false){
  el.setAttribute('aria-label',field.name);if(field.required)el.required=true;if(editing)el.classList.add('database-cell-input');return el;
 }
 function render(){
+ const main=document.querySelector('#database-wrap .database-main');
+ const fontSelect=$('database-font-family');
+ if(main)main.style.fontFamily=typography.fontFamilyStack(database?.fontFamily);
+ if(fontSelect)fontSelect.value=typography.getDatabaseFontFamily(database)||'';
  const table=current(),side=$('database-table-list');side.innerHTML='';
  database.tables.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='database-table-item'+(t.id===selectedTable?' active':'');b.textContent=t.name;b.onclick=()=>{selectedTable=t.id;search='';$('database-search').value='';sortBy='';direction='asc';render();};side.append(b);});
  $('database-name').textContent=database.name;$('database-heading')?.replaceChildren();
@@ -41,6 +55,7 @@ $('database-sort-direction').addEventListener('change',e=>{direction=e.target.va
 $('database-rename-table').addEventListener('click',()=>{const table=current();if(!table)return;const name=prompt('Table name',table.name);if(name===null)return;try{apply(service().renameTable(database,table.id,name));}catch(e){status(e.message);}});
 $('database-delete-table').addEventListener('click',()=>{const table=current();if(!table)return;if(!confirm('Delete the '+table.name+' table and all its records?'))return;try{database=service().deleteTable(database,table.id);selectedTable=database.tables[0].id;save();render();}catch(e){status(e.message);}});
 $('database-export').addEventListener('click',()=>{const table=current();if(!table)return;const blob=new Blob([service().toCSV(database,table.id)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=table.name.replace(/[^a-z0-9_-]+/gi,'-').toLowerCase()+'.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);status('CSV export prepared.');});
+setupDatabaseFontSelector();
 window.BrightdeskDatabaseUI={render};
 load();
 })();

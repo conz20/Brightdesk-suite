@@ -1,9 +1,24 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),KEY='brightdesk-workspaces-v1',api=()=>window.BrightdeskWorkspaceService;
+const typography=window.BrightdeskWorkspaceTypography;
+if(!typography)throw new Error('Brightdesk Workspace typography helper was not loaded.');
 let workspaces=[],workspaceId=null,pageId=null,search='';
 const current=()=>workspaces.find(w=>w.id===workspaceId)||null;
 const page=()=>current()?.pages.find(p=>p.id===pageId)||current()?.pages[0]||null;
+function setupWorkspaceFontSelector(){
+ const select=$('workspace-font-family');if(!select)return;
+ select.replaceChildren();
+ const fallback=document.createElement('option');fallback.value='';fallback.textContent='Theme default (Inter)';select.append(fallback);
+ typography.FONT_FAMILIES.forEach(family=>{const option=document.createElement('option');option.value=family;option.textContent=family;select.append(option);});
+ select.addEventListener('change',()=>{
+  const w=current(),p=page();if(!w||!p)return;
+  const index=w.pages.findIndex(item=>item.id===p.id);if(index<0)return;
+  w.pages[index]=typography.setPageFontFamily(p,select.value);
+  save();render();
+ });
+}
+
 const status=m=>{$('workspace-status').textContent=m;};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(workspaces));status('Saved on this device');}catch(e){status('Could not save workspace: '+e.message);}}
 function load(){try{const data=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(data))workspaces=data.filter(w=>w&&Array.isArray(w.pages)&&w.pages.length);}catch{}if(!workspaces.length)workspaces=[api().createWorkspace({name:'My workspace'})];workspaceId=workspaces[0].id;pageId=workspaces[0].pages[0].id;save();}
@@ -16,6 +31,10 @@ function render(){
  $('workspace-name-label').textContent=w.name;
  const pages=api().searchPages(w,search),pageList=$('workspace-page-list');pageList.innerHTML='';pages.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='workspace-page-item'+(p.id===pageId?' active':'');b.textContent=p.title;b.onclick=()=>{pageId=p.id;render();};pageList.append(b);});
  const p=page();$('workspace-page-title').textContent=p.title;
+ const main=document.querySelector('#workspace-app-wrap .workspace-main');
+ const fontSelect=$('workspace-font-family');
+ if(main)main.style.fontFamily=typography.fontFamilyStack(p.fontFamily);
+ if(fontSelect)fontSelect.value=typography.getPageFontFamily(p)||'';
  $('workspace-page-search-results').hidden=!search;$('workspace-page-search-results').textContent=search?pages.length+' matching page(s)':'';
  const host=$('workspace-block-list');host.innerHTML='';
  p.blocks.forEach((block,index)=>{
@@ -43,6 +62,7 @@ $('workspace-delete').addEventListener('click',()=>{const w=current();if(!confir
 $('workspace-page-search').addEventListener('input',e=>{search=e.target.value;render();});
 $('workspace-block-type').addEventListener('change',()=>{$('workspace-block-content').hidden=['checklist','divider'].includes($('workspace-block-type').value);});
 $('workspace-add-block').addEventListener('submit',e=>{e.preventDefault();const w=current(),p=page(),type=$('workspace-block-type').value;try{apply(api().addBlock(w,p.id,{type,content:$('workspace-block-content').value,items:[]}));$('workspace-block-content').value='';}catch(err){status(err.message);}});
+setupWorkspaceFontSelector();
 window.BrightdeskWorkspaceUI={render};
 load();
 })();
