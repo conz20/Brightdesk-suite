@@ -39,7 +39,7 @@ test('all ten standalone repositories are linked, without treating their indepen
     assert.ok(gitmodules.includes(`url = https://github.com/conz20/${product}.git`));
   }
   const guide = read('docs/PRODUCT-SOURCE-REPOSITORIES.md');
-  assert.match(guide, /Each product directory contains its own complete `src\\/` renderer/);
+  assert.ok(guide.includes('Each product directory contains its own complete `src/` renderer'));
   assert.match(guide, /The Suite installer packages all ten product renderer source folders/);
   assert.match(guide, /each standalone app installer packages only its own product renderer/i);
   assert.match(guide, /does not itself rebuild or install an application/i);
