@@ -1,0 +1,63 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {
+  getProductSourceRoot,
+  requireProductModule,
+  getProductFileService,
+  createDesktopInstallerDownload
+} = require('../src/product-runtime');
+
+const products = {
+  pages: 'Brightdesk-Pages',
+  sheets: 'Brightdesk-Sheets',
+  slides: 'Brightdesk-Decks',
+  notes: 'Brightdesk-Notes',
+  database: 'Brightdesk-Database',
+  forms: 'Brightdesk-Forms',
+  lists: 'Brightdesk-Lists',
+  planner: 'Brightdesk-Planner',
+  todo: 'Brightdesk-To-Do',
+  loop: 'Brightdesk-Workspace'
+};
+
+test('all ten product source roots are resolved from the Suite root', () => {
+  for (const [id, folder] of Object.entries(products)) {
+    assert.equal(getProductSourceRoot(id, { exists: candidate => candidate === path.join('/suite', folder, 'src') }), path.join('/suite', folder, 'src'));
+  }
+});
+
+test('missing product submodules safely use the shared Suite file service', () => {
+  const fallback = { openOfficeFile() {} };
+  assert.equal(getProductFileService('notes', fallback, { exists: () => false }), fallback);
+  assert.equal(getProductFileService('unapproved', fallback, { exists: () => true }), fallback);
+});
+
+test('product module loading is restricted to files inside the selected source folder', () => {
+  assert.throws(() => requireProductModule('pages', '../src/main.js', { exists: () => true, load: () => ({}) }), /Invalid Brightdesk product module path/);
+  assert.throws(() => requireProductModule('notes', 'file-service.js', { exists: () => false, load: () => ({}) }), /not initialised/);
+});
+
+test('desktop downloads use the canonical Brightdesk owner and product installer names', () => {
+  const expected = {
+    pages: 'Brightdesk-Pages-1.2.3-universal.dmg',
+    sheets: 'Brightdesk-Sheets-1.2.3-universal.dmg',
+    slides: 'Brightdesk-Decks-1.2.3-universal.dmg',
+    notes: 'Brightdesk-Notes-1.2.3-universal.dmg',
+    database: 'Brightdesk-Database-1.2.3-universal.dmg',
+    forms: 'Brightdesk-Forms-1.2.3-universal.dmg',
+    lists: 'Brightdesk-Lists-1.2.3-universal.dmg',
+    planner: 'Brightdesk-Planner-1.2.3-universal.dmg',
+    todo: 'Brightdesk-To-Do-1.2.3-universal.dmg',
+    loop: 'Brightdesk-Workspace-1.2.3-universal.dmg'
+  };
+  for (const [productId, fileName] of Object.entries(expected)) {
+    const result = createDesktopInstallerDownload({ productId, platform: 'darwin', version: '1.2.3' });
+    assert.equal(result.fileName, fileName);
+    assert.equal(result.url, `https://github.com/conz20/Brightdesk-suite/releases/latest/download/${encodeURIComponent(fileName)}`);
+  }
+  assert.throws(() => createDesktopInstallerDownload({ productId: 'unknown', platform: 'darwin', version: '1.2.3' }), /Unsupported/);
+  assert.throws(() => createDesktopInstallerDownload({ productId: 'pages', platform: 'darwin', version: 'latest' }), /version/);
+});
