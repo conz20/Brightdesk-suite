@@ -1,39 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Brightdesk Forms</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <div class="forms-container">
-    <header class="forms-header">
-      <div class="form-title-group">
-        <h1>Q3 Customer Feedback Survey</h1>
-        <div class="mode-tabs">
-          <button class="mode-btn active">Build</button>
-          <button class="mode-btn">Preview</button>
-          <button class="mode-btn">Responses (24)</button>
-        </div>
-      </div>
-      <button class="share-btn">Publish Form</button>
-    </header>
-    <main class="form-canvas">
-      <div class="question-card active">
-        <div class="question-number">Question 1</div>
-        <input type="text" class="question-input" value="How satisfied are you with the Brightdesk Office Suite?" />
-        <select class="question-type">
-          <option>Multiple Choice</option>
-          <option>Short Text</option>
-          <option>Rating Scale</option>
-        </select>
-        <div class="options-list">
-          <div class="option-row"><input type="radio" disabled /><input type="text" value="Extremely Satisfied" /></div>
-          <div class="option-row"><input type="radio" disabled /><input type="text" value="Very Satisfied" /></div>
-          <div class="option-row"><input type="radio" disabled /><input type="text" value="Somewhat Satisfied" /></div>
-        </div>
-      </div>
-    </main>
-  </div>
+  <main class="source-required" role="status">
+    <p class="eyebrow">Brightdesk Suite · Development fallback</p>
+    <h1>Brightdesk Forms</h1>
+    <p>The current product renderer is maintained in the <code>Brightdesk-Forms</code> source repository.</p>
+    <p>Initialise the ten product sources with:</p>
+    <pre><code>git submodule update --init --recursive</code></pre>
+  </main>
 </body>
 </html>
