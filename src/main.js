@@ -25,6 +25,7 @@ if (process.env.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1') {
 const rootFileService = require('./file-service');
 const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = rootFileService;
 const { getProductSourceDirectory, resolveProductRendererPath } = require('./product-source');
+const { requireProductModule, getProductSourceRoot, getProductFileService, createDesktopInstallerDownload } = require('./product-runtime');
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
 const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, getUpdaterPreferences } = require('./update-policy');
