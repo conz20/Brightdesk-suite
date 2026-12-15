@@ -23,8 +23,8 @@ if (process.env.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1') {
   app.setPath('appData', appDataPath);
 }
 const rootFileService = require('./file-service');
-const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = rootFileService;
-const { getProductSourceDirectory, resolveProductRendererPath } = require('./product-source');
+const { cleanFileName, ensureExtension } = rootFileService;
+const { resolveProductRendererPath } = require('./product-source');
 const { requireProductModule, getProductSourceRoot, getProductFileService, createDesktopInstallerDownload } = require('./product-runtime');
 const { createPresentationManager } = require('./presentation-manager');
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
@@ -48,14 +48,7 @@ let docxPackageStore;
 let recoveryService;
 let pagesFeatureModules;
 let deckFeatureModules;
-let presenterWindow;
-let audienceWindow;
-let presentationState = null;
-let presentationSessionId = 0;
-let closingPresentation = false;
-let presentationOwnerWindow = null;
 const productIdByWebContents = new WeakMap();
-const presentationWebContents = new WeakSet();
 const speechArmedUntil = new WeakMap();
 const speechPermissionSessions = new WeakSet();
 const supportedApplications = new Set(Object.keys(PRODUCT_MANIFEST));
