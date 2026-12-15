@@ -25,7 +25,7 @@ if (process.env.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1') {
 const rootFileService = require('./file-service');
 const { cleanFileName, ensureExtension } = rootFileService;
 const { resolveProductRendererPath } = require('./product-source');
-const { requireProductModule, getProductSourceRoot, getProductFileService, createDesktopInstallerDownload } = require('./product-runtime');
+const { requireProductModule, getProductSourceRoot, getProductFileService, getProductSessionPartition, createDesktopInstallerDownload } = require('./product-runtime');
 const { createPresentationManager } = require('./presentation-manager');
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
@@ -206,7 +206,7 @@ function createWindow({ show = true } = {}) {
     title: applicationId ? `Brightdesk ${PRODUCT_MANIFEST[applicationId].name}` : 'Brightdesk Office Suite',
     icon: applicationId ? path.join(__dirname, 'assets', 'icons', PRODUCT_MANIFEST[applicationId].iconAsset) : undefined,
     backgroundColor: '#f5f6fa',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, additionalArguments: applicationId ? [`--brightdesk-app=${applicationId}`] : [] }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), partition: getProductSessionPartition(applicationId), contextIsolation: true, nodeIntegration: false, sandbox: true, additionalArguments: applicationId ? [`--brightdesk-app=${applicationId}`] : [] }
   }), applicationId);
   const rendererPath = resolveProductRendererPath(applicationId, { srcDirectory: __dirname });
   const hasProductRenderer = rendererPath !== path.join(__dirname, 'index.html');
@@ -231,6 +231,7 @@ function createSuiteProductWindow(requestedApplicationId) {
     backgroundColor: '#f5f6fa',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
+      partition: getProductSessionPartition(requestedApplicationId),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
