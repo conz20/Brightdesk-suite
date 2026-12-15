@@ -47,7 +47,7 @@ function createDesktopInstallerDownload({ productId, platform, version, owner = 
   if (!['win32', 'darwin', 'linux'].includes(platform)) {
     throw new Error('Desktop installer downloads are not supported on this platform.');
   }
-  if (typeof version !== 'string' || !/^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
+  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
     throw new Error('A valid Suite release version is required.');
   }
   if (typeof owner !== 'string' || !/^[A-Za-z0-9-]+$/.test(owner)) {
