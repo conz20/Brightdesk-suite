@@ -78,9 +78,16 @@ test('all ten standalone app installers use the same narrow file allow-list', ()
       delete require.cache[configPath];
       const config = require(configPath);
 
+      const productFolder = `Brightdesk-${({ pages: 'Pages', sheets: 'Sheets', slides: 'Decks', notes: 'Notes', database: 'Database', forms: 'Forms', lists: 'Lists', planner: 'Planner', todo: 'To-Do', loop: 'Workspace' })[appId]}`;
       const expectedAppFiles = [
-        ...expectedFiles.filter(file => !productRendererFiles.includes(file)),
-        `Brightdesk-${({ pages: 'Pages', sheets: 'Sheets', slides: 'Decks', notes: 'Notes', database: 'Database', forms: 'Forms', lists: 'Lists', planner: 'Planner', todo: 'To-Do', loop: 'Workspace' })[appId]}/src/**/*`
+        'src/**/*',
+        ...excludedDevelopmentFiles,
+        `${productFolder}/src/**/*`,
+        'native/brightdesk_engine.node',
+        'package.json',
+        'LICENSE',
+        'THIRD_PARTY_NOTICES.md',
+        'TERMS_AND_CONDITIONS.txt'
       ];
       assert.deepEqual(
         config.files,
