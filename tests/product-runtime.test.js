@@ -7,6 +7,7 @@ const {
   getProductSourceRoot,
   requireProductModule,
   getProductFileService,
+  getProductSessionPartition,
   createDesktopInstallerDownload
 } = require('../src/product-runtime');
 
@@ -38,6 +39,13 @@ test('missing product submodules safely use the shared Suite file service', () =
 test('product module loading is restricted to files inside the selected source folder', () => {
   assert.throws(() => requireProductModule('pages', '../../src/main.js', { repositoryRoot: '/suite', exists: () => true, load: () => ({}) }), /Invalid Brightdesk product module path/);
   assert.throws(() => requireProductModule('notes', 'file-service.js', { repositoryRoot: '/suite', exists: () => false, load: () => ({}) }), /not initialised/);
+});
+
+test('each standalone app uses a separate persistent renderer-data partition', () => {
+  const partitions = Object.entries(products).map(([id]) => getProductSessionPartition(id));
+  assert.equal(new Set(partitions).size, 10);
+  assert.equal(getProductSessionPartition(null), 'persist:brightdesk-suite');
+  assert.throws(() => getProductSessionPartition('../Pages'), /Unsupported/);
 });
 
 test('desktop downloads use the canonical Brightdesk owner and product installer names', () => {
