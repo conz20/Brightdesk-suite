@@ -660,3 +660,9 @@ body.suite-navigation .main {
     margin: 0 6px 0 0;
   }
 }
+
+
+/* Decks slide text inherits the selected local slide font. */
+.slide-title, .slide-body {
+  font-family: inherit;
+}
