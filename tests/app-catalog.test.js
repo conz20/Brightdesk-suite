@@ -324,3 +324,29 @@ test('standalone product runtimes share protected language and dictionary resour
   assert.match(main, /function languagePackDirectory\(\)[\s\S]*?sharedResourcesDirectory\(\), 'language-packs'/);
   assert.match(main, /fsNative\.constants\.COPYFILE_EXCL/);
 });
+
+test('customer-facing product names keep the full Brightdesk brand and approved order', () => {
+  const expectedNames = [
+    'Brightdesk Pages',
+    'Brightdesk Sheets',
+    'Brightdesk Decks',
+    'Brightdesk Notes',
+    'Brightdesk Database',
+    'Brightdesk Forms',
+    'Brightdesk Lists',
+    'Brightdesk Planner',
+    'Brightdesk To Do',
+    'Brightdesk Workspace'
+  ];
+  assert.deepEqual(catalog.map(app => app.name), expectedNames);
+
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const todoSample = fs.readFileSync(path.join(root, 'apps', 'todo', 'index.html'), 'utf8');
+  assert.ok(todoSample.includes('<title>Brightdesk To Do</title>'));
+  assert.doesNotMatch(todoSample, /Brightdesk Todo/);
+
+  const standard = fs.readFileSync(path.join(root, 'docs', 'BRIGHTDESK_VISUAL_STANDARD.md'), 'utf8');
+  for (const name of expectedNames) assert.ok(standard.includes(name), `visual standard missing ${name}`);
+});

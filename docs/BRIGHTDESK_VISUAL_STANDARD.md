@@ -19,18 +19,18 @@ Each installed product must open as its own top-level application window and pro
 
 | Product | Icon metaphor | Accent family |
 | --- | --- | --- |
-| Pages | Document page and editing pen | Blue-violet |
-| Sheets | Spreadsheet grid and chart | Green |
-| Decks | Layered presentation slides | Amber |
-| Notes | Open notebook and bookmark | Blue-teal |
-| Database | Structured data cylinder and rows | Violet |
-| Forms | Form page and response checkboxes | Coral |
-| Lists | Ordered checklist rows | Teal |
-| Planner | Calendar and schedule | Royal blue |
-| To Do | Task list and completion check | Green |
-| Workspace | Connected project panels | Slate indigo |
+| **Brightdesk Pages** | Document page and editing pen | Blue-violet |
+| **Brightdesk Sheets** | Spreadsheet grid and chart | Green |
+| **Brightdesk Decks** | Layered presentation slides | Amber |
+| **Brightdesk Notes** | Open notebook and bookmark | Blue-teal |
+| **Brightdesk Database** | Structured data cylinder and rows | Violet |
+| **Brightdesk Forms** | Form page and response checkboxes | Coral |
+| **Brightdesk Lists** | Ordered checklist rows | Teal |
+| **Brightdesk Planner** | Calendar and schedule | Royal blue |
+| **Brightdesk To Do** | Task list and completion check | Green |
+| **Brightdesk Workspace** | Connected project panels | Slate indigo |
 
-The product-specific accents should help recognition, not create ten unrelated design systems. Shared surfaces, typography and interaction patterns remain common.
+The product-specific accents should help recognition, not create ten unrelated design systems. Shared surfaces, typography and interaction patterns remain common. Use the full **Brightdesk [Product]** name on Home cards, the Apps catalogue, product headings, application/window titles and installer identity. Keep the product names in the approved order: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Do not abbreviate or alter the brand in primary labels.
 
 ## Suite Home and Apps experience
 
