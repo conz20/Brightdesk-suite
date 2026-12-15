@@ -14,6 +14,7 @@
     "apps/planner",
     "apps/sheets",
     "apps/todo",
+    "apps/workspace",
     "packages/*"
   ],
   "scripts": {
