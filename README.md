@@ -128,6 +128,8 @@ The Suite uses the product source links at runtime: when a customer opens one of
 
 The Suite installer bundles all ten product renderers; each standalone app installer bundles only its own product renderer. The installer workflow checks out all ten submodules before building. Run `node scripts/verify-product-sources.js` before a local release build. Updating the submodule pins does not itself publish installers; releases still require successful artifact verification and the owner's separate approval.
 
+The root npm workspaces also build each current product renderer through `scripts/product-vite-config.mjs`; their Vite roots point at the matching standalone `Brightdesk-*/src` folder and emit to `apps/<product>/dist`. All ten customer apps, including Workspace, are part of the root workspace build. The old static demo screens have been replaced with source-initialisation fallback pages.
+
 ## Renderer service isolation
 
 The Suite loads its browser renderer files as classic scripts in a defined order. Database, Forms, Planner and Workspace service modules use private function scopes so their internal declarations cannot collide with other renderer scripts. Each module attaches only its named `Brightdesk…Service` API to the renderer window and retains its CommonJS export for tests and tooling.
