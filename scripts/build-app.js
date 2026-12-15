@@ -2,6 +2,8 @@
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { PRODUCT_SOURCE_FOLDERS } = require('../src/product-source');
+const { verifyProductSource } = require('./verify-product-sources');
 
 const apps = new Set(['pages', 'sheets', 'slides', 'notes', 'database', 'forms', 'lists', 'planner', 'todo', 'loop']);
 const targets = {
@@ -40,6 +42,12 @@ if (require.main === module) {
     process.exit(2);
   }
   const root = path.resolve(__dirname, '..');
+  const sourceCheck = verifyProductSource(process.argv[2], PRODUCT_SOURCE_FOLDERS[process.argv[2]], root);
+  if (!sourceCheck.ok) {
+    console.error(`Cannot build Brightdesk ${process.argv[2]}: its standalone source is incomplete.`);
+    console.error(sourceCheck.missing.join('\n'));
+    process.exit(2);
+  }
   const iconPreparation = spawnSync(process.execPath, [path.join(__dirname, 'prepare-platform-icons.js')], { cwd: root, stdio: 'inherit' });
   if (iconPreparation.error) throw iconPreparation.error;
   if (iconPreparation.status !== 0) process.exit(iconPreparation.status ?? 1);
