@@ -25,7 +25,7 @@ const products = {
 
 test('all ten product source roots are resolved from the Suite root', () => {
   for (const [id, folder] of Object.entries(products)) {
-    assert.equal(getProductSourceRoot(id, { exists: candidate => candidate === path.join('/suite', folder, 'src') }), path.join('/suite', folder, 'src'));
+    assert.equal(getProductSourceRoot(id, { repositoryRoot: '/suite', exists: candidate => candidate === path.join('/suite', folder, 'src') }), path.join('/suite', folder, 'src'));
   }
 });
 
