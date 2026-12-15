@@ -29,7 +29,7 @@
       const savedApps = Array.isArray(savedSetup?.installedApps)
         ? orderProductIds(savedSetup.installedApps.filter(id => available.includes(id)))
         : available;
-      return { installedApps: available.includes(launchAppId) ? (savedApps.includes(launchAppId) ? savedApps : [launchAppId, ...savedApps]) : [], setupComplete: true, schemaVersion: 2 };
+      return { installedApps: available.includes(launchAppId) ? orderProductIds(savedApps.includes(launchAppId) ? savedApps : [launchAppId, ...savedApps]) : [], setupComplete: true, schemaVersion: 2 };
     }
 
     if (savedSetup?.schemaVersion === 2 && Array.isArray(savedSetup.installedApps)) {
