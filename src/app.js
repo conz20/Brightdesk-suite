@@ -2230,114 +2230,49 @@ async function executePagesFileAction(action) {
   }
 }
 
-function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;if(state.app==='pages'&&app!=='pages')stopPagesReadAloud(false);state.fileBackstageOpen=false;pagesFileReturnFocus=null;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();}
-
+function setApp(app) {
+  if ((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app)) return;
+  if (state.app === 'pages' && app !== 'pages') stopPagesReadAloud(false);
+  state.fileBackstageOpen = false;
+  pagesFileReturnFocus = null;
+  state.app = app; state.view = 'workspace'; state.ribbonTab = 'home'; render(); persist();
+}
 document.querySelectorAll('.nav[data-app]').forEach(btn=>btn.addEventListener('click',()=>setApp(btn.dataset.app)));
-$('manage-apps').addEventListener('click',()=>{if (launchAppId) return; state.view='manager';render();});
+document.addEventListener('click', event => {
+  if (event.target.closest('.app-card-menu-wrap')) return;
+  document.querySelectorAll('.app-card-menu').forEach(menu => { menu.hidden = true; menu.closest('.app-card-menu-wrap')?.querySelector('.app-card-menu-trigger')?.setAttribute('aria-expanded', 'false'); });
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  document.querySelectorAll('.app-card-menu').forEach(menu => { menu.hidden = true; menu.closest('.app-card-menu-wrap')?.querySelector('.app-card-menu-trigger')?.setAttribute('aria-expanded', 'false'); });
+});
+$('home-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'home';render();});
+$('app-centre-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'manager';render();});
+$('files-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'files';render();});
+$('files-open-button').addEventListener('click', openFile);
+$('files-save-button').addEventListener('click', saveProject);
+$('open-settings').addEventListener('click',()=>{if (launchAppId) return; state.view='manager';render();});
+$('open-notifications').addEventListener('click',()=>{const panel=$('notification-panel');panel.hidden=!panel.hidden;$('open-notifications').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)markNotificationsRead();});
+$('clear-notifications').addEventListener('click',clearNotifications);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('notification-panel').hidden){$('notification-panel').hidden=true;$('open-notifications').setAttribute('aria-expanded','false');}});
 $('manage-languages').addEventListener('click',openLanguageManager);
 $('display-language').addEventListener('change',event=>changeDisplayLanguage(event.target.value));
 $('proofing-language').addEventListener('change',event=>changeProofingLanguage(event.target.value));
 $('dictionary-search').addEventListener('input',renderAvailableDictionaryCatalogue);
 $('proofing-dictionary').addEventListener('change',event=>{state.selectedDictionary=event.target.value;localStorage.setItem('brightdesk-selected-dictionary',state.selectedDictionary);renderToolbar();});
 $('check-current-document').addEventListener('click',checkCurrentDocumentSpelling);
-$('back-to-apps').addEventListener('click',()=>{state.view=state.setupComplete?'workspace':'manager';render();});
-$('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){state.view='workspace';render();}else completeAppSetup();});
+$('back-to-apps').addEventListener('click',()=>{state.view='manager';render();});
+$('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){state.view='home';render();}else completeAppSetup();});
 $('doc-title').addEventListener('change',()=>{activeDoc().title=$('doc-title').value;persist();});
-editor.addEventListener('blur', () => rememberPagesEditorSelection());
-editor.addEventListener('input',()=>{if(state.app==='pages'){activeDoc().html=serializePagesDocument();schedulePagesPagination();}else{activeDoc().html=editor.innerHTML;}persist();refreshPagesOutline();if(!$('pages-find-panel').hidden)refreshPagesFindStatus();});
-$('pages-outline-search').addEventListener('input', refreshPagesOutline);
-document.addEventListener('keydown', event => {
-  if (state.app !== 'pages') return;
-  if (state.fileBackstageOpen && event.key === 'Escape') {
-    event.preventDefault();
-    closePagesBackstage();
-    return;
-  }
-  if (event.altKey && event.key.toLowerCase() === 'f') {
-    event.preventDefault();
-    openPagesBackstage();
-    return;
-  }
-  if (event.altKey) return;
-  if (event.ctrlKey && event.key === 'F1') {
-    event.preventDefault();
-    togglePagesRibbon();
-    return;
-  }
-  const modifier = event.ctrlKey || event.metaKey;
-  if (!modifier) return;
-  if (event.key.toLowerCase() === 'n') {
-    event.preventDefault();
-    void executePagesFileAction('new');
-    return;
-  }
-  if (event.key.toLowerCase() === 'p') {
-    event.preventDefault();
-    void executePagesFileAction('print');
-    return;
-  }
-  if (event.key.toLowerCase() === 's') {
-    event.preventDefault();
-    executePagesQuickCommand('save');
-    return;
-  }
-  if (event.key === 'Enter' && (event.target === editor || editor.contains(event.target))) {
-    event.preventDefault();
-    insertPagesPageBreak();
-    return;
-  }
-  if (!['f','h'].includes(event.key.toLowerCase())) return;
-  if (event.key.toLowerCase() === 'h' && (!event.ctrlKey || event.metaKey)) return;
-  event.preventDefault();
-  openPagesFindPanel(event.key.toLowerCase() === 'h');
-});
-$('pages-find-toggle').addEventListener('click', () => {
-  const panel = $('pages-find-panel');
-  panel.hidden = !panel.hidden;
-  $('pages-find-toggle').setAttribute('aria-expanded', String(!panel.hidden));
-  if (!panel.hidden) $('pages-find-query').focus();
-});
-$('pages-find-query').addEventListener('input', refreshPagesFindStatus);
-$('pages-find-case').addEventListener('change', refreshPagesFindStatus);
-$('pages-find-whole-word').addEventListener('change', refreshPagesFindStatus);
-$('pages-find-next').addEventListener('click', findNextPagesMatch);
-$('pages-replace-one').addEventListener('click', replaceCurrentPagesMatch);
-$('pages-replace-all').addEventListener('click', replaceAllPagesMatches);
-$('recovery-open').addEventListener('click',async()=>{
-  if(!recoveryCandidate)return;
-  stopPagesReadAloud(false);
-  try{
-    const record=await window.brightdesk.readRecovery(recoveryCandidate.id);
-    if(!record||record.productId!=='pages')throw new Error('This recovery copy is no longer available.');
-    state.docs.pages={
-      title:record.title,html:safeHtml(record.html),
-      pageSettings:pageLayout.normalizePageLayout(record.pageSettings||{}),
-      styleSet:pagesStyleSets.normalizeStyleSet(record.styleSet),
-      watermark:pagesStyleSets.normalizeWatermark(record.watermark),
-      pageColor:pagesStyleSets.normalizePageColor(record.pageColor),
-      pageBorder:pagesStyleSets.normalizePageBorder(record.pageBorder),
-      importWarnings:normalisePagesImportWarnings(record.importWarnings),
-      ...(record.docxSourceId && record.docxSourceFingerprint ? {
-        docxSourceId:record.docxSourceId,
-        docxSourceFingerprint:record.docxSourceFingerprint,
-        ...(record.docxSourceLayoutFingerprint ? { docxSourceLayoutFingerprint:record.docxSourceLayoutFingerprint } : {})
-      } : {})
-    };
-    pageRecoveryHasSnapshot=true;
-    state.app='pages';state.view='workspace';state.ribbonTab='home';state.focusMode=false;
-    recoveryDismissed=true;persist();render();
-    setStatus('Recovered copy opened. Save or export it as a new document.');
-  }catch(error){alert(`Could not recover this document: ${error.message}`);await refreshRecoveryCandidate();}
-});
-$('recovery-discard').addEventListener('click',async()=>{
-  if(!recoveryCandidate)return;
-  if(!confirm('Discard this recovery copy? This does not delete any original document file.'))return;
-  try{
-    await window.brightdesk.deleteRecovery(recoveryCandidate.id);
-    recoveryCandidate=null;pageRecoveryHasSnapshot=false;pageRecoveryDirty=false;recoveryDismissed=true;renderRecoveryBanner();
-    markPageRecoveryDirty();
-    setStatus('Recovery copy discarded');
-  }catch(error){alert(`Could not discard this recovery copy: ${error.message}`);}
+editor.addEventListener('blur', () => { if (state.app === 'pages') rememberPagesEditorSelection(); });
+editor.addEventListener('input', () => {
+  if (state.app === 'pages') {
+    activeDoc().html = serializePagesDocument();
+    schedulePagesPagination();
+    refreshPagesOutline();
+    if (!$('pages-find-panel').hidden) refreshPagesFindStatus();
+  } else activeDoc().html = editor.innerHTML;
+  persist();
 });
 $('pages-outline-search').addEventListener('input', refreshPagesOutline);
 document.addEventListener('keydown', event => {
@@ -2395,18 +2330,16 @@ $('lists-sort-button').addEventListener('click',()=>{const list=currentList();if
 $('lists-rename').addEventListener('click',renameCurrentList);
 $('lists-delete').addEventListener('click',deleteCurrentList);
 $('lists-column-type').addEventListener('change',()=>{$('lists-column-options-wrap').hidden=$('lists-column-type').value!=='choice';});
-document.querySelectorAll('#pages-quick-access [data-pages-command]').forEach(button => {
-  button.addEventListener('mousedown', event => {
-    if (editor === document.activeElement || editor.contains(document.activeElement)) event.preventDefault();
-  });
-});
-document.querySelector('#pages-quick-access [data-pages-command="save"]').addEventListener('click', () => executePagesQuickCommand('save'));
-document.querySelector('#pages-quick-access [data-pages-command="undo"]').addEventListener('click', () => executePagesQuickCommand('undo'));
-document.querySelector('#pages-quick-access [data-pages-command="redo"]').addEventListener('click', () => executePagesQuickCommand('redo'));
-$('pages-file-button').addEventListener('click', openPagesBackstage);
-$('pages-file-back').addEventListener('click', closePagesBackstage);
-document.querySelectorAll('[data-pages-file-action]').forEach(button => {
-  button.addEventListener('click', () => { void executePagesFileAction(button.dataset.pagesFileAction); });
-});
-$('pages-ribbon-toggle').addEventListener('click', togglePagesRibbon);
 $('export-button').addEventListener('click',exportCurrent);$('open-button').addEventListener('click',openFile);$('save-project').addEventListener('click',saveProject);
+$('updates-button').addEventListener('click',async()=>{const msg=$('update-message');msg.hidden=false;msg.textContent=t('common.updateChecking');try{const r=await window.brightdesk.checkForUpdates();if(!r?.ok)msg.textContent=r?.message||'Update checks are not configured yet.';}catch(e){msg.textContent=`Update check failed: ${e.message}`;}});
+window.brightdesk.onUpdateState?.(handleUpdateState);
+loadLocal();
+(async()=>{
+  try {
+    const version = await window.brightdesk.getVersion();
+    if (version) { $('footer-version').textContent = `Brightdesk ${version}`; }
+  } catch (error) { console.warn('The desktop version could not be read.', error); }
+  try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
+  try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
+  render();
+})();
