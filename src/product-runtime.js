@@ -22,11 +22,7 @@ function requireProductModule(productId, filename, { repositoryRoot, exists = fs
 
 function getProductFileService(productId, fallback, options = {}) {
   if (!PRODUCT_SOURCE_FOLDERS[productId] || !getProductSourceRoot(productId, options)) return fallback;
-  try {
-    return requireProductModule(productId, 'file-service.js', options);
-  } catch {
-    return fallback;
-  }
+  return requireProductModule(productId, 'file-service.js', options);
 }
 
 function createDesktopInstallerDownload({ productId, platform, version, owner = 'conz20' } = {}) {
