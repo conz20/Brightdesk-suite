@@ -145,7 +145,7 @@ test('To Do font-family preferences are rendered, applied and persisted locally'
 
 test('Forms, Planner, Database and Workspace saved font preferences are connected to their product records', () => {
   const assertions = [
-    ['forms-font-family', 'BrightdeskFormsTypography', 'formsTypography.setFormFontFamily', 'formsTypography.fontFamilyStack'],
+    ['forms-font-family', 'BrightdeskFormsTypography', 'typography.setFormFontFamily', 'typography.fontFamilyStack'],
     ['planner-font-family', 'BrightdeskPlannerTypography', 'typography.setPlanFontFamily', 'typography.fontFamilyStack'],
     ['database-font-family', 'BrightdeskDatabaseTypography', 'typography.setDatabaseFontFamily', 'typography.fontFamilyStack'],
     ['workspace-font-family', 'BrightdeskWorkspaceTypography', 'typography.setPageFontFamily', 'typography.fontFamilyStack']

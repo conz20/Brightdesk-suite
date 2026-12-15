@@ -136,7 +136,7 @@ The shared Suite renderer currently integrates product-specific workspace module
 
 The separate two-window Decks Presenter View and audience display are not yet part of the Suite integration. Pages recovery snapshots and preservation of the original DOCX package through edited exports are also not yet enabled; these need the Suite's own validated main-process and preload services before they can be exposed.
 
-The other seven products remain on their existing Suite workspace integrations in this change. This section describes renderer functionality, not a release-readiness claim: the current code, tests and build must pass review before this integration is treated as release-ready.
+The Notes workspace now has local notebooks, a nested page tree, page search, page titles and local page editing, with migration from the older single-note document shape. To Do, Forms, Planner, Database and Workspace now also expose saved per-workspace or per-record font-family preferences using the shared offline font catalogue. The other product-specific workspaces continue to use their existing Suite editors. This section describes renderer functionality, not a release-readiness claim: the current code, tests and build must pass review before this integration is treated as release-ready.
 
 ## Renderer service isolation
 
