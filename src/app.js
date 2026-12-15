@@ -58,8 +58,6 @@ let pagesReadAloudQueue = [];
 let pagesReadAloudIndex = 0;
 let pagesReadAloudVoice = null;
 let pagesReadAloudRunId = 0;
-let pagesFindMatchIndex = -1;
-let pagesSavedEditorRange = null;
 
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
 function activeDoc() { return state.docs[state.app]; }

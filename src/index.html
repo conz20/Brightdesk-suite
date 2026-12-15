@@ -7,6 +7,7 @@
   <meta name="color-scheme" content="light" />
   <title>Brightdesk Office Suite</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="pages-workspace.css" />
   <link rel="stylesheet" href="fonts.css" />
   <link rel="stylesheet" href="design-system.css" />
   <link rel="stylesheet" href="motion.css" />
@@ -94,7 +95,12 @@
           <input id="formula-input" class="formula-input" type="text" autocomplete="off" spellcheck="false" placeholder="Enter a value or formula" aria-label="Formula bar">
         </div>
       </div>
-<div class="pages-editor-layout">
+<section id="pages-import-warning" class="pages-import-warning" aria-labelledby="pages-import-warning-title" role="status" aria-live="polite" hidden>
+        <div class="pages-import-warning-heading"><strong id="pages-import-warning-title">Some Word features may not be preserved</strong><span>DOCX import notice</span></div>
+        <p>Pages can open and edit readable document content, but some Word features may change or be omitted during export. Keep the original DOCX when you need to retain those features.</p>
+        <ul id="pages-import-warning-list"></ul>
+      </section>
+      <div class="pages-editor-layout">
         <aside id="pages-navigation-pane" class="pages-navigation-pane" aria-label="Document navigation">
           <div class="pages-navigation-heading">Navigation</div>
           <label class="pages-outline-search-label" for="pages-outline-search">Find a heading</label>
