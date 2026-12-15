@@ -13,6 +13,8 @@ This is the shared design contract for Brightdesk Office Suite and all ten appro
 - Use consistent spacing, border radii, typography hierarchy, button heights, focus rings and motion across the portfolio.
 
 ## Ten application identities
+The Home product cards, Apps catalogue and Switch product navigation must all use the same fixed order: **Brightdesk Pages, Brightdesk Sheets, Brightdesk Decks, Brightdesk Notes, Brightdesk Database, Brightdesk Forms, Brightdesk Lists, Brightdesk Planner, Brightdesk To Do and Brightdesk Workspace**. Do not sort alphabetically or by installation time. Filtering hidden or uninstalled products must never change the relative order of the remaining products. Home cards use the full Brightdesk product name.
+
 
 Each installed product must open as its own top-level application window and process, with its own product name, original icon, application identity and local document context. Opening a product from the Suite must launch or focus that product; it must never silently replace the Suite renderer.
 

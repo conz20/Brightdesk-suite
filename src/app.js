@@ -27,8 +27,8 @@ const configs = {
 const genericConfigs = Object.fromEntries((window.BrightdeskAppCatalog || []).filter(item => !['pages','sheets','slides','notes'].includes(item.id)).map(item => [item.id, { title: item.name, heading: item.name, desc: item.description }]));
 const fullCatalog = window.BrightdeskAppCatalog || [];
 const launchAppId = window.brightdesk.launchAppId || null;
-const catalog = fullCatalog;
-const { resolveAppSetup, removeAppSelection, setProductVisibility, getNavigationProducts } = window.BrightdeskAppSetupPolicy;
+const catalog = orderProductCatalog(fullCatalog);
+const { orderProductIds, orderProductCatalog, resolveAppSetup, removeAppSelection, setProductVisibility, getNavigationProducts } = window.BrightdeskAppSetupPolicy;
 const installableCatalog = catalog.filter(item => item.availability === 'available');
 const state = {
   app: launchAppId || 'pages', view: 'workspace', docs: structuredClone(defaults),
@@ -559,11 +559,11 @@ function toggleAppInstall(id) {
         state.focusMode = false;
       }
     }
-  } else { state.installedApps.push(id); }
+  } else { state.installedApps = orderProductIds([...state.installedApps, id]); }
   saveAppSetup(); render();
 }
 function completeAppSetup() {
-  const selected = [...state.firstRunSelection].filter(id => installableCatalog.some(item => item.id === id));
+  const selected = orderProductIds([...state.firstRunSelection].filter(id => installableCatalog.some(item => item.id === id)));
   state.installedApps = selected;
   state.setupComplete = true;
   state.app = selected[0] || null;
