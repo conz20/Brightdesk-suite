@@ -215,12 +215,13 @@ function createWindow({ show = true } = {}) {
     backgroundColor: '#f5f6fa',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, additionalArguments: applicationId ? [`--brightdesk-app=${applicationId}`] : [] }
   }), applicationId);
-  if (applicationId === 'pages') {
+  const rendererPath = resolveProductRendererPath(applicationId, { srcDirectory: __dirname });
+  const hasProductRenderer = rendererPath !== path.join(__dirname, 'index.html');
+  if (hasProductRenderer && applicationId === 'pages') {
     ensurePagesFeatures();
     installSpeechPermissionHandlers(mainWindow.webContents);
   }
-  if (applicationId === 'slides') ensureDecksFeatures();
-  const rendererPath = resolveProductRendererPath(applicationId, { srcDirectory: __dirname });
+  if (hasProductRenderer && applicationId === 'slides') ensureDecksFeatures();
   return mainWindow.loadFile(rendererPath);
 }
 
@@ -243,12 +244,13 @@ function createSuiteProductWindow(requestedApplicationId) {
       additionalArguments: [`--brightdesk-app=${requestedApplicationId}`, '--brightdesk-suite-window=1']
     }
   }), requestedApplicationId);
-  if (requestedApplicationId === 'pages') {
+  const rendererPath = resolveProductRendererPath(requestedApplicationId, { srcDirectory: __dirname });
+  const hasProductRenderer = rendererPath !== path.join(__dirname, 'index.html');
+  if (hasProductRenderer && requestedApplicationId === 'pages') {
     ensurePagesFeatures();
     installSpeechPermissionHandlers(window.webContents);
   }
-  if (requestedApplicationId === 'slides') ensureDecksFeatures();
-  const rendererPath = resolveProductRendererPath(requestedApplicationId, { srcDirectory: __dirname });
+  if (hasProductRenderer && requestedApplicationId === 'slides') ensureDecksFeatures();
   return { window, ready: window.loadFile(rendererPath) };
 }
 
