@@ -8,6 +8,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const preload = fs.readFileSync(path.join(root, 'src', 'preload.js'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
+const presentation = fs.readFileSync(path.join(root, 'src', 'presentation-manager.js'), 'utf8');
 
 const productApis = [
   ['armSpeechMicrophone', 'speech:arm-microphone', 'pages'],
