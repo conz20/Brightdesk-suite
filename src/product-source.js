@@ -4,16 +4,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PRODUCT_SOURCE_FOLDERS = Object.freeze({
-  pages: 'Brightdesk-Pages',
-  sheets: 'Brightdesk-Sheets',
-  slides: 'Brightdesk-Decks',
-  notes: 'Brightdesk-Notes',
-  database: 'Brightdesk-Database',
-  forms: 'Brightdesk-Forms',
-  lists: 'Brightdesk-Lists',
-  planner: 'Brightdesk-Planner',
-  todo: 'Brightdesk-To-Do',
-  loop: 'Brightdesk-Workspace'
+  pages: '01-Brightdesk-Pages',
+  sheets: '02-Brightdesk-Sheets',
+  slides: '03-Brightdesk-Decks',
+  notes: '04-Brightdesk-Notes',
+  database: '05-Brightdesk-Database',
+  forms: '06-Brightdesk-Forms',
+  lists: '07-Brightdesk-Lists',
+  planner: '08-Brightdesk-Planner',
+  todo: '09-Brightdesk-To-Do',
+  loop: '10-Brightdesk-Workspace'
 });
 
 function getProductSourceDirectory(applicationId, {

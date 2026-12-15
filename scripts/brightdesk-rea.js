@@ -16,9 +16,9 @@ const ROOT = path.resolve(__dirname, '..');
 const IGNORE = new Set([
   '.git', 'node_modules', 'release', 'dist', 'coverage', '.cache',
   // These are mirrored standalone GitHub repositories, not part of the suite's executable source tree.
-  'Brightdesk-Pages', 'Brightdesk-Sheets', 'Brightdesk-Decks', 'Brightdesk-Notes',
-  'Brightdesk-Database', 'Brightdesk-Forms', 'Brightdesk-Lists', 'Brightdesk-Planner',
-  'Brightdesk-To-Do', 'Brightdesk-Workspace'
+  '01-Brightdesk-Pages', '02-Brightdesk-Sheets', '03-Brightdesk-Decks', '04-Brightdesk-Notes',
+  '05-Brightdesk-Database', '06-Brightdesk-Forms', '07-Brightdesk-Lists', '08-Brightdesk-Planner',
+  '09-Brightdesk-To-Do', '10-Brightdesk-Workspace'
 ]);
 const SOURCE_EXT = new Set(['.js', '.cjs', '.mjs', '.ts', '.tsx', '.jsx', '.json', '.html', '.css', '.md', '.yml', '.yaml', '.ps1', '.sh']);
 const MAX_FILE_BYTES = 2 * 1024 * 1024;

@@ -5,16 +5,16 @@ ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
 products=(
-  Brightdesk-Pages
-  Brightdesk-Sheets
-  Brightdesk-Decks
-  Brightdesk-Notes
-  Brightdesk-Database
-  Brightdesk-Forms
-  Brightdesk-Lists
-  Brightdesk-Planner
-  Brightdesk-To-Do
-  Brightdesk-Workspace
+  01-Brightdesk-Pages
+  02-Brightdesk-Sheets
+  03-Brightdesk-Decks
+  04-Brightdesk-Notes
+  05-Brightdesk-Database
+  06-Brightdesk-Forms
+  07-Brightdesk-Lists
+  08-Brightdesk-Planner
+  09-Brightdesk-To-Do
+  10-Brightdesk-Workspace
 )
 
 # Initialise from the exact commits currently pinned by the Suite first.
