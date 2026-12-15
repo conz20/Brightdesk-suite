@@ -229,8 +229,7 @@ function renderNotesPageTree() {
 }
 
 function renderNotesWorkspace() {
-  const doc = activeDoc();
-  doc = normalizeNotesDocument(doc);
+  const doc = normalizeNotesDocument(activeDoc());
   state.docs.notes = doc;
   const notebook = activeNotesNotebook(doc);
   const notebookSelect = $('notes-notebook-select');

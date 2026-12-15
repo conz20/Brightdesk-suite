@@ -109,3 +109,19 @@ test('integrated renderer and language fallback files remain syntactically valid
   assert.doesNotThrow(() => new Function(app));
   assert.doesNotThrow(() => new Function(read('src/i18n.js')));
 });
+
+ 
+test('Notes notebook and page navigation are integrated with local storage migration', () => {
+  for (const id of [
+    'notes-notebook-select', 'notes-add-notebook', 'notes-add-page',
+    'notes-add-subpage', 'notes-delete-page', 'notes-page-tree',
+    'notes-page-search', 'notes-page-title', 'notes-editor'
+  ]) assert.ok(html.includes('id="' + id + '"'), id + ' markup');
+  for (const symbol of [
+    'BrightdeskNotesWorkspace', 'notesWorkspace.buildPageTree',
+    'normalizeNotesDocument', 'createNotesNotebook', 'createNotesPage',
+    'deleteActiveNotesPage', 'updateActiveNotesPageText'
+  ]) assert.ok(app.includes(symbol), symbol + ' is wired into the Notes workspace');
+  assert.ok(html.includes('notes-workspace.css'), 'Notes workspace stylesheet is linked');
+  assert.ok(fs.existsSync(path.join(root, 'src', 'notes-workspace.css')), 'Notes workspace stylesheet exists');
+});
