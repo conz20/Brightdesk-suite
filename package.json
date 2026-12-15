@@ -115,7 +115,17 @@
       "package.json",
       "LICENSE",
       "THIRD_PARTY_NOTICES.md",
-      "TERMS_AND_CONDITIONS.txt"
+      "TERMS_AND_CONDITIONS.txt",
+      "Brightdesk-Pages/src/**/*",
+      "Brightdesk-Sheets/src/**/*",
+      "Brightdesk-Decks/src/**/*",
+      "Brightdesk-Notes/src/**/*",
+      "Brightdesk-Database/src/**/*",
+      "Brightdesk-Forms/src/**/*",
+      "Brightdesk-Lists/src/**/*",
+      "Brightdesk-Planner/src/**/*",
+      "Brightdesk-To-Do/src/**/*",
+      "Brightdesk-Workspace/src/**/*"
     ],
     "asarUnpack": [
       "native/brightdesk_engine.node"
