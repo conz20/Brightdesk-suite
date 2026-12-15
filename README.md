@@ -118,7 +118,7 @@ ExcelJS's archive writer (`archiver` → `archiver-utils`) is overridden to the 
 
 ## Standalone product source repositories
 
-The ten root `Brightdesk-*` directories are Git submodules pinned to the matching standalone application repositories. Each follows that repository's `main` branch; the current pins are recorded in Git. Clone the Suite with `git clone --recurse-submodules`, or initialise the links in an existing checkout with `git submodule update --init --recursive`.
+The ten root `Brightdesk-*` directories are Git submodules pinned to the matching standalone application repositories. Each follows that repository's `main` branch; the current pins are recorded in Git. The 15 December 2026 source refresh advances Pages to `290e979` and Notes to `72d4692`; the other eight product pins already matched their current standalone `main` commits. Notes now declares the same Node.js 26.14.0 LTS development runtime as the Suite. This records source revisions, not a new desktop release. Clone the Suite with `git clone --recurse-submodules`, or initialise the links in an existing checkout with `git submodule update --init --recursive`.
 
 Brightdesk Notes and Brightdesk Lists remain private repositories, so developers need existing GitHub access to initialise those two source links. Their private source is not copied into or republished by the public Suite repository.
 
