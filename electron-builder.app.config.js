@@ -3,6 +3,7 @@
 const path = require('node:path');
 
 const appId = process.env.BRIGHTDESK_APP_ID;
+const { PRODUCT_SOURCE_FOLDERS } = require('./src/product-source');
 const appNames = {
   pages: 'Pages',
   sheets: 'Sheets',
@@ -47,12 +48,19 @@ if (!appNames[appId]) {
 const appName = appNames[appId];
 const appSlug = appSlugs[appId];
 
+// Product installers include only their own standalone renderer. The Suite includes
+// all ten so its independent product windows work before a standalone install.
+const bundledProductFolders = appId
+  ? [PRODUCT_SOURCE_FOLDERS[appId]]
+  : Object.values(PRODUCT_SOURCE_FOLDERS);
+const productRendererFiles = bundledProductFolders.map(folder => `${folder}/src/**/*`);
+
 module.exports = {
   appId: `org.brightdesk.${appId}`,
   productName: 'Brightdesk ' + appName,
   extraMetadata: { name: 'brightdesk-' + appId, brightdeskAppId: appId, productName: 'Brightdesk ' + appName, desktopName: `org.brightdesk.${appId}.desktop` },
   asar: true,
-  files: ['src/**/*', '!src/screenshot-capture.js', '!src/screenshot-evidence.js', 'native/brightdesk_engine.node', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
+  files: ['src/**/*', '!src/screenshot-capture.js', '!src/screenshot-evidence.js', ...productRendererFiles, 'native/brightdesk_engine.node', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
   asarUnpack: ['native/brightdesk_engine.node'],
   directories: { output: path.join('release', 'apps', appId), buildResources: 'assets/platform-icons/native' },
   publish: [],
