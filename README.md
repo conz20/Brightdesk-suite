@@ -124,6 +124,8 @@ Brightdesk Notes and Brightdesk Lists remain private repositories, so developers
 
 Run `bash scripts/update-product-repositories.sh` to refresh all ten submodule pointers together. The script refuses to update a product checkout containing local edits and stages only the Suite's gitlink changes. Review and record those changes in Brightdesk-suite; the script does not write to the standalone repositories.
 
+Brightdesk Pages and Brightdesk Notes now point at their latest `main` revisions: Pages includes the shell-free installer build and the repaired maintenance workflow, and Notes now runs on Node.js **26.14.0** like every other Brightdesk product.
+
 The Suite uses the product source links at runtime: when a customer opens one of the ten product workspaces inside the Suite, it loads that product repository's own `src/index.html`, scripts, styles and assets. The shared Suite main process selects the corresponding product file service and provides scoped IPC for Pages DOCX/recovery/dictation, Decks presenter mode and Lists installer downloads. If a product source is unavailable in a developer checkout, the Suite falls back to its common renderer.
 
 The Suite installer bundles all ten product renderers; each standalone app installer bundles only its own product renderer. The installer workflow checks out all ten submodules before building. Run `node scripts/verify-product-sources.js` before a local release build. Updating the submodule pins does not itself publish installers; releases still require successful artifact verification and the owner's separate approval.
