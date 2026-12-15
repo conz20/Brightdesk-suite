@@ -28,7 +28,7 @@ jobs:
       - name: Check out Brightdesk
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: true
+          persist-credentials: false
           token: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN || github.token }}
 
       - name: Initialise private product source repositories when access is configured
@@ -41,7 +41,13 @@ jobs:
             echo "::notice::The macOS product-integrated build is skipped because BRIGHTDESK_PROJECT_TOKEN is not configured for this repository."
             exit 0
           fi
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$PRODUCT_REPO_TOKEN" | base64 | tr -d '\n')"
+          echo "::add-mask::$AUTH_HEADER"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH_HEADER"
           git submodule update --init --recursive
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 AUTH_HEADER
           npm run verify:product-sources
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
