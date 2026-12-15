@@ -125,3 +125,14 @@ test('Notes notebook and page navigation are integrated with local storage migra
   assert.ok(html.includes('notes-workspace.css'), 'Notes workspace stylesheet is linked');
   assert.ok(fs.existsSync(path.join(root, 'src', 'notes-workspace.css')), 'Notes workspace stylesheet exists');
 });
+
+ 
+test('To Do font-family preferences are rendered, applied and persisted locally', () => {
+  assert.ok(html.includes('id="todo-font-family"'), 'font selector markup');
+  for (const symbol of [
+    'BrightdeskTodoTypography', 'setupTodoFontSelector',
+    'todoTypography.setTodoFontFamily', 'todoTypography.getTodoFontFamily',
+    'todoTypography.fontFamilyStack'
+  ]) assert.ok(app.includes(symbol), symbol + ' is wired into app.js');
+  assert.ok(read('src/styles.css').includes('.todo-font-setting'), 'font selector styling exists');
+});

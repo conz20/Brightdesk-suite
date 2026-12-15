@@ -69,6 +69,8 @@ const slideTypography = window.BrightdeskSlideTypography;
 const slideService = window.BrightdeskSlidesService;
 const slideObjectsService = window.BrightdeskSlideObjectsService;
 const slideShapesRenderer = window.BrightdeskSlideShapesRenderer;
+const todoTypography = window.BrightdeskTodoTypography;
+if (!todoTypography) throw new Error('Brightdesk To Do typography helper was not loaded.');
 const notesWorkspace = window.BrightdeskNotesWorkspace;
 if (!notesWorkspace || typeof notesWorkspace.buildPageTree !== 'function') throw new Error('The Brightdesk Notes page hierarchy helper was not loaded.');
 if (!slideTypography || !slideService || !slideObjectsService || !slideShapesRenderer) {
@@ -1215,6 +1217,11 @@ function replaceTodoTask(id, patch) {
   saveTodoTasks(); renderTodoWorkspace();
 }
 function renderTodoWorkspace() {
+  const todoDocument = activeDoc();
+  const todoContent = document.querySelector('.todo-content');
+  const fontSelect = $('todo-font-family');
+  if (todoContent) todoContent.style.fontFamily = todoTypography.fontFamilyStack(todoDocument?.fontFamily);
+  if (fontSelect) fontSelect.value = todoTypography.getTodoFontFamily(todoDocument) || '';
   const view = state.todoView || 'my-day';
   const titles = { 'my-day': 'My Day', important: 'Important', planned: 'Planned', tasks: 'Tasks', completed: 'Completed' };
   const descriptions = { 'my-day': 'Focus on what you want to get done today.', important: 'Keep your most important tasks close.', planned: 'See tasks that have a due date.', tasks: 'Everything you still need to do.', completed: 'Look back at what you have finished.' };
@@ -4207,6 +4214,26 @@ function reorderSlide(fromIndex, toIndex) {
   }
 }
 
+function setupTodoFontSelector() {
+  const select = $('todo-font-family');
+  if (!select) return;
+  todoTypography.FONT_FAMILIES.forEach(family => {
+    const option = document.createElement('option');
+    option.value = family;
+    option.textContent = todoTypography.fontFamilyLabel(family);
+    select.append(option);
+  });
+  select.addEventListener('change', () => {
+    const todoDocument = activeDoc();
+    state.docs.todo = todoTypography.setTodoFontFamily(todoDocument, select.value);
+    persist();
+    renderTodoWorkspace();
+    $('todo-status').textContent = select.value
+      ? select.value + ' selected for the task workspace'
+      : 'Theme font restored for the task workspace';
+  });
+}
+
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;if(state.app==='pages'&&app!=='pages')stopPagesReadAloud(false);state.fileBackstageOpen=false;pagesFileReturnFocus=null;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();}
 document.querySelectorAll('.nav[data-app]').forEach(btn=>btn.addEventListener('click',()=>setApp(btn.dataset.app)));
 document.addEventListener('click', event => {
@@ -4338,6 +4365,7 @@ $('notes-editor').addEventListener('input', () => {
   persist();
   $('notes-save-status').textContent = 'Saved on this device';
 });
+setupTodoFontSelector();
 $('todo-create-form').addEventListener('submit', createTodoTask);
 $('todo-search').addEventListener('input', event => { state.todoQuery = event.target.value; renderTodoWorkspace(); });
 document.querySelectorAll('[data-todo-view]').forEach(button => button.addEventListener('click', () => { state.todoView = button.dataset.todoView; renderTodoWorkspace(); }));
