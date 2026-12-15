@@ -124,8 +124,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:760px){.manager-grid{grid-template-columns:1fr}.app-preview{height:145px}.main{padding-top:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
-/* Brightdesk Pages visual refinement — product-specific accent, shared suite-quality layout. */
-:root{--bd-accent:#315FCE;--bd-accent-strong:#234AA8;--bd-accent-soft:#EAF0FF;--bd-focus:rgba(49,95,206,.22)}
+/* Brightdesk Sheets visual refinement — product-specific accent, shared suite-quality layout. */
+:root{--bd-accent:#16845B;--bd-accent-strong:#0D6545;--bd-accent-soft:#E5F5ED;--bd-focus:rgba(22,132,91,.22)}
 .brand{align-items:center;gap:12px;padding-bottom:30px}.brand-mark-image{width:40px;height:40px;display:block;flex:0 0 40px;border-radius:12px;box-shadow:0 4px 12px rgba(21,35,61,.16)}
 .app-icon-image{width:34px;height:34px;display:block;object-fit:contain;flex:0 0 auto;border-radius:10px;filter:drop-shadow(0 2px 3px rgba(20,35,62,.15))}.nav .app-icon-image{width:36px;height:36px;border-radius:11px}.app-card-header .app-icon-image{width:50px;height:50px;border-radius:14px;filter:drop-shadow(0 4px 6px rgba(20,35,62,.16))}
 .nav{min-height:46px;border-radius:10px;gap:12px;transition:background .16s ease,color .16s ease,transform .16s ease}.nav:hover{transform:translateX(2px)}.nav.active{box-shadow:inset 3px 0 0 var(--bd-accent)}
@@ -237,10 +237,10 @@ input:disabled, select:disabled, textarea:disabled, button:disabled { cursor: no
 
 /* Brightdesk desktop finish — product-specific accent, consistent native hierarchy. */
 :root {
-  --bd-accent: #5966c9;
-  --bd-accent-strong: #414da9;
-  --bd-focus: #5966c9;
-  --bd-product-tint: #eef0fc;
+  --bd-accent: #27845c;
+  --bd-accent-strong: #1e6847;
+  --bd-focus: #27845c;
+  --bd-product-tint: #edf7f1;
   --bd-product-ink: #1c2940;
   --bd-product-muted: #6d7c91;
 }
