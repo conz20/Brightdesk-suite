@@ -4,7 +4,7 @@ const {
   parseClipboardGrid,
   serializeClipboardGrid,
   pasteClipboardGrid
-} = require('../src/sheet-clipboard');
+} = require('../../src/sheet-clipboard');
 
 test('parses tab-separated clipboard blocks into rows and columns', () => {
   assert.deepEqual(parseClipboardGrid('Name\tAmount\r\nSales\t100\r\nCosts\t25'), [

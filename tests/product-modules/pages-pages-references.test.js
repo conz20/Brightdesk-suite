@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const references = require('../src/pages-references');
+const references = require('../../src/pages-references');
 
 test('Pages table of contents accepts safe generated heading identifiers', () => {
   assert.equal(references.normalizeHeadingId('pages-heading-abc123'), 'pages-heading-abc123');

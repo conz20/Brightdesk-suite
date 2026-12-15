@@ -10,7 +10,7 @@ const {
   getVisibleRowIndexes,
   sortWorksheet,
   translateExternalFormulaRow
-} = require('../src/sheet-data-tools');
+} = require('../../src/sheet-data-tools');
 
 test('creates a clean disabled AutoFilter state', () => {
   assert.deepEqual(createAutoFilterState(), { enabled: false, filters: {} });

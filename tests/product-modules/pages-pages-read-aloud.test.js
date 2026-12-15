@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const readAloud = require('../src/pages-read-aloud');
+const readAloud = require('../../src/pages-read-aloud');
 
 test('read aloud returns no chunks for an empty document', () => {
   assert.deepEqual(readAloud.splitTextIntoChunks('   \n  '), []);

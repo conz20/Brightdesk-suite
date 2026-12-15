@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { findTextMatches } = require('../src/text-search');
+const { findTextMatches } = require('../../src/text-search');
 
 const segment = (text, blockId = 'paragraph', node = null) => ({ text, blockId, node });
 

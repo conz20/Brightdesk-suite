@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const pagination = require('../src/page-pagination');
+const pagination = require('../../src/page-pagination');
 
 test('packs document blocks into pages without exceeding the available height', () => {
   assert.deepEqual(

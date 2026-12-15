@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { fillRangeDown, fillRangeRight, translateFormulaReferences } = require('../src/sheet-fill');
+const { fillRangeDown, fillRangeRight, translateFormulaReferences } = require('../../src/sheet-fill');
 
 test('fill down repeats the first selected row through the selected block', () => {
   const source = [['Name', 'Amount'], ['Old', '1'], ['Older', '2']];

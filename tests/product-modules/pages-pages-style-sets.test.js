@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const styles = require('../src/pages-style-sets');
+const styles = require('../../src/pages-style-sets');
 
 test('Pages document style sets expose the approved Brightdesk, Editorial and Modern presets', () => {
   assert.deepEqual(Object.keys(styles.STYLE_SETS), ['brightdesk', 'editorial', 'modern']);

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createHistory, capture, undo, redo, canUndo, canRedo } = require('../src/sheet-history');
-const { createWorkbookTable, updateWorkbookTableHeader } = require('../src/sheet-tables');
+const { createHistory, capture, undo, redo, canUndo, canRedo } = require('../../src/sheet-history');
+const { createWorkbookTable, updateWorkbookTableHeader } = require('../../src/sheet-tables');
 
 test('undo restores the previous workbook snapshot without sharing mutable data', () => {
   const history = createHistory();
@@ -108,8 +108,8 @@ test('undo and redo restore edited table column names together with header cells
 
 
 test('undo and redo restore worksheet renames together with every updated formula reference', () => {
-  const { normalizeWorkbook, renameWorksheet } = require('../src/workbook-model');
-  const { calculateCell } = require('../src/formula');
+  const { normalizeWorkbook, renameWorksheet } = require('../../src/workbook-model');
+  const { calculateCell } = require('../../src/formula');
   const workbook = normalizeWorkbook({
     activeWorksheetId: 'summary',
     worksheets: [

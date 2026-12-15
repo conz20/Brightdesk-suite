@@ -9,7 +9,7 @@ const {
   removeCellStylesInRange,
   fillCellStylesDown,
   fillCellStylesRight
-} = require('../src/cell-formatting');
+} = require('../../src/cell-formatting');
 
 test('normalizes supported cell formatting without accepting arbitrary properties', () => {
   assert.deepEqual(normalizeCellStyle({

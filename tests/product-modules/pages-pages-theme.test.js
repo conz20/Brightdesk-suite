@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const theme = require('../src/pages-theme');
+const theme = require('../../src/pages-theme');
 
 test('Pages theme defaults safely to light mode', () => {
   assert.equal(theme.normalizeTheme(undefined), 'light');

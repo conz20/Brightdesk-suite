@@ -2,10 +2,10 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const formulaLibrary = require('../src/formula-library');
+const formulaLibrary = require('../../src/formula-library');
 
 global.BrightdeskFormulaLibrary = formulaLibrary;
-const { calculateCell } = require('../src/formula');
+const { calculateCell } = require('../../src/formula');
 
 function makeContext(cells, formulaDefinitions, activeWorksheetId = 'sheet-1') {
   return {
@@ -94,7 +94,7 @@ test('keeps worksheet-scoped named ranges separate', () => {
 });
 
 global.BrightdeskFormulaLibrary = formulaLibrary;
-const workbookModel = require('../src/workbook-model');
+const workbookModel = require('../../src/workbook-model');
 
 test('saves and restores named ranges and formula modules with a workbook', () => {
   const definitions = formulaLibrary.normalizeDefinitions({
