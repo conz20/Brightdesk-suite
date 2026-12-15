@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(__dirname, '../..');
 
 test('slide shape renderer uses generated SVG path data and safe DOM attributes', () => {
   const source = fs.readFileSync(path.join(root, 'src/slide-shapes-renderer.js'), 'utf8');

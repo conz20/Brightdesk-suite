@@ -10,9 +10,9 @@ const {
   setSlideFontFamily,
   getSlideFontFamily,
   getExportFontFamily
-} = require('../src/slide-typography');
+} = require('../../src/slide-typography');
 
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(__dirname, '../..');
 const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
 
 test('accepts all eight bundled font families and the five Aptos system-only families', () => {

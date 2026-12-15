@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { rangeFromCells, extractRangeValues, clearRangeValues } = require('../src/sheet-range');
+const { rangeFromCells, extractRangeValues, clearRangeValues } = require('../../src/sheet-range');
 
 test('normalizes reverse-direction range selection into a rectangular range', () => {
   assert.deepEqual(rangeFromCells({ row: 4, col: 3 }, { row: 1, col: 1 }), {

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { calculateCell } = require('../src/formula');
+const { calculateCell } = require('../../src/formula');
 const {
   createEmptyGrid,
   normalizeWorkbook,
@@ -10,7 +10,7 @@ const {
   renameWorksheet,
   deleteWorksheet,
   moveWorksheet
-} = require('../src/workbook-model');
+} = require('../../src/workbook-model');
 
 test('migrates a legacy single-sheet workbook without losing cell values or title', () => {
   const legacy = { title: 'Forecast', cells: [['Revenue', '42'], ['=SUM(B1:B1)', '']] };

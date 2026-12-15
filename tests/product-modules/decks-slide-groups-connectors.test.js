@@ -12,7 +12,7 @@ const {
   moveSlideObjectGroup,
   deleteSlideObject,
   MAX_SLIDE_OBJECTS
-} = require('../src/slide-objects-service');
+} = require('../../src/slide-objects-service');
 
 function ids(...values) {
   let index = 0;

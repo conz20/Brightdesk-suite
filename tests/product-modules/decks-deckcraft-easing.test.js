@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const easing = require('../src/vendor/deckcraft/easing');
+const easing = require('../../src/vendor/deckcraft/easing');
 
 test('DeckCraft easing preserves linear progress when no easing is requested', () => {
   for (const progress of [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]) {
@@ -49,21 +49,21 @@ test('runtime integration exposes the helper as a frozen Brightdesk global', () 
   const sandboxWindow = {};
   try {
     global.window = sandboxWindow;
-    delete require.cache[require.resolve('../src/vendor/deckcraft/easing')];
-    require('../src/vendor/deckcraft/easing');
+    delete require.cache[require.resolve('../../src/vendor/deckcraft/easing')];
+    require('../../src/vendor/deckcraft/easing');
     assert.equal(typeof sandboxWindow.BrightdeskDeckCraftEasing.easePowerPointProgress, 'function');
     assert.equal(Object.isFrozen(sandboxWindow.BrightdeskDeckCraftEasing), true);
   } finally {
     if (previousWindow === undefined) delete global.window;
     else global.window = previousWindow;
-    delete require.cache[require.resolve('../src/vendor/deckcraft/easing')];
+    delete require.cache[require.resolve('../../src/vendor/deckcraft/easing')];
   }
 });
 
 test('Decks loads the local easing module before app.js without adding a remote script', () => {
   const fs = require('node:fs');
   const path = require('node:path');
-  const html = fs.readFileSync(path.resolve(__dirname, '../src/index.html'), 'utf8');
+  const html = fs.readFileSync(path.resolve(__dirname, '../../src/index.html'), 'utf8');
   const helper = html.indexOf('vendor/deckcraft/easing.js');
   const app = html.indexOf('app.js');
   assert.ok(helper >= 0 && app >= 0 && helper < app);

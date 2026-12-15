@@ -9,7 +9,7 @@ const {
   rotateShapeFromPointer,
   resizeShapeByKeyboard,
   normalizeRotation
-} = require('../src/slide-object-transform-service');
+} = require('../../src/slide-object-transform-service');
 
 const shape = {
   id: 'shape-transform-0001',

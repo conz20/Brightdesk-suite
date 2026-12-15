@@ -5,7 +5,7 @@ const {
   formatCellAddress,
   ensureCellExists,
   getKeyboardNavigationTarget
-} = require('../src/sheet-navigation');
+} = require('../../src/sheet-navigation');
 
 test('parses cell addresses case-insensitively and beyond column Z', () => {
   assert.deepEqual(parseCellAddress('a1'), { row: 0, col: 0 });
@@ -93,7 +93,7 @@ test('keeps keyboard navigation inside the supported spreadsheet boundaries', ()
 
 
 test('maps spreadsheet worksheet shortcuts for previous, next and new sheet actions', () => {
-  const { getWorksheetShortcutAction } = require('../src/sheet-navigation');
+  const { getWorksheetShortcutAction } = require('../../src/sheet-navigation');
   assert.equal(getWorksheetShortcutAction({ key: 'PageUp', ctrlKey: true }), 'previous-sheet');
   assert.equal(getWorksheetShortcutAction({ key: 'PageDown', ctrlKey: true }), 'next-sheet');
   assert.equal(getWorksheetShortcutAction({ key: 'PageUp', metaKey: true }), 'previous-sheet');
@@ -102,7 +102,7 @@ test('maps spreadsheet worksheet shortcuts for previous, next and new sheet acti
 });
 
 test('does not claim worksheet shortcuts without the required modifier', () => {
-  const { getWorksheetShortcutAction } = require('../src/sheet-navigation');
+  const { getWorksheetShortcutAction } = require('../../src/sheet-navigation');
   assert.equal(getWorksheetShortcutAction({ key: 'PageUp' }), null);
   assert.equal(getWorksheetShortcutAction({ key: 'PageDown', shiftKey: true }), null);
   assert.equal(getWorksheetShortcutAction({ key: 'F11' }), null);
@@ -110,7 +110,7 @@ test('does not claim worksheet shortcuts without the required modifier', () => {
 });
 
 test('adds a row without exceeding the worksheet cell budget', () => {
-  const { appendSheetRow } = require('../src/sheet-navigation');
+  const { appendSheetRow } = require('../../src/sheet-navigation');
   const source = [['A', 'B'], ['C', 'D']];
   const result = appendSheetRow(source);
   assert.deepEqual(result, [['A', 'B'], ['C', 'D'], ['', '']]);
@@ -118,7 +118,7 @@ test('adds a row without exceeding the worksheet cell budget', () => {
 });
 
 test('adds a column while normalizing ragged rows and keeping values', () => {
-  const { appendSheetColumn } = require('../src/sheet-navigation');
+  const { appendSheetColumn } = require('../../src/sheet-navigation');
   const source = [['A', 'B'], ['C']];
   const result = appendSheetColumn(source);
   assert.deepEqual(result, [['A', 'B', ''], ['C', '', '']]);
@@ -126,7 +126,7 @@ test('adds a column while normalizing ragged rows and keeping values', () => {
 });
 
 test('rejects row or column additions that would exceed the 250,000-cell limit', () => {
-  const { appendSheetRow, appendSheetColumn } = require('../src/sheet-navigation');
+  const { appendSheetRow, appendSheetColumn } = require('../../src/sheet-navigation');
   const wide = Array.from({ length: 250 }, () => Array(1000).fill(''));
   assert.throws(() => appendSheetRow(wide), /250,000-cell limit/i);
   const tall = Array.from({ length: 250 }, () => Array(1000).fill(''));
@@ -134,7 +134,7 @@ test('rejects row or column additions that would exceed the 250,000-cell limit',
 });
 
 test('rejects additions beyond the Excel worksheet dimension limits', () => {
-  const { appendSheetRow, appendSheetColumn } = require('../src/sheet-navigation');
+  const { appendSheetRow, appendSheetColumn } = require('../../src/sheet-navigation');
   const manyColumns = Array.from({ length: 1 }, () => Array(16384).fill(''));
   assert.throws(() => appendSheetColumn(manyColumns), /column limit/i);
 });

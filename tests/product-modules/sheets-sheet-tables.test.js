@@ -11,7 +11,7 @@ const {
   removeWorkbookTable,
   updateWorkbookTableHeader,
   synchronizeWorkbookTableHeaders
-} = require('../src/sheet-tables');
+} = require('../../src/sheet-tables');
 
 test('creates a named table with unique cleaned header names inside a selected range', () => {
   const cells = [

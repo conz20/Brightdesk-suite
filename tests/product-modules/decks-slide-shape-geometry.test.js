@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const geometry = require('../src/vendor/brightdesk-common-libs/shape-geometry');
+const geometry = require('../../src/vendor/brightdesk-common-libs/shape-geometry');
 
 test('creates bounded rectangle and ellipse paths for slide objects', () => {
   assert.equal(geometry.createRectanglePath({ width: 100, height: 50 }), 'M 0 0 H 100 V 50 H 0 Z');

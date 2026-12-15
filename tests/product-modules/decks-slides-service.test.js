@@ -10,7 +10,7 @@ const {
   deleteSlide,
   setSlideLayout,
   getSlideLayoutDefinition
-} = require('../src/slides-service');
+} = require('../../src/slides-service');
 
 function ids(...values) {
   let index = 0;
@@ -187,7 +187,7 @@ test('duplicating a slide preserves its speaker notes but assigns a new slide id
 
 
 test('speaker notes byte counting measures UTF-8 text across all slides', () => {
-  const { speakerNotesByteLength, MAX_SPEAKER_NOTES_BYTES } = require('../src/slides-service');
+  const { speakerNotesByteLength, MAX_SPEAKER_NOTES_BYTES } = require('../../src/slides-service');
   assert.equal(speakerNotesByteLength([
     { notes: 'Hello' },
     { notes: '😀' },
