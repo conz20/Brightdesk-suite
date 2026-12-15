@@ -25,6 +25,12 @@ function getProductFileService(productId, fallback, options = {}) {
   return requireProductModule(productId, 'file-service.js', options);
 }
 
+function getProductSessionPartition(productId) {
+  if (productId === null || productId === undefined) return 'persist:brightdesk-suite';
+  if (!PRODUCT_SOURCE_FOLDERS[productId]) throw new Error('Unsupported Brightdesk product session.');
+  return `persist:brightdesk-${productId}`;
+}
+
 function createDesktopInstallerDownload({ productId, platform, version, owner = 'conz20' } = {}) {
   const slugs = {
     pages: 'Pages',
@@ -71,5 +77,6 @@ module.exports = {
   getProductSourceRoot,
   requireProductModule,
   getProductFileService,
+  getProductSessionPartition,
   createDesktopInstallerDownload
 };
