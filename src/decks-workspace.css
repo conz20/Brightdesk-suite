@@ -381,3 +381,53 @@
 .slide-connector-arrow-setting{display:flex!important;grid-auto-flow:column;align-items:center;justify-content:start;gap:7px}
 
 .slide-connector-arrow-setting input{width:17px!important;height:17px;min-height:17px;accent-color:#6255a5}
+
+/* Integrated Suite slideshow controls. */
+.presentation-controls {
+  position: fixed;
+  z-index: 12;
+  left: 50%;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 28px);
+  padding: 9px 11px;
+  border: 1px solid rgba(222, 225, 235, .95);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 9px 28px rgba(20, 24, 42, .22);
+  transform: translateX(-50%);
+}
+.presentation-controls button {
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid #e0e3ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #3d4057;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.presentation-controls button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+.presentation-controls button:focus-visible {
+  outline: 2px solid #7771e6;
+  outline-offset: 2px;
+}
+.presentation-controls .presentation-footer {
+  position: static;
+  flex: 0 0 auto;
+  color: #6b7082;
+  font-size: 11px;
+  white-space: nowrap;
+}
+@media(max-width:560px) {
+  .presentation-controls { gap: 5px; padding: 7px; }
+  .presentation-controls button { padding: 6px 8px; font-size: 11px; }
+  .presentation-controls .presentation-footer { font-size: 10px; }
+}
