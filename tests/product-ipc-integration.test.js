@@ -1,0 +1,54 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const preload = fs.readFileSync(path.join(root, 'src', 'preload.js'), 'utf8');
+const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
+
+const productApis = [
+  ['armSpeechMicrophone', 'speech:arm-microphone', 'pages'],
+  ['disarmSpeechMicrophone', 'speech:disarm-microphone', 'pages'],
+  ['readDocxSourceModel', 'docx:read-source-model', 'pages'],
+  ['bindDocxSourceParagraphs', 'docx:bind-source-paragraphs', 'pages'],
+  ['listRecoveries', 'recovery:list', 'pages'],
+  ['saveRecovery', 'recovery:save', 'pages'],
+  ['readRecovery', 'recovery:read', 'pages'],
+  ['deleteRecovery', 'recovery:delete', 'pages'],
+  ['startPresentation', 'presentation:start', 'slides'],
+  ['onPresentationEnded', 'presentation:ended', 'slides'],
+  ['downloadDesktopInstaller', 'downloads:desktop-installer', 'lists']
+];
+
+test('Suite preload exposes every product-owned feature bridge', () => {
+  for (const [method] of productApis) {
+    assert.match(preload, new RegExp('\\b' + method + '\\b'), `Missing preload bridge: ${method}`);
+  }
+});
+
+test('all product-owned invoke channels are registered by the Suite main process', () => {
+  for (const [method, channel] of productApis) {
+    if (channel === 'presentation:ended') {
+      assert.match(preload, /ipcRenderer\.on\('presentation:ended'/);
+      assert.match(main, /webContents\.send\('presentation:ended'/);
+    } else {
+      assert.match(main, new RegExp(`ipcMain\\.(?:handle|on)\\('${channel.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}'`), `Missing IPC handler: ${channel}`);
+    }
+  }
+});
+
+test('Pages, Decks and Lists feature handlers are bound to their owning product window', () => {
+  assert.match(main, /senderIsProduct\(event, 'pages'\)/);
+  assert.match(main, /senderIsProduct\(event, 'slides'\)/);
+  assert.match(main, /senderIsProduct\(event, 'lists'\)/);
+  assert.match(main, /senderIsMainFrame\(event\)/);
+});
+
+test('Suite file and project dialogs use the selected product repository file service', () => {
+  assert.equal((main.match(/getProductFileServiceForEvent\(event\)/g) || []).length, 4);
+  assert.match(main, /retainDocxPackage/);
+  assert.match(main, /retainDocxModel/);
+});
