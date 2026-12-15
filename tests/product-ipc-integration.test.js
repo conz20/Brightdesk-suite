@@ -35,7 +35,10 @@ test('all product-owned invoke channels are registered by the Suite main process
       assert.match(preload, /ipcRenderer\.on\('presentation:ended'/);
       assert.match(main, /webContents\.send\('presentation:ended'/);
     } else {
-      assert.match(main, new RegExp(`ipcMain\\.(?:handle|on)\\('${channel.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}'`), `Missing IPC handler: ${channel}`);
+      assert.ok(
+        main.includes(`ipcMain.handle('${channel}'`) || main.includes(`ipcMain.on('${channel}'`),
+        `Missing IPC handler: ${channel}`
+      );
     }
   }
 });
