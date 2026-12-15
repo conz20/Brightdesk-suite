@@ -51,6 +51,8 @@ The Suite shell supplies a shared, sandboxed preload bridge and selects the corr
 
 The Suite installer packages all ten product renderer source folders. A single-app installer packages only its selected product renderer. The build workflow initialises all ten submodules, including the private Notes and Lists sources, before building installers. Local developers must initialise the submodules before building. If a source is unavailable in an ordinary checkout, the Suite retains the common renderer fallback rather than attempting to load an absent directory.
 
+The npm workspaces under `apps/` also build from these same product sources. Each Vite configuration uses `scripts/product-vite-config.mjs` to set the build root to the matching `Brightdesk-*/src` directory and write the bundled renderer to that workspace's `dist/` directory. The old standalone demo pages have been removed; when a submodule is not initialised, the workspace shows a clear source-initialisation fallback. The root npm workspace list now contains all ten customer applications, including Workspace.
+
 ## Updating and verifying
 
 Run:
