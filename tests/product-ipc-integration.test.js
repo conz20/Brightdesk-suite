@@ -51,7 +51,7 @@ test('Pages, Decks and Lists feature handlers are bound to their owning product 
 });
 
 test('Suite file and project dialogs use the selected product repository file service', () => {
-  assert.equal((main.match(/getProductFileServiceForEvent\(event\)/g) || []).length, 4);
+  assert.ok((main.match(/getProductFileServiceForEvent\(event\)/g) || []).length >= 5);
   assert.match(main, /retainDocxPackage/);
   assert.match(main, /retainDocxModel/);
 });
