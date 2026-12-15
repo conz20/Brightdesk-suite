@@ -74,3 +74,38 @@ test('Decks exposes its slide object and shape-editing services', () => {
     'groupSelectedSlideObjects', 'renderSlideObjectControls'
   ]) assert.ok(app.includes(symbol), symbol + ' is wired into app.js');
 });
+
+test('all referenced Suite product scripts and workspace styles exist locally', () => {
+  const scripts = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/g)].map(match => match[1]);
+  const styles = [...html.matchAll(/<link[^>]+href=["']([^"']+\.css)["']/g)].map(match => match[1]);
+  for (const file of scripts) assert.ok(fs.existsSync(path.join(root, 'src', file)), 'script exists: ' + file);
+  for (const file of styles) assert.ok(fs.existsSync(path.join(root, 'src', file)), 'stylesheet exists: ' + file);
+});
+
+test('Decks slide objects are rendered in the workspace and in the integrated slideshow', () => {
+  for (const symbol of [
+    'slideShapesRenderer.renderSlideShapes',
+    'renderSlideObjectControls', 'updateSelectedSlideShape',
+    'insertSlideConnector', 'ungroupSelectedSlideObjects',
+    'addSlideLayoutSelect', 'addSlideFontFamilySelect'
+  ]) assert.ok(app.includes(symbol), symbol + ' is connected');
+  assert.match(app, /function presentSlides\(\)[\s\S]*?slideShapesRenderer\.renderSlideShapes/);
+});
+
+test('product-specific layout, geometry and labels are included in the Suite', () => {
+  for (const file of ['pages-workspace.css', 'sheets-workspace.css', 'decks-workspace.css']) {
+    assert.ok(html.includes(file), file + ' stylesheet is linked');
+    assert.ok(fs.existsSync(path.join(root, 'src', file)), file + ' exists');
+  }
+  const geometry = read('src/vendor/brightdesk-common-libs/shape-geometry.js');
+  const i18n = read('src/i18n.js');
+  assert.match(geometry, /createShapePath/);
+  for (const key of ['slides.shapeControls', 'slides.connector', 'slides.speakerNotes', 'slides.layout']) {
+    assert.ok(i18n.includes(key), key + ' has an English fallback');
+  }
+});
+
+test('integrated renderer and language fallback files remain syntactically valid', () => {
+  assert.doesNotThrow(() => new Function(app));
+  assert.doesNotThrow(() => new Function(read('src/i18n.js')));
+});
