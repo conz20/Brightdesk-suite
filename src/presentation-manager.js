@@ -97,6 +97,7 @@ function createPresentationManager({ BrowserWindow, screen, sourceRoot, session 
       show: false,
       webPreferences: {
         preload: require('node:path').join(sourceRoot, 'presenter-preload.js'),
+        partition: 'persist:brightdesk-slides',
         contextIsolation: true, nodeIntegration: false, sandbox: true
       }
     });
@@ -110,6 +111,7 @@ function createPresentationManager({ BrowserWindow, screen, sourceRoot, session 
       show: false,
       webPreferences: {
         preload: require('node:path').join(sourceRoot, 'audience-preload.js'),
+        partition: 'persist:brightdesk-slides',
         contextIsolation: true, nodeIntegration: false, sandbox: true
       }
     });
