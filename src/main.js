@@ -118,9 +118,78 @@ function sendUpdateState(state) {
   });
   notification.show();
 }
-function registerApplicationWindow(window) {
+function getProductIdForWebContents(webContents) {
+  const registered = webContents && productIdByWebContents.get(webContents);
+  if (registered) return registered;
+  return webContents && mainWindow && webContents === mainWindow.webContents ? applicationId : null;
+}
+
+function ensurePagesFeatures() {
+  if (pagesFeatureModules) return pagesFeatureModules;
+  const { DocxPackageStore } = requireProductModule('pages', 'docx-package-store.js');
+  const { RecoveryService } = requireProductModule('pages', 'recovery-service.js');
+  pagesFeatureModules = {
+    docxEditMap: requireProductModule('pages', 'docx-edit-map.js'),
+    speechPermissions: requireProductModule('pages', 'speech-permissions.js')
+  };
+  docxPackageStore = new DocxPackageStore(app.getPath('userData'));
+  recoveryService = new RecoveryService(app.getPath('userData'));
+  return pagesFeatureModules;
+}
+
+function ensureDecksFeatures() {
+  if (!deckFeatureModules) deckFeatureModules = requireProductModule('slides', 'presentation-session.js');
+  return deckFeatureModules;
+}
+
+function getProductFileServiceForEvent(event) {
+  return getProductFileService(getProductIdForWebContents(event?.sender), rootFileService);
+}
+
+function getProductFileOpenOptions(event) {
+  if (getProductIdForWebContents(event?.sender) !== 'pages') return {};
+  ensurePagesFeatures();
+  return {
+    retainDocxPackage: bytes => docxPackageStore.store(bytes),
+    retainDocxModel: (sourceId, model) => docxPackageStore.storeModel(sourceId, model)
+  };
+}
+
+function installSpeechPermissionHandlers(webContents) {
+  if (!webContents?.session || speechPermissionSessions.has(webContents.session)) return;
+  const { speechPermissions } = ensurePagesFeatures();
+  const mediaSession = webContents.session;
+  mediaSession.setPermissionCheckHandler((requestingContents, permission, _origin, details = {}) => {
+    const isPagesWindow = getProductIdForWebContents(requestingContents) === 'pages';
+    return speechPermissions.canCheckSpeechMediaPermission({
+      webContentsIsMain: isPagesWindow,
+      permission,
+      armed: Date.now() < (speechArmedUntil.get(requestingContents) || 0),
+      isMainFrame: details?.isMainFrame === true,
+      requestingUrl: details?.requestingUrl,
+      expectedUrl: requestingContents && !requestingContents.isDestroyed() ? requestingContents.getURL() : '',
+      mediaType: details?.mediaType
+    });
+  });
+  mediaSession.setPermissionRequestHandler((requestingContents, permission, callback, details = {}) => {
+    const isPagesWindow = getProductIdForWebContents(requestingContents) === 'pages';
+    callback(speechPermissions.canGrantSpeechMediaPermission({
+      webContentsIsMain: isPagesWindow,
+      permission,
+      armed: Date.now() < (speechArmedUntil.get(requestingContents) || 0),
+      isMainFrame: details?.isMainFrame === true,
+      requestingUrl: details?.requestingUrl,
+      expectedUrl: requestingContents && !requestingContents.isDestroyed() ? requestingContents.getURL() : '',
+      mediaTypes: details?.mediaTypes
+    }));
+  });
+  speechPermissionSessions.add(mediaSession);
+}
+
+function registerApplicationWindow(window, productId = applicationId) {
   const contents = window.webContents;
   authorizedApplicationWindows.add(contents);
+  if (productId && supportedApplications.has(productId)) productIdByWebContents.set(contents, productId);
   window.once('closed', () => authorizedApplicationWindows.delete(contents));
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
   contents.on('will-navigate', event => event.preventDefault());
@@ -135,8 +204,14 @@ function createWindow({ show = true } = {}) {
     icon: applicationId ? path.join(__dirname, 'assets', 'icons', PRODUCT_MANIFEST[applicationId].iconAsset) : undefined,
     backgroundColor: '#f5f6fa',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, additionalArguments: applicationId ? [`--brightdesk-app=${applicationId}`] : [] }
-  }));
-  return mainWindow.loadFile(path.join(__dirname, 'index.html'));
+  }), applicationId);
+  if (applicationId === 'pages') {
+    ensurePagesFeatures();
+    installSpeechPermissionHandlers(mainWindow.webContents);
+  }
+  if (applicationId === 'slides') ensureDecksFeatures();
+  const rendererPath = resolveProductRendererPath(applicationId, { srcDirectory: __dirname });
+  return mainWindow.loadFile(rendererPath);
 }
 
 function createSuiteProductWindow(requestedApplicationId) {
@@ -157,8 +232,14 @@ function createSuiteProductWindow(requestedApplicationId) {
       sandbox: true,
       additionalArguments: [`--brightdesk-app=${requestedApplicationId}`, '--brightdesk-suite-window=1']
     }
-  }));
-  return { window, ready: window.loadFile(path.join(__dirname, 'index.html')) };
+  }), requestedApplicationId);
+  if (requestedApplicationId === 'pages') {
+    ensurePagesFeatures();
+    installSpeechPermissionHandlers(window.webContents);
+  }
+  if (requestedApplicationId === 'slides') ensureDecksFeatures();
+  const rendererPath = resolveProductRendererPath(requestedApplicationId, { srcDirectory: __dirname });
+  return { window, ready: window.loadFile(rendererPath) };
 }
 
 const productWindowManager = createProductWindowManager({
