@@ -1,8 +1,3 @@
-import { defineConfig } from 'vite';
+import { createProductViteConfig } from '../../scripts/product-vite-config.mjs';
 
-export default defineConfig({
-  root: '.',
-  build: {
-    outDir: 'dist',
-  },
-});
+export default createProductViteConfig('Brightdesk-To-Do');

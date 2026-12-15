@@ -1,30 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Brightdesk Pages</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <div class="app-container">
-    <header class="ribbon">
-      <div class="ribbon-group">
-        <button class="ribbon-btn active">Normal Text</button>
-        <button class="ribbon-btn">Heading 1</button>
-        <button class="ribbon-btn">Bold</button>
-        <button class="ribbon-btn">Italic</button>
-      </div>
-      <div class="ribbon-group">
-        <button class="ribbon-btn">Align Left</button>
-        <button class="ribbon-btn">Center</button>
-      </div>
-    </header>
-    <main class="canvas-container">
-      <div class="document-page" contenteditable="true">
-        <h1>Untitled Document</h1>
-        <p>Start typing your document here...</p>
-      </div>
-    </main>
-  </div>
+  <main class="source-required" role="status">
+    <p class="eyebrow">Brightdesk Suite · Development fallback</p>
+    <h1>Brightdesk Pages</h1>
+    <p>The current product renderer is maintained in the <code>Brightdesk-Pages</code> source repository.</p>
+    <p>Initialise the ten product sources with:</p>
+    <pre><code>git submodule update --init --recursive</code></pre>
+  </main>
 </body>
 </html>

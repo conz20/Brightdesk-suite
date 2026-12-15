@@ -6,6 +6,18 @@ const path = require('node:path');
 const { PRODUCT_SOURCE_FOLDERS } = require('../src/product-source');
 
 const root = path.resolve(__dirname, '..');
+const PRODUCT_WORKSPACE_FOLDERS = Object.freeze({
+  pages: 'pages',
+  sheets: 'sheets',
+  slides: 'decks',
+  notes: 'notes',
+  database: 'database',
+  forms: 'forms',
+  lists: 'lists',
+  planner: 'planner',
+  todo: 'todo',
+  loop: 'workspace'
+});
 const requiredFiles = ['index.html', 'app.js', 'main.js', 'preload.js', 'file-service.js'];
 
 function verifyProductSource(productId, folder, rootDirectory = root) {
@@ -50,26 +62,55 @@ function verifyProductSource(productId, folder, rootDirectory = root) {
   return { productId, sourceRoot, ok: missing.length === 0, missing };
 }
 
+function verifyProductWorkspace(productId, productFolder, rootDirectory = root) {
+  const workspace = PRODUCT_WORKSPACE_FOLDERS[productId];
+  const missing = [];
+  if (!workspace) return { productId, workspace: null, ok: false, missing: ['no npm workspace mapping'] };
+
+  const workspaceRoot = path.join(rootDirectory, 'apps', workspace);
+  for (const file of ['package.json', 'vite.config.js', 'index.html', 'style.css']) {
+    const fullPath = path.join(workspaceRoot, file);
+    if (!fs.existsSync(fullPath)) missing.push(fullPath);
+  }
+  const packagePath = path.join(workspaceRoot, 'package.json');
+  if (fs.existsSync(packagePath)) {
+    const manifest = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+    if (manifest.name !== `@brightdesk/${workspace}`) missing.push(`incorrect npm workspace name: ${manifest.name}`);
+    if (manifest.scripts?.build !== 'vite build') missing.push('workspace build script is not vite build');
+  }
+  const vitePath = path.join(workspaceRoot, 'vite.config.js');
+  if (fs.existsSync(vitePath)) {
+    const viteConfig = fs.readFileSync(vitePath, 'utf8');
+    if (!viteConfig.includes(`createProductViteConfig('${productFolder}')`)) {
+      missing.push(`Vite workspace is not connected to ${productFolder}`);
+    }
+  }
+  return { productId, workspace, ok: missing.length === 0, missing };
+}
+
 function verifyAllProductSources(rootDirectory = root) {
   const results = Object.entries(PRODUCT_SOURCE_FOLDERS)
     .map(([productId, folder]) => verifyProductSource(productId, folder, rootDirectory));
-  const failures = results.filter(result => !result.ok);
+  const workspaceResults = Object.entries(PRODUCT_SOURCE_FOLDERS)
+    .map(([productId, folder]) => verifyProductWorkspace(productId, folder, rootDirectory));
+  const failures = [...results, ...workspaceResults].filter(result => !result.ok);
   if (failures.length) {
     const details = failures.map(result => `${result.productId}: ${result.missing.join(', ')}`).join('\n');
     throw new Error('One or more Brightdesk product sources are missing or incomplete. Initialise the ten Git submodules before building.\n' + details);
   }
-  return results;
+  return { sources: results, workspaces: workspaceResults };
 }
 
 if (require.main === module) {
   try {
     const results = verifyAllProductSources();
-    for (const result of results) console.log(`Verified ${result.productId}: ${result.sourceRoot}`);
-    console.log(`Verified all ${results.length} standalone product sources.`);
+    for (const result of results.sources) console.log(`Verified source ${result.productId}: ${result.sourceRoot}`);
+    for (const result of results.workspaces) console.log(`Verified npm workspace ${result.productId}: apps/${result.workspace}`);
+    console.log(`Verified all ${results.sources.length} product sources and workspaces.`);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
   }
 }
 
-module.exports = { verifyProductSource, verifyAllProductSources };
+module.exports = { verifyProductSource, verifyProductWorkspace, verifyAllProductSources };
