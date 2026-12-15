@@ -26,6 +26,7 @@ const rootFileService = require('./file-service');
 const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = rootFileService;
 const { getProductSourceDirectory, resolveProductRendererPath } = require('./product-source');
 const { requireProductModule, getProductSourceRoot, getProductFileService, createDesktopInstallerDownload } = require('./product-runtime');
+const { createPresentationManager } = require('./presentation-manager');
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
 const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, getUpdaterPreferences } = require('./update-policy');
@@ -138,7 +139,16 @@ function ensurePagesFeatures() {
 }
 
 function ensureDecksFeatures() {
-  if (!deckFeatureModules) deckFeatureModules = requireProductModule('slides', 'presentation-session.js');
+  if (!deckFeatureModules) {
+    const session = requireProductModule('slides', 'presentation-session.js');
+    const manager = createPresentationManager({
+      BrowserWindow,
+      screen,
+      sourceRoot: getProductSourceRoot('slides'),
+      session
+    });
+    deckFeatureModules = { session, manager };
+  }
   return deckFeatureModules;
 }
 
@@ -651,6 +661,75 @@ ipcMain.handle('file:pdf', async (event, payload) => {
   const pdf = await event.sender.printToPDF({ printBackground: true, pageSize: 'A4', margins: { top: 0.55, bottom: 0.55, left: 0.6, right: 0.6 } });
   await fs.writeFile(filePath, pdf); return { canceled: false, filePath };
 });
+ipcMain.handle('speech:arm-microphone', event => {
+  if (!senderIsProduct(event, 'pages') || !senderIsMainFrame(event)) throw new Error('Invalid speech permission request.');
+  const expiresAt = Date.now() + 10_000;
+  speechArmedUntil.set(event.sender, expiresAt);
+  return { armed: true, expiresAt };
+});
+ipcMain.handle('speech:disarm-microphone', event => {
+  if (!senderIsProduct(event, 'pages') || !senderIsMainFrame(event)) throw new Error('Invalid speech permission request.');
+  speechArmedUntil.delete(event.sender);
+  return { armed: false };
+});
+ipcMain.handle('docx:read-source-model', async (event, sourceId) => {
+  if (!senderIsProduct(event, 'pages')) throw new Error('Structured Word source models are available only in Brightdesk Pages.');
+  ensurePagesFeatures();
+  return docxPackageStore.readModel(sourceId);
+});
+ipcMain.handle('docx:bind-source-paragraphs', async (event, payload) => {
+  if (!senderIsProduct(event, 'pages')) throw new Error('DOCX source mapping is available only in Brightdesk Pages.');
+  if (!payload || typeof payload.sourceId !== 'string' || !Array.isArray(payload.projection)) {
+    throw new Error('The DOCX source mapping request is invalid.');
+  }
+  ensurePagesFeatures();
+  const model = await docxPackageStore.readModel(payload.sourceId);
+  return pagesFeatureModules.docxEditMap.createDocxSourceParagraphBindings(model, payload.projection);
+});
+ipcMain.handle('recovery:list', async event => {
+  if (!senderIsProduct(event, 'pages')) throw new Error('Document recovery is available only in Brightdesk Pages.');
+  ensurePagesFeatures();
+  return recoveryService.listSnapshots();
+});
+ipcMain.handle('recovery:save', async (event, snapshot) => {
+  if (!senderIsProduct(event, 'pages')) throw new Error('Document recovery is available only in Brightdesk Pages.');
+  ensurePagesFeatures();
+  return recoveryService.saveSnapshot(snapshot);
+});
+ipcMain.handle('recovery:read', async (event, id) => {
+  if (!senderIsProduct(event, 'pages')) throw new Error('Document recovery is available only in Brightdesk Pages.');
+  ensurePagesFeatures();
+  return recoveryService.readSnapshot(id);
+});
+ipcMain.handle('recovery:delete', async (event, id) => {
+  if (!senderIsProduct(event, 'pages')) throw new Error('Document recovery is available only in Brightdesk Pages.');
+  ensurePagesFeatures();
+  return recoveryService.deleteSnapshot(id);
+});
+ipcMain.handle('presentation:start', async (event, payload) => {
+  if (!senderIsProduct(event, 'slides') || event.senderFrame !== event.sender.mainFrame) {
+    throw new Error('Presentation controls are available only in the main Brightdesk Decks window.');
+  }
+  const features = ensureDecksFeatures();
+  return features.manager.start(BrowserWindow.fromWebContents(event.sender), payload);
+});
+ipcMain.on('presentation:control', (event, control) => {
+  if (deckFeatureModules?.manager) deckFeatureModules.manager.control(event.sender, control);
+});
+ipcMain.on('presentation:end', event => {
+  if (deckFeatureModules?.manager) deckFeatureModules.manager.end(event.sender);
+});
+ipcMain.handle('downloads:desktop-installer', async (event, productId) => {
+  if (!senderIsProduct(event, 'lists')) throw new Error('Desktop installer links are available only from Brightdesk Lists.');
+  const download = createDesktopInstallerDownload({
+    productId,
+    platform: process.platform,
+    version: packageConfig.version
+  });
+  await shell.openExternal(download.url);
+  return { ok: true, filename: download.fileName, url: download.url };
+});
+
 ipcMain.handle('updates:check', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); return checkForUpdates({ force: true }); });
 ipcMain.handle('updates:download', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; await autoUpdater.downloadUpdate(); return { ok: true }; });
 ipcMain.handle('updates:install', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; autoUpdater.quitAndInstall(); return { ok: true }; });
