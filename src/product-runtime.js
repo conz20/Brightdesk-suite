@@ -4,15 +4,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { PRODUCT_SOURCE_FOLDERS, getProductSourceDirectory } = require('./product-source');
 
-function getProductSourceRoot(productId, { exists = fs.existsSync } = {}) {
-  const productDirectory = getProductSourceDirectory(productId);
+function getProductSourceRoot(productId, { repositoryRoot, exists = fs.existsSync } = {}) {
+  const productDirectory = getProductSourceDirectory(productId, repositoryRoot ? { repositoryRoot } : undefined);
   if (!productDirectory) return null;
   const sourceRoot = path.join(productDirectory, 'src');
   return exists(sourceRoot) ? sourceRoot : null;
 }
 
-function requireProductModule(productId, filename, { exists = fs.existsSync, load = require } = {}) {
-  const sourceRoot = getProductSourceRoot(productId, { exists });
+function requireProductModule(productId, filename, { repositoryRoot, exists = fs.existsSync, load = require } = {}) {
+  const sourceRoot = getProductSourceRoot(productId, { repositoryRoot, exists });
   if (!sourceRoot) throw new Error('The selected Brightdesk product source is not initialised.');
   const target = path.resolve(sourceRoot, filename);
   if (!target.startsWith(sourceRoot + path.sep)) throw new Error('Invalid Brightdesk product module path.');
