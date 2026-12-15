@@ -36,8 +36,8 @@ test('missing product submodules safely use the shared Suite file service', () =
 });
 
 test('product module loading is restricted to files inside the selected source folder', () => {
-  assert.throws(() => requireProductModule('pages', '../src/main.js', { exists: () => true, load: () => ({}) }), /Invalid Brightdesk product module path/);
-  assert.throws(() => requireProductModule('notes', 'file-service.js', { exists: () => false, load: () => ({}) }), /not initialised/);
+  assert.throws(() => requireProductModule('pages', '../../src/main.js', { repositoryRoot: '/suite', exists: () => true, load: () => ({}) }), /Invalid Brightdesk product module path/);
+  assert.throws(() => requireProductModule('notes', 'file-service.js', { repositoryRoot: '/suite', exists: () => false, load: () => ({}) }), /not initialised/);
 });
 
 test('desktop downloads use the canonical Brightdesk owner and product installer names', () => {
