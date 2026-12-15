@@ -229,6 +229,7 @@
                 <h2 id="forms-title">Your forms</h2>
                 <p id="forms-description">Build a form and collect responses.</p>
                 <span id="forms-response-count">0 responses</span>
+                <label class="forms-font-setting"><span>Font family</span><select id="forms-font-family" aria-label="Forms font family"><option value="">Theme default (Inter)</option></select></label>
               </div>
             </header>
             <form id="forms-details-form">
@@ -297,7 +298,7 @@
                 <h2 id="planner-title">Your plans</h2>
                 <p id="planner-description">Organise work into buckets and tasks.</p>
               </div>
-              <button type="button" id="planner-rename" class="secondary">Rename plan</button>
+              <div class="planner-heading-actions"><button type="button" id="planner-rename" class="secondary">Rename plan</button><label class="planner-font-setting"><span>Font family</span><select id="planner-font-family" aria-label="Planner font family"><option value="">Theme default (Inter)</option></select></label></div>
             </header>
             <div class="planner-tools">
               <label for="planner-search">Search tasks</label>
@@ -379,6 +380,7 @@
                 <button type="button" id="database-rename-table" class="secondary">Rename table</button>
                 <button type="button" id="database-delete-table" class="secondary">Delete table</button>
                 <button type="button" id="database-export" class="primary">Export CSV</button>
+                <label class="database-font-setting"><span>Font family</span><select id="database-font-family" aria-label="Database font family"><option value="">Theme default (Inter)</option></select></label>
               </div>
             </header>
             <div class="database-toolbar">
@@ -455,6 +457,7 @@
             <div class="workspace-heading-actions">
               <label for="workspace-page-search">Search pages</label>
               <input id="workspace-page-search" type="search" placeholder="Search pages">
+              <label class="workspace-font-setting"><span>Font family</span><select id="workspace-font-family" aria-label="Workspace page font family"><option value="">Theme default (Inter)</option></select></label>
               <button type="button" id="workspace-rename" class="secondary">Rename workspace</button>
               <button type="button" id="workspace-delete" class="secondary">Delete workspace</button>
               <button type="button" id="workspace-rename-page" class="secondary">Rename page</button>

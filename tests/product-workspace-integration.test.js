@@ -141,3 +141,30 @@ test('To Do font-family preferences are rendered, applied and persisted locally'
   ]) assert.ok(app.includes(symbol), symbol + ' is wired into app.js');
   assert.ok(read('src/styles.css').includes('.todo-font-setting'), 'font selector styling exists');
 });
+
+
+test('Forms, Planner, Database and Workspace saved font preferences are connected to their product records', () => {
+  const assertions = [
+    ['forms-font-family', 'BrightdeskFormsTypography', 'formsTypography.setFormFontFamily', 'formsTypography.fontFamilyStack'],
+    ['planner-font-family', 'BrightdeskPlannerTypography', 'typography.setPlanFontFamily', 'typography.fontFamilyStack'],
+    ['database-font-family', 'BrightdeskDatabaseTypography', 'typography.setDatabaseFontFamily', 'typography.fontFamilyStack'],
+    ['workspace-font-family', 'BrightdeskWorkspaceTypography', 'typography.setPageFontFamily', 'typography.fontFamilyStack']
+  ];
+  const sourceByPath = {
+    'forms-font-family': read('src/forms-workspace.js'),
+    'planner-font-family': read('src/planner-workspace.js'),
+    'database-font-family': read('src/database-workspace.js'),
+    'workspace-font-family': read('src/workspace-editor.js')
+  };
+  for (const [id, helper, setter, stack] of assertions) {
+    assert.ok(html.includes('id="' + id + '"'), id + ' selector markup');
+    const source = sourceByPath[id];
+    assert.ok(source.includes(helper), helper + ' loaded');
+    assert.ok(source.includes(setter), setter + ' persists selection');
+    assert.ok(source.includes(stack), stack + ' applies the selection');
+  }
+  const styles = read('src/styles.css');
+  for (const selector of ['.forms-font-setting', '.planner-font-setting', '.database-font-setting', '.workspace-font-setting']) {
+    assert.ok(styles.includes(selector), selector + ' has styling');
+  }
+});
