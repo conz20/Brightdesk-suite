@@ -1,42 +1,56 @@
 # Brightdesk agent checkpoint
 
-Durable checkpoint for the scheduled Brightdesk development agent. The primary copy is GitHub issue conz20/Brightdesk-suite#207; this file mirrors it on main. Scheduled runs read both first, resume unfinished work, and update both at the end.
+Durable checkpoint for Brightdesk development agents. The primary copy is GitHub issue conz20/Brightdesk-suite#207; this file mirrors it on main. Every run reads both first, resumes unfinished work, and updates both at the end. If a run cannot write to #207, it updates this file and says so here.
 
-_Last updated: 15 Dec 2026, ~08:30 Sydney (scheduled run)._
+_Last updated: 15 Dec 2026, ~15:05 Sydney (interactive cloud session). #207 was last edited ~14:34 Sydney and is older than this file for the items marked **(new)**._
 
 ## Working rules (owner instructions, 15 Dec 2026)
-- Verified changes are published directly to `main` (`git -c push.negotiate=true push origin HEAD:main`). A PR is opened only if branch protection rejects the push.
-- Only the 29 allowlisted `conz20/Brightdesk-*` repositories. No paid security products. No `--no-verify`, force-push or history rewrites.
-- Verify every published commit on remote main (`git ls-remote` / `gh api`) before recording it here.
+- Only the 29 allowlisted `conz20/Brightdesk-*` repositories. Never touch AI-Feature-Hider, Hide-Gemini-in-Google-Workspace or any other repo.
+- Verified changes go directly to `main` (`git -c push.negotiate=true push origin HEAD:main`). Open a PR only where branch rules require one (Pages). Merge your own PR once every required check passes; never merge or close a PR another run created without the owner's OK.
+- No `--no-verify`, force-push, history rewrites or paid security products. Verify every published commit on remote main before recording it.
+- **One agent at a time (new).** On 15 Dec 2026 two agents worked the same list at once (this cloud session and another run, probably local Claude Code). The owner chose the cloud session to continue. Before starting a task, fetch main in the target repo and skip anything another run published in the last hour.
 
 ## Completed (verified on remote main)
-| Repo | Commit | Change | Verification |
-| --- | --- | --- | --- |
-| Brightdesk-suite | c55b713 | fix(runtime): read required Node version only from engines.node | node:test 348/348, vitest 2/2 |
-| Brightdesk-suite | 17a90b6 | fix(build): run electron-builder without a shell in build-app (Semgrep spawn-shell-true) | node:test 351/351 |
-| Brightdesk-suite | 48362cb | fix(deps): override archiver-utils glob to patched 15.0.5 (GHSA-c6wh-w8c3-cv3g) | node:test 353/353; `npm audit --omit=dev` 0 |
-| Brightdesk-Common-Libs | 215ec46 | fix(gradient): accept angle colour-stop positions in conic gradients | `node --test` 109/109 (was 107/108); 2 tests fail without the fix |
-| Brightdesk-Notes | a51b677 | fix(notes): add the page-tree module the page-tree test requires | `npm test` 199 pass, 0 fail, 2 skipped (was MODULE_NOT_FOUND) |
+| Repo | Commit | Change |
+| --- | --- | --- |
+| Suite | c55b713, 17a90b6, 4af80d7, 48362cb, ca53c33 | runtime check reads engines.node; shell-free build-app; archiver-utils glob override; README |
+| All 10 products | Pages aa1a242 (PR #313), Sheets 4df649d, Decks 56a0752, Notes f79b255, Database 9de795a, Forms 60ca951, Lists f7d9a05+040d9d0, Planner 3ddd17d, To-Do f9194ad, Workspace 46c806a | shell-free build-app + `tests/build-app-invocation.test.js` (3 tests) |
+| Pages / Notes | 290e979 (PR #314), 47299e2, 72d4692 | CI workflow fixes; Notes moved to Node 26.14.0 |
+| Common-Libs / Notes | 215ec46 / a51b677 | conic-gradient angle stops; Notes page-tree module |
+| Sheets, Decks, Database, Forms, Notes **(new)** | bcc1326, 2f030ef, 51370de, b392564, ea5b159 | `.gitignore` with `/node_modules/` (published by the other run, 14:35 Sydney) |
+| Suite **(new)** | d570eaa | product links refreshed to all ten current mains |
 
-Suite baseline on main at 498ce67 (this run): node:test 368/368, vitest 2/2.
+Planner, To-Do, Workspace and Lists already ignored `/node_modules/`.
 
-Superseded open PRs (same change now on main; the owner can close them): Common-Libs #31 and #32, Notes #90.
+## Open, waiting on the owner
+- **Pages PR #315 (new)**: adds `.gitignore` (`/node_modules/`) + README note. Created by the other run, so not merged by the cloud session. At ~15:00 Sydney: Project, README freshness and archive-sync checks passed; "Check Brightdesk Pages" still running.
+- Pages maintenance workflow tests Suite from branch `ci/github-hosted-runners-independent-of-macbook` (Node 24.22.2); point it at `main` or update that branch.
+- Licence choice (MIT vs Brightdesk Freeware), "Save as PDF" and NoteCraft's location are undecided: do not change.
+- Private repos (Notes, Lists, others) cannot run GitHub Actions until the account billing/spending limit is fixed. Agents never change billing.
+
+## Decision: suite build-time npm advisories (new)
+`npm@11 audit` (all deps) on suite main d570eaa: 10 moderate, 0 high/critical; `--omit=dev`: 0. All 10 are one advisory, glob <=14.0.5 (GHSA-c6wh-w8c3-cv3g, absolute `ignore` pattern bypassed when root/cwd contains braces), via glob 7.2.3 in `@electron/asar` 3.4.1 and `rimraf` 2.6.3 (temp -> electron-winstaller), all under electron-builder 26.18.1.
+- No patched glob 7.x exists (fixed in 14.0.6+ / 15.0.5). Both consumers use the callback API (`promisify(glob.glob)`, `glob(p, opts, cb)`) that glob 9+ removed, so an override would break packaging.
+- npm's suggested fix is a downgrade to electron-builder 25.1.8: rejected.
+- Not reachable: electron-builder packs asar via `createPackageFromStreams` (no glob); `@electron/universal` calls `createPackageWithOptions` with `{ unpack }` only; rimraf passes `{ nosort, silent }`. None passes `ignore`.
+- **Accepted for now.** Revisit when electron-builder 27 is stable (27.0.0-alpha.17 uses `@electron/asar` 4.3.4 -> glob ^14.0.2). Do not chase with overrides.
 
 ## Unfinished work
-None. No uncommitted patches.
+None uncommitted.
 
-## Next development tasks
-1. **Brightdesk-Lists: lockfile out of sync.** `npm@11 ci` fails: `lock file's electron@45.6.0 does not satisfy electron@45.6.1`. Regenerate the lockfile with npm 11 (not npm 10), then fix the 2 failing tests: `manifest, lockfile and CI use the current stable and security-fixed dependencies` and `release preflight treats all ten approved apps as release-ready implementations`. Check Lists PRs first.
-2. **Brightdesk-Fonts: stale catalogue assertion.** `test/font-catalogue.test.mjs:633` "tracks the first five pinned Google Fonts families..." expects fontCount 5 / fileCount 10; the catalogue now has 8 / 13. Confirm the three extra families are intentional and verified (pins, licences, hashes) before updating the test; if they are not, fix the catalogue instead. Check Fonts PRs first.
-3. **Brightdesk-Notes: production advisories.** `npm@11 audit --omit=dev`: 8 moderate (fast-xml-parser <=5.12.0, glob <=14.0.5, uuid <11.1.1). Look for non-downgrading upgrades or targeted overrides (as done in Suite 48362cb); Dependabot PR #67 (mammoth) may cover part of it.
-4. Suite Semgrep ERROR triage is done: `spawn-shell-true` in build-native.js, verify-local-release.js and setup/bootstrap-dev.js uses fixed arguments only; `insecure-innerhtml`/`insecure-document-method` at src/app.js:467 and :885 are false positives (inputs go through safeHtml's allowlist).
-5. Continue across the other allowlisted repos. Test status on main this run: Localization 54/54, AI 215/215, Printing 144/144, Release-Tools 41/41, Resource-Delivery 129/129, Services 43/43, Type-Preview 60/60, Voice 110/110, Common-Actions 19/19 all pass. Engine and Archives have no npm test (Engine is Rust: run `cargo test`). Repos in the allowlist that this cloud session cannot reach yet: Pages, Sheets, Decks, Database, Forms, Planner, To-Do, Workspace, Design-System, Developer-Tools, Extensions, Wiki, Assets (they are not in the session's GitHub repository scope; Pages/Sheets/etc. exist only as folders inside Brightdesk-suite here).
+## Next development tasks (prioritised)
+1. Pages PR #315: merge once the owner OKs it (or a run that created it merges it).
+2. Failing tests/checks on main in every repo (Step 2.4). Install with `ELECTRON_SKIP_BINARY_DOWNLOAD=1 npx -y npm@11 ci --engine-strict=false` before running `npm test`; the three build-app tests fail without an install.
+3. Open PRs (about 267 across 16 repos): review, finish useful ones, list duplicates. Known superseded: Common-Libs #31, #32, Notes #90.
+4. Pages features and bugs: create, edit, save, reopen, import, export, crash recovery.
+5. Installers (11 targets x 6 packages): build and test on GitHub runners for public repos.
+6. Shared-library consolidation plan; supporting repos; docs and Wiki.
 
 ## Toolchain notes for cloud runs (verified 15 Dec 2026)
-- **Node:** cloud runner has Node 22.23.5; Node 26.14.0 is not downloadable. Install with npm 11: `ELECTRON_SKIP_BINARY_DOWNLOAD=1 npx -y npm@11 ci --engine-strict=false`, test with `npm test --engine-strict=false`. Plain npm 10 reports a false lockfile mismatch. State the Node version in commit messages.
-- **Semgrep CE (free):** `pip install --break-system-packages semgrep`; rules via `git clone --depth 1 https://github.com/semgrep/semgrep-rules`; `semgrep scan --metrics=off --oss-only --disable-version-check --config <rules>/javascript --config <rules>/typescript --config <rules>/generic/secrets ...`. The semgrep.dev registry is blocked.
-- **npm audit:** `npx -y npm@11 audit --omit=dev` works.
-- **Gitleaks:** not installable in cloud runs (GitHub release downloads and proxy.golang.org blocked). Semgrep `generic/secrets` covers secrets meanwhile. Owner option: allow `proxy.golang.org` or `objects.githubusercontent.com` in claude.ai Settings > Capabilities.
-- **AUTOMATION_RUNBOOK.md:** not on Suite main; it exists only in open PR #205 (ops/autonomous-operations), whose PR-only wording is superseded by the 15 Dec owner instructions above.
-- **Rails QA hook (`/rails-cto-qa`):** irrelevant to these Node/Electron repos; recorded once, never retried.
+- **GitHub access (new):** `gh` CLI token (GH_TOKEN) is invalid in cloud runs. The GitHub connector can read issues/PRs but gets 403 on issue comments, so #207 cannot be updated from cloud runs until the owner grants it issue write access. git works through the session proxy, but only for repos attached to the session (`add_repo` with push access); unattached repos give 403 on push even when public.
+- **Node:** cloud runner has Node 22.23.5; Node 26.14.0 is not downloadable. Node 26.14.0 validation = GitHub Actions "Brightdesk Suite CI".
+- **README freshness:** any push changing non-`.md` files must also change root `README.md`. Suite `tests/readme-document-boundaries.test.js` forbids `/licen[cs]|security|vulnerabilit|MIT/i` in README.md (also matches `--omit`).
+- **Semgrep CE (free):** `pip install --break-system-packages semgrep`; rules from `git clone --depth 1 https://github.com/semgrep/semgrep-rules`; semgrep.dev registry blocked.
+- **npm audit:** `npx -y npm@11 audit` (add `--omit=dev` for production only).
+- **Gitleaks:** not installable in cloud runs; use Semgrep `generic/secrets`.
 - **Semgrep Guardian / paid scanners:** never reinstall or require.
