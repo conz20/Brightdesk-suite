@@ -5,7 +5,7 @@
 
 ## Official project identity
 
-The project name is **Brightdesk** (one word, capital B). The ten approved customer products are Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace.
+The project name is **Brightdesk** (one word, capital B). The ten approved customer-facing product names, in their required order, are **Brightdesk Pages**, **Brightdesk Sheets**, **Brightdesk Decks**, **Brightdesk Notes**, **Brightdesk Database**, **Brightdesk Forms**, **Brightdesk Lists**, **Brightdesk Planner**, **Brightdesk To Do** and **Brightdesk Workspace**. Use these full names in the Suite catalogue, Home cards, product headings, app/window titles and installer identity. Short forms may be used only in compact supporting copy when space genuinely requires it.
 
 Brightdesk-AI is private internal engineering tooling, not a customer product. Brightdesk-Wiki is a separate help website.
 

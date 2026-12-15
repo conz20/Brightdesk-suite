@@ -96,7 +96,7 @@ The Brightdesk visual language is professional, clear, calm and recognisable acr
 
 Use each product's original SVG icon consistently in the Suite Home cards, product navigation, application windows and product artwork. Do not substitute emoji, generic symbols or another product's icon.
 
-Product names must remain exactly: **Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace**.
+Customer-facing product names use the full Brightdesk name and follow this exact order: **Brightdesk Pages, Brightdesk Sheets, Brightdesk Decks, Brightdesk Notes, Brightdesk Database, Brightdesk Forms, Brightdesk Lists, Brightdesk Planner, Brightdesk To Do and Brightdesk Workspace**. Use shorter labels only when a control is genuinely space-constrained; keep the full Brightdesk name in product headings, Home cards, app titles and installer identity.
 
 ## Brand consistency
 
