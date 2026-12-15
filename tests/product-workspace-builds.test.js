@@ -64,7 +64,7 @@ test('product Vite configuration prefers current submodule renderers and writes 
   const config = fs.readFileSync(path.join(root, 'scripts', 'product-vite-config.mjs'), 'utf8');
   assert.match(config, /fs\.existsSync\(productEntry\)/);
   assert.match(config, /root: sourceRoot/);
-  assert.match(config, /const sourceRoot = fs\\.existsSync\\(productEntry\\) \\? productSourceRoot : workspaceRoot/);
+  assert.match(config, /const sourceRoot = fs\.existsSync\(productEntry\) \? productSourceRoot : workspaceRoot/);
   assert.match(config, /outDir: path\.join\(workspaceRoot, 'dist'\)/);
   assert.match(config, /base: '\.\//);
   assert.match(config, /server:/);
