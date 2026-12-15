@@ -36,6 +36,27 @@ contextBridge.exposeInMainWorld('brightdesk', {
   saveProject: (project) => ipcRenderer.invoke('project:save', project),
   loadProject: () => ipcRenderer.invoke('project:open'),
   exportPdf: (payload) => ipcRenderer.invoke('file:pdf', payload),
+  armSpeechMicrophone: () => {
+    if (typeof window === 'undefined' || window.navigator?.userActivation?.isActive !== true) {
+      return Promise.reject(new Error('Start dictation from a direct user action.'));
+    }
+    return ipcRenderer.invoke('speech:arm-microphone');
+  },
+  disarmSpeechMicrophone: () => ipcRenderer.invoke('speech:disarm-microphone'),
+  readDocxSourceModel: sourceId => ipcRenderer.invoke('docx:read-source-model', sourceId),
+  bindDocxSourceParagraphs: (sourceId, projection) => ipcRenderer.invoke('docx:bind-source-paragraphs', { sourceId, projection }),
+  listRecoveries: () => ipcRenderer.invoke('recovery:list'),
+  saveRecovery: snapshot => ipcRenderer.invoke('recovery:save', snapshot),
+  readRecovery: id => ipcRenderer.invoke('recovery:read', id),
+  deleteRecovery: id => ipcRenderer.invoke('recovery:delete', id),
+  startPresentation: payload => ipcRenderer.invoke('presentation:start', payload),
+  onPresentationEnded(callback) {
+    if (typeof callback !== 'function') return () => {};
+    const listener = (_event, result) => callback(result);
+    ipcRenderer.on('presentation:ended', listener);
+    return () => ipcRenderer.removeListener('presentation:ended', listener);
+  },
+  downloadDesktopInstaller: productId => ipcRenderer.invoke('downloads:desktop-installer', productId),
   checkForUpdates: () => ipcRenderer.invoke('updates:check'),
   downloadUpdate: () => ipcRenderer.invoke('updates:download'),
   installUpdate: () => ipcRenderer.invoke('updates:install'),
