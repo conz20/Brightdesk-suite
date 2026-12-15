@@ -41,6 +41,7 @@ const state = {
   update: null, notifications: [], ribbonTab: 'home', ribbonCollapsed: false, fileBackstageOpen: false, theme: 'light', showRuler: true,
   installedApps: [], hiddenProducts: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
+  selectedSlideObjectId: null, selectedSlideObjectIds: [], selectedSlideObjectSlideId: null,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
   installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
@@ -64,6 +65,13 @@ const sheetRange = window.BrightdeskSheetRange;
 const sheetDataTools = window.BrightdeskSheetDataTools;
 const sheetTables = window.BrightdeskSheetTables;
 const sheetFill = window.BrightdeskSheetFill;
+const slideTypography = window.BrightdeskSlideTypography;
+const slideService = window.BrightdeskSlidesService;
+const slideObjectsService = window.BrightdeskSlideObjectsService;
+const slideShapesRenderer = window.BrightdeskSlideShapesRenderer;
+if (!slideTypography || !slideService || !slideObjectsService || !slideShapesRenderer) {
+  throw new Error('A required local Brightdesk Decks module was not loaded.');
+}
 if (!workbookModel || !sheetNavigation || !sheetHistory || !cellFormatting || !sheetClipboard || !sheetRange || !sheetDataTools || !sheetTables || !sheetFill) {
   throw new Error('A required local Brightdesk Sheets workbook module was not loaded.');
 }
@@ -104,6 +112,7 @@ function loadLocal() {
       try { const separate = JSON.parse(localStorage.getItem(`brightdesk-doc-${id}-v1`) || 'null'); if (separate && typeof separate === 'object') state.docs[id] = separate; } catch { /* Keep the last valid document data. */ }
     }
     state.docs.sheets = workbookModel.normalizeWorkbook(state.docs.sheets, defaults.sheets.cells);
+    slideService.normalizePresentation(state.docs.slides);
     const appSetup = JSON.parse(localStorage.getItem('brightdesk-app-setup-v1') || 'null');
     const resolvedSetup = resolveAppSetup(appSetup, launchAppId, installableCatalog.map(item => item.id), window.brightdesk.suiteLaunchedProduct);
     state.installedApps = resolvedSetup.installedApps;
@@ -406,9 +415,16 @@ function renderToolbar() {
     }
   } else if (app === 'slides') {
     if (tab === 'home') {
-      const slides = group('slides'); addButton(slides, label('newSlide'), addSlide); addButton(slides, label('duplicate'), duplicateSlide); addButton(slides, label('delete'), deleteSlide);
+      const slides = group('slides'); addButton(slides, label('newSlide'), addSlide); addButton(slides, label('duplicate'), duplicateSlide); addButton(slides, label('delete'), deleteSlide); addSlideLayoutSelect(slides);
+      addSlideFontFamilySelect(group('text'));
     } else if (tab === 'insert') {
       const insert = group('slideContent'); addButton(insert, label('titleSlide'), () => addSlideWithContent('Title', 'Add a subtitle')); addButton(insert, label('textSlide'), () => addSlideWithContent('New section', 'Add your points here'));
+      const shapes = group('slides.shapes');
+      addButton(shapes, t('slides.shapeRectangle'), () => insertSlideShape('rectangle'));
+      addButton(shapes, t('slides.shapeEllipse'), () => insertSlideShape('ellipse'));
+      addButton(shapes, t('slides.shapeTriangle'), () => insertSlideShape('polygon', { sides: 3, label: t('slides.shapeTriangle') }));
+      addButton(shapes, t('slides.shapeStar'), () => insertSlideShape('star'));
+      addButton(shapes, t('slides.addConnector'), insertSlideConnector);
     } else if (tab === 'design') {
       const design = group('themes');
       [['Lavender','lavender'],['Midnight','midnight'],['Paper','paper']].forEach(([label, theme]) => addButton(design, label, () => setSlideTheme(theme)));
@@ -505,7 +521,20 @@ function applyEditorZoom() { editor.style.fontSize = `${14 * state.editorZoom / 
 function changeSheetZoom(delta) { state.sheetZoom = Math.max(70, Math.min(160, state.sheetZoom + delta)); applySheetZoom(); }
 function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); }
 function insertNoteText(value) { const input = $('notes-editor'); const start = input.selectionStart, end = input.selectionEnd; input.setRangeText(value, start, end, 'end'); activeDoc().text = input.value; persist(); input.focus(); }
-function addSlideWithContent(title, body) { activeDoc().slides.push({ title, body }); activeDoc().current = activeDoc().slides.length - 1; renderSlides(); renderToolbar(); persist(); }
+function addSlideWithContent(title, body) {
+  const doc = activeDoc();
+  slideService.normalizePresentation(doc);
+  if (doc.slides.length >= slideService.MAX_SLIDES) {
+    setStatus(`A presentation can contain up to ${slideService.MAX_SLIDES.toLocaleString()} slides.`);
+    return;
+  }
+  const nextIndex = doc.current + 1;
+  doc.slides.splice(nextIndex, 0, slideService.createSlide({ title, body }));
+  doc.current = nextIndex;
+  renderSlides();
+  renderToolbar();
+  persist();
+}
 function setSlideTheme(theme) { state.slideTheme = theme; renderSlides(); setStatus(`${theme[0].toUpperCase()}${theme.slice(1)} theme selected`); }
 function setCell(row,col,value) {
   const cells = activeDoc().cells;
@@ -636,25 +665,323 @@ function renderSheet() {
   updateSheetFormulaBar();
 }
 function renderSlides() {
-  const doc=activeDoc(); if(!Array.isArray(doc.slides)||!doc.slides.length)doc.slides=[{title:t('common.newSlide'),body:''}];
-  doc.current=Math.min(Math.max(0,doc.current||0),doc.slides.length-1); const slide=doc.slides[doc.current];
-  slideWrap.innerHTML='';
-  const stage=document.createElement('div');stage.className=`slide-stage theme-${state.slideTheme}`;
-  const title=document.createElement('textarea');title.className='slide-title';title.value=slide.title||'';title.setAttribute('aria-label','Slide title');title.lang=state.proofingLanguage;
-  const body=document.createElement('textarea');body.className='slide-body';body.value=slide.body||'';body.setAttribute('aria-label','Slide text');body.lang=state.proofingLanguage;
-  title.addEventListener('input',()=>{slide.title=title.value;persist();});body.addEventListener('input',()=>{slide.body=body.value;persist();});
-  stage.append(title,body);
-  const controls=document.createElement('div');controls.className='slide-controls';
-  const prev=document.createElement('button');prev.textContent='← Previous';prev.disabled=doc.current===0;prev.onclick=()=>{doc.current--;renderSlides();renderToolbar();};
-  const count=document.createElement('span');count.textContent=`Slide ${doc.current+1} of ${doc.slides.length}`;
-  const next=document.createElement('button');next.textContent='Next →';next.disabled=doc.current===doc.slides.length-1;next.onclick=()=>{doc.current++;renderSlides();renderToolbar();};
-  controls.append(prev,count,next);slideWrap.append(stage,controls);
+  const doc = activeDoc();
+  if (slideService.normalizePresentation(doc)) persist();
+  const slide = doc.slides[doc.current];
+  if (state.selectedSlideObjectSlideId !== slide.id
+    || !(state.selectedSlideObjectIds || []).some(id => slide.objects.some(item => item.id === id))) {
+    state.selectedSlideObjectId = null;
+    state.selectedSlideObjectIds = [];
+    state.selectedSlideObjectSlideId = null;
+  }
+  slideWrap.replaceChildren();
+
+  const workspace = document.createElement('div');
+  workspace.className = 'slide-workspace';
+
+  const navigator = document.createElement('nav');
+  navigator.className = 'slide-navigator';
+  navigator.setAttribute('aria-label', 'Slide navigation');
+
+  const navigatorHeader = document.createElement('div');
+  navigatorHeader.className = 'slide-navigator-header';
+  const navigatorTitle = document.createElement('h2');
+  navigatorTitle.textContent = t('slides.navigatorTitle');
+  const slideCount = document.createElement('span');
+  slideCount.className = 'slide-navigator-count';
+  slideCount.textContent = String(doc.slides.length);
+  navigatorHeader.append(navigatorTitle, slideCount);
+
+  const addButton = document.createElement('button');
+  addButton.type = 'button';
+  addButton.className = 'slide-navigator-add';
+  addButton.textContent = '+ ' + t('slides.addSlide');
+  addButton.addEventListener('click', addSlide);
+
+  const thumbnailList = document.createElement('ol');
+  thumbnailList.className = 'slide-thumbnail-list';
+  thumbnailList.setAttribute('aria-label', 'Presentation slides');
+
+  doc.slides.forEach((item, index) => {
+    const listItem = document.createElement('li');
+    listItem.className = 'slide-thumbnail-item';
+
+    const selectButton = document.createElement('button');
+    selectButton.type = 'button';
+    selectButton.className = 'slide-thumbnail';
+    selectButton.setAttribute('aria-label', t('slides.selectSlide').replace('{number}', String(index + 1)).replace('{title}', item.title || 'Untitled slide'));
+    if (index === doc.current) selectButton.setAttribute('aria-current', 'true');
+
+    const preview = document.createElement('span');
+    preview.className = 'slide-thumbnail-preview';
+    preview.dataset.layout = item.layout || slideService.DEFAULT_SLIDE_LAYOUT;
+    const previewTitle = document.createElement('span');
+    previewTitle.className = 'slide-thumbnail-preview-title';
+    previewTitle.textContent = item.title || `Slide ${index + 1}`;
+    const previewBody = document.createElement('span');
+    previewBody.className = 'slide-thumbnail-preview-body';
+    previewBody.textContent = item.body || '';
+    preview.append(previewTitle, previewBody);
+    slideShapesRenderer.renderSlideShapes(preview, item.objects || [], { decorative: true });
+
+    const caption = document.createElement('span');
+    caption.className = 'slide-thumbnail-caption';
+    caption.textContent = t('slides.slideNumber').replace('{number}', String(index + 1));
+    selectButton.append(preview, caption);
+    selectButton.addEventListener('click', () => {
+      if (doc.current === index) return;
+      doc.current = index;
+      renderSlides();
+      renderToolbar();
+    });
+
+    const reorder = document.createElement('div');
+    reorder.className = 'slide-thumbnail-reorder';
+    const moveUp = document.createElement('button');
+    moveUp.type = 'button';
+    moveUp.className = 'slide-reorder-button';
+    moveUp.textContent = '↑';
+    moveUp.title = t('slides.moveUp').replace('{number}', String(index + 1));
+    moveUp.setAttribute('aria-label', moveUp.title);
+    moveUp.disabled = index === 0;
+    moveUp.addEventListener('click', () => reorderSlide(index, index - 1));
+
+    const moveDown = document.createElement('button');
+    moveDown.type = 'button';
+    moveDown.className = 'slide-reorder-button';
+    moveDown.textContent = '↓';
+    moveDown.title = t('slides.moveDown').replace('{number}', String(index + 1));
+    moveDown.setAttribute('aria-label', moveDown.title);
+    moveDown.disabled = index === doc.slides.length - 1;
+    moveDown.addEventListener('click', () => reorderSlide(index, index + 1));
+
+    reorder.append(moveUp, moveDown);
+    listItem.append(selectButton, reorder);
+    thumbnailList.append(listItem);
+  });
+
+  navigator.append(navigatorHeader, addButton, thumbnailList);
+
+  const main = document.createElement('section');
+  main.className = 'slide-main';
+  main.setAttribute('aria-label', t('slides.slideEditor'));
+
+  const stage = document.createElement('div');
+  stage.className = `slide-stage theme-${state.slideTheme}`;
+  stage.dataset.layout = slide.layout || slideService.DEFAULT_SLIDE_LAYOUT;
+  stage.style.fontFamily = slideTypography.fontFamilyStack(slide.fontFamily);
+
+  const title = document.createElement('textarea');
+  title.className = 'slide-title';
+  title.value = slide.title || '';
+  title.setAttribute('aria-label', 'Slide title');
+  title.lang = state.proofingLanguage;
+
+  const body = document.createElement('textarea');
+  body.className = 'slide-body';
+  body.value = slide.body || '';
+  body.setAttribute('aria-label', 'Slide text');
+  body.lang = state.proofingLanguage;
+
+  title.addEventListener('input', () => {
+    slide.title = title.value;
+    persist();
+    updateSlideThumbnail(doc.current, slide);
+  });
+  body.addEventListener('input', () => {
+    slide.body = body.value;
+    persist();
+    updateSlideThumbnail(doc.current, slide);
+  });
+  stage.append(title, body);
+  slideShapesRenderer.renderSlideShapes(stage, slide.objects || [], {
+    selectedId: state.selectedSlideObjectId,
+    selectedIds: state.selectedSlideObjectIds,
+    onSelect: selectSlideShape,
+    onTransform: updateSelectedSlideShape,
+    label: t('slides.insertedShapes')
+  });
+
+  const controls = document.createElement('div');
+  controls.className = 'slide-controls';
+  const previous = document.createElement('button');
+  previous.type = 'button';
+  previous.textContent = '← Previous';
+  previous.disabled = doc.current === 0;
+  previous.onclick = () => {
+    doc.current -= 1;
+    renderSlides();
+    renderToolbar();
+  };
+  const count = document.createElement('span');
+  count.setAttribute('aria-live', 'polite');
+  count.textContent = `Slide ${doc.current + 1} of ${doc.slides.length}`;
+  const next = document.createElement('button');
+  next.type = 'button';
+  next.textContent = 'Next →';
+  next.disabled = doc.current === doc.slides.length - 1;
+  next.onclick = () => {
+    doc.current += 1;
+    renderSlides();
+    renderToolbar();
+  };
+  const notesPanel = document.createElement('section');
+  notesPanel.className = 'slide-notes';
+  notesPanel.setAttribute('aria-label', t('slides.speakerNotes'));
+
+  const notesHeader = document.createElement('div');
+  notesHeader.className = 'slide-notes-header';
+  const notesTitle = document.createElement('h2');
+  notesTitle.textContent = t('slides.speakerNotes');
+  const notesHint = document.createElement('p');
+  notesHint.textContent = t('slides.speakerNotesHint');
+  notesHeader.append(notesTitle, notesHint);
+
+  const notesEditor = document.createElement('textarea');
+  notesEditor.className = 'slide-notes-editor';
+  notesEditor.rows = 4;
+  notesEditor.value = slide.notes || '';
+  notesEditor.placeholder = t('slides.speakerNotesPlaceholder');
+  notesEditor.setAttribute('aria-label', t('slides.speakerNotes'));
+  notesEditor.lang = state.proofingLanguage;
+  let lastValidNotes = slide.notes || '';
+  notesEditor.addEventListener('input', () => {
+    const candidate = notesEditor.value;
+    slide.notes = lastValidNotes;
+    const previousBytes = slideService.speakerNotesByteLength(doc.slides);
+    slide.notes = candidate;
+    const candidateBytes = slideService.speakerNotesByteLength(doc.slides);
+    if (candidateBytes > slideService.MAX_SPEAKER_NOTES_BYTES && candidateBytes > previousBytes) {
+      slide.notes = lastValidNotes;
+      notesEditor.value = lastValidNotes;
+      setStatus('Speaker notes have reached the 1 MB local limit.');
+      return;
+    }
+    lastValidNotes = candidate;
+    persist();
+  });
+  notesPanel.append(notesHeader, notesEditor);
+
+  controls.append(previous, count, next);
+  main.append(stage);
+  renderSlideObjectControls(slide, main);
+  main.append(notesPanel, controls);
+  workspace.append(navigator, main);
+  slideWrap.append(workspace);
 }
-function addSlide(){activeDoc().slides.push({title:`Slide ${activeDoc().slides.length+1}`,body:''});activeDoc().current=activeDoc().slides.length-1;renderSlides();renderToolbar();persist();}
-function duplicateSlide(){const d=activeDoc(),copy=clone(d.slides[d.current]);d.slides.splice(d.current+1,0,copy);d.current++;renderSlides();renderToolbar();persist();}
-function deleteSlide(){const d=activeDoc();if(d.slides.length===1){alert('A presentation needs at least one slide.');return;}d.slides.splice(d.current,1);d.current=Math.max(0,d.current-1);renderSlides();renderToolbar();persist();}
-function presentSlides(){const d=activeDoc();let i=d.current;const overlay=document.createElement('div');overlay.className='presentation-overlay';const slide=document.createElement('div');slide.className='presentation-slide';const title=document.createElement('h1'),body=document.createElement('p'),footer=document.createElement('div');footer.className='presentation-footer';footer.textContent='Click or press an arrow key to move · Esc to exit';slide.append(title,body,footer);overlay.append(slide);document.body.append(overlay);
-  const draw=()=>{title.textContent=d.slides[i].title;body.textContent=d.slides[i].body;};const key=(e)=>{if(e.key==='Escape'){overlay.remove();document.removeEventListener('keydown',key);}else if(e.key==='ArrowRight'){i=Math.min(d.slides.length-1,i+1);draw();}else if(e.key==='ArrowLeft'){i=Math.max(0,i-1);draw();}};overlay.addEventListener('click',()=>{i=Math.min(d.slides.length-1,i+1);draw();});document.addEventListener('keydown',key);draw();}
+function addSlide() {
+  const doc = activeDoc();
+  slideService.normalizePresentation(doc);
+  if (doc.slides.length >= slideService.MAX_SLIDES) {
+    setStatus(`A presentation can contain up to ${slideService.MAX_SLIDES.toLocaleString()} slides.`);
+    return;
+  }
+  const nextIndex = doc.current + 1;
+  doc.slides.splice(nextIndex, 0, slideService.createSlide({
+    title: `Slide ${doc.slides.length + 1}`,
+    body: ''
+  }));
+  doc.current = nextIndex;
+  renderSlides();
+  renderToolbar();
+  persist();
+}
+function duplicateSlide() {
+  const doc = activeDoc();
+  slideService.normalizePresentation(doc);
+  if (doc.slides.length >= slideService.MAX_SLIDES) {
+    setStatus(`A presentation can contain up to ${slideService.MAX_SLIDES.toLocaleString()} slides.`);
+    return;
+  }
+  const nextIndex = doc.current + 1;
+  doc.slides.splice(nextIndex, 0, slideService.duplicateSlide(doc.slides[doc.current]));
+  doc.current = nextIndex;
+  renderSlides();
+  renderToolbar();
+  persist();
+}
+function deleteSlide() {
+  const doc = activeDoc();
+  slideService.normalizePresentation(doc);
+  try {
+    doc.slides = slideService.deleteSlide(doc.slides, doc.current);
+    doc.current = Math.min(doc.current, doc.slides.length - 1);
+    renderSlides();
+    renderToolbar();
+    persist();
+  } catch (error) {
+    alert(error.message || 'A presentation needs at least one slide.');
+  }
+}
+function presentSlides() {
+  const doc = activeDoc();
+  slideService.normalizePresentation(doc);
+  if (!Array.isArray(doc.slides) || !doc.slides.length) return;
+  let index = Math.max(0, Math.min(doc.current || 0, doc.slides.length - 1));
+  const overlay = document.createElement('div');
+  overlay.className = 'presentation-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'Brightdesk Decks presentation');
+  const stage = document.createElement('section');
+  stage.className = 'presentation-slide';
+  const title = document.createElement('h1');
+  const body = document.createElement('p');
+  const count = document.createElement('span');
+  count.className = 'presentation-footer';
+  const close = document.createElement('button');
+  close.type = 'button'; close.className = 'presentation-close'; close.textContent = 'Exit presentation';
+  const previous = document.createElement('button');
+  previous.type = 'button'; previous.className = 'presentation-previous'; previous.textContent = 'Previous';
+  const next = document.createElement('button');
+  next.type = 'button'; next.className = 'presentation-next'; next.textContent = 'Next';
+  const controls = document.createElement('nav');
+  controls.className = 'presentation-controls';
+  controls.setAttribute('aria-label', 'Presentation controls');
+  controls.append(previous, count, next, close);
+  stage.append(title, body);
+  overlay.append(stage, controls);
+  document.body.append(overlay);
+  const closePresentation = () => {
+    document.removeEventListener('keydown', onKey);
+    overlay.remove();
+    doc.current = index;
+    persist();
+    if (state.app === 'slides') { renderSlides(); renderToolbar(); }
+  };
+  const draw = () => {
+    const slide = doc.slides[index];
+    stage.dataset.layout = slide.layout || slideService.DEFAULT_SLIDE_LAYOUT;
+    stage.className = 'presentation-slide theme-' + state.slideTheme;
+    stage.style.fontFamily = slideTypography.fontFamilyStack(slide.fontFamily);
+    title.textContent = slide.title || '';
+    body.textContent = slide.body || '';
+    stage.replaceChildren(title, body);
+    if (Array.isArray(slide.objects) && slide.objects.length) {
+      slideShapesRenderer.renderSlideShapes(stage, slide.objects, { decorative: true, label: t('slides.insertedShapes') });
+    }
+    count.textContent = 'Slide ' + (index + 1) + ' of ' + doc.slides.length;
+    previous.disabled = index === 0;
+    next.disabled = index >= doc.slides.length - 1;
+  };
+  const step = delta => { index = Math.max(0, Math.min(doc.slides.length - 1, index + delta)); draw(); };
+  const onKey = event => {
+    if (event.key === 'Escape') { event.preventDefault(); closePresentation(); }
+    else if (event.key === 'ArrowRight' || event.key === 'PageDown') { event.preventDefault(); step(1); }
+    else if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); step(-1); }
+    else if (event.key === 'Home') { event.preventDefault(); index = 0; draw(); }
+    else if (event.key === 'End') { event.preventDefault(); index = doc.slides.length - 1; draw(); }
+  };
+  previous.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+  close.addEventListener('click', closePresentation);
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay || event.target === stage) step(1);
+  });
+  document.addEventListener('keydown', onKey);
+  draw();
+  close.focus();
+}
 function todoTasks() { return Array.isArray(activeDoc().tasks) ? activeDoc().tasks : (activeDoc().tasks = []); }
 function saveTodoTasks() { const saved = persist(); const status = $('todo-status'); if (status) status.textContent = saved ? 'Saved on this device' : 'Could not save locally'; return saved; }
 function replaceTodoTask(id, patch) {
@@ -3269,6 +3596,389 @@ function navigateSheetCell(input, event) {
   }
   updateSheetFormulaBar();
   return true;
+}
+
+function addSlideFontFamilySelect(container) {
+  const doc = activeDoc();
+  const slide = doc.slides?.[doc.current];
+  if (!slide) return null;
+
+  const wrapper = document.createElement('label');
+  wrapper.className = 'slide-font-setting';
+  wrapper.textContent = 'Font family';
+  const select = document.createElement('select');
+  select.className = 'slide-font-family-select';
+  select.setAttribute('aria-label', 'Slide font family');
+
+  const themeDefault = document.createElement('option');
+  themeDefault.value = '';
+  themeDefault.textContent = 'Theme default (Inter)';
+  select.append(themeDefault);
+
+  slideTypography.FONT_FAMILIES.forEach(family => {
+    const option = document.createElement('option');
+    option.value = family;
+    option.textContent = ['Aptos', 'Aptos Display', 'Aptos Mono', 'Aptos Narrow', 'Aptos Serif'].includes(family)
+      ? family + ' (local system only)'
+      : family;
+    select.append(option);
+  });
+
+  select.value = slideTypography.getSlideFontFamily(slide) || '';
+  select.addEventListener('change', () => {
+    const currentDoc = activeDoc();
+    const currentIndex = currentDoc.current;
+    const currentSlide = currentDoc.slides[currentIndex];
+    currentDoc.slides[currentIndex] = slideTypography.setSlideFontFamily(currentSlide, select.value);
+    persist();
+    renderSlides();
+    setStatus(select.value ? select.value + ' selected for this slide' : 'Theme font restored for this slide');
+  });
+  wrapper.append(select);
+  container.append(wrapper);
+  return select;
+}
+
+function addSlideLayoutSelect(container) {
+  const doc = activeDoc();
+  const slide = doc.slides?.[doc.current];
+  if (!slide) return null;
+
+  const wrapper = document.createElement('label');
+  wrapper.className = 'slide-layout-setting';
+  wrapper.textContent = t('slides.layout');
+  const select = document.createElement('select');
+  select.className = 'slide-layout-select';
+  select.setAttribute('aria-label', t('slides.layout'));
+
+  const options = [
+    ['title-slide', t('slides.layoutTitleSlide')],
+    ['title-and-content', t('slides.layoutTitleContent')],
+    ['section-header', t('slides.layoutSectionHeader')]
+  ];
+  options.forEach(([value, label]) => {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    select.append(option);
+  });
+  select.value = slide.layout || slideService.DEFAULT_SLIDE_LAYOUT;
+  select.addEventListener('change', () => {
+    const currentDoc = activeDoc();
+    const currentSlide = currentDoc.slides[currentDoc.current];
+    try {
+      slideService.setSlideLayout(currentSlide, select.value);
+      persist();
+      renderSlides();
+      setStatus(t('slides.layoutApplied'));
+    } catch (error) {
+      select.value = currentSlide.layout || slideService.DEFAULT_SLIDE_LAYOUT;
+      setStatus(error.message || t('slides.layoutFailed'));
+    }
+  });
+  wrapper.append(select);
+  container.append(wrapper);
+  return select;
+}
+
+function selectedSlideObject(slide = activeDoc().slides?.[activeDoc().current]) {
+  return slide?.objects?.find(item => item.id === state.selectedSlideObjectId) || null;
+}
+
+function selectedSlideObjects(slide = activeDoc().slides?.[activeDoc().current]) {
+  const ids = new Set(state.selectedSlideObjectIds || []);
+  return (slide?.objects || []).filter(item => ids.has(item.id));
+}
+
+function selectSlideShape(id, event) {
+  const doc = activeDoc();
+  const slide = doc.slides[doc.current];
+  const object = slide.objects.find(item => item.id === id);
+  if (!object) return;
+  const multi = !!(event && (event.shiftKey || event.ctrlKey || event.metaKey));
+  let ids;
+  if (multi) {
+    ids = [...(state.selectedSlideObjectIds || [])];
+    ids = ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id];
+  } else if (object.groupId) {
+    ids = slide.objects.filter(item => item.groupId === object.groupId).map(item => item.id);
+  } else {
+    ids = [id];
+  }
+  state.selectedSlideObjectIds = ids;
+  state.selectedSlideObjectId = ids.includes(id) ? id : (ids[ids.length - 1] || null);
+  state.selectedSlideObjectSlideId = slide.id;
+  renderSlides();
+}
+
+function toggleSlideObjectSelection(id, checked) {
+  const slide = activeDoc().slides[activeDoc().current];
+  if (!slide.objects.some(item => item.id === id)) return;
+  const ids = new Set(state.selectedSlideObjectIds || []);
+  if (checked) ids.add(id); else ids.delete(id);
+  state.selectedSlideObjectIds = [...ids];
+  state.selectedSlideObjectId = checked ? id : (state.selectedSlideObjectIds.at(-1) || null);
+  state.selectedSlideObjectSlideId = slide.id;
+  renderSlides();
+}
+
+function insertSlideShape(type, geometry = {}) {
+  const doc = activeDoc();
+  const slide = doc.slides[doc.current];
+  try {
+    const shape = slideObjectsService.createSlideObject(slide, type, geometry);
+    state.selectedSlideObjectId = shape.id;
+    state.selectedSlideObjectIds = [shape.id];
+    state.selectedSlideObjectSlideId = slide.id;
+    persist();
+    renderSlides();
+    renderToolbar();
+    setStatus(t('slides.shapeInserted'));
+  } catch (error) {
+    setStatus(error.message || t('slides.shapeInsertFailed'));
+  }
+}
+
+function insertSlideConnector() {
+  const doc = activeDoc();
+  const slide = doc.slides[doc.current];
+  try {
+    const connector = slideObjectsService.createSlideConnector(slide, {
+      startX: 300, startY: 360, endX: 900, endY: 360,
+      label: t('slides.connector')
+    });
+    state.selectedSlideObjectId = connector.id;
+    state.selectedSlideObjectIds = [connector.id];
+    state.selectedSlideObjectSlideId = slide.id;
+    persist();
+    renderSlides();
+    renderToolbar();
+    setStatus(t('slides.connectorInserted'));
+  } catch (error) {
+    setStatus(error.message || t('slides.connectorInsertFailed'));
+  }
+}
+
+function groupSelectedSlideObjects() {
+  const slide = activeDoc().slides[activeDoc().current];
+  try {
+    const groupId = slideObjectsService.groupSlideObjects(slide, state.selectedSlideObjectIds || []);
+    state.selectedSlideObjectIds = slide.objects.filter(item => item.groupId === groupId).map(item => item.id);
+    state.selectedSlideObjectId = state.selectedSlideObjectIds[0] || null;
+    persist();
+    renderSlides();
+    setStatus(t('slides.objectsGrouped'));
+  } catch (error) {
+    setStatus(error.message || t('slides.groupFailed'));
+  }
+}
+
+function ungroupSelectedSlideObjects() {
+  const slide = activeDoc().slides[activeDoc().current];
+  try {
+    const count = slideObjectsService.ungroupSlideObjects(slide, state.selectedSlideObjectIds || []);
+    persist();
+    renderSlides();
+    setStatus(count ? t('slides.objectsUngrouped') : t('slides.noGroupSelected'));
+  } catch (error) {
+    setStatus(error.message || t('slides.ungroupFailed'));
+  }
+}
+
+function deleteSelectedSlideShape() {
+  const slide = activeDoc().slides[activeDoc().current];
+  const ids = state.selectedSlideObjectIds?.length ? [...state.selectedSlideObjectIds] : [state.selectedSlideObjectId].filter(Boolean);
+  if (!ids.length) return;
+  try {
+    for (const id of ids) {
+      if (slide.objects.some(item => item.id === id)) slideObjectsService.deleteSlideObject(slide, id);
+    }
+    state.selectedSlideObjectId = null;
+    state.selectedSlideObjectIds = [];
+    state.selectedSlideObjectSlideId = null;
+    persist();
+    renderSlides();
+    renderToolbar();
+    setStatus(t('slides.shapeDeleted'));
+  } catch (error) {
+    setStatus(error.message || t('slides.shapeDeleteFailed'));
+  }
+}
+
+function moveSelectedSlideShape(direction) {
+  const slide = activeDoc().slides[activeDoc().current];
+  const shape = selectedSlideObject(slide);
+  if (!shape) return;
+  try {
+    slideObjectsService.moveSlideObject(slide, shape.id, direction);
+    persist();
+    renderSlides();
+  } catch (error) {
+    setStatus(error.message || t('slides.shapeMoveFailed'));
+  }
+}
+
+function updateSelectedSlideShape(id, patch, input) {
+  const slide = activeDoc().slides[activeDoc().current];
+  const keys = Object.keys(patch);
+  try {
+    const item = slide.objects.find(object => object.id === id);
+    if (!item) throw new Error(t('slides.shapeUpdateFailed'));
+    if (item.groupId && item.type === 'connector'
+      && ['startX', 'startY', 'endX', 'endY'].every(key => Object.prototype.hasOwnProperty.call(patch, key))) {
+      slideObjectsService.moveSlideObjectGroup(slide, id, patch.startX - item.startX, patch.startY - item.startY);
+    } else if (item.groupId && item.type !== 'connector'
+      && Object.prototype.hasOwnProperty.call(patch, 'x') && Object.prototype.hasOwnProperty.call(patch, 'y')
+      && keys.every(key => key === 'x' || key === 'y')) {
+      slideObjectsService.moveSlideObjectGroup(slide, id, patch.x - item.x, patch.y - item.y);
+    } else {
+      slideObjectsService.updateSlideObject(slide, id, patch);
+    }
+    persist();
+    renderSlides();
+  } catch (error) {
+    if (input) {
+      const item = slide.objects.find(object => object.id === id);
+      input.value = String(item?.[keys[0]] ?? '');
+    }
+    setStatus(error.message || t('slides.shapeUpdateFailed'));
+    renderSlides();
+  }
+}
+
+function renderSlideObjectControls(slide, container) {
+  const panel = document.createElement('section');
+  panel.className = 'slide-object-controls';
+  panel.setAttribute('aria-label', t('slides.shapeControls'));
+  const heading = document.createElement('h2');
+  heading.textContent = t('slides.shapeControls');
+  panel.append(heading);
+
+  const selectedIds = new Set(state.selectedSlideObjectIds || []);
+  const list = document.createElement('div');
+  list.className = 'slide-object-list';
+  list.setAttribute('role', 'group');
+  list.setAttribute('aria-label', t('slides.insertedShapes'));
+  (slide.objects || []).forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'slide-object-row';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = selectedIds.has(item.id);
+    checkbox.setAttribute('aria-label', t('slides.selectObject').replace('{name}', item.label || item.type));
+    checkbox.addEventListener('change', () => toggleSlideObjectSelection(item.id, checkbox.checked));
+    const select = document.createElement('button');
+    select.type = 'button';
+    select.className = 'slide-object-select';
+    select.textContent = item.label || t('slides.shape' + item.type[0].toUpperCase() + item.type.slice(1));
+    select.setAttribute('aria-pressed', selectedIds.has(item.id) ? 'true' : 'false');
+    select.addEventListener('click', event => selectSlideShape(item.id, event));
+    row.append(checkbox, select);
+    if (item.groupId) {
+      const group = document.createElement('span');
+      group.className = 'slide-object-group-label';
+      group.textContent = t('slides.grouped');
+      row.append(group);
+    }
+    list.append(row);
+  });
+  panel.append(list);
+
+  const selected = selectedSlideObject(slide);
+  const selectedItems = selectedSlideObjects(slide);
+  const actions = document.createElement('div');
+  actions.className = 'slide-object-actions';
+  const addAction = (labelKey, action) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'slide-object-action';
+    button.textContent = t(labelKey);
+    button.addEventListener('click', action);
+    actions.append(button);
+  };
+  if (selectedItems.length >= 2) addAction('slides.groupSelected', groupSelectedSlideObjects);
+  if (selectedItems.some(item => item.groupId)) addAction('slides.ungroupSelected', ungroupSelectedSlideObjects);
+  if (selected) {
+    addAction('slides.moveShapeBackward', () => moveSelectedSlideShape('backward'));
+    addAction('slides.moveShapeForward', () => moveSelectedSlideShape('forward'));
+    addAction('slides.deleteShape', deleteSelectedSlideShape);
+  }
+  if (actions.childElementCount) panel.append(actions);
+
+  if (selected) {
+    const fields = document.createElement('div');
+    fields.className = 'slide-object-fields';
+    const addField = (key, labelKey, type, min, max) => {
+      const label = document.createElement('label');
+      label.textContent = t(labelKey);
+      const input = document.createElement('input');
+      input.type = type;
+      input.value = selected[key];
+      if (min !== undefined) input.min = String(min);
+      if (max !== undefined) input.max = String(max);
+      input.step = key === 'rotation' ? '0.1' : '1';
+      input.addEventListener('change', () => updateSelectedSlideShape(selected.id, {
+        [key]: type === 'color' ? input.value.toUpperCase() : Number(input.value)
+      }, input));
+      label.append(input);
+      fields.append(label);
+    };
+    if (selected.type === 'connector') {
+      addField('startX', 'slides.connectorStartX', 'number', 0, 1280);
+      addField('startY', 'slides.connectorStartY', 'number', 0, 720);
+      addField('endX', 'slides.connectorEndX', 'number', 0, 1280);
+      addField('endY', 'slides.connectorEndY', 'number', 0, 720);
+      addField('stroke', 'slides.connectorColour', 'color');
+      addField('strokeWidth', 'slides.connectorWidth', 'number', 0, 24);
+      const arrowLabel = document.createElement('label');
+      arrowLabel.className = 'slide-connector-arrow-setting';
+      const arrowInput = document.createElement('input');
+      arrowInput.type = 'checkbox';
+      arrowInput.checked = selected.endArrow === true;
+      arrowInput.addEventListener('change', () => updateSelectedSlideShape(selected.id, { endArrow: arrowInput.checked }));
+      arrowLabel.append(arrowInput, document.createTextNode(t('slides.connectorArrow')));
+      fields.append(arrowLabel);
+    } else {
+      addField('x', 'slides.shapeX', 'number', 0, 1280 - selected.width);
+      addField('y', 'slides.shapeY', 'number', 0, 720 - selected.height);
+      addField('width', 'slides.shapeWidth', 'number', 1, 1280 - selected.x);
+      addField('height', 'slides.shapeHeight', 'number', 1, 720 - selected.y);
+      addField('rotation', 'slides.shapeRotation', 'number', -180, 180);
+      addField('fill', 'slides.shapeFill', 'color');
+      addField('stroke', 'slides.shapeOutline', 'color');
+    }
+    panel.append(fields);
+  } else {
+    const hint = document.createElement('p');
+    hint.textContent = t('slides.shapeSelectHint');
+    panel.append(hint);
+  }
+  container.append(panel);
+}
+
+function updateSlideThumbnail(index, slide) {
+  const button = slideWrap.querySelectorAll('.slide-thumbnail')[index];
+  if (!button) return;
+  const title = button.querySelector('.slide-thumbnail-preview-title');
+  const body = button.querySelector('.slide-thumbnail-preview-body');
+  if (title) title.textContent = slide.title || `Slide ${index + 1}`;
+  if (body) body.textContent = slide.body || '';
+  const preview = button.querySelector('.slide-thumbnail-preview');
+  if (preview) preview.dataset.layout = slide.layout || slideService.DEFAULT_SLIDE_LAYOUT;
+  button.setAttribute('aria-label', t('slides.selectSlide').replace('{number}', String(index + 1)).replace('{title}', slide.title || 'Untitled slide'));
+}
+
+function reorderSlide(fromIndex, toIndex) {
+  const doc = activeDoc();
+  try {
+    doc.slides = slideService.moveSlide(doc.slides, fromIndex, toIndex);
+    doc.current = toIndex;
+    persist();
+    renderSlides();
+    renderToolbar();
+  } catch (error) {
+    setStatus(error.message || 'The slide could not be moved.');
+  }
 }
 
 function setApp(app) {
