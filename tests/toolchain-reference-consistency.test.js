@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const read = relativePath => fs.readFileSync(path.join(root, relativePath), 'utf8');
-const products = [
+const repositories = [
   'Brightdesk-Pages',
   'Brightdesk-Sheets',
   'Brightdesk-Decks',
@@ -17,7 +17,19 @@ const products = [
   'Brightdesk-Lists',
   'Brightdesk-Planner',
   'Brightdesk-To-Do',
-  'Brightdesk-Workspace'
+  'Brightdesk-Workspace',
+];
+const folders = [
+  '01-Brightdesk-Pages',
+  '02-Brightdesk-Sheets',
+  '03-Brightdesk-Decks',
+  '04-Brightdesk-Notes',
+  '05-Brightdesk-Database',
+  '06-Brightdesk-Forms',
+  '07-Brightdesk-Lists',
+  '08-Brightdesk-Planner',
+  '09-Brightdesk-To-Do',
+  '10-Brightdesk-Workspace',
 ];
 
 test('integrated Suite manifest uses the approved stable and security-fixed dependencies', () => {
@@ -33,13 +45,16 @@ test('integrated Suite manifest uses the approved stable and security-fixed depe
 
 test('all ten standalone repositories are linked, without treating their independent lockfiles as Suite dependencies', () => {
   const gitmodules = read('.gitmodules');
-  for (const product of products) {
-    assert.ok(gitmodules.includes(`[submodule "${product}"]`));
-    assert.ok(gitmodules.includes(`path = ${product}`));
-    assert.ok(gitmodules.includes(`url = https://github.com/conz20/${product}.git`));
+  for (let index = 0; index < repositories.length; index++) {
+    const folder = folders[index];
+    const repository = repositories[index];
+    assert.ok(gitmodules.includes(`[submodule "${folder}"]`));
+    assert.ok(gitmodules.includes(`path = ${folder}`));
+    assert.ok(gitmodules.includes(`url = https://github.com/conz20/${repository}.git`));
   }
+  assert.deepEqual([...folders].sort(), folders, 'numbered checkout paths must sort in approved order');
   const guide = read('docs/PRODUCT-SOURCE-REPOSITORIES.md');
-  assert.ok(guide.includes('Each product directory contains its own complete `src/` renderer'));
+  assert.ok(guide.includes('Each numbered product directory contains its own complete `src/` renderer'));
   assert.match(guide, /The Suite installer packages all ten product renderer source folders/);
   assert.ok(guide.includes('A single-app installer packages only its selected product renderer'));
   assert.match(guide, /does not itself rebuild or install an application/i);

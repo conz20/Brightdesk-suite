@@ -1,21 +1,21 @@
 # Standalone product source repositories
 
-The ten `Brightdesk-*` directories at the repository root are Git submodules that pin the corresponding standalone product repository. The pins in this update point to the latest `main` commits verified on 15 December 2026.
+The ten numbered directories at the repository root are Git submodules that pin the corresponding standalone product repositories. Their numeric prefixes make GitHub's alphabetical root listing follow the approved customer-product order; original remote repository names and URLs remain unchanged. The pins in this update point to the latest `main` commits verified on 15 December 2026.
 
 ## The ten linked applications
 
 | Suite directory | Source repository |
 | --- | --- |
-| `Brightdesk-Pages` | [conz20/Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) |
-| `Brightdesk-Sheets` | [conz20/Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) |
-| `Brightdesk-Decks` | [conz20/Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) |
-| `Brightdesk-Notes` | [conz20/Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) |
-| `Brightdesk-Database` | [conz20/Brightdesk-Database](https://github.com/conz20/Brightdesk-Database) |
-| `Brightdesk-Forms` | [conz20/Brightdesk-Forms](https://github.com/conz20/Brightdesk-Forms) |
-| `Brightdesk-Lists` | [conz20/Brightdesk-Lists](https://github.com/conz20/Brightdesk-Lists) |
-| `Brightdesk-Planner` | [conz20/Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) |
-| `Brightdesk-To-Do` | [conz20/Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) |
-| `Brightdesk-Workspace` | [conz20/Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) |
+| `01-Brightdesk-Pages` | [conz20/Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) |
+| `02-Brightdesk-Sheets` | [conz20/Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) |
+| `03-Brightdesk-Decks` | [conz20/Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) |
+| `04-Brightdesk-Notes` | [conz20/Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) |
+| `05-Brightdesk-Database` | [conz20/Brightdesk-Database](https://github.com/conz20/Brightdesk-Database) |
+| `06-Brightdesk-Forms` | [conz20/Brightdesk-Forms](https://github.com/conz20/Brightdesk-Forms) |
+| `07-Brightdesk-Lists` | [conz20/Brightdesk-Lists](https://github.com/conz20/Brightdesk-Lists) |
+| `08-Brightdesk-Planner` | [conz20/Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) |
+| `09-Brightdesk-To-Do` | [conz20/Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) |
+| `10-Brightdesk-Workspace` | [conz20/Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) |
 
 ## Getting the source
 
@@ -45,7 +45,7 @@ The script fetches each configured `main` branch, updates only the ten submodule
 
 ## Suite application integration
 
-Each product directory contains its own complete `src/` renderer. When a customer opens a product from the Suite and no separately installed copy is registered, the Suite loads that product's own `src/index.html` rather than the older generic Suite workspace. Its relative styles, scripts, fonts, icons and product assets remain inside that product source directory.
+Each numbered product directory contains its own complete `src/` renderer. When a customer opens a product from the Suite and no separately installed copy is registered, the Suite loads that product's own `src/index.html` rather than the older generic Suite workspace. Its relative styles, scripts, fonts, icons and product assets remain inside that product source directory.
 
 The Suite shell supplies a shared, sandboxed preload bridge and selects the corresponding product file service. Pages also receives its scoped dictation permission, retained DOCX source model and local recovery APIs. Decks receives its presenter and audience windows for slide-show mode. Lists receives the Suite-owned desktop-installer link service. Other product windows use their own current renderer and file service with the shared Suite file and project dialogs.
 

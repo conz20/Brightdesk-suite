@@ -7,6 +7,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const rootManifest = require('../package.json');
+const { PRODUCT_SOURCE_FOLDERS } = require('../src/product-source');
 const approvedProducts = [
   'pages',
   'sheets',
@@ -30,16 +31,16 @@ const excludedDevelopmentFiles = [
 // The installed app needs runtime source, the generated native engine, and its
 // required legal documents. Keep all development material out of the package.
 const productRendererFiles = [
-  'Brightdesk-Pages/src/**/*',
-  'Brightdesk-Sheets/src/**/*',
-  'Brightdesk-Decks/src/**/*',
-  'Brightdesk-Notes/src/**/*',
-  'Brightdesk-Database/src/**/*',
-  'Brightdesk-Forms/src/**/*',
-  'Brightdesk-Lists/src/**/*',
-  'Brightdesk-Planner/src/**/*',
-  'Brightdesk-To-Do/src/**/*',
-  'Brightdesk-Workspace/src/**/*'
+  '01-Brightdesk-Pages/src/**/*',
+  '02-Brightdesk-Sheets/src/**/*',
+  '03-Brightdesk-Decks/src/**/*',
+  '04-Brightdesk-Notes/src/**/*',
+  '05-Brightdesk-Database/src/**/*',
+  '06-Brightdesk-Forms/src/**/*',
+  '07-Brightdesk-Lists/src/**/*',
+  '08-Brightdesk-Planner/src/**/*',
+  '09-Brightdesk-To-Do/src/**/*',
+  '10-Brightdesk-Workspace/src/**/*'
 ];
 const expectedFiles = [
   'src/**/*',
@@ -78,7 +79,7 @@ test('all ten standalone app installers use the same narrow file allow-list', ()
       delete require.cache[configPath];
       const config = require(configPath);
 
-      const productFolder = `Brightdesk-${({ pages: 'Pages', sheets: 'Sheets', slides: 'Decks', notes: 'Notes', database: 'Database', forms: 'Forms', lists: 'Lists', planner: 'Planner', todo: 'To-Do', loop: 'Workspace' })[appId]}`;
+      const productFolder = PRODUCT_SOURCE_FOLDERS[appId];
       const expectedAppFiles = [
         'src/**/*',
         ...excludedDevelopmentFiles,

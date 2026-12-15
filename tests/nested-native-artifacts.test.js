@@ -8,16 +8,16 @@ const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const products = [
-  'Brightdesk-Pages',
-  'Brightdesk-Sheets',
-  'Brightdesk-Decks',
-  'Brightdesk-Notes',
-  'Brightdesk-Database',
-  'Brightdesk-Forms',
-  'Brightdesk-Lists',
-  'Brightdesk-Planner',
-  'Brightdesk-To-Do',
-  'Brightdesk-Workspace'
+  '01-Brightdesk-Pages',
+  '02-Brightdesk-Sheets',
+  '03-Brightdesk-Decks',
+  '04-Brightdesk-Notes',
+  '05-Brightdesk-Database',
+  '06-Brightdesk-Forms',
+  '07-Brightdesk-Lists',
+  '08-Brightdesk-Planner',
+  '09-Brightdesk-To-Do',
+  '10-Brightdesk-Workspace'
 ];
 const architectures = ['darwin-arm64', 'darwin-x64'];
 

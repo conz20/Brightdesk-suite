@@ -11,8 +11,8 @@ export default defineConfig({
     exclude: [
       '**/node_modules/**', 
       '**/dist/**', 
-      'Brightdesk-Workspace/**', 
-      'Brightdesk-Forms/**'
+      '10-Brightdesk-Workspace/**', 
+      '06-Brightdesk-Forms/**'
     ],
   },
 });
