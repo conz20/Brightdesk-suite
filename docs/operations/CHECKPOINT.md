@@ -2,9 +2,34 @@
 
 Durable checkpoint for Brightdesk development agents. The primary copy is GitHub issue conz20/Brightdesk-suite#207; this file mirrors it on main. Every run reads both first, resumes unfinished work, and updates both at the end. If a run cannot write to #207, it updates this file and says so here.
 
-_Last updated: 16 Dec 2026, evening UTC (interactive cloud session)._
+_Last updated: 17 Dec 2026, morning Sydney (interactive cloud session)._
 
-## Latest run: 16 Dec 2026, evening UTC (interactive cloud session) — #207 could not be written (connector 403 on comments and edits)
+## Latest run: 17 Dec 2026, morning Sydney (interactive cloud session)
+
+### Published (verified on remote main)
+| Repo | Commit | Change | Tests (Node 22.23.5, npm 11) |
+| --- | --- | --- | --- |
+| Database (earlier session, recorded on #207 only) | e561f5b | Start-up fix, same as Forms. | See the #207 comment of 16 Dec, 20:20 UTC |
+| Workspace | 940bbb5 | Same two defects and the same fix: five page scripts wrapped in their own scope (byte-identical to Database's), truncated Forms markup restored, `tests/page-startup.test.js` added. | start-up test 3/3 pass, 0/3 before the fix; full `npm test` 253: 235 pass, 0 fail, 18 skipped (baseline 250: 232/0/18). GitHub Actions not checked. No Chromium or Electron pass. |
+
+### Repository facts (completes the fact extraction left open earlier)
+29 of 29 records, each commit compared with remote main: [REPOSITORY_FACTS.md](../architecture/REPOSITORY_FACTS.md). The earlier `extract_facts.py` was not in this workspace, so it was rewritten (executable, `check=True` on every git call; Ruff and compilation pass). Blob-less, no-checkout clones of all 29 take about 25 seconds, so full clones are not needed for this.
+
+New findings: Pages locks Electron 45.6.0 while the Suite and the other nine products lock 45.6.1; Notes declares electron-builder 26.18.0, the others 26.18.1.
+
+### Automation: needs checking
+The scheduled task **Brightdesk 0.1.0 Release Automation** did not appear in this session's list of scheduled tasks, including completed ones. Status: Unknown. It was not recreated, to avoid a duplicate.
+
+### Next tasks (supersede every list below)
+1. To-Do: same start-up check and fix. Not inspected yet.
+2. Suite product links: Forms 6528cd2, Planner 8366dce, Database e561f5b, Workspace 940bbb5, plus the `.gitignore` commits noted below.
+3. Pages to Electron 45.6.1 and Notes to electron-builder 26.18.1, after checking the official releases; then align `AGENTS.md` and `PROJECT_MEMORY.md`.
+4. Notes and Lists moderate `npm audit --omit=dev` advisories.
+5. Pages PR from `fix/maintenance-suite-main`, once a PR can be created.
+
+Toolchain note: `npm ci` or `npm test` rewrites `THIRD_PARTY_NOTICES.md` in Workspace on Node 22 (462 packages become 370). Restore the file before committing.
+
+## Earlier run: 16 Dec 2026, evening UTC (interactive cloud session) — #207 could not be written (connector 403 on comments and edits)
 
 ### Published (verified on remote main)
 | Repo | Commit | Change | Tests (Node 22.23.5, npm 11) |

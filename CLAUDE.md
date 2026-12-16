@@ -1,0 +1,17 @@
+# Brightdesk Suite: agent index
+
+@AGENTS.md
+
+Read only what the task needs:
+
+| Need | File |
+| --- | --- |
+| Current status, next task, blockers, cloud-run notes | `docs/operations/CHECKPOINT.md` (and issue #207) |
+| Commit, toolchain and version facts for all 29 repositories | `docs/architecture/REPOSITORY_FACTS.md` |
+| Repository responsibilities and boundaries | `docs/architecture/REPOSITORY_HANDOFF_MAP.md` |
+| Portfolio rules | `docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md` |
+| Standing decisions, including licensing | `PROJECT_MEMORY.md` |
+| Fixed product scope | `PRODUCT_SCOPE_LOCK.md` |
+| Third-party notices | `THIRD_PARTY_NOTICES.md` |
+
+Start with the checkpoint. Work on one task at a time, and update the checkpoint when it is published.
