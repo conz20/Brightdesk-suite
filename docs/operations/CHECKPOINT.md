@@ -10,6 +10,7 @@ _Last updated: 16 Dec 2026, evening UTC (interactive cloud session)._
 | Repo | Commit | Change | Tests (Node 22.23.5, npm 11) |
 | --- | --- | --- | --- |
 | Forms | 6528cd2 | The page stopped loading: five classic scripts (page-layout, forms, planner, database and workspace services) redeclared `api`, `stamp`, `makeId`, `clone`, `required` and `TYPES` in the shared global scope, so the Forms, Planner, Database and Workspace services never loaded. Each is now wrapped in its own scope (same fix as Lists 9be54cd). The Forms markup in `src/index.html` was truncated: the preview and responses panels and `#forms-status` were missing, which also nested Planner, Database and Workspace inside the hidden Forms section. Restored. New `tests/page-startup.test.js` ported from Lists. | start-up test 3/3 pass, 0/3 with the fix reverted; full `npm test` 213: 211 pass, 0 fail, 2 skipped (baseline 210: 208/0/2). GitHub Actions for 6528cd2 not checked yet. |
+| Planner | 8366dce | Same two defects as Forms (byte-identical service scripts; Forms markup cut off even earlier, at `src/index.html:70`). Same fix and the same `tests/page-startup.test.js`. | start-up test 3/3 pass, 0/3 with the fix reverted; full `npm test` 262: 244 pass, 0 fail, 18 skipped (baseline 259: 241/0/18). GitHub Actions not checked yet. |
 
 Not done for Forms: a real Chromium pass over every workspace (only the vm-based start-up test ran). Porting note: the stand-in `document` needs `currentScript.src` and `baseURI`, because the vendored design-system script resolves asset URLs from them.
 
@@ -22,8 +23,8 @@ The existing scheduled task is renamed **Brightdesk 0.1.0 Release Automation** (
 - A local secret-scan hook blocks the `Claude-Session:` commit trailer; commits carry `Co-Authored-By` only.
 
 ### Next tasks (supersede the list below)
-1. Same start-up check and fix in Planner, Database, Workspace and To-Do: copy Forms' `tests/page-startup.test.js` (it already includes the `currentScript` stand-in).
-2. Suite product links: move Forms to 6528cd2, together with the six `.gitignore` commits noted below.
+1. Same start-up check and fix in Database, Workspace and To-Do (Forms and Planner done): copy Forms' `tests/page-startup.test.js` (it already includes the `currentScript` stand-in).
+2. Suite product links: move Forms to 6528cd2 and Planner to 8366dce, together with the six `.gitignore` commits noted below.
 3. Notes and Lists moderate `npm audit --omit=dev` advisories (item 3 below).
 4. Pages PR above, once it can be created.
 
