@@ -14,7 +14,7 @@ _Last updated: 17 Dec 2026, late morning Sydney (interactive cloud session)._
 | Pages | 7d2f3ee (PR #319) | Start-up script clash, Forms markup and focus mode fixed; `tests/page-startup.test.js` added. All three required checks passed. | 696: 694 pass, 0 fail, 2 skipped |
 | Sheets | 073ef90, 0dc903f | Start-up script clash fixed; missing label added. | 0 fail |
 | Decks | f95d0f4, c4a6dfa | Start-up script clash fixed; missing labels added. | 0 fail |
-| Suite and all ten products | Sheets 9287d1f, Decks 9f8674e, Notes a560415, Database 8f40e46, Forms 4356ecb, Lists 37a7b03, Planner ef7ab61, To-Do dacc5ad, Workspace 4c9b5b1, Suite: the commit that adds this row, Pages: PR #320 (f5ea86c, open) | Electron's spell checker contacted a Google server (`redirector.gvt1.com`) at start-up on Windows and Linux: 92 requests in one Suite start. `src/spellcheck-network.js` stops it, as the Localization rule in REPOSITORY_HANDOFF_MAP requires. | Full tests: 0 fail in all eleven. Real Electron on Linux: no outside host contacted |
+| Suite and all ten products | Sheets 9287d1f, Decks 9f8674e, Notes a560415, Database 8f40e46, Forms 4356ecb, Lists 37a7b03, Planner ef7ab61, To-Do dacc5ad, Workspace 4c9b5b1, Suite: the commit that adds this row, Pages fe939a2 (PR #320) | Electron's spell checker contacted a Google server (`redirector.gvt1.com`) at start-up on Windows and Linux: 92 requests in one Suite start. `src/spellcheck-network.js` stops it, as the Localization rule in REPOSITORY_HANDOFF_MAP requires. | Full tests: 0 fail in all eleven. Real Electron on Linux: no outside host contacted |
 | Suite | d0bb379 | Links moved: Pages 7d2f3ee, Sheets 0dc903f, Decks c4a6dfa, Notes 7d778b1, Database 44c2c90, Forms 3453f93. All ten links now match each product's main. | 407/407, vitest 2/2 |
 
 ### Real Electron windows
@@ -40,7 +40,7 @@ The owner's commit 7bfb19f (16 Dec) allows links after validation. `src/link-sec
 - The scheduled task's instructions now forbid every connected app except GitHub. An agent cannot detach the apps; the owner removes them in the task's settings.
 
 ### Next tasks (supersede every list below)
-1. Merge Pages PR #320 when its required checks pass, then move the Suite's Pages link. After that, the first Brightdesk dictionary pack (English).
+1. The first Brightdesk dictionary pack (English).
 2. NoteCraft export rejecting ordinary text.
 3. Real use of each product: create, edit, save, reopen, import, export and recover after a crash.
 4. Notes and Lists moderate `npm audit --omit=dev` advisories (Notes 9: fast-xml-parser, glob, semver and uuid chains).
