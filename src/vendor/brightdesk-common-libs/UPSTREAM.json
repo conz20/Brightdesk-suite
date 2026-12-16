@@ -1,0 +1,8 @@
+{
+  "repository": "conz20/Brightdesk-Common-Libs",
+  "commit": "c5ae340486fc0bb200a14dc5b8548e905ae1203d",
+  "sourcePath": "src/system-language-preferences.mjs",
+  "targetPath": "src/vendor/brightdesk-common-libs/system-language-preferences.mjs",
+  "apiVersion": "0.1",
+  "gitBlobSha": "74b54cf3f5395eb78b8537b022738a42edb30170"
+}
