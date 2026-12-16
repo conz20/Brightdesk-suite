@@ -9,18 +9,18 @@ Facts read from each repository's `main` branch on 17 December 2026 (Australia/S
 
 | Repository | Commit | Node | Electron | electron-builder | Rust | Version | Test files | Workflows |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Brightdesk-suite | `1527f652dddf` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 65 | 9 |
+| Brightdesk-suite | `d0bb37946136` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 65 | 9 |
 | Brightdesk-Pages | `7d2f3eeb84a9` | 26.14.0 | 45.6.0 | 26.18.1 | - | 0.1.0 | 89 | 15 |
-| Brightdesk-Sheets | `0dc903f2ba3e` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 58 | 2 |
-| Brightdesk-Decks | `c4a6dfa041db` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 63 | 4 |
-| Brightdesk-Notes | `7d778b123f27` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 74 | 4 |
-| Brightdesk-Database | `44c2c90b0ac9` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 44 | 2 |
-| Brightdesk-Forms | `3453f93bb3da` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 45 | 2 |
+| Brightdesk-Sheets | `9287d1fe98d3` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 59 | 2 |
+| Brightdesk-Decks | `9f8674ec0136` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 64 | 4 |
+| Brightdesk-Notes | `a560415a9766` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 75 | 4 |
+| Brightdesk-Database | `8f40e46b9346` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 45 | 2 |
+| Brightdesk-Forms | `4356ecb63fe6` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 46 | 2 |
 | Brightdesk-AI | `9e865ff0cd54` | 26.14.0 | - | - | 1.100.1 | - | 14 | 6 |
-| Brightdesk-Lists | `9be54cda66a9` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 41 | 4 |
-| Brightdesk-Planner | `8366dce50a96` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 49 | 4 |
-| Brightdesk-To-Do | `2f108fe7f338` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 49 | 4 |
-| Brightdesk-Workspace | `940bbb57db83` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 45 | 4 |
+| Brightdesk-Lists | `37a7b0391e07` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 42 | 4 |
+| Brightdesk-Planner | `ef7ab61d520b` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 50 | 4 |
+| Brightdesk-To-Do | `dacc5ad6955b` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 50 | 4 |
+| Brightdesk-Workspace | `4c9b5b105710` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 46 | 4 |
 | Brightdesk-Fonts | `830636ee6291` | 26.14.0 | - | - | - | 0.1.0 | 17 | 2 |
 | Brightdesk-Localization | `fbc1d47c58d5` | 26.14.0 | - | - | - | 0.1.0 | 5 | 1 |
 | Brightdesk-Engine | `159140df6507` | - | - | - | 1.100.1 | - | 5 | 2 |

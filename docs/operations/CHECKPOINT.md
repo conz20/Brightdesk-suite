@@ -14,7 +14,8 @@ _Last updated: 17 Dec 2026, late morning Sydney (interactive cloud session)._
 | Pages | 7d2f3ee (PR #319) | Start-up script clash, Forms markup and focus mode fixed; `tests/page-startup.test.js` added. All three required checks passed. | 696: 694 pass, 0 fail, 2 skipped |
 | Sheets | 073ef90, 0dc903f | Start-up script clash fixed; missing label added. | 0 fail |
 | Decks | f95d0f4, c4a6dfa | Start-up script clash fixed; missing labels added. | 0 fail |
-| Suite | the commit that adds this entry | Links moved: Pages 7d2f3ee, Sheets 0dc903f, Decks c4a6dfa, Notes 7d778b1, Database 44c2c90, Forms 3453f93. All ten links now match each product's main. | 407/407, vitest 2/2 |
+| Suite and all ten products | Sheets 9287d1f, Decks 9f8674e, Notes a560415, Database 8f40e46, Forms 4356ecb, Lists 37a7b03, Planner ef7ab61, To-Do dacc5ad, Workspace 4c9b5b1, Suite: the commit that adds this row, Pages: PR #320 (f5ea86c, open) | Electron's spell checker contacted a Google server (`redirector.gvt1.com`) at start-up on Windows and Linux: 92 requests in one Suite start. `src/spellcheck-network.js` stops it, as the Localization rule in REPOSITORY_HANDOFF_MAP requires. | Full tests: 0 fail in all eleven. Real Electron on Linux: no outside host contacted |
+| Suite | d0bb379 | Links moved: Pages 7d2f3ee, Sheets 0dc903f, Decks c4a6dfa, Notes 7d778b1, Database 44c2c90, Forms 3453f93. All ten links now match each product's main. | 407/407, vitest 2/2 |
 
 ### Real Electron windows
 All eleven programs opened in real Electron on Linux (virtual screen) with no main-process, page or console errors, in 45.6.0, 45.6.1, 45.6.2, 45.7.0 and 45.8.0 (55 runs). Notes was opened again at 7d778b1. This shows that they start and that every workspace opens. It does not show that every feature works, and Windows and macOS were not tested.
@@ -28,7 +29,7 @@ Review: [ELECTRON_VERSION_REVIEW.md](../architecture/ELECTRON_VERSION_REVIEW.md)
 The owner's commit 7bfb19f (16 Dec) allows links after validation. `src/link-security.js` accepts only web and email addresses without credentials. The Notes link in the Suite therefore moved on from 72d4692.
 
 ### New findings, not fixed
-- **Background connection to Google.** When Notes opened, it tried to reach `redirector.gvt1.com` (blocked here). Likely cause, not confirmed: Electron's spell checker downloading a dictionary on Windows and Linux. The other programs share the same spelling code. Brightdesk promises no such traffic.
+- **Spelling on Windows and Linux.** With the Google download stopped, automatic red underlines no longer appear there. Brightdesk's own dictionary packs are not built yet (92 catalogue entries), so those systems have no working spell check until one is released.
 - The safety check in NoteCraft export rejects ordinary text such as "one = 1", so that export fails.
 - The new Sheets and Decks labels exist in English only.
 - The undefined `isTodo` line remains in Database, Planner, To-Do and Workspace `src/app.js`, where it cannot currently run.
@@ -39,7 +40,7 @@ The owner's commit 7bfb19f (16 Dec) allows links after validation. `src/link-sec
 - The scheduled task's instructions now forbid every connected app except GitHub. An agent cannot detach the apps; the owner removes them in the task's settings.
 
 ### Next tasks (supersede every list below)
-1. The background connection above: confirm the cause, then stop it in all eleven programs.
+1. Merge Pages PR #320 when its required checks pass, then move the Suite's Pages link. After that, the first Brightdesk dictionary pack (English).
 2. NoteCraft export rejecting ordinary text.
 3. Real use of each product: create, edit, save, reopen, import, export and recover after a crash.
 4. Notes and Lists moderate `npm audit --omit=dev` advisories (Notes 9: fast-xml-parser, glob, semver and uuid chains).
