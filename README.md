@@ -122,6 +122,8 @@ The ten root product-source directories are numbered `01-Brightdesk-Pages` throu
 
 The Suite window start-up was repaired on 16 December 2026. The product order is now applied after its helper is loaded, and the Export button, task count, welcome description and proofing-language status are back in the window. `tests/suite-startup.test.js` runs the real page and opens the Suite home plus all ten product workspaces, and fails on any script error. Focus mode in Pages also works again, and the Lists source link now points to its own start-up repair, `9be54cd`.
 
+On 17 December 2026 the Database, Forms, Planner, To Do and Workspace source links moved to their start-up repairs: `e561f5b`, `6528cd2`, `8366dce`, `2f108fe` and `940bbb5`. In those apps the Forms, Planner, Database and Workspace modules never loaded, because shared page scripts clashed and part of the Forms page was missing. Each repository now has `tests/page-startup.test.js` to catch this. Sheets moved to `bcc1326`, which only ignores the local `node_modules` folder. Pages, Decks and Notes stay on their earlier links until their newer changes have been checked in the Suite.
+
 Brightdesk Notes and Brightdesk Lists remain private repositories, so developers need existing GitHub access to initialise those two source links. Their private source is not copied into or republished by the public Suite repository.
 
 Run `bash scripts/update-product-repositories.sh` to refresh all ten submodule pointers together. The script refuses to update a product checkout containing local edits and stages only the Suite's gitlink changes. Review and record those changes in Brightdesk-suite; the script does not write to the standalone repositories.
