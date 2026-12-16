@@ -23,7 +23,9 @@ Checked in Chromium with a stand-in for the Electron bridge: Suite, Notes and Li
 
 ### Next tasks
 1. Product repos that were out of reach: run the same start-up check. Forms, Planner, Database, Workspace and To-Do probably share the clashing scripts and truncated Forms markup (inferred from Notes and Lists, not checked). Copy `tests/page-startup.test.js` from Lists.
-2. Pages: open a PR from `fix/maintenance-suite-main` (65a2037) and merge once required checks pass.
+2. Pages: open a PR from `fix/maintenance-suite-main` (65a2037) and merge once required checks pass. Checked 16 Dec (interactive session): the branch still merges cleanly into main 1fc8017, but no PR exists and this session cannot create one (connector 403; a direct API call is blocked by the session's exfiltration guard). Waiting on the owner to open it from the compare page.
+6. Pages "archive full mirror (daily)" fails on main 1fc8017 at "Configure the Archive-only SSH deploy key": the deploy-key secret is missing or wrong. Owner action (repository secrets); not a code fix.
+7. Suite "Rust Node-API engine" on ff03e33: the only job was cancelled, not failed. Item 4's patterns are moot as well: CI checks out the Suite without submodules, and Dependabot does not read submodules, so `Brightdesk-*` and `NN-Brightdesk-*` both match empty folders. Product Rust is tested in each product repo. Left unchanged.
 3. Moderate `npm audit --omit=dev` advisories: Notes 7 (fast-xml-parser, glob, uuid), Lists 5 (glob). Use the Suite's `archiver-utils` and `uuid` overrides; fast-xml-parser needs 5.12.1.
 4. Suite `rust-engine.yml` and `dependabot.yml` still match `Brightdesk-*`; folders are now `NN-Brightdesk-*` submodules, so those patterns match nothing.
 5. Public supporting repos show red main only because GitHub refused the jobs on billing while they were private; the next push runs them. Local results: AI 219, Common-Actions 19, Common-Libs 109, Localization 54, Printing 144, Release-Tools 41, Resource-Delivery 129, Services 43, Type-Preview 60, Voice 110, Archives 48, all passing. Fonts 150/151. Engine 15/18: the three failures need the Hunspell submodule and a built native library.
