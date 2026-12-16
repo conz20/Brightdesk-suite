@@ -9,17 +9,17 @@ Facts read from each repository's `main` branch on 17 December 2026 (Australia/S
 
 | Repository | Commit | Node | Electron | electron-builder | Rust | Version | Test files | Workflows |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Brightdesk-suite | `b3bf85afb486` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 65 | 9 |
-| Brightdesk-Pages | `1fc8017da378` | 26.14.0 | 45.6.0 | 26.18.1 | - | 0.1.0 | 88 | 15 |
-| Brightdesk-Sheets | `bcc1326bfbf0` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 57 | 2 |
-| Brightdesk-Decks | `866c7444b40e` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 62 | 4 |
-| Brightdesk-Notes | `2f7f1d17ebae` | 26.14.0 | 45.6.1 | 26.18.0 | - | 0.1.0 | 74 | 4 |
-| Brightdesk-Database | `e561f5b7bf77` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 44 | 2 |
-| Brightdesk-Forms | `6528cd239188` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 45 | 2 |
+| Brightdesk-suite | `944aa7027842` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 65 | 9 |
+| Brightdesk-Pages | `3adf5ef6b858` | 26.14.0 | 45.6.0 | 26.18.1 | - | 0.1.0 | 88 | 15 |
+| Brightdesk-Sheets | `8a387424fea7` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 57 | 2 |
+| Brightdesk-Decks | `dd5d6de47ac8` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 62 | 4 |
+| Brightdesk-Notes | `5aae62acc322` | 26.14.0 | 45.6.1 | 26.18.0 | - | 0.1.0 | 74 | 4 |
+| Brightdesk-Database | `44c2c90b0ac9` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 44 | 2 |
+| Brightdesk-Forms | `3453f93bb3da` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 45 | 2 |
 | Brightdesk-AI | `9e865ff0cd54` | 26.14.0 | - | - | 1.100.1 | - | 14 | 6 |
 | Brightdesk-Lists | `9be54cda66a9` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 41 | 4 |
 | Brightdesk-Planner | `8366dce50a96` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 49 | 4 |
-| Brightdesk-To-Do | `f9194ad126d2` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 48 | 4 |
+| Brightdesk-To-Do | `2f108fe7f338` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 49 | 4 |
 | Brightdesk-Workspace | `940bbb57db83` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 45 | 4 |
 | Brightdesk-Fonts | `830636ee6291` | 26.14.0 | - | - | - | 0.1.0 | 17 | 2 |
 | Brightdesk-Localization | `fbc1d47c58d5` | 26.14.0 | - | - | - | 0.1.0 | 5 | 1 |
@@ -45,6 +45,6 @@ Electron is the locked version from `package-lock.json`. Test files are those na
 
 | Finding | Detail | Action |
 | --- | --- | --- |
-| Electron | The Suite and nine products lock 45.6.1; Pages locks 45.6.0. `AGENTS.md` and `PROJECT_MEMORY.md` say 45.6.0. | Not changed. `AGENTS.md` authorises newer stable versions, so moving Pages and both documents to 45.6.1 fits; check the official release first. |
-| electron-builder | Notes declares 26.18.0; every other application declares 26.18.1. | Not changed. Align Notes with 26.18.1. |
+| Electron | Only Pages locks the approved 45.6.0. The Suite and nine products lock 45.6.1, a later stable patch with the same Node.js. | Not changed. Waits for owner decision 5 in the checkpoint. |
+| electron-builder | Notes declares 26.18.0; every other product and the Suite declare the approved 26.18.1. | Align Notes: next-task list in the checkpoint. |
 | Node.js | Release-Tools declares 26.13.1; the baseline is 26.14.0. | Release-Tools PR #10 covers this and waits for the owner. |

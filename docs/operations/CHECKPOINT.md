@@ -2,9 +2,49 @@
 
 Durable checkpoint for Brightdesk development agents. The primary copy is GitHub issue conz20/Brightdesk-suite#207; this file mirrors it on main. Every run reads both first, resumes unfinished work, and updates both at the end. If a run cannot write to #207, it updates this file and says so here.
 
-_Last updated: 17 Dec 2026, morning Sydney (interactive cloud session)._
+_Last updated: 17 Dec 2026, mid-morning Sydney (interactive cloud session)._
 
-## Latest run: 17 Dec 2026, morning Sydney (interactive cloud session)
+## Latest run: 17 Dec 2026, mid-morning Sydney (interactive cloud session, second part)
+
+### Published (verified on remote main; Node 22.23.5, npm 11)
+| Repo | Commit | Change | Tests |
+| --- | --- | --- | --- |
+| To-Do | 2f108fe | Start-up fix, same as Workspace. | 260: 242 pass, 0 fail, 18 skipped (baseline 257: 239/0/18). GitHub Actions: success |
+| Workspace | 940bbb5 | Published in the first part of this session. | GitHub Actions: success |
+| Suite | 944aa70 | Links moved: Database e561f5b, Forms 6528cd2, Planner 8366dce, To-Do 2f108fe, Workspace 940bbb5, Sheets bcc1326. | 407/407, vitest 2/2. GitHub Suite CI was still queued |
+| Sheets, Decks, Database, Forms | 8a38742, dd5d6de, 44c2c90, 3453f93 | The Docker Windows installer build stopped at `scripts/patch-electron-builder-nsis.js`, which demanded electron-builder 26.18.0 while 26.18.1 is installed. Guard corrected, and a test now ties it to `package.json`. | 398/347/213/214 run, 0 fail. GitHub Actions: success. No Docker installer was built |
+| Notes | 5aae62a | Notes could not start: f274558 removed the `reorderNotesNotebook` function line, and two moved NoteCraft files had wrong paths. | 716 run: 707 pass, **7 fail**, 2 skipped (before: 661 run, 11 fail, five files not loading) |
+| Pages | 3adf5ef (PR #318) | Daily maintenance check tests the Suite from `main`. All three required checks passed. | The Suite now passes in that check |
+
+Nothing was opened in a real Electron window.
+
+### Notes: the seven remaining failures
+- Expect behaviour that yesterday's commits replaced: "section rename and safe page deletion controls", "deleting a Notes page removes its local attachment files" (the recycle bin now keeps them until permanent deletion), "creates pages from the selected built-in template". Check the new behaviour, then update these tests.
+- Old path: "the renderer reads the NoteCraft planner under the name the module publishes" reads `vendor/notecraft/`; the files are now in `vendor-notecraft/`.
+- Probably real defects, not investigated: "writes an unchanged imported Markdown page back to index.md", "keeps the original Markdown body and front matter separate", "round-trips unchanged imported Markdown bodies".
+
+### Version decision
+- **Electron: no pin changed.** The owner's baseline is 45.6.0, and only Pages uses it. The Suite and the other nine products pin 45.6.1. Both are stable and bundle Node.js 24.23.0. 45.6.1 (3 Dec 2026) adds fixes from upstream Chromium, V8, ANGLE, Skia and others, so moving ten repositories down to 45.6.0 would remove fixes. **Owner decision 5:** approve 45.6.1 as the baseline (recommended; then move Pages), or keep 45.6.0. Until then agents change neither. 45.6.2, 45.7.0 and 45.8.0 also exist and are not approved.
+- **electron-builder: 26.18.1 is right.** `NsisTarget.js`, the file that Brightdesk patches, is byte-identical in 26.18.0 and 26.18.1. Notes still pins 26.18.0. Regenerating its lockfile with `npm install` made the test "ExcelJS resolves the patched nested unzipper version" fail, so change only the electron-builder entries, and move the patch guard in the same commit.
+
+### GitHub access: cause and working route
+- The GitHub connector gets `403 Resource not accessible by integration` on pull requests and issue comments: the app lacks write permission for them. `git push` works.
+- `gh` was rejected at the start of this session and worked once all repositories were attached (cause not confirmed). Use REST: `gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=main -F body=@file`. `gh pr create` fails because GraphQL is blocked in these sessions.
+- **Project board:** GitHub Projects needs GraphQL, so cloud sessions cannot update it. Not a setting that an agent can change.
+- **Private repositories (Notes, Lists, Archives):** GitHub does not start their Actions jobs: "recent account payments have failed or your spending limit needs to be increased". Owner only.
+
+### Automation
+**Brightdesk 0.1.0 Release Automation** was created on 17 Dec 2026 (the earlier task no longer existed): daily, 8:00 Australia/Sydney, cloud only, automatic approval. First run: 18 Dec. It is not yet confirmed that a scheduled run reaches all 29 repositories; the first run must record this.
+
+### Next tasks (supersede every list below)
+1. Notes: the seven failures above.
+2. Notes: electron-builder 26.18.1 with a minimal lockfile change.
+3. Start-up check (`tests/page-startup.test.js`) in Pages, Sheets and Decks: not yet checked for the same script clash.
+4. Suite links: Sheets 8a38742, Database 44c2c90, Forms 3453f93; then Decks and Pages after checking the DeckCraft integration in the Suite; Notes when its tests pass.
+5. Notes and Lists moderate `npm audit --omit=dev` advisories.
+6. Open pull requests: finish useful ones and list duplicates.
+
+## Earlier run: 17 Dec 2026, morning Sydney (interactive cloud session)
 
 Issue #207 could not be updated (connector 403 on comments) and the Brightdesk Portfolio board was not synchronised. This file is the current record.
 
@@ -22,7 +62,7 @@ New findings: Pages locks Electron 45.6.0 while the Suite and the other nine pro
 ### Automation: needs checking
 The scheduled task **Brightdesk 0.1.0 Release Automation** did not appear in this session's list of scheduled tasks, including completed ones. Status: Unknown. It was not recreated, to avoid a duplicate.
 
-### Next tasks (supersede every list below)
+### Next tasks at that time
 1. To-Do: same start-up check and fix. Not inspected yet.
 2. Suite product links: Forms 6528cd2, Planner 8366dce, Database e561f5b, Workspace 940bbb5, plus the `.gitignore` commits noted below.
 3. Pages to Electron 45.6.1 and Notes to electron-builder 26.18.1, after checking the official releases; then align `AGENTS.md` and `PROJECT_MEMORY.md`.
