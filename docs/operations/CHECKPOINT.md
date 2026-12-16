@@ -6,6 +6,8 @@ _Last updated: 17 Dec 2026, morning Sydney (interactive cloud session)._
 
 ## Latest run: 17 Dec 2026, morning Sydney (interactive cloud session)
 
+Issue #207 could not be updated (connector 403 on comments) and the Brightdesk Portfolio board was not synchronised. This file is the current record.
+
 ### Published (verified on remote main)
 | Repo | Commit | Change | Tests (Node 22.23.5, npm 11) |
 | --- | --- | --- | --- |
