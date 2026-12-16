@@ -2,9 +2,32 @@
 
 Durable checkpoint for Brightdesk development agents. The primary copy is GitHub issue conz20/Brightdesk-suite#207; this file mirrors it on main. Every run reads both first, resumes unfinished work, and updates both at the end. If a run cannot write to #207, it updates this file and says so here.
 
-_Last updated: 16 Dec 2026 (scheduled cloud run)._
+_Last updated: 16 Dec 2026, evening UTC (interactive cloud session)._
 
-## Latest run: 16 Dec 2026 (cloud, scheduled)
+## Latest run: 16 Dec 2026, evening UTC (interactive cloud session) — #207 could not be written (connector 403 on comments and edits)
+
+### Published (verified on remote main)
+| Repo | Commit | Change | Tests (Node 22.23.5, npm 11) |
+| --- | --- | --- | --- |
+| Forms | 6528cd2 | The page stopped loading: five classic scripts (page-layout, forms, planner, database and workspace services) redeclared `api`, `stamp`, `makeId`, `clone`, `required` and `TYPES` in the shared global scope, so the Forms, Planner, Database and Workspace services never loaded. Each is now wrapped in its own scope (same fix as Lists 9be54cd). The Forms markup in `src/index.html` was truncated: the preview and responses panels and `#forms-status` were missing, which also nested Planner, Database and Workspace inside the hidden Forms section. Restored. New `tests/page-startup.test.js` ported from Lists. | start-up test 3/3 pass, 0/3 with the fix reverted; full `npm test` 213: 211 pass, 0 fail, 2 skipped (baseline 210: 208/0/2). GitHub Actions for 6528cd2 not checked yet. |
+
+Not done for Forms: a real Chromium pass over every workspace (only the vm-based start-up test ran). Porting note: the stand-in `document` needs `currentScript.src` and `baseURI`, because the vendored design-system script resolves asset URLs from them.
+
+### Automation
+The existing scheduled task is renamed **Brightdesk 0.1.0 Release Automation** (daily 8:00 Australia/Sydney, same schedule, no duplicate). Its prompt now opens with the 0.1.0 priority list and product rules, ahead of the unchanged standing instructions.
+
+### Blockers confirmed
+- **Pull requests and #207:** the GitHub connector returns `403 Resource not accessible by integration` when creating a PR (tried Pages `fix/maintenance-suite-main`) and when commenting on #207. The `gh` token is invalid in cloud sessions. Owner action: create the Pages PR from https://github.com/conz20/Brightdesk-Pages/compare/main...fix/maintenance-suite-main, and reconnect GitHub at https://claude.ai/connect-github so the Claude app can write issues and pull requests.
+- Interactive sessions can attach repositories with `add_repo` (Pages, Forms and Lists were attached), so owner decision 2 below applies to scheduled runs only.
+- A local secret-scan hook blocks the `Claude-Session:` commit trailer; commits carry `Co-Authored-By` only.
+
+### Next tasks (supersede the list below)
+1. Same start-up check and fix in Planner, Database, Workspace and To-Do: copy Forms' `tests/page-startup.test.js` (it already includes the `currentScript` stand-in).
+2. Suite product links: move Forms to 6528cd2, together with the six `.gitignore` commits noted below.
+3. Notes and Lists moderate `npm audit --omit=dev` advisories (item 3 below).
+4. Pages PR above, once it can be created.
+
+## Earlier run: 16 Dec 2026 (cloud, scheduled)
 
 ### Published (verified on remote main)
 | Repo | Commit | Change | Tests (Node 22.23.5, npm 11) |
