@@ -9,11 +9,11 @@ Facts read from each repository's `main` branch on 17 December 2026 (Australia/S
 
 | Repository | Commit | Node | Electron | electron-builder | Rust | Version | Test files | Workflows |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Brightdesk-suite | `944aa7027842` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 65 | 9 |
-| Brightdesk-Pages | `3adf5ef6b858` | 26.14.0 | 45.6.0 | 26.18.1 | - | 0.1.0 | 88 | 15 |
-| Brightdesk-Sheets | `8a387424fea7` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 57 | 2 |
-| Brightdesk-Decks | `dd5d6de47ac8` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 62 | 4 |
-| Brightdesk-Notes | `5aae62acc322` | 26.14.0 | 45.6.1 | 26.18.0 | - | 0.1.0 | 74 | 4 |
+| Brightdesk-suite | `1527f652dddf` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 65 | 9 |
+| Brightdesk-Pages | `7d2f3eeb84a9` | 26.14.0 | 45.6.0 | 26.18.1 | - | 0.1.0 | 89 | 15 |
+| Brightdesk-Sheets | `0dc903f2ba3e` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 58 | 2 |
+| Brightdesk-Decks | `c4a6dfa041db` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 63 | 4 |
+| Brightdesk-Notes | `7d778b123f27` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 74 | 4 |
 | Brightdesk-Database | `44c2c90b0ac9` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 44 | 2 |
 | Brightdesk-Forms | `3453f93bb3da` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 45 | 2 |
 | Brightdesk-AI | `9e865ff0cd54` | 26.14.0 | - | - | 1.100.1 | - | 14 | 6 |
@@ -45,6 +45,6 @@ Electron is the locked version from `package-lock.json`. Test files are those na
 
 | Finding | Detail | Action |
 | --- | --- | --- |
-| Electron | Only Pages locks the approved 45.6.0. The Suite and nine products lock 45.6.1, a later stable patch with the same Node.js. | Not changed. Waits for owner decision 5 in the checkpoint. |
-| electron-builder | Notes declares 26.18.0; every other product and the Suite declare the approved 26.18.1. | Align Notes: next-task list in the checkpoint. |
+| Electron | Only Pages locks the approved 45.6.0. The Suite and nine products lock 45.6.1, a later stable patch with the same Node.js. | Not changed. Waits for the owner: see [the version review](ELECTRON_VERSION_REVIEW.md). |
+| electron-builder | The Suite and all ten products declare the approved 26.18.1. | Done: Notes was aligned on 17 December 2026. |
 | Node.js | Release-Tools declares 26.13.1; the baseline is 26.14.0. | Release-Tools PR #10 covers this and waits for the owner. |

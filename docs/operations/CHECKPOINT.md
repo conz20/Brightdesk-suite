@@ -2,9 +2,51 @@
 
 Durable checkpoint for Brightdesk development agents. The primary copy is GitHub issue conz20/Brightdesk-suite#207; this file mirrors it on main. Every run reads both first, resumes unfinished work, and updates both at the end. If a run cannot write to #207, it updates this file and says so here.
 
-_Last updated: 17 Dec 2026, mid-morning Sydney (interactive cloud session)._
+_Last updated: 17 Dec 2026, late morning Sydney (interactive cloud session)._
 
-## Latest run: 17 Dec 2026, mid-morning Sydney (interactive cloud session, second part)
+## Latest run: 17 Dec 2026, late morning Sydney (interactive cloud session, third part)
+
+### Published (verified on remote main; Node 22.23.5, npm 11)
+| Repo | Commit | Change | Tests |
+| --- | --- | --- | --- |
+| Notes | eb32314 | All seven failures resolved. Real defects fixed: the sandboxed preload loaded a file it may not load; NoteCraft export refused Markdown pages (`index.md`) and their attachments; repeated exports stacked attachment lists. Tests that described replaced behaviour were corrected. | 720: 718 pass, 0 fail, 2 skipped |
+| Notes | 7d778b1 | electron-builder 26.18.1 and electron-updater 6.8.12, like the other products. Only those packages and their companions changed in the lockfile; the patch guard moved with them. | 721: 719 pass, 0 fail, 2 skipped |
+| Pages | 7d2f3ee (PR #319) | Start-up script clash, Forms markup and focus mode fixed; `tests/page-startup.test.js` added. All three required checks passed. | 696: 694 pass, 0 fail, 2 skipped |
+| Sheets | 073ef90, 0dc903f | Start-up script clash fixed; missing label added. | 0 fail |
+| Decks | f95d0f4, c4a6dfa | Start-up script clash fixed; missing labels added. | 0 fail |
+| Suite | the commit that adds this entry | Links moved: Pages 7d2f3ee, Sheets 0dc903f, Decks c4a6dfa, Notes 7d778b1, Database 44c2c90, Forms 3453f93. All ten links now match each product's main. | 407/407, vitest 2/2 |
+
+### Real Electron windows
+All eleven programs opened in real Electron on Linux (virtual screen) with no main-process, page or console errors, in 45.6.0, 45.6.1, 45.6.2, 45.7.0 and 45.8.0 (55 runs). Notes was opened again at 7d778b1. This shows that they start and that every workspace opens. It does not show that every feature works, and Windows and macOS were not tested.
+
+Method: `npm i electron@<version>`, then `npx install-electron`, then run under `xvfb-run`.
+
+### Electron decision (replaces owner decision 5 below)
+Review: [ELECTRON_VERSION_REVIEW.md](../architecture/ELECTRON_VERSION_REVIEW.md). Recommendation: approve 45.8.0 for all programs, once its release notes have been read and its builds pass. The baseline stays 45.6.0 and **no pin may change until the owner approves**.
+
+### Owner decision 1 (links in notes): settled
+The owner's commit 7bfb19f (16 Dec) allows links after validation. `src/link-security.js` accepts only web and email addresses without credentials. The Notes link in the Suite therefore moved on from 72d4692.
+
+### New findings, not fixed
+- **Background connection to Google.** When Notes opened, it tried to reach `redirector.gvt1.com` (blocked here). Likely cause, not confirmed: Electron's spell checker downloading a dictionary on Windows and Linux. The other programs share the same spelling code. Brightdesk promises no such traffic.
+- The safety check in NoteCraft export rejects ordinary text such as "one = 1", so that export fails.
+- The new Sheets and Decks labels exist in English only.
+- The undefined `isTodo` line remains in Database, Planner, To-Do and Workspace `src/app.js`, where it cannot currently run.
+- Notes: the page title is cut off, and two sidebar labels overflow.
+
+### Automation and access
+- The Suite quality gate on 944aa70 and 1527f65 is red because GitHub had no macOS runner free. The job never started, so no check failed.
+- The scheduled task's instructions now forbid every connected app except GitHub. An agent cannot detach the apps; the owner removes them in the task's settings.
+
+### Next tasks (supersede every list below)
+1. The background connection above: confirm the cause, then stop it in all eleven programs.
+2. NoteCraft export rejecting ordinary text.
+3. Real use of each product: create, edit, save, reopen, import, export and recover after a crash.
+4. Notes and Lists moderate `npm audit --omit=dev` advisories (Notes 9: fast-xml-parser, glob, semver and uuid chains).
+5. Open pull requests: finish useful ones and list duplicates.
+6. Installers: build and test on Windows, macOS and Linux.
+
+## Earlier run: 17 Dec 2026, mid-morning Sydney (interactive cloud session, second part)
 
 ### Published (verified on remote main; Node 22.23.5, npm 11)
 | Repo | Commit | Change | Tests |
@@ -36,7 +78,7 @@ Nothing was opened in a real Electron window.
 ### Automation
 **Brightdesk 0.1.0 Release Automation** was created on 17 Dec 2026 (the earlier task no longer existed): daily, 8:00 Australia/Sydney, cloud only, automatic approval. First run: 18 Dec. It is not yet confirmed that a scheduled run reaches all 29 repositories; the first run must record this.
 
-### Next tasks (supersede every list below)
+### Next tasks at that time
 1. Notes: the seven failures above.
 2. Notes: electron-builder 26.18.1 with a minimal lockfile change.
 3. Start-up check (`tests/page-startup.test.js`) in Pages, Sheets and Decks: not yet checked for the same script clash.

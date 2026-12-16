@@ -9,6 +9,7 @@ Read only what the task needs:
 | Current status, next task, blockers, cloud-run notes | `docs/operations/CHECKPOINT.md` (and issue #207) |
 | Commit, toolchain and version facts for all 29 repositories | `docs/architecture/REPOSITORY_FACTS.md` |
 | Repository responsibilities and boundaries | `docs/architecture/REPOSITORY_HANDOFF_MAP.md` |
+| Electron version review (owner decision pending) | `docs/architecture/ELECTRON_VERSION_REVIEW.md` |
 | Portfolio rules | `docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md` |
 | Standing decisions, including licensing | `PROJECT_MEMORY.md` |
 | Fixed product scope | `PRODUCT_SCOPE_LOCK.md` |
