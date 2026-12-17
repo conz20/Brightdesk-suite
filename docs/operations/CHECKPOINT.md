@@ -31,12 +31,25 @@ The ten apps are separate programs. The Suite is only an optional launcher that 
 4. Work saved in the Suite's old built-in copies is still on the computer, but nothing opens it now. No version was released, so this should only affect test copies.
 5. Changing a bundled language file would make an updated program refuse to start, because `src/main.js` treats the previous copy as modified. Fix before the first update is released. The new button labels are therefore English only for now.
 
-The Electron 45.8.0 pull requests and installer results below are unchanged.
+### Electron 45.8.0 is on main in all ten products (18 Dec 2026, owner's approval at 01:52 Sydney)
+Main: Pages 4450d84, Sheets 4085f7d, Decks 9aa9015, Notes 9283448, Database c51a4a2, Forms 0175b1c, Lists a01faec, Planner 419f586, To-Do 7a2b36f, Workspace 3de04a3. The Suite's links point at these commits. Suite tests 415/415, vitest 2/2.
+
+| Product | Installers with 45.8.0 (publishing off) |
+| --- | --- |
+| Decks, Planner, To-Do, Workspace | Windows, macOS and Linux built and verified from main |
+| Pages, Sheets, Database, Forms | Windows, macOS and Linux built and verified from the pull request, before merging |
+| Notes | Linux only, in the cloud workspace. GitHub does not start its checks because of billing. Tests run here: 729, 727 pass, 0 fail |
+| Lists | Not built: GitHub billing, and the Rust download is blocked in the cloud workspace. Tests run here: 228, 209 pass, 0 fail, the rest did not run |
+
+- **The Suite itself stays on 45.6.1.** The owner's answer named the ten products. Branch `chore/electron-45.8.0` of the Suite is behind main, and no Suite installer has been built with 45.8.0.
+- Planner, To-Do and Workspace have two installer workflows. Use `product-installers.yml`. `desktop-installers.yml` fails in its test step because a module is missing, before it builds anything.
+- GitHub had no free macOS computers for a while. Those jobs end as "cancelled" with "not acquired by Runner"; re-run the failed jobs.
 
 ### Next tasks (supersede every list below)
-1. Remove the apps' code from the Suite installer (item 1 above).
-2. The language-file update fault (item 5).
-3. Owner's answer on the Electron pull requests; then the tasks in the list below.
+Items 1 and 5 above and the Electron pull requests are done.
+1. Owner's answer: move the Suite itself to Electron 45.8.0?
+2. Owner's answer: should each app announce its own update when opened directly?
+3. Brightdesk icons in every product's own installers; then the rest of the list below.
 
 ## Earlier run: 17 Dec 2026, late evening Sydney (interactive cloud session)
 
@@ -46,7 +59,7 @@ The Electron 45.8.0 pull requests and installer results below are unchanged.
 | Notes | 75a73eb | NoteCraft export accepts ordinary text such as "one = 1". | 727: 725 pass, 0 fail, 2 skipped |
 | All ten products and the Suite | Pages fdaebb4 (PR #321), Sheets 68907e4, Decks 9887404, Notes ea8d0ef, Database 63c86a0, Forms 02ae4be, Lists 4ca4f81, Planner 54b96a9, To-Do fa6031c, Workspace ef21f8e, Suite: the commit that adds this entry | Saved work is written to disk every second (`src/storage-durability.js`). Before, work shown as saved could be lost when a program was forced to stop. | 0 fail in all eleven. Real Electron on Linux: typed work survived a normal close and a kill in all ten products |
 
-### Electron 45.8.0: approved with a condition, not on main
+### Electron 45.8.0: approved with a condition, not on main (replaced by the 18 December entry above)
 On 17 December the owner approved 45.8.0 on condition that the installers build with it. It is on branch `chore/electron-45.8.0` in all eleven repositories, with a pull request in each product: Pages #322, Sheets #92, Decks #95, Notes #118, Database #73, Forms #72, Lists #50, Planner #57, To-Do #55, Workspace #53. Full tests: 0 fail in all eleven. 45.8.0 bundles Node.js 24.24.0, not 24.23.0.
 
 The session's safety check refused the push to nine main branches. **Ask the owner before merging.** 45.8.1 was published on 17 December; its only listed change is Chromium 156.0.8078.157. The owner has not approved it.
