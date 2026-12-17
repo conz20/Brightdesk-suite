@@ -50,12 +50,16 @@ Opening an app starts the program already installed on that computer. Each card 
 - **Install** and **Update** ask GitHub for the product's latest release and open its official page in the browser. The person downloads and runs the installer. The Suite never runs a downloaded file itself. No product has been released yet, so both currently say there is nothing to download.
 - **Uninstall** asks first, then starts the program's own uninstaller on Windows, moves the program to the Trash on macOS, or removes its DEB package on Linux after the system asks for permission. Documents stay on the computer. An AppImage that was added by hand has to be removed by hand.
 
-**Updates** are in the bell. Every time the Suite opens, in both modes, it asks GitHub for the latest releases of the Suite and of the installed apps. If there is a newer version, one notice names it, and it returns at each opening until the update is done. Nothing about the person or their documents is sent. Without a connection the Suite stays quiet.
+**Updates** are in the bell. Every time the Suite opens, in both modes, it asks GitHub for the latest releases of the Suite and of the installed apps. Nothing about the person or their documents is sent. Without a connection the Suite stays quiet.
+
+1. A new version asks once, in a pop-up with **Update** and **Later**.
+2. After **Later**, or once it has been seen in the bell, that version does not pop up again. The person stays on the current version, and the update waits in the bell. Clear all does not remove it.
+3. When the update is installed, it leaves the bell and a short message names the new version. A still newer version asks again.
 
 | Mode | The Suite itself | Installed apps |
 | --- | --- | --- |
-| Manual (starting choice) | Says so; the person chooses Update Suite | Says so; the person chooses Update |
-| Automatic | Downloads by itself and installs when the Suite closes; looks again every six hours | Says so; looks again every six hours; the person chooses Update |
+| Manual (starting choice) | Asks; the person chooses Update Suite | Asks; the person chooses Update |
+| Automatic | Downloads by itself, speaks up when the update is ready, and installs when the Suite closes. After Later, that version is not installed by itself. Looks again every six hours | Asks; looks again every six hours; the person chooses Update |
 
 Automatic updates of the Suite itself need a published release. Until then the Suite says that updates are not available for this build. A Suite installed from the DEB package is updated by installing the newer DEB.
 
@@ -146,7 +150,7 @@ Brightdesk Pages and Brightdesk Notes now point at their latest `main` revisions
 
 The Suite does not run these sources. They are checked out to build each product's own installer; the programs themselves are installed and started separately.
 
-The Suite installer still contains the ten product renderers, although the Suite no longer opens them; removing them is the next step. Each standalone app installer bundles only its own product renderer. The installer workflow checks out all ten submodules before building. Run `node scripts/verify-product-sources.js` before a local release build. Updating the submodule pins does not itself publish installers; releases still require successful artifact verification and the owner's separate approval.
+The Suite installer does not contain the ten products. Older copies of their screens remain in the Suite source, because the product installers built in this repository still use them; the Suite cannot open them. Each standalone app installer bundles only its own product renderer. The installer workflow checks out all ten submodules before building. Run `node scripts/verify-product-sources.js` before a local release build. Updating the submodule pins does not itself publish installers; releases still require successful artifact verification and the owner's separate approval.
 
 ## Renderer service isolation
 
@@ -178,3 +182,7 @@ On Windows and Linux, Electron's built-in spell checker used to download diction
 ### Saved work after a sudden stop
 
 `src/storage-durability.js` writes saved work to disk every second. Before this, work shown as saved could be lost if the program was forced to stop within a few seconds. Changes from the last second or so can still be lost.
+
+### Language files after an update
+
+The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.

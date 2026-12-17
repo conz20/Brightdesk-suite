@@ -30,18 +30,6 @@ const excludedDevelopmentFiles = [
 
 // The installed app needs runtime source, the generated native engine, and its
 // required legal documents. Keep all development material out of the package.
-const productRendererFiles = [
-  '01-Brightdesk-Pages/src/**/*',
-  '02-Brightdesk-Sheets/src/**/*',
-  '03-Brightdesk-Decks/src/**/*',
-  '04-Brightdesk-Notes/src/**/*',
-  '05-Brightdesk-Database/src/**/*',
-  '06-Brightdesk-Forms/src/**/*',
-  '07-Brightdesk-Lists/src/**/*',
-  '08-Brightdesk-Planner/src/**/*',
-  '09-Brightdesk-To-Do/src/**/*',
-  '10-Brightdesk-Workspace/src/**/*'
-];
 const expectedFiles = [
   'src/**/*',
   ...excludedDevelopmentFiles,
@@ -49,8 +37,7 @@ const expectedFiles = [
   'package.json',
   'LICENSE',
   'THIRD_PARTY_NOTICES.md',
-  'TERMS_AND_CONDITIONS.txt',
-  ...productRendererFiles
+  'TERMS_AND_CONDITIONS.txt'
 ];
 
 test('screenshot capture tooling remains in the repository but outside the installer', () => {

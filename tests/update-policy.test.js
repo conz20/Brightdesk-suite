@@ -1,73 +1,64 @@
-"use strict";
+'use strict';
 
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const {
-  DEFAULT_UPDATE_SETTINGS,
-  normalizeUpdateSettings,
-  getUpdaterPreferences,
-} = require("../src/update-policy");
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, mayUpdateByItself } = require('../src/update-policy');
 
-const read = (file) =>
-  fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-test("updates start in manual mode, and only a known saved mode changes that", () => {
-  assert.deepEqual(DEFAULT_UPDATE_SETTINGS, { mode: "manual" });
+test('updates start in manual mode, and only a known saved mode changes that', () => {
+  const start = { mode: 'manual', declinedSuiteVersion: null };
+  assert.deepEqual(DEFAULT_UPDATE_SETTINGS, start);
   assert.ok(Object.isFrozen(DEFAULT_UPDATE_SETTINGS));
-  for (const saved of [undefined, null, {}, { mode: "always" }])
-    assert.deepEqual(normalizeUpdateSettings(saved), { mode: "manual" });
-  assert.deepEqual(normalizeUpdateSettings({ mode: "automatic" }), {
-    mode: "automatic",
-  });
+  for (const saved of [undefined, null, {}, { mode: 'always', declinedSuiteVersion: '../x' }]) assert.deepEqual(normalizeUpdateSettings(saved), start);
+  assert.deepEqual(normalizeUpdateSettings({ mode: 'automatic', declinedSuiteVersion: '0.2.0' }), { mode: 'automatic', declinedSuiteVersion: '0.2.0' });
 });
 
-test("settings saved by an earlier version cannot switch on automatic installation", () => {
-  assert.deepEqual(
-    normalizeUpdateSettings({
-      autoCheck: true,
-      autoDownload: true,
-      autoInstall: true,
-    }),
-    { mode: "manual" },
-  );
+test('settings saved by an earlier version cannot switch on automatic installation', () => {
+  assert.equal(normalizeUpdateSettings({ autoCheck: true, autoDownload: true, autoInstall: true }).mode, 'manual');
 });
 
-test("manual mode waits for the person; automatic mode downloads and installs on closing", () => {
-  assert.deepEqual(getUpdaterPreferences({ mode: "manual" }), {
-    autoDownload: false,
-    autoInstallOnAppQuit: false,
-  });
-  assert.deepEqual(getUpdaterPreferences({ mode: "automatic" }), {
-    autoDownload: true,
-    autoInstallOnAppQuit: true,
-  });
-  assert.deepEqual(getUpdaterPreferences(), {
-    autoDownload: false,
-    autoInstallOnAppQuit: false,
-  });
+test('the Suite updates itself only in automatic mode, and never to a version answered with Later', () => {
+  assert.equal(mayUpdateByItself({ mode: 'manual' }, '0.2.0'), false);
+  assert.equal(mayUpdateByItself({ mode: 'automatic' }, '0.2.0'), true);
+  assert.equal(mayUpdateByItself({ mode: 'automatic', declinedSuiteVersion: '0.2.0' }, '0.2.0'), false);
+  assert.equal(mayUpdateByItself({ mode: 'automatic', declinedSuiteVersion: '0.2.0' }, '0.3.0'), true);
 });
 
-test("the main process follows the saved mode everywhere, and only automatic mode keeps looking while the Suite is open", () => {
-  const main = read("src/main.js");
-  assert.equal(
-    main.split("Object.assign(autoUpdater, getUpdaterPreferences(settings))")
-      .length - 1,
-    2,
-  );
-  assert.equal(
-    main.split("configureAutomaticUpdateChecks(settings.mode === 'automatic')")
-      .length - 1,
-    2,
-  );
-  assert.doesNotMatch(
-    main,
-    /autoUpdater\.auto(Download|InstallOnAppQuit) = true|settings\.autoCheck/,
-  );
-  const handler = main.slice(main.indexOf("ipcMain.handle('updates:find'"), main.indexOf("ipcMain.handle('updates:get-suite'"));
-  assert.ok(handler.includes("if (reason === 'timer' && (await readUpdateSettings()).mode !== 'automatic') return null;"));
-  assert.ok(handler.includes('return findUpdates(app.getVersion());'));
+function findUpdatesHandler(changes) {
+  const main = read('src/main.js');
+  const start = main.indexOf("ipcMain.handle('updates:find', ") + "ipcMain.handle('updates:find', ".length;
+  return vm.runInNewContext(`(${main.slice(start, main.indexOf('\n});', start) + 2)})`, {
+    applicationId: null, senderIsMain: () => true, app: { getVersion: () => '0.1.0' }, mayUpdateByItself,
+    findUpdates: async () => ({ suite: '0.2.0', products: { pages: '0.2.0' }, failed: 0 }),
+    readUpdateSettings: async () => ({ mode: 'automatic', declinedSuiteVersion: null }), autoUpdater: {}, downloadedSuiteVersion: null, ...changes
+  });
+}
+
+test('an automatic Suite update is mentioned only when it is ready; app updates are always mentioned', async () => {
+  const suite = async changes => (await findUpdatesHandler(changes)({}, 'opened')).suite;
+  assert.equal(await suite({}), null);
+  assert.equal((await findUpdatesHandler({})({}, 'opened')).products.pages, '0.2.0');
+  assert.equal(await suite({ downloadedSuiteVersion: '0.2.0' }), '0.2.0');
+  assert.equal(await suite({ readUpdateSettings: async () => ({ mode: 'automatic', declinedSuiteVersion: '0.2.0' }) }), '0.2.0');
+  assert.equal(await suite({ readUpdateSettings: async () => ({ mode: 'manual' }) }), '0.2.0');
+  // A build that cannot update itself has to ask.
+  assert.equal(await suite({ autoUpdater: undefined }), '0.2.0');
+});
+
+test('only automatic mode keeps looking while the Suite stays open', async () => {
+  assert.equal(await findUpdatesHandler({ readUpdateSettings: async () => ({ mode: 'manual' }) })({}, 'timer'), null);
+  assert.notEqual(await findUpdatesHandler({})({}, 'timer'), null);
+});
+
+test('the updater never downloads or installs before the saved choice has been compared', () => {
+  const main = read('src/main.js');
+  assert.ok(main.includes('Object.assign(autoUpdater, { autoDownload: false, autoInstallOnAppQuit: false });'));
+  assert.doesNotMatch(main, /autoUpdater\.auto(Download|InstallOnAppQuit) = true/);
+  assert.match(main, /const installsOnClose = mayUpdateByItself\([^\n]*\n\s+autoUpdater\.autoInstallOnAppQuit = installsOnClose;/);
 });
 
 test('the choice between Manual and Automatic is inside the bell', () => {

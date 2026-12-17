@@ -560,34 +560,102 @@ function renderAppManager() {
 // What is installed comes from the computer, never from a saved list in the Suite.
 async function refreshProducts() {
   if (launchAppId) return;
-  state.products = await window.brightdesk.listProducts();
+  [state.products, state.suiteVersion] = await Promise.all([window.brightdesk.listProducts(), window.brightdesk.getVersion()]);
   state.installedApps = orderProductIds(installableCatalog.map(item => item.id).filter(id => state.products[id]?.installed));
   state.hiddenProducts = state.hiddenProducts.filter(id => state.installedApps.includes(id));
   state.setupComplete = true;
   if (state.view === 'workspace') state.view = 'home';
+  settleUpdates();
+}
+const { listUpdates, updateKeys, keepNewer, findCompleted } = window.BrightdeskUpdateNotices;
+const NO_UPDATES = Object.freeze({ suite: null, products: {} });
+function readSaved(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+const updateName = id => id === 'suite' ? 'Brightdesk Office Suite' : appLabel(id);
+const updateNotice = () => state.notifications.find(item => item.status === 'updates');
+const pendingUpdates = () => updateNotice()?.updates?.products ? updateNotice().updates : NO_UPDATES;
+const seenUpdates = () => readSaved('brightdesk-seen-updates-v1', []);
+function installedVersions() {
+  return { suite: state.suiteVersion, ...Object.fromEntries(state.installedApps.map(id => [id, state.products[id].version])) };
+}
+// Keeps exactly one notice, up to date with what is still waiting.
+function showPendingUpdates(pending, { popUp = false } = {}) {
+  const waiting = listUpdates(pending);
+  const previous = updateNotice();
+  state.productUpdates = pending.products;
+  state.notifications = state.notifications.filter(item => item !== previous);
+  if (waiting.length) {
+    const apps = Object.keys(pending.products).length > 0;
+    const installed = installedVersions();
+    const ready = pending.suite && pending.ready === pending.suite
+      ? (pending.installsOnClose ? ' The Suite installs its update when you close it.' : '') : '';
+    addNotification({
+      title: waiting.length === 1 ? 'An update is ready' : (pending.suite && apps ? 'Updates are ready for the Suite and your apps' : 'Updates are ready for your apps'),
+      message: `${waiting.map(([id, version]) => `${updateName(id)} ${version} (you have ${installed[id]})`).join(', ')}.${ready}`,
+      status: 'updates', action: 'show-updates', updates: pending, quiet: !popUp
+    });
+  } else {
+    // Close only a question about updates. "Update installed" may be showing.
+    if ($('notification-toast').querySelector('.notification-update-actions')) $('notification-toast').hidden = true;
+    saveNotificationHistory(); renderNotifications();
+  }
 }
 async function checkUpdates(reason) {
   const result = await window.brightdesk.findUpdates(reason);
   if (!result) return;
-  const { suite, products, failed } = result;
-  const apps = orderProductIds(Object.keys(products));
-  const title = suite && apps.length ? 'Updates for the Suite and your apps' : (suite ? 'Update for the Suite' : 'Updates for your apps');
-  const message = [...(suite ? [`Brightdesk Office Suite ${suite}`] : []), ...apps.map(id => `${appLabel(id)} ${products[id]}`)].join(', ');
-  const current = state.notifications.find(item => item.status === 'updates');
-  state.productUpdates = products;
-  if (message && (reason === 'opened' || current?.message !== message)) {
-    removeUpdateNotice();
-    addNotification({ title, message, status: 'updates', action: 'show-updates', updates: { suite: Boolean(suite), apps: apps.length > 0 } });
-  } else if (!message && !failed) removeUpdateNotice();
+  const known = pendingUpdates();
+  // After a failed check, keep what was already known instead of forgetting it.
+  const pending = result.failed
+    ? keepNewer({ suite: result.suite || known.suite, products: { ...known.products, ...result.products } }, installedVersions())
+    : { suite: result.suite, products: result.products };
+  if (reason !== 'opened' && known.ready === pending.suite) Object.assign(pending, { ready: known.ready, installsOnClose: known.installsOnClose });
+  const keys = updateKeys(pending);
+  const seen = seenUpdates().filter(key => result.failed || keys.includes(key));
+  localStorage.setItem('brightdesk-seen-updates-v1', JSON.stringify(seen));
+  const isNew = keys.some(key => !updateKeys(known).includes(key));
+  const wanted = keys.some(key => !seen.includes(key));
+  showPendingUpdates(pending, { popUp: wanted && (reason === 'opened' || (reason === 'timer' && isNew)) });
   if (reason === 'requested') {
     $('update-message').hidden = false;
-    $('update-message').textContent = failed ? 'Some updates could not be checked. Check your internet connection and try again.' : (message ? `Available: ${message}` : 'No updates found.');
+    $('update-message').textContent = result.failed ? 'Some updates could not be checked. Check your internet connection and try again.' : (keys.length ? 'Updates are ready. See below.' : 'There are no new updates.');
   }
-  render(); renderNotifications();
+  render();
 }
-function removeUpdateNotice() {
-  state.notifications = state.notifications.filter(item => item.status !== 'updates');
-  saveNotificationHistory();
+// Compares the computer with the last visit: reports finished updates and drops them from the notice.
+function settleUpdates() {
+  const installed = installedVersions();
+  const finished = findCompleted(readSaved('brightdesk-versions-v1', {}), installed);
+  localStorage.setItem('brightdesk-versions-v1', JSON.stringify(installed));
+  const known = pendingUpdates();
+  const left = keepNewer(known, installed);
+  if (updateKeys(left).length !== updateKeys(known).length) showPendingUpdates(left.suite ? { ...known, ...left } : left);
+  if (finished.length) addNotification({ title: finished.length === 1 ? 'Update installed' : 'Updates installed', message: `${finished.map(([id, version]) => `${updateName(id)} is now version ${version}`).join(', ')}.`, status: 'updated' });
+}
+// Once an update has been seen it never pops up again. It stays in the bell until it is installed.
+function rememberUpdatesSeen() {
+  $('notification-toast').hidden = true;
+  localStorage.setItem('brightdesk-seen-updates-v1', JSON.stringify([...new Set([...seenUpdates(), ...updateKeys(pendingUpdates())])]));
+  markNotificationsRead();
+}
+// Later: the person stays on the current version, also when updates are automatic.
+async function postponeUpdates({ keepVersion }) {
+  const pending = pendingUpdates();
+  rememberUpdatesSeen();
+  if (keepVersion && pending.suite) {
+    try { await window.brightdesk.declineSuiteUpdate(pending.suite); } catch (error) { reportUpdateCheck(error); }
+  }
+}
+function addUpdateActions(host, updates, { popUp = false } = {}) {
+  const add = (label, style, run) => {
+    const button = document.createElement('button'); button.type = 'button'; button.className = `${style} small-action`; button.textContent = label;
+    button.addEventListener('click', run); host.append(button);
+  };
+  const apps = Object.keys(updates?.products || {});
+  if (updates?.suite) add(updates.ready === updates.suite ? 'Restart and update' : 'Update Suite', 'primary', () => updateSuite(updates));
+  if (apps.length === 1) add(`Update ${catalog.find(item => item.id === apps[0]).name.replace('Brightdesk ', '')}`, updates.suite ? 'secondary' : 'primary', () => runUpdate(() => window.brightdesk.getProduct(apps[0])));
+  if (apps.length > 1) add('See apps', updates.suite ? 'secondary' : 'primary', () => { closeNotifications(); state.view = 'manager'; render(); });
+  if (popUp) add('Later', 'secondary', () => postponeUpdates({ keepVersion: true }));
 }
 function reportUpdateCheck(error) {
   console.warn('Updates could not be checked.', error);
@@ -983,13 +1051,7 @@ function renderNotifications() {
     }
     if (item.action === 'show-updates') {
       const actions = document.createElement('div'); actions.className = 'notification-update-actions';
-      const addAction = (label, run) => {
-        const button = document.createElement('button'); button.type = 'button'; button.className = 'secondary small-action'; button.textContent = label;
-        button.addEventListener('click', run); actions.append(button);
-      };
-      if (item.updates?.suite) addAction('Update Suite', updateSuite);
-      if (item.updates?.apps) addAction('See apps', () => { closeNotifications(); state.view = 'manager'; render(); });
-      content.append(actions);
+      addUpdateActions(actions, item.updates); content.append(actions);
     }
     list.append(card);
   });
@@ -1006,18 +1068,27 @@ function showNotificationToast(item) {
   const view = document.createElement('button'); view.type = 'button'; view.className = 'text-button'; view.textContent = 'View';
   view.addEventListener('click', () => { host.hidden = true; $('open-notifications').click(); });
   const dismiss = document.createElement('button'); dismiss.type = 'button'; dismiss.className = 'notification-toast-dismiss'; dismiss.setAttribute('aria-label', 'Dismiss notification'); dismiss.textContent = '×';
-  dismiss.addEventListener('click', () => { host.hidden = true; });
-  card.append(copy, view, dismiss); host.append(card); host.hidden = false;
+  const isUpdate = item.action === 'show-updates';
+  dismiss.addEventListener('click', () => { if (isUpdate) postponeUpdates({ keepVersion: false }); else host.hidden = true; });
+  if (isUpdate) {
+    const actions = document.createElement('div'); actions.className = 'notification-update-actions';
+    addUpdateActions(actions, item.updates, { popUp: true });
+    const help = document.createElement('p'); help.textContent = 'Choose Later to keep the version you have. The update will wait in the bell.';
+    copy.append(help, actions); card.append(copy, dismiss);
+  } else card.append(copy, view, dismiss);
+  host.append(card); host.hidden = false;
   if (notificationToastTimer) clearTimeout(notificationToastTimer);
+  // An update waits for an answer. Other messages leave by themselves.
+  if (isUpdate) return;
   notificationToastTimer = window.setTimeout(() => { host.hidden = true; }, 9000);
 }
-function addNotification({ title, message, status, action = null, updates = null }) {
+function addNotification({ title, message, status, action = null, updates = null, quiet = false }) {
   const duplicate = state.notifications.find(item => item.status === status && item.message === message && Date.now() - new Date(item.createdAt).getTime() < 60000);
   if (duplicate) return duplicate;
-  const item = { id: `notification-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title, message, status, action, updates, createdAt: new Date().toISOString(), read: false };
+  const item = { id: `notification-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title, message, status, action, updates, createdAt: new Date().toISOString(), read: quiet };
   state.notifications.unshift(item);
   state.notifications = state.notifications.slice(0, 30);
-  saveNotificationHistory(); renderNotifications(); showNotificationToast(item);
+  saveNotificationHistory(); renderNotifications(); if (!quiet) showNotificationToast(item);
   return item;
 }
 function markNotificationsRead() {
@@ -1025,13 +1096,19 @@ function markNotificationsRead() {
   saveNotificationHistory(); renderNotifications();
 }
 function clearNotifications() {
-  state.notifications = [];
+  // An update that is still waiting stays, so that it can always be installed later.
+  state.notifications = state.notifications.filter(item => item.status === 'updates');
   saveNotificationHistory(); renderNotifications();
 }
-async function updateSuite() {
-  const status = $('update-message'); status.hidden = false; status.textContent = 'Getting the Suite update…';
-  try { status.textContent = (await window.brightdesk.getSuiteUpdate()).message; }
-  catch (error) { console.warn('The Suite update failed.', error); status.textContent = 'The Suite update could not be downloaded. Try again later.'; }
+async function runUpdate(run) {
+  rememberUpdatesSeen();
+  $('notification-panel').hidden = false; $('open-notifications').setAttribute('aria-expanded', 'true'); markNotificationsRead();
+  const status = $('update-message'); status.hidden = false; status.textContent = 'Getting the update…';
+  try { status.textContent = (await run())?.message || ''; status.hidden = !status.textContent; }
+  catch (error) { console.warn('The update failed.', error); status.textContent = 'The update did not work. You still have the version you had. Try again later.'; }
+}
+function updateSuite(updates) {
+  return runUpdate(() => updates.ready === updates.suite ? window.brightdesk.installUpdate() : window.brightdesk.getSuiteUpdate());
 }
 function closeNotifications() {
   $('notification-panel').hidden = true; $('open-notifications').setAttribute('aria-expanded', 'false');
@@ -1058,9 +1135,9 @@ function handleUpdateState(updateState) {
   if (message) { message.hidden = false; message.textContent = updateState.message || 'Update status is available.'; }
   // A new version is announced once, by checkUpdates.
   if (updateState.status === 'downloaded') {
-    addNotification({ title: 'Brightdesk update ready', message: updateState.message || 'The Brightdesk update is ready to install.', status: 'downloaded', action: 'install-update' });
-  } else if (updateState.status === 'error') {
-    addNotification({ title: 'Brightdesk update check failed', message: updateState.message || 'Brightdesk could not check for updates.', status: 'error' });
+    const pending = { ...pendingUpdates(), suite: updateState.version, ready: updateState.version, installsOnClose: updateState.installsOnClose };
+    const known = pendingUpdates().ready === pending.ready;
+    showPendingUpdates(pending, { popUp: !known && !seenUpdates().includes(`suite@${updateState.version}`) });
   }
 }
 function collectDocxBlocks() {
@@ -1124,7 +1201,7 @@ $('files-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 
 $('files-open-button').addEventListener('click', openFile);
 $('files-save-button').addEventListener('click', saveProject);
 $('open-settings').addEventListener('click',()=>{if (launchAppId) return; state.view='manager';render();});
-$('open-notifications').addEventListener('click',()=>{const panel=$('notification-panel');panel.hidden=!panel.hidden;$('open-notifications').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)markNotificationsRead();});
+$('open-notifications').addEventListener('click',()=>{const panel=$('notification-panel');$('notification-toast').hidden=true;panel.hidden=!panel.hidden;$('open-notifications').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)rememberUpdatesSeen();});
 $('clear-notifications').addEventListener('click',clearNotifications);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('notification-panel').hidden){$('notification-panel').hidden=true;$('open-notifications').setAttribute('aria-expanded','false');}});
 $('manage-languages').addEventListener('click',openLanguageManager);
@@ -1163,6 +1240,8 @@ loadLocal();
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
   try { await refreshProducts(); } catch (error) { console.error('Installed products could not be read.', error); }
   render();
+  // Last, so that it can compare with what is really installed.
+  if (!launchAppId) checkUpdates('opened').catch(reportUpdateCheck);
 })();
 // Programs can be installed or removed while the Suite is open.
 function refreshAfterChange() {
@@ -1174,6 +1253,5 @@ function refreshAfterChange() {
 }
 window.addEventListener('focus', refreshAfterChange);
 if (!launchAppId) {
-  checkUpdates('opened').catch(reportUpdateCheck);
   setInterval(() => checkUpdates('timer').catch(reportUpdateCheck), 6 * 60 * 60 * 1000);
 }

@@ -62,11 +62,11 @@ test('unknown application identifiers cannot select an arbitrary source director
   }), '/suite/src/index.html');
 });
 
-test('Suite and single-product installers package the correct embedded product renderers', () => {
+test('the Suite installer carries no product, and a product installer carries only its own', () => {
   const suiteManifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
   const suiteFiles = suiteManifest.build.files;
   for (const folder of Object.values(products)) {
-    assert.ok(suiteFiles.includes(`${folder}/src/**/*`), `Suite installer must include ${folder}`);
+    assert.ok(!suiteFiles.includes(`${folder}/src/**/*`), `Suite installer must not include ${folder}`);
   }
 
   const configPath = path.join(__dirname, '..', 'electron-builder.app.config.js');

@@ -11,6 +11,7 @@ const {
   PRODUCT_MANIFEST,
   buildProductLaunchRequest,
 } = require("./product-launcher");
+const { isNewerVersion } = require('./update-notices');
 
 const RELEASE_REPOSITORIES = Object.freeze({
   pages: "Brightdesk-Pages",
@@ -210,13 +211,6 @@ async function findRunningProducts(options = {}) {
     if (platform === 'darwin') return names.has(`brightdesk ${entry.name}`.toLowerCase());
     return names.has(entry.fallbackDesktopFile.replace(/\.desktop$/, ''));
   }).map(([id]) => id);
-}
-
-function isNewerVersion(candidate, current) {
-  const parts = version => version.split('.').map(Number);
-  const [left, right] = [parts(candidate), parts(current)];
-  const index = left.findIndex((part, position) => part !== right[position]);
-  return index >= 0 && left[index] > right[index];
 }
 
 // Looks for a newer Suite and newer versions of the installed programs.

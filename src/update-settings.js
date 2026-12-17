@@ -3,10 +3,8 @@
   if (!panel || window.brightdesk.launchAppId) return;
 
   const DESCRIPTIONS = {
-    manual:
-      "Brightdesk tells you about new versions when it opens. You choose when to update.",
-    automatic:
-      "The Suite downloads its own updates and installs them when you close it. For your apps, it tells you and you choose Update.",
+    manual: 'We tell you when an update is ready. Nothing changes until you choose Update.',
+    automatic: 'The Suite gets its own updates, tells you when one is ready, and installs it when you close the Suite. Your other apps always ask you first.',
   };
   panel.innerHTML = `
     <b id="update-mode-heading">Updates</b>

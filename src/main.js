@@ -1,5 +1,6 @@
 const { app, BrowserWindow, Menu, ipcMain, dialog, Notification, screen, shell } = require('electron');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
+const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
 
 blockSpellCheckDownloads(app);
@@ -34,7 +35,7 @@ const { requireProductModule, getProductSourceRoot, getProductFileService, getPr
 const { createPresentationManager } = require('./presentation-manager');
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
-const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, getUpdaterPreferences } = require('./update-policy');
+const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, mayUpdateByItself } = require('./update-policy');
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
 const { findInstalledProducts, findProductRelease, findRunningProducts, findSuiteRelease, findUpdates, uninstallProduct } = require('./product-manager');
@@ -42,6 +43,7 @@ let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
 let autoUpdater;
+let downloadedSuiteVersion = null;
 const updatePublishingConfigured = Array.isArray(packageConfig.build?.publish) && packageConfig.build.publish.some(item => item?.provider === 'github' && item?.owner && item.owner !== 'YOUR_GITHUB_ACCOUNT');
 let updateCheckInProgress = false;
 let lastUpdateCheckAt = 0;
@@ -265,15 +267,26 @@ ipcMain.handle('updates:find', async (event, reason) => {
   if (!['opened', 'timer', 'requested'].includes(reason)) throw new Error('Unknown reason for an update check.');
   // Both modes look when the Suite opens. Only Automatic keeps looking while it stays open.
   if (reason === 'timer' && (await readUpdateSettings()).mode !== 'automatic') return null;
-  return findUpdates(app.getVersion());
+  const found = await findUpdates(app.getVersion());
+  // While the Suite fetches its own update there is nothing to ask. It speaks up when the update is ready.
+  const fetching = Boolean(autoUpdater && found.suite) && downloadedSuiteVersion !== found.suite
+    && mayUpdateByItself(await readUpdateSettings(), found.suite);
+  return { ...found, suite: fetching ? null : found.suite };
+});
+ipcMain.handle('updates:decline-suite', async (event, version) => {
+  if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
+  await writeUpdateSettings({ ...await readUpdateSettings(), declinedSuiteVersion: version });
+  await announceDownloadedSuite();
 });
 ipcMain.handle('updates:get-suite', async event => {
   if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
+  // Choosing Update replaces an earlier "Not now".
+  await writeUpdateSettings({ ...await readUpdateSettings(), declinedSuiteVersion: null });
   if (autoUpdater) {
     const check = await autoUpdater.checkForUpdates();
     if (!check?.isUpdateAvailable) return { message: 'The Suite is up to date.' };
-    await (check.downloadPromise || autoUpdater.downloadUpdate());
-    return { message: 'The Suite update has downloaded.' };
+    await autoUpdater.downloadUpdate();
+    return { message: 'The update is ready. Choose Restart and update.' };
   }
   const release = await findSuiteRelease();
   if (!release.available) return { message: release.message };
@@ -451,15 +464,7 @@ async function ensureLanguagePackDirectory() {
   await fs.mkdir(directory, { recursive: true });
   const defaultPath = path.join(directory, 'en-AU.json');
   const { pack, bytes } = await readBundledLanguagePack('en-AU');
-  try {
-    const existing = await fs.readFile(defaultPath);
-    if (!crypto.timingSafeEqual(crypto.createHash('sha256').update(existing).digest(), crypto.createHash('sha256').update(bytes).digest())) {
-      throw new Error('The installed default language pack has been changed. Brightdesk will not replace or accept modified language resources. Reinstall the official application package to restore it.');
-    }
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-    await fs.writeFile(defaultPath, bytes, { flag: 'wx', mode: 0o444 });
-  }
+  await keepOfficialLanguageCopy(defaultPath, bytes);
   await fs.chmod(defaultPath, 0o444).catch(() => {});
   return directory;
 }
@@ -471,13 +476,9 @@ async function readInstalledLanguagePacks() {
     const filename = `${metadata.code}.json`;
     const target = path.join(directory, filename);
     try {
-      const [installedBytes, bundled] = await Promise.all([fs.readFile(target), readBundledLanguagePack(metadata.code)]);
-      const actualHash = crypto.createHash('sha256').update(installedBytes).digest();
-      const bundledHash = crypto.createHash('sha256').update(bundled.bytes).digest();
-      if (!crypto.timingSafeEqual(actualHash, bundledHash)) {
-        console.warn(`Ignoring modified language pack ${metadata.code}; only unmodified Brightdesk catalogue resources are accepted.`);
-        continue;
-      }
+      await fs.access(target);
+      const bundled = await readBundledLanguagePack(metadata.code);
+      await keepOfficialLanguageCopy(target, bundled.bytes);
       packs.push(bundled.pack);
       await fs.chmod(target, 0o444).catch(() => {});
     } catch (error) {
@@ -588,6 +589,13 @@ function configureAutomaticUpdateChecks(enabled) {
   updateCheckInterval = setInterval(() => checkForUpdates({ quiet: true, force: true }), 6 * 60 * 60 * 1000);
 }
 
+async function announceDownloadedSuite() {
+  if (!autoUpdater || !downloadedSuiteVersion) return;
+  const installsOnClose = mayUpdateByItself(await readUpdateSettings(), downloadedSuiteVersion);
+  autoUpdater.autoInstallOnAppQuit = installsOnClose;
+  sendUpdateState({ status: 'downloaded', version: downloadedSuiteVersion, installsOnClose, message: `Brightdesk Office Suite ${downloadedSuiteVersion} is ready to install.` });
+}
+
 async function initUpdater() {
   if (!app.isPackaged) return;
   const settings = await readUpdateSettings();
@@ -601,13 +609,21 @@ async function initUpdater() {
   }
   try {
     ({ autoUpdater } = require('electron-updater'));
-    Object.assign(autoUpdater, getUpdaterPreferences(settings));
+    // Nothing is downloaded or installed until the version has been compared with the saved choice.
+    Object.assign(autoUpdater, { autoDownload: false, autoInstallOnAppQuit: false });
     autoUpdater.allowUnverifiedLinuxPackages = false;
     autoUpdater.on('checking-for-update', () => sendUpdateState({ status: 'checking', message: 'Checking for updates…' }));
-    autoUpdater.on('update-available', info => sendUpdateState({ status: 'available', message: `Brightdesk ${info.version} is available to download.` }));
+    autoUpdater.on('update-available', async info => {
+      if (!mayUpdateByItself(await readUpdateSettings(), info.version)) return;
+      // A failed download is reported by the updater's own error event.
+      autoUpdater.downloadUpdate().catch(() => {});
+    });
     autoUpdater.on('update-not-available', () => sendUpdateState({ status: 'current', message: 'Brightdesk is up to date.' }));
     autoUpdater.on('download-progress', p => sendUpdateState({ status: 'downloading', message: `Downloading update: ${Math.round(p.percent)}%` }));
-    autoUpdater.on('update-downloaded', info => sendUpdateState({ status: 'downloaded', message: `Brightdesk ${info.version} has downloaded and is ready to install when you are ready.` }));
+    autoUpdater.on('update-downloaded', async info => {
+      downloadedSuiteVersion = info.version;
+      await announceDownloadedSuite();
+    });
     autoUpdater.on('error', err => sendUpdateState({ status: 'error', message: err.message || 'Update check failed.' }));
     configureAutomaticUpdateChecks(settings.mode === 'automatic');
   } catch (error) { sendUpdateState({ status: 'unavailable', message: 'Update service is not configured in this build.' }); }
@@ -733,9 +749,8 @@ ipcMain.handle('updates:install', async event => { if (!senderIsMain(event)) thr
 ipcMain.handle('updates:settings', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); return readUpdateSettings(); });
 ipcMain.handle('updates:set-settings', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
-  const settings = await writeUpdateSettings(payload);
-  // Set the updater first, so that a check can never start with the previous mode.
-  if (autoUpdater) Object.assign(autoUpdater, getUpdaterPreferences(settings));
+  const settings = await writeUpdateSettings({ ...await readUpdateSettings(), mode: payload?.mode });
+  await announceDownloadedSuite();
   configureAutomaticUpdateChecks(settings.mode === 'automatic');
   return settings;
 });

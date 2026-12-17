@@ -13,20 +13,21 @@ const PRODUCT_WORKSPACES = {
 };
 
 // Runs the real page and its scripts with a stand-in for the Electron preload bridge.
-async function startSuite(launchAppId) {
+async function startSuite(launchAppId, { changes = {}, stored = new Map(), calls = [] } = {}) {
   const problems = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', error => problems.push(error.detail?.message || error.message));
   virtualConsole.on('error', (...values) => problems.push(values.map(String).join(' ')));
   const replies = {
-    getVersion: '1.0.0',
+    getVersion: '0.1.0',
     listLanguagePacks: { available: [], installed: [], spellCheckerLanguages: [] },
     listDictionaries: [],
     listDictionaryCatalogue: [],
     listProducts: Object.fromEntries(Object.keys(PRODUCT_WORKSPACES).map(id => [id, { installed: ['pages', 'notes'].includes(id), version: ['pages', 'notes'].includes(id) ? '0.1.0' : null, running: id === 'notes' }])),
     getUpdateSettings: { mode: 'manual' },
     findUpdates: { suite: '0.3.0', products: { pages: '0.2.0' }, failed: 0 },
-    getProduct: { opened: false, message: 'Brightdesk Sheets has not been released yet, so there is nothing to download.' }
+    getProduct: { opened: false, message: 'Brightdesk Sheets has not been released yet, so there is nothing to download.' },
+    ...changes
   };
   const dom = await JSDOM.fromFile(PAGE, {
     url: pathToFileURL(PAGE).href,
@@ -36,7 +37,6 @@ async function startSuite(launchAppId) {
     beforeParse(window) {
       window.structuredClone = structuredClone;
       // jsdom offers no localStorage for file: pages; Electron does.
-      const stored = new Map();
       Object.defineProperty(window, 'localStorage', { value: {
         getItem: key => stored.get(String(key)) ?? null,
         setItem: (key, value) => { stored.set(String(key), String(value)); },
@@ -45,7 +45,7 @@ async function startSuite(launchAppId) {
       window.brightdesk = new Proxy({ launchAppId }, {
         get: (target, key) => key in target ? target[key]
           : String(key).startsWith('on') ? () => () => {}
-            : () => Promise.resolve(replies[key] ?? null)
+            : (...values) => { calls.push([key, ...values]); return Promise.resolve(replies[key] ?? null); }
       });
     }
   });
@@ -146,27 +146,85 @@ test('Apps shows only installed apps with those in use first, and Home shows all
   }
 });
 
-test('opening the Suite gives one notice about updates for the Suite and the apps', async () => {
-  const { dom } = await startSuite(null);
+const installed = (pages, notes) => Object.fromEntries(Object.keys(PRODUCT_WORKSPACES).map(id => [id, { installed: ['pages', 'notes'].includes(id), version: { pages, notes }[id] ?? null, running: false }]));
+async function visit(memory, changes, check) {
+  const calls = [];
+  const { dom, problems } = await startSuite(null, { changes, stored: memory, calls });
   try {
     const { document } = dom.window;
-    await new Promise(resolve => setTimeout(resolve, 50));
-    assert.equal(document.getElementById('notification-toast').hidden, false);
-    assert.equal(document.getElementById('notification-count').textContent, '1');
-    document.getElementById('open-notifications').click();
-    assert.equal(document.querySelector('input[name="update-mode"]:checked').value, 'manual');
-    const notices = [...document.querySelectorAll('.notification-item')];
-    assert.equal(notices.length, 1);
-    assert.equal(notices[0].querySelector('b').textContent, 'Updates for the Suite and your apps');
-    assert.match(notices[0].querySelector('p').textContent, /^Brightdesk Office Suite 0\.3\.0, .*Pages 0\.2\.0$/);
-    assert.deepEqual([...notices[0].querySelectorAll('button')].map(button => button.textContent), ['Update Suite', 'See apps']);
-    document.getElementById('update-check-now').click();
-    await new Promise(resolve => setTimeout(resolve, 50));
-    assert.equal(document.querySelectorAll('.notification-item').length, 1, 'checking again must not repeat the same notice');
-    document.querySelectorAll('.notification-update-actions button')[1].click();
-    assert.equal(document.getElementById('notification-panel').hidden, true);
-    assert.equal(document.querySelectorAll('.app-card').length, 2);
+    const prompt = document.getElementById('notification-toast');
+    await check({
+      document, calls, window: dom.window, prompt,
+      buttons: host => [...host.querySelectorAll('.notification-update-actions button')].map(button => button.textContent),
+      press: async (host, label) => { [...host.querySelectorAll('button')].find(button => button.textContent === label).click(); await new Promise(resolve => setTimeout(resolve, 20)); },
+      notices: () => [...document.querySelectorAll('.notification-item')].map(item => item.querySelector('b').textContent),
+      badge: () => !document.getElementById('notification-count').hidden
+    });
+    assert.deepEqual(problems, []);
   } finally {
     dom.window.close();
   }
+}
+
+test('an update asks once, waits in the bell after Later, and leaves when it is installed', async () => {
+  const memory = new Map();
+  const found = { findUpdates: { suite: '0.2.0', products: { pages: '0.2.0' }, failed: 0 }, listProducts: installed('0.1.0', '0.1.0') };
+  await visit(memory, found, async ({ prompt, buttons, press, calls, notices, badge, document }) => {
+    assert.equal(prompt.hidden, false);
+    assert.deepEqual(buttons(prompt), ['Update Suite', 'Update Pages', 'Later']);
+    assert.match(prompt.textContent, /Brightdesk Office Suite 0\.2\.0 \(you have 0\.1\.0\), .*Pages 0\.2\.0 \(you have 0\.1\.0\)/);
+    await press(prompt, 'Later');
+    assert.equal(prompt.hidden, true);
+    assert.deepEqual(calls.filter(([name]) => name === 'declineSuiteUpdate'), [['declineSuiteUpdate', '0.2.0']]);
+    assert.equal(badge(), false);
+    assert.deepEqual(notices(), ['Updates are ready for the Suite and your apps']);
+    document.getElementById('clear-notifications').click();
+    assert.equal(notices().length, 1, 'Clear all must not lose a waiting update');
+  });
+  await visit(memory, found, async ({ prompt, document, buttons, badge }) => {
+    assert.equal(prompt.hidden, true, 'the same update must not ask twice');
+    assert.equal(badge(), false);
+    assert.deepEqual(buttons(document.getElementById('notification-list')), ['Update Suite', 'Update Pages']);
+  });
+  await visit(memory, { findUpdates: { suite: '0.2.0', products: {}, failed: 0 }, listProducts: installed('0.2.0', '0.1.0') }, async ({ notices, document, buttons }) => {
+    assert.deepEqual(notices().sort(), ['An update is ready', 'Update installed']);
+    assert.match(document.getElementById('notification-list').textContent, /Brightdesk Pages is now version 0\.2\.0/);
+    assert.deepEqual(buttons(document.getElementById('notification-list')), ['Update Suite']);
+  });
+  await visit(new Map([...memory].filter(([key]) => key === 'brightdesk-versions-v1').map(([key]) => [key, JSON.stringify({ suite: '0.1.0', pages: '0.1.0' })])), { findUpdates: { suite: null, products: {}, failed: 0 }, listProducts: installed('0.2.0', '0.1.0') }, async ({ prompt }) => {
+    assert.equal(prompt.hidden, false, 'a finished update is announced');
+    assert.match(prompt.textContent, /Update installed/);
+  });
+  await visit(memory, { findUpdates: { suite: '0.3.0', products: {}, failed: 0 }, listProducts: installed('0.2.0', '0.1.0') }, async ({ prompt }) => {
+    assert.equal(prompt.hidden, false, 'a newer version is news again');
+    assert.match(prompt.textContent, /Brightdesk Office Suite 0\.3\.0/);
+  });
+});
+
+test('an update seen in the bell does not pop up again, and a failed check forgets nothing', async () => {
+  const memory = new Map();
+  const listProducts = installed('0.1.0', '0.1.0');
+  await visit(memory, { findUpdates: { suite: null, products: { pages: '0.2.0' }, failed: 0 }, listProducts }, async ({ document, prompt }) => {
+    document.getElementById('open-notifications').click();
+    assert.equal(prompt.hidden, true);
+  });
+  await visit(memory, { findUpdates: { suite: null, products: {}, failed: 2 }, listProducts }, async ({ prompt, notices }) => {
+    assert.equal(prompt.hidden, true);
+    assert.deepEqual(notices(), ['An update is ready']);
+  });
+});
+
+test('an automatic Suite update speaks up when it is ready, and an old download is not offered later', async () => {
+  const memory = new Map();
+  const listProducts = installed('0.1.0', '0.1.0');
+  await visit(memory, { findUpdates: { suite: null, products: {}, failed: 0 }, listProducts }, async ({ window, prompt, buttons }) => {
+    assert.equal(prompt.hidden, true);
+    window.handleUpdateState({ status: 'downloaded', version: '0.2.0', installsOnClose: true });
+    assert.equal(prompt.hidden, false);
+    assert.deepEqual(buttons(prompt), ['Restart and update', 'Later']);
+    assert.match(prompt.textContent, /installs its update when you close it/);
+  });
+  await visit(memory, { findUpdates: { suite: '0.2.0', products: {}, failed: 0 }, listProducts }, async ({ prompt, buttons }) => {
+    assert.deepEqual(buttons(prompt), ['Update Suite', 'Later']);
+  });
 });
