@@ -2,9 +2,45 @@
 
 Durable checkpoint for Brightdesk development agents. The primary copy is GitHub issue conz20/Brightdesk-suite#207; this file mirrors it on main. Every run reads both first, resumes unfinished work, and updates both at the end. If a run cannot write to #207, it updates this file and says so here.
 
-_Last updated: 17 Dec 2026, late morning Sydney (interactive cloud session)._
+_Last updated: 17 Dec 2026, late evening Sydney (interactive cloud session)._
 
-## Latest run: 17 Dec 2026, late morning Sydney (interactive cloud session, third part)
+## Latest run: 17 Dec 2026, late evening Sydney (interactive cloud session)
+
+### Published to main (Node 22.23.5, npm 11)
+| Repo | Commit | Change | Tests |
+| --- | --- | --- | --- |
+| Notes | 75a73eb | NoteCraft export accepts ordinary text such as "one = 1". | 727: 725 pass, 0 fail, 2 skipped |
+| All ten products and the Suite | Pages fdaebb4 (PR #321), Sheets 68907e4, Decks 9887404, Notes ea8d0ef, Database 63c86a0, Forms 02ae4be, Lists 4ca4f81, Planner 54b96a9, To-Do fa6031c, Workspace ef21f8e, Suite: the commit that adds this entry | Saved work is written to disk every second (`src/storage-durability.js`). Before, work shown as saved could be lost when a program was forced to stop. | 0 fail in all eleven. Real Electron on Linux: typed work survived a normal close and a kill in all ten products |
+
+### Electron 45.8.0: approved with a condition, not on main
+On 17 December the owner approved 45.8.0 on condition that the installers build with it. It is on branch `chore/electron-45.8.0` in all eleven repositories, with a pull request in each product: Pages #322, Sheets #92, Decks #95, Notes #118, Database #73, Forms #72, Lists #50, Planner #57, To-Do #55, Workspace #53. Full tests: 0 fail in all eleven. 45.8.0 bundles Node.js 24.24.0, not 24.23.0.
+
+The session's safety check refused the push to nine main branches. **Ask the owner before merging.** 45.8.1 was published on 17 December; its only listed change is Chromium 156.0.8078.157. The owner has not approved it.
+
+### Installer builds (publishing off)
+| Product | Electron 45.8.0 | Main, Electron 45.6.1 |
+| --- | --- | --- |
+| Sheets, Database, Forms | Windows, macOS and Linux built and verified | Not run |
+| Notes | Linux built and verified in the cloud workspace; GitHub blocked by billing | Not run |
+| Planner, To-Do, Workspace | Not run: their workflow builds only from main | Windows and macOS verified; Linux built, but the check failed on file names |
+| Decks | Not run: builds only from main | Windows and Linux verified; macOS was still waiting |
+| Pages | Linux built, but the check failed on file names; second run in progress | Not run |
+| Lists | Not run: billing, and the Rust download is blocked in the cloud workspace | Not run |
+
+### Findings
+- **Linux installer names.** Pages, Lists, Planner, To-Do and Workspace expected `x64`, but the build produces `x86_64.AppImage` and `amd64.deb`. The in-product download address was wrong too. Fixed, with a test, in the five pull requests above.
+- **Default Electron icon.** Each product's own installer build uses Electron's icon on every system where the log was read. Not fixed.
+- No installer is signed. No installer has been installed, opened or removed on a real Windows or Mac computer.
+
+### Next tasks (supersede every list below)
+1. Owner's answer, then merge the Electron pull requests, build Decks, Planner, To-Do, Workspace and the Suite from main, and move the Suite's links.
+2. Brightdesk icons in every product's own installers.
+3. Install, open, update and remove each installer on Windows, macOS and Linux.
+4. First Brightdesk dictionary pack (English).
+5. Notes and Lists moderate `npm audit --omit=dev` advisories.
+6. Other open pull requests: finish useful ones and list duplicates.
+
+## Earlier run: 17 Dec 2026, late morning Sydney (interactive cloud session, third part)
 
 ### Published (verified on remote main; Node 22.23.5, npm 11)
 | Repo | Commit | Change | Tests |
@@ -39,7 +75,7 @@ The owner's commit 7bfb19f (16 Dec) allows links after validation. `src/link-sec
 - The Suite quality gate on 944aa70 and 1527f65 is red because GitHub had no macOS runner free. The job never started, so no check failed.
 - The scheduled task's instructions now forbid every connected app except GitHub. An agent cannot detach the apps; the owner removes them in the task's settings.
 
-### Next tasks (supersede every list below)
+### Next tasks at that time
 1. The first Brightdesk dictionary pack (English).
 2. NoteCraft export rejecting ordinary text.
 3. Real use of each product: create, edit, save, reopen, import, export and recover after a crash.

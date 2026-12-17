@@ -1,6 +1,6 @@
 # Electron version review, 17 December 2026
 
-**Status: waiting for the owner's decision. No version was changed.**
+**Status: on 17 December 2026 the owner approved 45.8.0 on condition that the installers build with it. It is in pull requests, not on main. Progress is in the checkpoint.**
 
 The owner's approved baseline is Electron 45.6.0. Pages uses it. The Suite and the other nine products already pin 45.6.1, which the owner has not approved.
 
@@ -23,7 +23,7 @@ If 45.8.0 turns out to have a problem, the second choice is 45.7.0. There is no 
 | 45.6.1 (ten programs) | 3 Dec | 156.0.8078.129 | 24.23.0 | Newer Chromium; fixes brought in from ANGLE, Chromium, Dawn, dxc, leveldb, Skia and V8 | 11 of 11 |
 | 45.6.2 | 8 Dec | 156.0.8078.129 | 24.23.0 | Windows: Ctrl+C in detached child processes; faster loading of cached scripts | 11 of 11 |
 | 45.7.0 | 9 Dec | 156.0.8078.129 | 24.23.0 | Fixes brought in from ANGLE, Chromium, Dawn, icu, Skia, V8 and WebRTC | 11 of 11 |
-| 45.8.0 | 16 Dec | 156.0.8078.149 | Not recorded | Release notes not read | 11 of 11 |
+| 45.8.0 | 16 Dec | 156.0.8078.149 | 24.24.0 | Release notes not read | 11 of 11 |
 
 Electron 46 is a prerelease, so it was not considered.
 
