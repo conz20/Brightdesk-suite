@@ -30,7 +30,7 @@ test('Node.js 26.14.0 remains the single exact Brightdesk runtime', () => {
   }
   assert.match(read('AGENTS.md'), /exactly Node\.js \*\*26\.14\.0 LTS\*\*/);
   const projectMemory = read('PROJECT_MEMORY.md');
-  assert.match(projectMemory, /current stable baseline is Node\.js 26\.14\.0 LTS, Rust 1\.100\.1 stable, Electron 45\.6\.0 stable \(bundled Node\.js 24\.23\.0\) and electron-builder 26\.18\.1 stable/);
+  assert.match(projectMemory, /current stable baseline is Node\.js 26\.14\.0 LTS, Rust 1\.100\.1 stable, Electron 45\.8\.0 stable \(bundled Node\.js 24\.24\.0\) and electron-builder 26\.18\.1 stable/);
   assert.match(projectMemory, /standing permission to move Brightdesk to newer official stable, non-prerelease versions across the portfolio/);
 });
 
