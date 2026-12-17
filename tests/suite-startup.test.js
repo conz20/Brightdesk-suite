@@ -102,8 +102,23 @@ test('the buttons follow what is really installed on the computer', async () => 
   try {
     const { document } = dom.window;
     const labels = id => [...document.querySelectorAll(`[data-app-id="${id}"] .app-install-action`)].map(button => button.textContent);
-    assert.deepEqual(labels('pages'), ['Open', 'Update', 'Uninstall']);
+    const card = id => document.querySelector(`[data-app-id="${id}"]`);
+    assert.deepEqual(labels('pages'), ['Open']);
+    assert.deepEqual([...card('pages').querySelectorAll('.app-card-menu-item')].map(button => button.textContent), ['Update', 'Hide from Switch product', 'Uninstall']);
     assert.deepEqual(labels('sheets'), ['Install']);
+    assert.equal(card('pages').querySelector('.app-card-menu-wrap').hidden, false);
+    assert.equal(card('sheets').querySelector('.app-card-menu-wrap').hidden, true);
+    const menu = card('pages').querySelector('.app-card-menu');
+    card('pages').querySelector('.app-card-menu-trigger').click();
+    assert.equal(menu.hidden, false);
+    dom.window.dispatchEvent(new dom.window.Event('focus'));
+    await new Promise(resolve => setTimeout(resolve, 50));
+    assert.equal(card('pages').querySelector('.app-card-menu').hidden, false, 'returning to the window must not close the menu');
+    document.body.click();
+    assert.equal(menu.hidden, true);
+    card('pages').querySelector('.app-card-menu-trigger').click();
+    document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape' }));
+    assert.equal(menu.hidden, true);
     document.querySelector('[data-app-id="sheets"] .app-install-action').click();
     await new Promise(resolve => setTimeout(resolve, 50));
     assert.match(document.querySelector('[data-app-id="sheets"] .app-card-message').textContent, /has not been released yet/);

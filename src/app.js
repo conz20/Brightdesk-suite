@@ -499,7 +499,16 @@ function renderAppManager() {
       state.hiddenProducts = setProductVisibility(state.hiddenProducts, state.installedApps, item.id, !hiddenFromSidebar);
       saveAppSetup(); render();
     });
+    const addMenuAction = (label, run) => {
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'app-card-menu-item';
+      button.setAttribute('role', 'menuitem'); button.textContent = label;
+      button.addEventListener('click', () => manageProduct(item.id, run)); menu.append(button);
+    };
+    addMenuAction('Update', window.brightdesk.getProduct);
     menu.append(visibilityAction);
+    addMenuAction('Uninstall', window.brightdesk.uninstallProduct);
+    // Everything in this menu is about an installed program.
+    menuWrap.hidden = !isInstalled;
     menuTrigger.addEventListener('click', () => {
       const shouldOpen = menu.hidden;
       document.querySelectorAll('.app-card-menu').forEach(openMenu => { openMenu.hidden = true; openMenu.closest('.app-card-menu-wrap')?.querySelector('.app-card-menu-trigger')?.setAttribute('aria-expanded', 'false'); });
@@ -531,8 +540,7 @@ function renderAppManager() {
         button.textContent = label; button.setAttribute('aria-label', `${label} ${item.name}`);
         button.addEventListener('click', () => manageProduct(item.id, run)); footer.append(button);
       };
-      addAction(isInstalled ? 'Update' : 'Install', isInstalled ? 'secondary' : 'primary', window.brightdesk.getProduct);
-      if (isInstalled) addAction('Uninstall', 'secondary', window.brightdesk.uninstallProduct);
+      if (!isInstalled) addAction('Install', 'primary', window.brightdesk.getProduct);
     }
     const message = document.createElement('p'); message.className = 'app-card-message'; message.setAttribute('role', 'status');
     message.textContent = state.productMessages?.[item.id] || ''; message.hidden = !message.textContent;
@@ -1102,5 +1110,9 @@ loadLocal();
 })();
 // Programs can be installed or removed while the Suite is open.
 window.addEventListener('focus', () => {
-  if (!launchAppId) refreshProducts().then(render, error => console.error('Installed products could not be read.', error));
+  if (launchAppId) return;
+  const before = JSON.stringify(state.products);
+  // Redraw only after a real change: a redraw closes an open menu.
+  refreshProducts().then(() => { if (JSON.stringify(state.products) !== before) render(); },
+    error => console.error('Installed products could not be read.', error));
 });

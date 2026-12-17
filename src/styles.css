@@ -679,4 +679,6 @@ body.suite-navigation .main {
 #app-manager .app-card-actions .module-version:empty { display: none; }
 #app-manager .app-card-actions .primary { grid-column: 1 / -1; }
 #app-manager .app-install-action { min-width: 0; width: 100%; }
+.app-card-menu-wrap[hidden] { display: none; }
+#app-manager .app-card:focus-within { outline-offset: -2px; }
 #app-manager .app-card-message { min-height: 0; overflow-wrap: anywhere; }

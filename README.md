@@ -45,7 +45,7 @@ Installing, hiding or closing a product remains separate from the local document
 
 The native launcher checks the registrations produced by both the Suite's combined product packaging and the individual product repositories. On Windows it recognises the Brightdesk Start Menu group and a product shortcut placed directly in Programs. On macOS it uses the product's `org.brightdesk.<app-id>` bundle identifier. On Linux it recognises the canonical `org.brightdesk.<app-id>.desktop` entry and the standalone package's executable-name fallback. This keeps the Suite's **Open** action connected when a product was installed from either approved packaging path.
 
-Opening an app starts the program already installed on that computer. The other buttons work like this:
+Opening an app starts the program already installed on that computer. Each card has one main button, **Open** or **Install**. **Update** and **Uninstall** are in the three dots menu of an installed app:
 
 - **Install** and **Update** ask GitHub for the product's latest release and open its official page in the browser. The person downloads and runs the installer. The Suite never runs a downloaded file itself. No product has been released yet, so both currently say there is nothing to download.
 - **Uninstall** asks first, then starts the program's own uninstaller on Windows, moves the program to the Trash on macOS, or removes its DEB package on Linux after the system asks for permission. Documents stay on the computer. An AppImage that was added by hand has to be removed by hand.
