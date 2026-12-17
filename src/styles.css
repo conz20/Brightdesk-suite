@@ -660,3 +660,23 @@ body.suite-navigation .main {
     margin: 0 6px 0 0;
   }
 }
+
+/* Product grid: five across and two down for the ten products, fewer in a smaller window.
+   Without a width, the automatic side margins shrink this area to the width of one card. */
+.app-manager { width: 100%; }
+#app-manager .manager-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(218px, (100% - 64px) / 5)), 1fr));
+  gap: 16px;
+}
+#app-manager .app-card { padding: 18px; gap: 10px; }
+#app-manager .app-card > p { margin: 0; }
+#app-manager .app-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#app-manager .app-card-actions .module-version { grid-column: 1 / -1; margin: 0; }
+#app-manager .app-card-actions .module-version:empty { display: none; }
+#app-manager .app-card-actions .primary { grid-column: 1 / -1; }
+#app-manager .app-install-action { min-width: 0; width: 100%; }
+#app-manager .app-card-message { min-height: 0; overflow-wrap: anywhere; }

@@ -207,3 +207,10 @@ test('Home product section uses one clear heading without the Apps eyebrow', () 
   assert.ok(readme.includes('redundant **MY APPS** label is hidden on Home'));
   assert.ok(guide.includes('Do not place an additional eyebrow label above this heading.'));
 });
+
+test('Home and Apps show the ten products as a grid, five across and two down', () => {
+  const styles = read('src/styles.css');
+  // Without a full width, the automatic side margins shrink the area to one card and the grid is lost.
+  assert.match(styles, /\n\.app-manager \{ width: 100%; \}/);
+  assert.match(styles, /#app-manager \.manager-grid \{\s+grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, max\(218px, \(100% - 64px\) \/ 5\)\), 1fr\)\);/);
+});
