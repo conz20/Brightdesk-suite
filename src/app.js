@@ -471,11 +471,21 @@ function renderGenericWorkspace() {
 function renderAppManager() {
   const grid = $('app-manager-grid'); grid.innerHTML = '';
   const homeView = state.view === 'home';
-  $('manager-title').textContent = homeView ? t('home.productsTitle') : (state.setupComplete ? t('manager.manageTitle') : t('manager.chooseTitle'));
-  $('manager-description').textContent = homeView ? t('home.productsDescription') : (state.setupComplete ? t('manager.manageDesc') : t('manager.chooseDesc'));
+  const inUse = item => Boolean(state.products?.[item.id]?.running);
+  // Home offers all ten products. Apps holds the installed ones, with those in use first.
+  const shown = homeView ? catalog : catalog.filter(item => installedApp(item.id)).sort((left, right) => inUse(right) - inUse(left));
+  $('manager-title').textContent = homeView ? t('home.productsTitle') : 'Your installed apps';
+  $('manager-description').textContent = homeView ? t('home.productsDescription') : 'Apps you are using now come first. To add another app, go to Home.';
   $('manager-note').textContent = 'Each app is a separate program with its own installer, files and updates. The Suite opens, updates and uninstalls them. Uninstalling an app keeps your documents.';
   $('finish-app-setup').textContent = state.setupComplete ? t('manager.done') : t('manager.installSelected');
-  catalog.forEach(item => {
+  if (!shown.length) {
+    const empty = document.createElement('div'); empty.className = 'app-empty';
+    const text = document.createElement('p'); text.textContent = 'No Brightdesk apps are installed on this computer yet.';
+    const home = document.createElement('button'); home.type = 'button'; home.className = 'primary small-action'; home.textContent = 'See all apps';
+    home.addEventListener('click', () => { state.view = 'home'; render(); });
+    empty.append(text, home); grid.append(empty);
+  }
+  shown.forEach(item => {
     const canInstall = item.availability === 'available';
     const selected = state.firstRunSelection.has(item.id);
     const isInstalled = installedApp(item.id);
@@ -486,7 +496,7 @@ function renderAppManager() {
     const name = document.createElement('b'); name.textContent = item.name;
     const subtitle = document.createElement('small'); subtitle.textContent = item.subtitle;
     const stateChip = document.createElement('span'); stateChip.className = `app-status-chip ${!canInstall ? 'development' : (isInstalled ? 'installed' : 'available')}`;
-    stateChip.textContent = !canInstall ? 'In development' : (isInstalled ? 'Installed' : 'Not installed');
+    stateChip.textContent = !canInstall ? 'In development' : (inUse(item) ? 'In use' : (isInstalled ? 'Installed' : 'Not installed'));
     heading.append(name, subtitle, stateChip);
     const menuWrap = document.createElement('div'); menuWrap.className = 'app-card-menu-wrap';
     const menuTrigger = document.createElement('button'); menuTrigger.type = 'button'; menuTrigger.className = 'app-card-menu-trigger'; menuTrigger.title = 'Product settings'; menuTrigger.setAttribute('aria-label', `More options for ${item.name}`); menuTrigger.setAttribute('aria-haspopup', 'menu'); menuTrigger.setAttribute('aria-expanded', 'false');
@@ -518,7 +528,7 @@ function renderAppManager() {
     menuWrap.append(menuTrigger, menu); header.append(icon, heading, menuWrap);
     const description = document.createElement('p'); description.textContent = item.description;
     const footer = document.createElement('div'); footer.className = 'app-card-footer app-card-actions';
-    const version = document.createElement('span'); version.className = 'module-version'; version.textContent = state.products?.[item.id]?.version ? `Version ${state.products[item.id].version}` : '';
+    const version = document.createElement('span'); version.className = 'module-version'; version.textContent = state.products?.[item.id]?.version ? `Version ${state.products[item.id].version}${state.productUpdates?.[item.id] ? ` · ${state.productUpdates[item.id]} is available` : ''}` : '';
     footer.append(version);
     if (!canInstall) {
       const comingSoon = document.createElement('span'); comingSoon.className = 'app-state'; comingSoon.textContent = 'In development'; footer.append(comingSoon);
@@ -556,6 +566,17 @@ async function refreshProducts() {
   state.setupComplete = true;
   if (state.view === 'workspace') state.view = 'home';
 }
+async function checkProductUpdates(requested) {
+  if (launchAppId) return;
+  const { updates, failed } = await window.brightdesk.findProductUpdates(requested);
+  const found = Object.keys(updates).filter(id => updates[id] !== state.productUpdates?.[id]);
+  state.productUpdates = updates;
+  if (found.length) addNotification({ title: 'App updates available', message: found.map(id => `${appLabel(id)} ${updates[id]}`).join(', '), status: 'available' });
+  if (requested && failed) addNotification({ title: 'Some apps could not be checked', message: 'Brightdesk could not reach the update page. Try again later.', status: 'error' });
+  if (found.length) render();
+}
+const reportProductCheck = error => console.error('App updates could not be checked.', error);
+window.addEventListener('brightdesk-check-products', () => { checkProductUpdates(true).catch(reportProductCheck); });
 async function manageProduct(id, action) {
   state.productMessages = { [id]: 'Working…' };
   renderAppManager();
@@ -565,6 +586,8 @@ async function manageProduct(id, action) {
   state.productMessages = { [id]: message };
   try { await refreshProducts(); } catch (error) { console.error('Installed products could not be read.', error); }
   render();
+  // A program needs a moment to start before the computer lists it as running.
+  if (action === window.brightdesk.openApplication) setTimeout(refreshAfterChange, 3000);
 }
 function completeAppSetup() {
   const selected = orderProductIds([...state.firstRunSelection].filter(id => installableCatalog.some(item => item.id === id)));
@@ -1095,7 +1118,7 @@ $('lists-rename').addEventListener('click',renameCurrentList);
 $('lists-delete').addEventListener('click',deleteCurrentList);
 $('lists-column-type').addEventListener('change',()=>{$('lists-column-options-wrap').hidden=$('lists-column-type').value!=='choice';});
 $('export-button').addEventListener('click',exportCurrent);$('open-button').addEventListener('click',openFile);$('save-project').addEventListener('click',saveProject);
-$('updates-button').addEventListener('click',async()=>{const msg=$('update-message');msg.hidden=false;msg.textContent=t('common.updateChecking');try{const r=await window.brightdesk.checkForUpdates();if(!r?.ok)msg.textContent=r?.message||'Update checks are not configured yet.';}catch(e){msg.textContent=`Update check failed: ${e.message}`;}});
+$('updates-button').addEventListener('click',async()=>{const msg=$('update-message');msg.hidden=false;msg.textContent=t('common.updateChecking');window.dispatchEvent(new Event('brightdesk-check-products'));try{const r=await window.brightdesk.checkForUpdates();if(!r?.ok)msg.textContent=r?.message||'Update checks are not configured yet.';}catch(e){msg.textContent=`Update check failed: ${e.message}`;}});
 window.brightdesk.onUpdateState?.(handleUpdateState);
 loadLocal();
 (async()=>{
@@ -1109,10 +1132,15 @@ loadLocal();
   render();
 })();
 // Programs can be installed or removed while the Suite is open.
-window.addEventListener('focus', () => {
+function refreshAfterChange() {
   if (launchAppId) return;
   const before = JSON.stringify(state.products);
   // Redraw only after a real change: a redraw closes an open menu.
   refreshProducts().then(() => { if (JSON.stringify(state.products) !== before) render(); },
     error => console.error('Installed products could not be read.', error));
-});
+}
+window.addEventListener('focus', refreshAfterChange);
+if (!launchAppId) {
+  checkProductUpdates(false).catch(reportProductCheck);
+  setInterval(() => checkProductUpdates(false).catch(reportProductCheck), 6 * 60 * 60 * 1000);
+}

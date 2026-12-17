@@ -37,7 +37,7 @@ const { DictionaryService } = require('./dictionary-service');
 const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, getUpdaterPreferences } = require('./update-policy');
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
-const { findInstalledProducts, findProductRelease, uninstallProduct } = require('./product-manager');
+const { findInstalledProducts, findProductRelease, findProductUpdates, findRunningProducts, uninstallProduct } = require('./product-manager');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -47,7 +47,7 @@ let updateCheckInProgress = false;
 let lastUpdateCheckAt = 0;
 let updateCheckTimeout = null;
 let updateCheckInterval = null;
-let automaticUpdateChecksEnabled = DEFAULT_UPDATE_SETTINGS.autoCheck;
+let automaticUpdateChecksEnabled = DEFAULT_UPDATE_SETTINGS.mode === 'automatic';
 let dictionaryService;
 let docxPackageStore;
 let recoveryService;
@@ -257,8 +257,14 @@ function requireSuiteProduct(event, productId) {
 
 ipcMain.handle('products:list', async event => {
   if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
-  const products = await findInstalledProducts();
-  return Object.fromEntries(Object.entries(products).map(([id, { installed, version = null }]) => [id, { installed, version }]));
+  const [products, running] = await Promise.all([findInstalledProducts(), findRunningProducts()]);
+  return Object.fromEntries(Object.entries(products).map(([id, { installed, version = null }]) => [id, { installed, version, running: installed && running.includes(id) }]));
+});
+ipcMain.handle('products:updates', async (event, requested) => {
+  if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
+  // In manual mode nothing is asked over the network unless the person pressed a button.
+  if (requested !== true && (await readUpdateSettings()).mode !== 'automatic') return { updates: {}, failed: 0 };
+  return findProductUpdates();
 });
 ipcMain.handle('products:get', async (event, productId) => {
   requireSuiteProduct(event, productId);
@@ -561,7 +567,7 @@ function configureAutomaticUpdateChecks(enabled) {
   updateCheckInterval = null;
   if (!autoUpdater) return;
   if (!automaticUpdateChecksEnabled) {
-    sendUpdateState({ status: 'manual', message: 'Automatic update checks are off. You can still check manually when you want.' });
+    sendUpdateState({ status: 'manual', message: 'Manual updates are on. Brightdesk checks only when you ask.' });
     return;
   }
   updateCheckTimeout = setTimeout(() => checkForUpdates({ quiet: true, force: true }), 12000);
@@ -581,7 +587,7 @@ async function initUpdater() {
   }
   try {
     ({ autoUpdater } = require('electron-updater'));
-    Object.assign(autoUpdater, getUpdaterPreferences());
+    Object.assign(autoUpdater, getUpdaterPreferences(settings));
     autoUpdater.allowUnverifiedLinuxPackages = false;
     autoUpdater.on('checking-for-update', () => sendUpdateState({ status: 'checking', message: 'Checking for updates…' }));
     autoUpdater.on('update-available', info => sendUpdateState({ status: 'available', message: `Brightdesk ${info.version} is available to download.` }));
@@ -589,7 +595,7 @@ async function initUpdater() {
     autoUpdater.on('download-progress', p => sendUpdateState({ status: 'downloading', message: `Downloading update: ${Math.round(p.percent)}%` }));
     autoUpdater.on('update-downloaded', info => sendUpdateState({ status: 'downloaded', message: `Brightdesk ${info.version} has downloaded and is ready to install when you are ready.` }));
     autoUpdater.on('error', err => sendUpdateState({ status: 'error', message: err.message || 'Update check failed.' }));
-    configureAutomaticUpdateChecks(settings.autoCheck !== false);
+    configureAutomaticUpdateChecks(settings.mode === 'automatic');
   } catch (error) { sendUpdateState({ status: 'unavailable', message: 'Update service is not configured in this build.' }); }
 }
 
@@ -714,10 +720,9 @@ ipcMain.handle('updates:settings', async event => { if (!senderIsMain(event)) th
 ipcMain.handle('updates:set-settings', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const settings = await writeUpdateSettings(payload);
-  configureAutomaticUpdateChecks(settings.autoCheck);
-  if (autoUpdater) {
-    Object.assign(autoUpdater, getUpdaterPreferences());
-  }
+  // Set the updater first, so that a check can never start with the previous mode.
+  if (autoUpdater) Object.assign(autoUpdater, getUpdaterPreferences(settings));
+  configureAutomaticUpdateChecks(settings.mode === 'automatic');
   return settings;
 });
 

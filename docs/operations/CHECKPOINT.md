@@ -14,6 +14,11 @@ The ten apps are separate programs. The Suite is only an optional launcher that 
 - The old Install and Remove buttons only showed or hid a tile. The Suite now reads the installed programs from the computer and offers Open, Update and Uninstall, or Install (`src/product-manager.js`).
 - Checked with a really installed Notes 0.1.0 DEB on Linux: found, version shown, uninstalled, gone. The permission window (pkexec) could not be shown in the cloud workspace. Windows and macOS are covered by tests only, not by a real computer.
 
+### Owner's requests for the Suite, 18 Dec 2026 (after midnight Sydney)
+- Grid: five products across, two down (00a655e). Update and Uninstall are in the three dots menu (b154466).
+- Apps shows only installed apps, those in use first. Update settings offer Manual (default) and Automatic. This replaces the earlier rule that downloads and installation always need confirmation. Settings saved by older versions still start in Manual. Tests 407/407, vitest 2/2; a running Notes was recognised in real Electron on Linux.
+- Automatic updates have not been tried from end to end, because no release exists. On macOS they also need a signed Suite.
+
 ### Still wrong or missing
 1. **The Suite installer still carries the ten apps' source** and its own older copies of their screens. They cannot be opened, but must be removed.
 2. **Nothing can be installed or updated from the Suite yet**: no product has a release. Publishing one needs the owner's decision. Notes and Lists are private, so the Suite cannot see a release there even after one is published.

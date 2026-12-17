@@ -191,6 +191,46 @@ async function findLinuxProducts({ run, exists, env, homeDir }) {
   );
 }
 
+function readLinuxPrograms() {
+  return fs.readdirSync('/proc').filter(name => /^\d+$/.test(name)).flatMap(pid => {
+    // A program can end while it is being read, and other people's programs cannot be read.
+    try { return [fs.readlinkSync(`/proc/${pid}/exe`)]; } catch { return []; }
+  });
+}
+
+async function findRunningProducts(options = {}) {
+  const { platform = process.platform, run = runCommand, linuxPrograms = readLinuxPrograms } = options;
+  let programs;
+  if (platform === 'win32') programs = (await run('tasklist.exe', ['/FO', 'CSV', '/NH'])).split(/\r?\n/).map(line => /^"([^"]+)"/.exec(line)?.[1] || '');
+  else if (platform === 'darwin') programs = (await run('/bin/ps', ['-axo', 'comm='])).split('\n').filter(line => line.includes('.app/Contents/MacOS/'));
+  else programs = linuxPrograms();
+  const names = new Set(programs.map(program => program.trim().split('/').at(-1).toLowerCase()));
+  return Object.entries(PRODUCT_MANIFEST).filter(([, entry]) => {
+    if (platform === 'win32') return names.has(`brightdesk ${entry.name}.exe`.toLowerCase());
+    if (platform === 'darwin') return names.has(`brightdesk ${entry.name}`.toLowerCase());
+    return names.has(entry.fallbackDesktopFile.replace(/\.desktop$/, ''));
+  }).map(([id]) => id);
+}
+
+function isNewerVersion(candidate, current) {
+  const parts = version => version.split('.').map(Number);
+  const [left, right] = [parts(candidate), parts(current)];
+  const index = left.findIndex((part, position) => part !== right[position]);
+  return index >= 0 && left[index] > right[index];
+}
+
+async function findProductUpdates(options = {}) {
+  const installed = Object.entries(await findInstalledProducts(options)).filter(([, product]) => product.installed && product.version);
+  const checks = await Promise.allSettled(installed.map(async ([id, { version }]) => {
+    const release = await findProductRelease(id, options);
+    return release.available && isNewerVersion(release.version, version) ? [id, release.version] : null;
+  }));
+  return {
+    updates: Object.fromEntries(checks.flatMap(check => check.status === 'fulfilled' && check.value ? [check.value] : [])),
+    failed: checks.filter(check => check.status === 'rejected').length
+  };
+}
+
 async function findInstalledProducts(options = {}) {
   const settings = {
     platform: process.platform,
@@ -252,8 +292,4 @@ async function findProductRelease(id, { fetch: request = fetch } = {}) {
   };
 }
 
-module.exports = {
-  findInstalledProducts,
-  findProductRelease,
-  uninstallProduct,
-};
+module.exports = { findInstalledProducts, findProductRelease, findProductUpdates, findRunningProducts, uninstallProduct };

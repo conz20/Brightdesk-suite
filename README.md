@@ -33,7 +33,7 @@ The top bar reads **Your apps**. The product grid is headed **Your products** wi
 
 The live Home, Apps and Files screens now use the same **76 px solid-navy rail** shown in the artwork. Product workspaces retain the wider contextual Switch product sidebar. The artwork’s main area retains a 34 px Home heading, 38 px circular Notifications and Settings controls, and 240 px product cards with 16 px column and 18 px row gaps. The grid presents five cards per row at this size and adapts to fewer columns on narrower screens.
 
-Home opens to the ten-product grid: five products across and two down, with fewer across in a smaller window. Apps uses the same grid. Apps opens product management. Files provides local Open file and Save project actions. Product settings let users hide or restore an enabled product. Hiding a product removes it from the contextual navigation shown in the **Switch product** sidebar, but does not uninstall the product, remove local files or remove it from the Suite.
+Home opens to the ten-product grid: five products across and two down, with fewer across in a smaller window. Apps uses the same grid for the installed apps only: those in use come first and are marked **In use**. Apps opens product management. Files provides local Open file and Save project actions. Product settings let users hide or restore an enabled product. Hiding a product removes it from the contextual navigation shown in the **Switch product** sidebar, but does not uninstall the product, remove local files or remove it from the Suite.
 
 The Home artwork is the approved visual reference for the running Suite Home experience. Keep the live Home, Apps and Files rail aligned with this design.
 
@@ -49,6 +49,15 @@ Opening an app starts the program already installed on that computer. Each card 
 
 - **Install** and **Update** ask GitHub for the product's latest release and open its official page in the browser. The person downloads and runs the installer. The Suite never runs a downloaded file itself. No product has been released yet, so both currently say there is nothing to download.
 - **Uninstall** asks first, then starts the program's own uninstaller on Windows, moves the program to the Trash on macOS, or removes its DEB package on Linux after the system asks for permission. Documents stay on the computer. An AppImage that was added by hand has to be removed by hand.
+
+**Update settings** offers two modes. The choice is kept on the computer, and Manual is the starting choice.
+
+| Mode | The Suite itself | Installed apps |
+| --- | --- | --- |
+| Manual | Checked, downloaded and installed only when the person presses the button | Checked only when the person presses Check now or Update |
+| Automatic | Checked and downloaded by itself, installed when the Suite closes | Checked when the Suite starts and every six hours; a notification names the new version, and the person chooses Update |
+
+Automatic updates of the Suite itself need a published release. Until then the Suite says that updates are not available for this build. A Suite installed from the DEB package is updated by installing the newer DEB.
 
 The Suite reads what is installed from the operating system when it starts and whenever its window is used again (`src/product-manager.js`). It keeps no list of its own.
 

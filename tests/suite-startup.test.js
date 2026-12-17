@@ -23,7 +23,8 @@ async function startSuite(launchAppId) {
     listLanguagePacks: { available: [], installed: [], spellCheckerLanguages: [] },
     listDictionaries: [],
     listDictionaryCatalogue: [],
-    listProducts: Object.fromEntries(Object.keys(PRODUCT_WORKSPACES).map(id => [id, { installed: id === 'pages', version: id === 'pages' ? '0.1.0' : null }])),
+    listProducts: Object.fromEntries(Object.keys(PRODUCT_WORKSPACES).map(id => [id, { installed: ['pages', 'notes'].includes(id), version: ['pages', 'notes'].includes(id) ? '0.1.0' : null, running: id === 'notes' }])),
+    findProductUpdates: { updates: { pages: '0.2.0' }, failed: 0 },
     getProduct: { opened: false, message: 'Brightdesk Sheets has not been released yet, so there is nothing to download.' }
   };
   const dom = await JSDOM.fromFile(PAGE, {
@@ -123,6 +124,22 @@ test('the buttons follow what is really installed on the computer', async () => 
     await new Promise(resolve => setTimeout(resolve, 50));
     assert.match(document.querySelector('[data-app-id="sheets"] .app-card-message').textContent, /has not been released yet/);
     assert.deepEqual(labels('sheets'), ['Install']);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('Apps shows only installed apps with those in use first, and Home shows all ten', async () => {
+  const { dom } = await startSuite(null);
+  try {
+    const { document } = dom.window;
+    await new Promise(resolve => setTimeout(resolve, 50));
+    const cards = () => [...document.querySelectorAll('.app-card')].map(card => `${card.dataset.appId}: ${card.querySelector('.app-status-chip').textContent}`);
+    document.getElementById('app-centre-nav').click();
+    assert.deepEqual(cards(), ['notes: In use', 'pages: Installed']);
+    assert.equal(document.querySelector('[data-app-id="pages"] .module-version').textContent, 'Version 0.1.0 · 0.2.0 is available');
+    document.getElementById('home-nav').click();
+    assert.equal(cards().length, 10);
   } finally {
     dom.window.close();
   }

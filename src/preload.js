@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   suiteLaunchedProduct,
   openApplication: (applicationId) => ipcRenderer.invoke('apps:open', applicationId),
   listProducts: () => ipcRenderer.invoke('products:list'),
+  findProductUpdates: (requested) => ipcRenderer.invoke('products:updates', requested === true),
   getProduct: (applicationId) => ipcRenderer.invoke('products:get', applicationId),
   uninstallProduct: (applicationId) => ipcRenderer.invoke('products:uninstall', applicationId),
   platform: process.platform,
