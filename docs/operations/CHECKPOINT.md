@@ -17,6 +17,7 @@ The ten apps are separate programs. The Suite is only an optional launcher that 
 ### Owner's requests for the Suite, 18 Dec 2026 (after midnight Sydney)
 - Grid: five products across, two down (00a655e). Update and Uninstall are in the three dots menu (b154466).
 - Apps shows only installed apps, those in use first. Update settings offer Manual (default) and Automatic. This replaces the earlier rule that downloads and installation always need confirmation. Settings saved by older versions still start in Manual. Tests 407/407, vitest 2/2; a running Notes was recognised in real Electron on Linux.
+- The Manual and Automatic choice is now in the bell, and one notice at every opening names updates for the Suite, the apps or both. Because the owner wants to be told at every opening, Manual now also asks GitHub once when the Suite opens. Tests 408/408, vitest 2/2; checked in real Electron on Linux with stand-in releases: both, apps only, none and offline.
 - Automatic updates have not been tried from end to end, because no release exists. On macOS they also need a signed Suite.
 
 ### Still wrong or missing

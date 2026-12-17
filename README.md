@@ -50,12 +50,12 @@ Opening an app starts the program already installed on that computer. Each card 
 - **Install** and **Update** ask GitHub for the product's latest release and open its official page in the browser. The person downloads and runs the installer. The Suite never runs a downloaded file itself. No product has been released yet, so both currently say there is nothing to download.
 - **Uninstall** asks first, then starts the program's own uninstaller on Windows, moves the program to the Trash on macOS, or removes its DEB package on Linux after the system asks for permission. Documents stay on the computer. An AppImage that was added by hand has to be removed by hand.
 
-**Update settings** offers two modes. The choice is kept on the computer, and Manual is the starting choice.
+**Updates** are in the bell. Every time the Suite opens, in both modes, it asks GitHub for the latest releases of the Suite and of the installed apps. If there is a newer version, one notice names it, and it returns at each opening until the update is done. Nothing about the person or their documents is sent. Without a connection the Suite stays quiet.
 
 | Mode | The Suite itself | Installed apps |
 | --- | --- | --- |
-| Manual | Checked, downloaded and installed only when the person presses the button | Checked only when the person presses Check now or Update |
-| Automatic | Checked and downloaded by itself, installed when the Suite closes | Checked when the Suite starts and every six hours; a notification names the new version, and the person chooses Update |
+| Manual (starting choice) | Says so; the person chooses Update Suite | Says so; the person chooses Update |
+| Automatic | Downloads by itself and installs when the Suite closes; looks again every six hours | Says so; looks again every six hours; the person chooses Update |
 
 Automatic updates of the Suite itself need a published release. Until then the Suite says that updates are not available for this build. A Suite installed from the DEB package is updated by installing the newer DEB.
 

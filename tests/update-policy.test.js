@@ -49,7 +49,7 @@ test("manual mode waits for the person; automatic mode downloads and installs on
   });
 });
 
-test("the main process follows the saved mode everywhere, and manual mode asks nothing over the network", () => {
+test("the main process follows the saved mode everywhere, and only automatic mode keeps looking while the Suite is open", () => {
   const main = read("src/main.js");
   assert.equal(
     main.split("Object.assign(autoUpdater, getUpdaterPreferences(settings))")
@@ -65,25 +65,16 @@ test("the main process follows the saved mode everywhere, and manual mode asks n
     main,
     /autoUpdater\.auto(Download|InstallOnAppQuit) = true|settings\.autoCheck/,
   );
-  const handler = main.slice(
-    main.indexOf("ipcMain.handle('products:updates'"),
-    main.indexOf("ipcMain.handle('products:get'"),
-  );
-  assert.ok(
-    handler.indexOf(
-      "(await readUpdateSettings()).mode !== 'automatic') return",
-    ) < handler.indexOf("return findProductUpdates()"),
-  );
+  const handler = main.slice(main.indexOf("ipcMain.handle('updates:find'"), main.indexOf("ipcMain.handle('updates:get-suite'"));
+  assert.ok(handler.includes("if (reason === 'timer' && (await readUpdateSettings()).mode !== 'automatic') return null;"));
+  assert.ok(handler.includes('return findUpdates(app.getVersion());'));
 });
 
-test("update settings offer Manual, Automatic and the three manual steps", () => {
-  const ui = read("src/update-settings.js");
-  for (const text of [
-    'value="manual"',
-    'value="automatic"',
-    "update-manual-check",
-    "update-manual-download",
-    "update-manual-install",
-  ])
-    assert.ok(ui.includes(text), text);
+test('the choice between Manual and Automatic is inside the bell', () => {
+  const html = read('src/index.html');
+  const bell = html.slice(html.indexOf('id="notification-panel"'), html.indexOf('id="notification-list"'));
+  assert.ok(bell.includes('id="update-settings-panel"'));
+  assert.equal(html.split('id="update-settings-panel"').length - 1, 1);
+  const ui = read('src/update-settings.js');
+  for (const text of ['value="manual"', 'value="automatic"', 'id="update-check-now"']) assert.ok(ui.includes(text), text);
 });

@@ -219,15 +219,21 @@ function isNewerVersion(candidate, current) {
   return index >= 0 && left[index] > right[index];
 }
 
-async function findProductUpdates(options = {}) {
+// Looks for a newer Suite and newer versions of the installed programs.
+async function findUpdates(suiteVersion, options = {}) {
   const installed = Object.entries(await findInstalledProducts(options)).filter(([, product]) => product.installed && product.version);
-  const checks = await Promise.allSettled(installed.map(async ([id, { version }]) => {
-    const release = await findProductRelease(id, options);
-    return release.available && isNewerVersion(release.version, version) ? [id, release.version] : null;
-  }));
+  const newer = async (search, version) => {
+    const release = await search;
+    return release.available && isNewerVersion(release.version, version) ? release.version : null;
+  };
+  const [suite, ...products] = await Promise.allSettled([
+    newer(findSuiteRelease(options), suiteVersion),
+    ...installed.map(([id, { version }]) => newer(findProductRelease(id, options), version))
+  ]);
   return {
-    updates: Object.fromEntries(checks.flatMap(check => check.status === 'fulfilled' && check.value ? [check.value] : [])),
-    failed: checks.filter(check => check.status === 'rejected').length
+    suite: suite.value ?? null,
+    products: Object.fromEntries(installed.map(([id], index) => [id, products[index].value]).filter(([, version]) => version)),
+    failed: [suite, ...products].filter(check => check.status === 'rejected').length
   };
 }
 
@@ -267,9 +273,15 @@ async function uninstallProduct(id, { trashItem, ...options } = {}) {
 
 // Asks GitHub only when the person presses Install or Update. The official page is opened in the
 // browser; the Suite never runs a downloaded file by itself.
-async function findProductRelease(id, { fetch: request = fetch } = {}) {
+async function findProductRelease(id, options) {
   const { name } = productEntry(id);
-  const repository = `conz20/${RELEASE_REPOSITORIES[id]}`;
+  return readLatestRelease(RELEASE_REPOSITORIES[id], name, options);
+}
+
+const findSuiteRelease = options => readLatestRelease('Brightdesk-suite', 'Office Suite', options);
+
+async function readLatestRelease(repositoryName, name, { fetch: request = fetch } = {}) {
+  const repository = `conz20/${repositoryName}`;
   const response = await request(
     `https://api.github.com/repos/${repository}/releases/latest`,
     { headers: { Accept: "application/vnd.github+json" } },
@@ -292,4 +304,4 @@ async function findProductRelease(id, { fetch: request = fetch } = {}) {
   };
 }
 
-module.exports = { findInstalledProducts, findProductRelease, findProductUpdates, findRunningProducts, uninstallProduct };
+module.exports = { findInstalledProducts, findProductRelease, findRunningProducts, findSuiteRelease, findUpdates, uninstallProduct };

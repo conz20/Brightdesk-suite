@@ -33,7 +33,7 @@
   <main class="main">
     <header class="topbar">
       <div><div class="eyebrow" data-i18n="sidebar.workspace">YOUR WORKSPACE</div><h1 id="app-title">Your apps</h1></div>
-      <div class="top-actions" id="top-actions"><span class="save-status" id="save-status" data-i18n="top.savedOnDevice">Saved on this device</span><button class="secondary" id="open-button" data-i18n="top.open">Open</button><button class="primary top-save-button" id="save-project"><img src="assets/icons/save.svg" alt="" aria-hidden="true" /><span data-i18n="top.saveProject">Save project</span></button><button class="secondary" id="export-button" data-i18n="top.export">Export</button><button type="button" id="open-notifications" class="icon-button top-notifications-button" aria-label="Open notifications" title="Notifications" aria-controls="notification-panel" aria-expanded="false"><img src="assets/icons/notifications.svg" alt="" aria-hidden="true" /><span id="notification-count" class="notification-count" hidden></span></button><section class="notification-popover" id="notification-panel" role="region" aria-label="Notifications" hidden><div class="notification-panel-header"><b>Notifications</b><button type="button" class="text-button" id="clear-notifications">Clear all</button></div><div class="notification-list" id="notification-list"><p class="notification-empty">No notifications yet.</p></div></section><div class="notification-toast" id="notification-toast" role="status" aria-live="polite" hidden></div><button type="button" id="open-settings" class="icon-button top-settings-button" aria-label="Open Brightdesk settings" title="Settings"><img src="assets/icons/settings.svg" alt="" aria-hidden="true" /></button></div>
+      <div class="top-actions" id="top-actions"><span class="save-status" id="save-status" data-i18n="top.savedOnDevice">Saved on this device</span><button class="secondary" id="open-button" data-i18n="top.open">Open</button><button class="primary top-save-button" id="save-project"><img src="assets/icons/save.svg" alt="" aria-hidden="true" /><span data-i18n="top.saveProject">Save project</span></button><button class="secondary" id="export-button" data-i18n="top.export">Export</button><button type="button" id="open-notifications" class="icon-button top-notifications-button" aria-label="Open notifications" title="Notifications" aria-controls="notification-panel" aria-expanded="false"><img src="assets/icons/notifications.svg" alt="" aria-hidden="true" /><span id="notification-count" class="notification-count" hidden></span></button><section class="notification-popover" id="notification-panel" role="region" aria-label="Notifications" hidden><div class="notification-panel-header"><b>Notifications</b><button type="button" class="text-button" id="clear-notifications">Clear all</button></div><section id="update-settings-panel" class="update-settings-panel" aria-label="Updates"></section><div class="notification-list" id="notification-list"><p class="notification-empty">No notifications yet.</p></div></section><div class="notification-toast" id="notification-toast" role="status" aria-live="polite" hidden></div><button type="button" id="open-settings" class="icon-button top-settings-button" aria-label="Open Brightdesk settings" title="Settings"><img src="assets/icons/settings.svg" alt="" aria-hidden="true" /></button></div>
     </header>
     <section class="welcome" id="welcome"><div><div class="eyebrow" data-i18n="welcome.eyebrow">YOUR WORK. ONE DESKTOP SUITE.</div><h2 id="welcome-title">Make room for your ideas.</h2><p id="welcome-desc">Write letters, reports and documents with Brightdesk Pages.</p></div></section>
     <section class="workspace" id="workspace">
@@ -342,16 +342,12 @@
       <div class="settings-toolbar">
         <div class="settings-context">
           <span class="eyebrow">LOCAL APPLICATION SETTINGS</span>
-          <p>Manage the apps, language resources and updates installed on this device.</p>
+          <p>Manage your apps and languages. Update settings are in the bell.</p>
         </div>
         <div class="settings-actions">
           <button class="secondary settings-action" id="manage-languages" type="button">Languages &amp; dictionaries</button>
-          <button class="secondary settings-action" id="updates-button" type="button">Check for updates</button>
-          <button class="secondary settings-action" id="update-settings-button" type="button">Update settings</button>
         </div>
       </div>
-      <div class="update-message" id="update-message" role="status" hidden></div>
-      <section id="update-settings-panel" class="update-settings-panel" hidden></section>
       <div class="manager-hero"><div><div class="eyebrow" data-i18n="manager.eyebrow">MY APPS</div><h2 id="manager-title">Choose the apps you need</h2><p id="manager-description">Manage the applications available on this computer.</p></div></div>
       <div class="manager-grid" id="app-manager-grid"></div>
       <div class="manager-bottom"><p id="manager-note">Choose one or more apps. Your documents stay on this device, even if you remove an app from your workspace.</p><button class="primary" id="finish-app-setup" data-i18n="manager.done">Done</button></div>

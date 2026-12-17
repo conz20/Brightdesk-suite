@@ -52,7 +52,7 @@ test('top-right controls clearly identify notifications, saving and Settings', (
   assert.match(app, /function addNotification\(/);
   assert.match(app, /function renderNotifications\(/);
   assert.match(app, /localStorage\.setItem\('brightdesk-notifications-v1'/);
-  assert.match(app, /updateState\.status === 'available'[\s\S]*?addNotification/);
+  assert.match(app, /addNotification\(\{ title, message, status: 'updates', action: 'show-updates'/);
   assert.match(app, /updateState\.status === 'downloaded'[\s\S]*?addNotification/);
   assert.match(app, /item\.action === 'download-update'/);
   assert.match(app, /item\.action === 'install-update'/);

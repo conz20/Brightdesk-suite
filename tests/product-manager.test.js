@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { findInstalledProducts, findProductRelease, findProductUpdates, findRunningProducts, uninstallProduct } = require('../src/product-manager');
+const { findInstalledProducts, findProductRelease, findRunningProducts, findUpdates, uninstallProduct } = require('../src/product-manager');
 
 const WINDOWS_LISTING = [
   "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\1111",
@@ -158,15 +158,19 @@ test('programs in use are recognised by their own program file on each system', 
   assert.deepEqual(await findRunningProducts({ platform: 'linux', linuxPrograms: () => ['/opt/Brightdesk Decks/brightdesk-decks', '/usr/bin/bash'] }), ['slides']);
 });
 
-test('only a newer release counts as an update, and a failed check is reported', async () => {
-  const options = {
+test('finds a newer Suite and newer installed apps, and counts failed checks', async () => {
+  const look = (suiteRelease, offline = []) => findUpdates('0.9.0', {
     platform: 'darwin', env: {}, homeDir: '/Users/sam', run: async () => '0.9.0\n',
-    exists: file => ['Pages', 'Sheets', 'Decks', 'Notes'].some(name => file === `/Applications/Brightdesk ${name}.app`),
+    exists: file => ['Pages', 'Sheets', 'Decks'].some(name => file === `/Applications/Brightdesk ${name}.app`),
     fetch: async url => {
-      if (url.includes('Brightdesk-Notes')) throw new Error('offline');
-      const version = url.includes('Brightdesk-Pages') ? 'v0.10.0' : url.includes('Brightdesk-Sheets') ? 'v0.9.0' : 'v0.8.9';
+      if (offline.some(name => url.includes(name))) throw new Error('offline');
+      if (url.includes('Brightdesk-suite') && !suiteRelease) return { status: 404, ok: false };
+      const version = url.includes('Brightdesk-suite') ? suiteRelease : url.includes('Brightdesk-Pages') ? 'v0.10.0' : url.includes('Brightdesk-Sheets') ? 'v0.9.0' : 'v0.8.9';
       return { status: 200, ok: true, json: async () => ({ tag_name: version }) };
     }
-  };
-  assert.deepEqual(await findProductUpdates(options), { updates: { pages: '0.10.0' }, failed: 1 });
+  });
+  assert.deepEqual(await look('v1.0.0'), { suite: '1.0.0', products: { pages: '0.10.0' }, failed: 0 });
+  assert.deepEqual(await look(null), { suite: null, products: { pages: '0.10.0' }, failed: 0 });
+  assert.deepEqual(await look('v0.9.0', ['Brightdesk-Pages']), { suite: null, products: {}, failed: 1 });
+  assert.deepEqual(await look('v1.0.0', ['Brightdesk-suite']), { suite: null, products: { pages: '0.10.0' }, failed: 1 });
 });

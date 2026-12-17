@@ -37,7 +37,7 @@ const { DictionaryService } = require('./dictionary-service');
 const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, getUpdaterPreferences } = require('./update-policy');
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
-const { findInstalledProducts, findProductRelease, findProductUpdates, findRunningProducts, uninstallProduct } = require('./product-manager');
+const { findInstalledProducts, findProductRelease, findRunningProducts, findSuiteRelease, findUpdates, uninstallProduct } = require('./product-manager');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -260,11 +260,25 @@ ipcMain.handle('products:list', async event => {
   const [products, running] = await Promise.all([findInstalledProducts(), findRunningProducts()]);
   return Object.fromEntries(Object.entries(products).map(([id, { installed, version = null }]) => [id, { installed, version, running: installed && running.includes(id) }]));
 });
-ipcMain.handle('products:updates', async (event, requested) => {
+ipcMain.handle('updates:find', async (event, reason) => {
   if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
-  // In manual mode nothing is asked over the network unless the person pressed a button.
-  if (requested !== true && (await readUpdateSettings()).mode !== 'automatic') return { updates: {}, failed: 0 };
-  return findProductUpdates();
+  if (!['opened', 'timer', 'requested'].includes(reason)) throw new Error('Unknown reason for an update check.');
+  // Both modes look when the Suite opens. Only Automatic keeps looking while it stays open.
+  if (reason === 'timer' && (await readUpdateSettings()).mode !== 'automatic') return null;
+  return findUpdates(app.getVersion());
+});
+ipcMain.handle('updates:get-suite', async event => {
+  if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
+  if (autoUpdater) {
+    const check = await autoUpdater.checkForUpdates();
+    if (!check?.isUpdateAvailable) return { message: 'The Suite is up to date.' };
+    await (check.downloadPromise || autoUpdater.downloadUpdate());
+    return { message: 'The Suite update has downloaded.' };
+  }
+  const release = await findSuiteRelease();
+  if (!release.available) return { message: release.message };
+  await shell.openExternal(release.url);
+  return { message: `Version ${release.version} is open in your browser. Download it and run the installer.` };
 });
 ipcMain.handle('products:get', async (event, productId) => {
   requireSuiteProduct(event, productId);

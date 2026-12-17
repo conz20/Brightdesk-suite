@@ -1,129 +1,62 @@
 (function () {
-  const byId = (id) => document.getElementById(id);
-  const modes = () => [
-    ...document.querySelectorAll('input[name="update-mode"]'),
-  ];
+  const panel = document.getElementById("update-settings-panel");
+  if (!panel || window.brightdesk.launchAppId) return;
+
+  const DESCRIPTIONS = {
+    manual:
+      "Brightdesk tells you about new versions when it opens. You choose when to update.",
+    automatic:
+      "The Suite downloads its own updates and installs them when you close it. For your apps, it tells you and you choose Update.",
+  };
+  panel.innerHTML = `
+    <b id="update-mode-heading">Updates</b>
+    <div class="update-mode-options" role="radiogroup" aria-labelledby="update-mode-heading">
+      <label class="update-mode-option"><input type="radio" name="update-mode" value="manual" /><span>Manual</span></label>
+      <label class="update-mode-option"><input type="radio" name="update-mode" value="automatic" /><span>Automatic</span></label>
+    </div>
+    <small id="update-mode-description"></small>
+    <button class="secondary small-action" id="update-check-now" type="button">Check for updates now</button>
+    <div class="update-message" id="update-message" role="status" hidden></div>`;
+  const modes = [...panel.querySelectorAll('input[name="update-mode"]')];
+  const message = panel.querySelector("#update-message");
 
   function showMessage(text) {
-    const status = byId("update-message");
-    if (status) {
-      status.hidden = false;
-      status.textContent = text;
-    }
+    message.textContent = text;
+    message.hidden = !text;
   }
 
-  function renderSections() {
-    const panel = byId("update-settings-panel");
-    if (!panel || panel.dataset.sectionsReady === "true") return;
-    panel.dataset.sectionsReady = "true";
-    panel.innerHTML = `
-      <section class="update-settings-section" aria-labelledby="suite-update-heading">
-        <div class="update-settings-header">
-          <div>
-            <h3 id="suite-update-heading">Updates</h3>
-            <p>Choose how Brightdesk looks for new versions.</p>
-          </div>
-          <button class="secondary small-action" id="close-update-settings" type="button">Close</button>
-        </div>
-        <div class="update-mode-options" role="radiogroup" aria-labelledby="suite-update-heading">
-          <label class="update-mode-option"><input type="radio" name="update-mode" value="manual" /><span><b>Manual</b><small>Nothing is checked until you press the button. You choose when to download and install.</small></span></label>
-          <label class="update-mode-option"><input type="radio" name="update-mode" value="automatic" /><span><b>Automatic</b><small>The Suite checks for and downloads its own updates, and installs them when you close it. It also tells you when an installed app has a new version.</small></span></label>
-        </div>
-        <div class="update-settings-actions">
-          <button class="primary small-action" id="update-manual-check" type="button">Check now</button>
-          <button class="secondary small-action" id="update-manual-download" type="button">Download Suite update</button>
-          <button class="secondary small-action" id="update-manual-install" type="button">Install Suite update</button>
-        </div>
-      </section>
-      <section class="update-settings-section" aria-labelledby="separate-apps-update-heading">
-        <h3 id="separate-apps-update-heading">Your apps</h3>
-        <p>Each app is a separate program and is updated on its own. In both modes, open the three dots menu on an installed app and choose Update.</p>
-      </section>`;
-    byId("close-update-settings").addEventListener("click", () => {
-      panel.hidden = true;
+  function showMode({ mode }) {
+    modes.forEach((option) => {
+      option.checked = option.value === mode;
     });
-    modes().forEach((option) =>
-      option.addEventListener("change", saveSettings),
-    );
-    registerManualAction("update-manual-check", async () => {
-      window.dispatchEvent(new Event("brightdesk-check-products"));
-      return window.brightdesk.checkForUpdates();
-    });
-    registerManualAction("update-manual-download", () =>
-      window.brightdesk.downloadUpdate(),
-    );
-    registerManualAction("update-manual-install", () =>
-      window.brightdesk.installUpdate(),
-    );
+    panel.querySelector("#update-mode-description").textContent =
+      DESCRIPTIONS[mode];
   }
 
-  function syncSettings(settings) {
-    modes().forEach((option) => {
-      option.checked = option.value === settings.mode;
-    });
-  }
-
-  async function loadSettings() {
+  async function loadMode() {
     try {
-      syncSettings(await window.brightdesk.getUpdateSettings());
+      showMode(await window.brightdesk.getUpdateSettings());
     } catch (error) {
-      showMessage(`Could not load update settings: ${error.message}`);
+      showMessage(`Could not load the update setting: ${error.message}`);
     }
   }
 
-  async function saveSettings(event) {
-    try {
-      const saved = await window.brightdesk.setUpdateSettings({
-        mode: event.target.value,
-      });
-      syncSettings(saved);
-      showMessage(
-        saved.mode === "automatic"
-          ? "Automatic updates are on."
-          : "Manual updates are on. Brightdesk checks only when you ask.",
-      );
-      if (saved.mode === "automatic")
-        window.dispatchEvent(new Event("brightdesk-check-products"));
-    } catch (error) {
-      showMessage(`Could not save update settings: ${error.message}`);
-      await loadSettings();
-    }
-  }
-
-  function registerManualAction(id, action) {
-    byId(id).addEventListener("click", async () => {
-      showMessage("Working…");
+  modes.forEach((option) =>
+    option.addEventListener("change", async () => {
       try {
-        const result = await action();
-        showMessage(
-          result?.message ||
-            (result?.ok === false
-              ? "There is no Suite update to use yet."
-              : "Done."),
+        showMode(
+          await window.brightdesk.setUpdateSettings({ mode: option.value }),
         );
+        showMessage("Saved.");
       } catch (error) {
-        showMessage(
-          error.message || "That update action could not be completed.",
-        );
+        showMessage(`Could not save the update setting: ${error.message}`);
+        await loadMode();
       }
-    });
-  }
-
-  byId("update-settings-button")?.addEventListener("click", async () => {
-    renderSections();
-    const panel = byId("update-settings-panel");
-    panel.hidden = !panel.hidden;
-    if (panel.hidden) return;
-    await loadSettings();
-    panel.scrollIntoView?.({ block: "nearest" });
+    }),
+  );
+  panel.querySelector("#update-check-now").addEventListener("click", () => {
+    showMessage("Checking for updates…");
+    window.dispatchEvent(new Event("brightdesk-check-updates"));
   });
-
-  window.brightdesk.onUpdateState?.((state) => {
-    if (!state) return;
-    const manage =
-      state.status === "available" || state.status === "downloaded"
-        ? " Manage it in Update settings."
-        : "";
-    showMessage((state.message || "Update status is available.") + manage);
-  });
+  loadMode();
 })();

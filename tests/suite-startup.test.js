@@ -24,7 +24,8 @@ async function startSuite(launchAppId) {
     listDictionaries: [],
     listDictionaryCatalogue: [],
     listProducts: Object.fromEntries(Object.keys(PRODUCT_WORKSPACES).map(id => [id, { installed: ['pages', 'notes'].includes(id), version: ['pages', 'notes'].includes(id) ? '0.1.0' : null, running: id === 'notes' }])),
-    findProductUpdates: { updates: { pages: '0.2.0' }, failed: 0 },
+    getUpdateSettings: { mode: 'manual' },
+    findUpdates: { suite: '0.3.0', products: { pages: '0.2.0' }, failed: 0 },
     getProduct: { opened: false, message: 'Brightdesk Sheets has not been released yet, so there is nothing to download.' }
   };
   const dom = await JSDOM.fromFile(PAGE, {
@@ -140,6 +141,31 @@ test('Apps shows only installed apps with those in use first, and Home shows all
     assert.equal(document.querySelector('[data-app-id="pages"] .module-version').textContent, 'Version 0.1.0 · 0.2.0 is available');
     document.getElementById('home-nav').click();
     assert.equal(cards().length, 10);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('opening the Suite gives one notice about updates for the Suite and the apps', async () => {
+  const { dom } = await startSuite(null);
+  try {
+    const { document } = dom.window;
+    await new Promise(resolve => setTimeout(resolve, 50));
+    assert.equal(document.getElementById('notification-toast').hidden, false);
+    assert.equal(document.getElementById('notification-count').textContent, '1');
+    document.getElementById('open-notifications').click();
+    assert.equal(document.querySelector('input[name="update-mode"]:checked').value, 'manual');
+    const notices = [...document.querySelectorAll('.notification-item')];
+    assert.equal(notices.length, 1);
+    assert.equal(notices[0].querySelector('b').textContent, 'Updates for the Suite and your apps');
+    assert.match(notices[0].querySelector('p').textContent, /^Brightdesk Office Suite 0\.3\.0, .*Pages 0\.2\.0$/);
+    assert.deepEqual([...notices[0].querySelectorAll('button')].map(button => button.textContent), ['Update Suite', 'See apps']);
+    document.getElementById('update-check-now').click();
+    await new Promise(resolve => setTimeout(resolve, 50));
+    assert.equal(document.querySelectorAll('.notification-item').length, 1, 'checking again must not repeat the same notice');
+    document.querySelectorAll('.notification-update-actions button')[1].click();
+    assert.equal(document.getElementById('notification-panel').hidden, true);
+    assert.equal(document.querySelectorAll('.app-card').length, 2);
   } finally {
     dom.window.close();
   }

@@ -566,17 +566,34 @@ async function refreshProducts() {
   state.setupComplete = true;
   if (state.view === 'workspace') state.view = 'home';
 }
-async function checkProductUpdates(requested) {
-  if (launchAppId) return;
-  const { updates, failed } = await window.brightdesk.findProductUpdates(requested);
-  const found = Object.keys(updates).filter(id => updates[id] !== state.productUpdates?.[id]);
-  state.productUpdates = updates;
-  if (found.length) addNotification({ title: 'App updates available', message: found.map(id => `${appLabel(id)} ${updates[id]}`).join(', '), status: 'available' });
-  if (requested && failed) addNotification({ title: 'Some apps could not be checked', message: 'Brightdesk could not reach the update page. Try again later.', status: 'error' });
-  if (found.length) render();
+async function checkUpdates(reason) {
+  const result = await window.brightdesk.findUpdates(reason);
+  if (!result) return;
+  const { suite, products, failed } = result;
+  const apps = orderProductIds(Object.keys(products));
+  const title = suite && apps.length ? 'Updates for the Suite and your apps' : (suite ? 'Update for the Suite' : 'Updates for your apps');
+  const message = [...(suite ? [`Brightdesk Office Suite ${suite}`] : []), ...apps.map(id => `${appLabel(id)} ${products[id]}`)].join(', ');
+  const current = state.notifications.find(item => item.status === 'updates');
+  state.productUpdates = products;
+  if (message && (reason === 'opened' || current?.message !== message)) {
+    removeUpdateNotice();
+    addNotification({ title, message, status: 'updates', action: 'show-updates', updates: { suite: Boolean(suite), apps: apps.length > 0 } });
+  } else if (!message && !failed) removeUpdateNotice();
+  if (reason === 'requested') {
+    $('update-message').hidden = false;
+    $('update-message').textContent = failed ? 'Some updates could not be checked. Check your internet connection and try again.' : (message ? `Available: ${message}` : 'No updates found.');
+  }
+  render(); renderNotifications();
 }
-const reportProductCheck = error => console.error('App updates could not be checked.', error);
-window.addEventListener('brightdesk-check-products', () => { checkProductUpdates(true).catch(reportProductCheck); });
+function removeUpdateNotice() {
+  state.notifications = state.notifications.filter(item => item.status !== 'updates');
+  saveNotificationHistory();
+}
+function reportUpdateCheck(error) {
+  console.warn('Updates could not be checked.', error);
+  $('update-message').hidden = false; $('update-message').textContent = 'Updates could not be checked. Try again later.';
+}
+window.addEventListener('brightdesk-check-updates', () => { checkUpdates('requested').catch(reportUpdateCheck); });
 async function manageProduct(id, action) {
   state.productMessages = { [id]: 'Working…' };
   renderAppManager();
@@ -964,6 +981,16 @@ function renderNotifications() {
       action.textContent = item.action === 'download-update' ? 'Download update' : 'Install update';
       action.addEventListener('click', () => runNotificationAction(item.id)); card.append(action);
     }
+    if (item.action === 'show-updates') {
+      const actions = document.createElement('div'); actions.className = 'notification-update-actions';
+      const addAction = (label, run) => {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'secondary small-action'; button.textContent = label;
+        button.addEventListener('click', run); actions.append(button);
+      };
+      if (item.updates?.suite) addAction('Update Suite', updateSuite);
+      if (item.updates?.apps) addAction('See apps', () => { closeNotifications(); state.view = 'manager'; render(); });
+      content.append(actions);
+    }
     list.append(card);
   });
 }
@@ -984,10 +1011,10 @@ function showNotificationToast(item) {
   if (notificationToastTimer) clearTimeout(notificationToastTimer);
   notificationToastTimer = window.setTimeout(() => { host.hidden = true; }, 9000);
 }
-function addNotification({ title, message, status, action = null }) {
+function addNotification({ title, message, status, action = null, updates = null }) {
   const duplicate = state.notifications.find(item => item.status === status && item.message === message && Date.now() - new Date(item.createdAt).getTime() < 60000);
   if (duplicate) return duplicate;
-  const item = { id: `notification-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title, message, status, action, createdAt: new Date().toISOString(), read: false };
+  const item = { id: `notification-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title, message, status, action, updates, createdAt: new Date().toISOString(), read: false };
   state.notifications.unshift(item);
   state.notifications = state.notifications.slice(0, 30);
   saveNotificationHistory(); renderNotifications(); showNotificationToast(item);
@@ -1000,6 +1027,14 @@ function markNotificationsRead() {
 function clearNotifications() {
   state.notifications = [];
   saveNotificationHistory(); renderNotifications();
+}
+async function updateSuite() {
+  const status = $('update-message'); status.hidden = false; status.textContent = 'Getting the Suite update…';
+  try { status.textContent = (await window.brightdesk.getSuiteUpdate()).message; }
+  catch (error) { console.warn('The Suite update failed.', error); status.textContent = 'The Suite update could not be downloaded. Try again later.'; }
+}
+function closeNotifications() {
+  $('notification-panel').hidden = true; $('open-notifications').setAttribute('aria-expanded', 'false');
 }
 async function runNotificationAction(id) {
   const item = state.notifications.find(entry => entry.id === id);
@@ -1021,9 +1056,8 @@ function handleUpdateState(updateState) {
   if (!updateState) return;
   const message = $('update-message');
   if (message) { message.hidden = false; message.textContent = updateState.message || 'Update status is available.'; }
-  if (updateState.status === 'available') {
-    addNotification({ title: 'Brightdesk update available', message: updateState.message || 'A new Brightdesk update is available.', status: 'available', action: 'download-update' });
-  } else if (updateState.status === 'downloaded') {
+  // A new version is announced once, by checkUpdates.
+  if (updateState.status === 'downloaded') {
     addNotification({ title: 'Brightdesk update ready', message: updateState.message || 'The Brightdesk update is ready to install.', status: 'downloaded', action: 'install-update' });
   } else if (updateState.status === 'error') {
     addNotification({ title: 'Brightdesk update check failed', message: updateState.message || 'Brightdesk could not check for updates.', status: 'error' });
@@ -1118,7 +1152,6 @@ $('lists-rename').addEventListener('click',renameCurrentList);
 $('lists-delete').addEventListener('click',deleteCurrentList);
 $('lists-column-type').addEventListener('change',()=>{$('lists-column-options-wrap').hidden=$('lists-column-type').value!=='choice';});
 $('export-button').addEventListener('click',exportCurrent);$('open-button').addEventListener('click',openFile);$('save-project').addEventListener('click',saveProject);
-$('updates-button').addEventListener('click',async()=>{const msg=$('update-message');msg.hidden=false;msg.textContent=t('common.updateChecking');window.dispatchEvent(new Event('brightdesk-check-products'));try{const r=await window.brightdesk.checkForUpdates();if(!r?.ok)msg.textContent=r?.message||'Update checks are not configured yet.';}catch(e){msg.textContent=`Update check failed: ${e.message}`;}});
 window.brightdesk.onUpdateState?.(handleUpdateState);
 loadLocal();
 (async()=>{
@@ -1141,6 +1174,6 @@ function refreshAfterChange() {
 }
 window.addEventListener('focus', refreshAfterChange);
 if (!launchAppId) {
-  checkProductUpdates(false).catch(reportProductCheck);
-  setInterval(() => checkProductUpdates(false).catch(reportProductCheck), 6 * 60 * 60 * 1000);
+  checkUpdates('opened').catch(reportUpdateCheck);
+  setInterval(() => checkUpdates('timer').catch(reportUpdateCheck), 6 * 60 * 60 * 1000);
 }
