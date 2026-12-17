@@ -23,11 +23,13 @@ test('Apps shows one suite-level sidebar entry instead of repeating the ten prod
   assert.match(app, /\$\('app-centre-nav'\)\.hidden = !suitePage \|\| Boolean\(launchAppId\)/);
   assert.match(app, /manager \? t\('sidebar\.applications'\)/);
 });
-test('removing an app from the Suite requires confirmation and does not delete local documents', () => {
-  const app = read('src/app.js');
-  assert.match(app, /window\.confirm\(`Remove \$\{product\?\.name \|\| 'this product'\} from the Suite/);
-  assert.match(app, /removeAppSelection\(/);
-  assert.doesNotMatch(app, /delete state\.docs/);
+test('uninstalling a program asks first, in a window the page cannot skip, and keeps documents', () => {
+  const main = read('src/main.js');
+  const handler = main.slice(main.indexOf("ipcMain.handle('products:uninstall'"), main.indexOf("ipcMain.handle('native:engine-info'"));
+  assert.ok(handler.indexOf('dialog.showMessageBox(') < handler.indexOf('if (response !== 1) return'));
+  assert.ok(handler.indexOf('if (response !== 1) return') < handler.indexOf('await uninstallProduct('));
+  assert.match(handler, /Your files and documents stay on this computer/);
+  assert.doesNotMatch(read('src/app.js'), /delete state\.docs/);
 });
 test('product settings menu can hide an installed product from Switch product navigation', () => {
   const app = read('src/app.js');

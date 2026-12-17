@@ -17,11 +17,11 @@ The approved Brightdesk product scope contains exactly these ten apps:
 
 The first-release product lineup is all ten apps listed above. The catalogue and app manager must show every app, its original Brightdesk artwork, name, short explanation and honest availability status.
 
-## Integrated implementation status
+## Separate programs
 
-All ten approved app modules are now integrated into the main suite. The codebase contains dedicated feature modules, service/workspace modules where appropriate, and automated coverage for the integrated app shell and workspace DOM contracts.
+Each of the ten is a separate program. The Suite opens, updates and uninstalls them, and never runs them inside itself (owner, 17 December 2026). The Suite source still contains older built-in product code, which can no longer be opened and is to be removed.
 
-Integration status must not be presented as final acceptance. Real user workflows, accessibility, local data persistence and recovery, upgrades, uninstall, legal packaging and each platform installer still require verification before release.
+Availability must not be presented as final acceptance. Real user workflows, accessibility, local data persistence and recovery, upgrades, uninstall, legal packaging and each platform installer still require verification before release.
 
 ## Explicit exclusions
 

@@ -21,7 +21,6 @@ test('every app has a unique id, release version and user-facing details', () =>
   }
 });
 
-
 test('Electron package entry points to the real integrated main process', () => {
   const fs = require('node:fs');
   const path = require('node:path');
@@ -140,7 +139,7 @@ test('Electron main process accepts every approved standalone app', () => {
   const path = require('node:path');
   const main = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
   const { PRODUCT_MANIFEST } = require('../src/product-launcher');
-  assert.ok(main.includes("const { launchProduct, launchProductOrFallback, PRODUCT_MANIFEST } = require('./product-launcher')"));
+  assert.ok(main.includes("const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher')"));
   assert.ok(main.includes('const supportedApplications = new Set(Object.keys(PRODUCT_MANIFEST));'));
   assert.deepEqual(Object.keys(PRODUCT_MANIFEST), catalog.map(app => app.id));
   for (const [id, name] of [
@@ -212,7 +211,6 @@ test('the standalone build scripts reject unknown app and platform identifiers',
   const config = fs.readFileSync(path.join(root, 'electron-builder.app.config.js'), 'utf8');
   assert.match(config, /Set BRIGHTDESK_APP_ID/);
 });
-
 
 test('all first-release product cards use the original icons without concept preview images', () => {
   const fs = require('node:fs');
@@ -298,19 +296,6 @@ test('the shared visual standard requires Microsoft completeness checks and inde
   assert.match(standard, /Microsoft.*completeness and usability benchmark/i);
   assert.match(standard, /own top-level application window/i);
   assert.match(standard, /must never silently replace the Suite renderer/i);
-});
-
-test('Suite product management labels workspace inclusion instead of implying native installation', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const root = path.join(__dirname, '..');
-  const app = fs.readFileSync(path.join(root, 'src', 'app.js'), 'utf8');
-  const en = JSON.parse(fs.readFileSync(path.join(root, 'src', 'languages', 'en-AU.json'), 'utf8')).translations;
-  assert.doesNotMatch(app, /Available to install|Uninstall/);
-  assert.match(app, /t\(isInstalled \? 'manager\.inWorkspace' : 'manager\.notInstalled'\)/);
-  assert.equal(en['manager.install'], 'Add to Suite');
-  assert.equal(en['manager.remove'], 'Remove from Suite');
-  assert.equal(en['manager.installSelected'], 'Add selected apps');
 });
 
 test('standalone product runtimes share protected language and dictionary resources', () => {

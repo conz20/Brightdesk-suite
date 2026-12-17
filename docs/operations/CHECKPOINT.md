@@ -4,7 +4,31 @@ Durable checkpoint for Brightdesk development agents. The primary copy is GitHub
 
 _Last updated: 17 Dec 2026, late evening Sydney (interactive cloud session)._
 
-## Latest run: 17 Dec 2026, late evening Sydney (interactive cloud session)
+## Latest run: 17 Dec 2026, midnight Sydney (interactive cloud session)
+
+### Owner's correction
+The ten apps are separate programs. The Suite is only an optional launcher that installs, opens, updates and uninstalls them. Earlier work wrongly treated the Suite as the place where the apps run. This is now written in AGENTS.md, PRODUCT_SCOPE_LOCK.md, PROJECT_MEMORY.md and README.md.
+
+### Done in the Suite (the commit that adds this entry; tests 406/406, vitest 2/2)
+- When an app was not installed, the Suite opened its own built-in copy. Removed, with `src/product-window-manager.js`.
+- The old Install and Remove buttons only showed or hid a tile. The Suite now reads the installed programs from the computer and offers Open, Update and Uninstall, or Install (`src/product-manager.js`).
+- Checked with a really installed Notes 0.1.0 DEB on Linux: found, version shown, uninstalled, gone. The permission window (pkexec) could not be shown in the cloud workspace. Windows and macOS are covered by tests only, not by a real computer.
+
+### Still wrong or missing
+1. **The Suite installer still carries the ten apps' source** and its own older copies of their screens. They cannot be opened, but must be removed.
+2. **Nothing can be installed or updated from the Suite yet**: no product has a release. Publishing one needs the owner's decision. Notes and Lists are private, so the Suite cannot see a release there even after one is published.
+3. Installing inside the Suite, without the browser, needs signed releases first.
+4. Work saved in the Suite's old built-in copies is still on the computer, but nothing opens it now. No version was released, so this should only affect test copies.
+5. Changing a bundled language file would make an updated program refuse to start, because `src/main.js` treats the previous copy as modified. Fix before the first update is released. The new button labels are therefore English only for now.
+
+The Electron 45.8.0 pull requests and installer results below are unchanged.
+
+### Next tasks (supersede every list below)
+1. Remove the apps' code from the Suite installer (item 1 above).
+2. The language-file update fault (item 5).
+3. Owner's answer on the Electron pull requests; then the tasks in the list below.
+
+## Earlier run: 17 Dec 2026, late evening Sydney (interactive cloud session)
 
 ### Published to main (Node 22.23.5, npm 11)
 | Repo | Commit | Change | Tests |
@@ -32,7 +56,7 @@ The session's safety check refused the push to nine main branches. **Ask the own
 - **Default Electron icon.** Each product's own installer build uses Electron's icon on every system where the log was read. Not fixed.
 - No installer is signed. No installer has been installed, opened or removed on a real Windows or Mac computer.
 
-### Next tasks (supersede every list below)
+### Next tasks at that time
 1. Owner's answer, then merge the Electron pull requests, build Decks, Planner, To-Do, Workspace and the Suite from main, and move the Suite's links.
 2. Brightdesk icons in every product's own installers.
 3. Install, open, update and remove each installer on Windows, macOS and Linux.

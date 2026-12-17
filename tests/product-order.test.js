@@ -48,5 +48,5 @@ test('live Home and navigation use the canonical ordered catalogue', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
   assert.ok(app.includes('const catalog = orderProductCatalog(fullCatalog);'));
   assert.ok(app.includes('getNavigationProducts(installableCatalog, state.installedApps, state.hiddenProducts'));
-  assert.ok(app.includes('state.installedApps = orderProductIds([...state.installedApps, id])'));
+  assert.ok(app.includes('state.installedApps = orderProductIds(installableCatalog'));
 });

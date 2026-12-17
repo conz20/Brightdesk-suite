@@ -36,8 +36,8 @@ const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require(
 const { DictionaryService } = require('./dictionary-service');
 const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, getUpdaterPreferences } = require('./update-policy');
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
-const { launchProduct, launchProductOrFallback, PRODUCT_MANIFEST } = require('./product-launcher');
-const { createProductWindowManager } = require('./product-window-manager');
+const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
+const { findInstalledProducts, findProductRelease, uninstallProduct } = require('./product-manager');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -223,41 +223,6 @@ function createWindow({ show = true } = {}) {
   return mainWindow.loadFile(rendererPath);
 }
 
-function createSuiteProductWindow(requestedApplicationId) {
-  const entry = PRODUCT_MANIFEST[requestedApplicationId];
-  const window = registerApplicationWindow(new BrowserWindow({
-    width: 1440,
-    height: 920,
-    minWidth: 980,
-    minHeight: 680,
-    show: true,
-    title: `Brightdesk ${entry.name}`,
-    icon: path.join(__dirname, 'assets', 'icons', entry.iconAsset),
-    backgroundColor: '#f5f6fa',
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      partition: getProductSessionPartition(requestedApplicationId),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-      additionalArguments: [`--brightdesk-app=${requestedApplicationId}`, '--brightdesk-suite-window=1']
-    }
-  }), requestedApplicationId);
-  const rendererPath = resolveProductRendererPath(requestedApplicationId, { srcDirectory: __dirname });
-  const hasProductRenderer = rendererPath !== path.join(__dirname, 'index.html');
-  if (hasProductRenderer && requestedApplicationId === 'pages') {
-    ensurePagesFeatures();
-    installSpeechPermissionHandlers(window.webContents);
-  }
-  if (hasProductRenderer && requestedApplicationId === 'slides') ensureDecksFeatures();
-  return { window, ready: window.loadFile(rendererPath) };
-}
-
-const productWindowManager = createProductWindowManager({
-  productIds: [...supportedApplications],
-  createWindow: createSuiteProductWindow
-});
-
 function senderIsMain(event) {
   return Boolean(
     event?.sender
@@ -275,36 +240,47 @@ ipcMain.handle('apps:open', async (event, requestedApplicationId) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (!supportedApplications.has(requestedApplicationId)) throw new Error('Unsupported Brightdesk application.');
 
-  // A standalone product has its own files, runtime and native application identity.
-  // Prefer that installed application so the Suite opens the latest product repository
-  // build. Keep the in-Suite workspace as a safe fallback until a standalone installer
-  // has registered the product with the operating system.
-  if (applicationId) {
-    return launchProduct(requestedApplicationId, {
-      platform: process.platform,
-      env: process.env,
-      homeDir: app.getPath('home')
-    });
-  }
-
-  return launchProductOrFallback(requestedApplicationId, {
-    launchOptions: {
-      platform: process.platform,
-      env: process.env,
-      homeDir: app.getPath('home')
-    },
-    openFallback: async () => {
-      const opened = productWindowManager.open(requestedApplicationId);
-      await opened.ready;
-      return {
-        ok: true,
-        applicationId: requestedApplicationId,
-        kind: 'suite-product-window',
-        created: opened.created
-      };
-    }
+  // Every product is a separate program. The Suite only starts the installed one; when it is not
+  // installed, the launcher's message says so and nothing else opens.
+  return launchProduct(requestedApplicationId, {
+    platform: process.platform,
+    env: process.env,
+    homeDir: app.getPath('home')
   });
 });
+
+function requireSuiteProduct(event, productId) {
+  if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
+  if (!supportedApplications.has(productId)) throw new Error('Unsupported Brightdesk application.');
+  return `Brightdesk ${PRODUCT_MANIFEST[productId].name}`;
+}
+
+ipcMain.handle('products:list', async event => {
+  if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
+  const products = await findInstalledProducts();
+  return Object.fromEntries(Object.entries(products).map(([id, { installed, version = null }]) => [id, { installed, version }]));
+});
+ipcMain.handle('products:get', async (event, productId) => {
+  requireSuiteProduct(event, productId);
+  const release = await findProductRelease(productId);
+  if (!release.available) return { opened: false, message: release.message };
+  const { installed, version } = (await findInstalledProducts())[productId];
+  if (installed && version === release.version) return { opened: false, message: `Version ${version} is the latest.` };
+  await shell.openExternal(release.url);
+  return { opened: true, message: `Version ${release.version} is open in your browser. Download it and run the installer.` };
+});
+ipcMain.handle('products:uninstall', async (event, productId) => {
+  const name = requireSuiteProduct(event, productId);
+  const { response } = await dialog.showMessageBox(mainWindow, {
+    type: 'warning', buttons: ['Cancel', 'Uninstall'], defaultId: 0, cancelId: 0, noLink: true,
+    message: `Uninstall ${name} from this computer?`,
+    detail: 'The program is removed. Your files and documents stay on this computer.'
+  });
+  if (response !== 1) return { removed: false, message: '' };
+  await uninstallProduct(productId, { trashItem: file => shell.trashItem(file) });
+  return { removed: true, message: '' };
+});
+
 ipcMain.handle('native:engine-info', event => {
   if (!senderIsMain(event)) throw new Error('Unauthorized native engine request.');
   return nativeEngine.engineInfo();

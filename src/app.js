@@ -27,7 +27,7 @@ const configs = {
 const genericConfigs = Object.fromEntries((window.BrightdeskAppCatalog || []).filter(item => !['pages','sheets','slides','notes'].includes(item.id)).map(item => [item.id, { title: item.name, heading: item.name, desc: item.description }]));
 const fullCatalog = window.BrightdeskAppCatalog || [];
 const launchAppId = window.brightdesk.launchAppId || null;
-const { orderProductIds, orderProductCatalog, resolveAppSetup, removeAppSelection, setProductVisibility, getNavigationProducts } = window.BrightdeskAppSetupPolicy;
+const { orderProductIds, orderProductCatalog, resolveAppSetup, setProductVisibility, getNavigationProducts } = window.BrightdeskAppSetupPolicy;
 const catalog = orderProductCatalog(fullCatalog);
 const installableCatalog = catalog.filter(item => item.availability === 'available');
 const state = {
@@ -473,7 +473,7 @@ function renderAppManager() {
   const homeView = state.view === 'home';
   $('manager-title').textContent = homeView ? t('home.productsTitle') : (state.setupComplete ? t('manager.manageTitle') : t('manager.chooseTitle'));
   $('manager-description').textContent = homeView ? t('home.productsDescription') : (state.setupComplete ? t('manager.manageDesc') : t('manager.chooseDesc'));
-  $('manager-note').textContent = t('manager.note');
+  $('manager-note').textContent = 'Each app is a separate program with its own installer, files and updates. The Suite opens, updates and uninstalls them. Uninstalling an app keeps your documents.';
   $('finish-app-setup').textContent = state.setupComplete ? t('manager.done') : t('manager.installSelected');
   catalog.forEach(item => {
     const canInstall = item.availability === 'available';
@@ -486,7 +486,7 @@ function renderAppManager() {
     const name = document.createElement('b'); name.textContent = item.name;
     const subtitle = document.createElement('small'); subtitle.textContent = item.subtitle;
     const stateChip = document.createElement('span'); stateChip.className = `app-status-chip ${!canInstall ? 'development' : (isInstalled ? 'installed' : 'available')}`;
-    stateChip.textContent = !canInstall ? 'In development' : t(isInstalled ? 'manager.inWorkspace' : 'manager.notInstalled');
+    stateChip.textContent = !canInstall ? 'In development' : (isInstalled ? 'Installed' : 'Not installed');
     heading.append(name, subtitle, stateChip);
     const menuWrap = document.createElement('div'); menuWrap.className = 'app-card-menu-wrap';
     const menuTrigger = document.createElement('button'); menuTrigger.type = 'button'; menuTrigger.className = 'app-card-menu-trigger'; menuTrigger.title = 'Product settings'; menuTrigger.setAttribute('aria-label', `More options for ${item.name}`); menuTrigger.setAttribute('aria-haspopup', 'menu'); menuTrigger.setAttribute('aria-expanded', 'false');
@@ -509,7 +509,7 @@ function renderAppManager() {
     menuWrap.append(menuTrigger, menu); header.append(icon, heading, menuWrap);
     const description = document.createElement('p'); description.textContent = item.description;
     const footer = document.createElement('div'); footer.className = 'app-card-footer app-card-actions';
-    const version = document.createElement('span'); version.className = 'module-version'; version.textContent = `Module ${item.moduleVersion}`;
+    const version = document.createElement('span'); version.className = 'module-version'; version.textContent = state.products?.[item.id]?.version ? `Version ${state.products[item.id].version}` : '';
     footer.append(version);
     if (!canInstall) {
       const comingSoon = document.createElement('span'); comingSoon.className = 'app-state'; comingSoon.textContent = 'In development'; footer.append(comingSoon);
@@ -524,43 +524,39 @@ function renderAppManager() {
       if (isInstalled) {
         const open = document.createElement('button'); open.className = 'primary small-action app-install-action';
         open.textContent = 'Open'; open.setAttribute('aria-label', `Open ${item.name}`);
-        open.addEventListener('click', async () => {
-          try { await window.brightdesk.openApplication(item.id); }
-          catch (error) { alert(error.message || `Could not open ${item.name}.`); }
-        }); footer.append(open);
+        open.addEventListener('click', () => manageProduct(item.id, window.brightdesk.openApplication)); footer.append(open);
       }
-      const action = document.createElement('button'); action.className = isInstalled ? 'secondary small-action app-install-action' : 'primary small-action app-install-action';
-      action.textContent = t(isInstalled ? 'manager.remove' : 'manager.install');
-      action.setAttribute('aria-label', `${t(isInstalled ? 'manager.remove' : 'manager.install')} ${item.name}`);
-      action.addEventListener('click', () => toggleAppInstall(item.id)); footer.append(action);
+      const addAction = (label, style, run) => {
+        const button = document.createElement('button'); button.type = 'button'; button.className = `${style} small-action app-install-action`;
+        button.textContent = label; button.setAttribute('aria-label', `${label} ${item.name}`);
+        button.addEventListener('click', () => manageProduct(item.id, run)); footer.append(button);
+      };
+      addAction(isInstalled ? 'Update' : 'Install', isInstalled ? 'secondary' : 'primary', window.brightdesk.getProduct);
+      if (isInstalled) addAction('Uninstall', 'secondary', window.brightdesk.uninstallProduct);
     }
-    card.append(header, description, footer); grid.append(card);
+    const message = document.createElement('p'); message.className = 'app-card-message'; message.setAttribute('role', 'status');
+    message.textContent = state.productMessages?.[item.id] || ''; message.hidden = !message.textContent;
+    card.append(header, description, footer, message); grid.append(card);
   });
 }
-function toggleAppInstall(id) {
-  if (!installableCatalog.some(item => item.id === id) || launchAppId) return;
-  if (installedApp(id)) {
-    const product = catalog.find(item => item.id === id);
-    if (!window.confirm(`Remove ${product?.name || 'this product'} from the Suite? This only changes which bundled workspaces are available here. Its files and documents remain on this device.`)) return;
-    const selection = removeAppSelection(
-      state.installedApps,
-      state.hiddenProducts,
-      id,
-      state.app,
-      installableCatalog.map(item => item.id)
-    );
-    state.installedApps = selection.installedApps;
-    state.hiddenProducts = selection.hiddenProducts;
-    if (state.app === id) {
-      state.app = selection.activeAppId;
-      state.ribbonTab = 'home';
-      if (!state.app) {
-        state.view = 'home';
-        state.focusMode = false;
-      }
-    }
-  } else { state.installedApps = orderProductIds([...state.installedApps, id]); }
-  saveAppSetup(); render();
+// What is installed comes from the computer, never from a saved list in the Suite.
+async function refreshProducts() {
+  if (launchAppId) return;
+  state.products = await window.brightdesk.listProducts();
+  state.installedApps = orderProductIds(installableCatalog.map(item => item.id).filter(id => state.products[id]?.installed));
+  state.hiddenProducts = state.hiddenProducts.filter(id => state.installedApps.includes(id));
+  state.setupComplete = true;
+  if (state.view === 'workspace') state.view = 'home';
+}
+async function manageProduct(id, action) {
+  state.productMessages = { [id]: 'Working…' };
+  renderAppManager();
+  let message = '';
+  try { message = (await action(id))?.message || ''; }
+  catch (error) { message = error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); }
+  state.productMessages = { [id]: message };
+  try { await refreshProducts(); } catch (error) { console.error('Installed products could not be read.', error); }
+  render();
 }
 function completeAppSetup() {
   const selected = orderProductIds([...state.firstRunSelection].filter(id => installableCatalog.some(item => item.id === id)));
@@ -1101,5 +1097,10 @@ loadLocal();
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
+  try { await refreshProducts(); } catch (error) { console.error('Installed products could not be read.', error); }
   render();
 })();
+// Programs can be installed or removed while the Suite is open.
+window.addEventListener('focus', () => {
+  if (!launchAppId) refreshProducts().then(render, error => console.error('Installed products could not be read.', error));
+});

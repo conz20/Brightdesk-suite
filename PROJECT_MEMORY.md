@@ -14,7 +14,7 @@ The approved product scope is fixed at ten apps:
 - To Do
 - Workspace
 
-All ten approved app modules are integrated into the main Brightdesk suite. The codebase includes dedicated feature modules, service/workspace modules where appropriate, and automated tests. Integration is not the same as final product acceptance: real user workflows, accessibility, persistence, upgrades, uninstall and platform installers still require verification.
+Each of the ten approved products is a separate program. The Suite opens, updates and uninstalls them, and never runs them inside itself (owner, 17 December 2026). That is not the same as final product acceptance: real user workflows, accessibility, persistence, upgrades, uninstall and platform installers still require verification.
 
 Outlook, OneDrive and Teams are excluded. Do not add them.
 

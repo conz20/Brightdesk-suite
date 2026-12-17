@@ -18,7 +18,7 @@ Keep the approved ten-app catalogue unchanged:
 - To Do
 - Workspace
 
-All ten app modules are now integrated into the main suite. Keep their availability and implementation claims accurate; integration does not mean final acceptance, accessibility, persistence, installer or cross-platform verification is complete.
+Each of the ten is a separate program with its own installer, data and updates. The Suite is only the launcher: it opens, updates and uninstalls the separately installed programs, and never runs them inside itself (owner, 17 December 2026). Keep availability and implementation claims accurate.
 
 Do not add Outlook, OneDrive, Teams or any other unapproved app.
 

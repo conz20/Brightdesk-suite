@@ -39,13 +39,18 @@ The Home artwork is the approved visual reference for the running Suite Home exp
 
 ## Independent application launching
 
-When a standalone Brightdesk product is installed and registered with the operating system, choosing **Open** in the Suite launches that product as its own desktop application. It uses that product repository's installed build, rather than rendering the Suite's embedded workspace. If the standalone product is not installed, the Suite opens its bundled workspace instead. A genuine launch error is reported rather than silently switching to a different implementation.
+When a standalone Brightdesk product is installed and registered with the operating system, choosing **Open** in the Suite launches that product as its own desktop application. If the product is not installed, the Suite says so and opens nothing else. It never runs a product inside itself.
 
-The Suite keeps one window per product when using its bundled fallback, focuses an already-open product window, and lets each product window close independently. Installing, hiding or closing a product remains separate from the local documents it owns.
+Installing, hiding or closing a product remains separate from the local documents it owns.
 
 The native launcher checks the registrations produced by both the Suite's combined product packaging and the individual product repositories. On Windows it recognises the Brightdesk Start Menu group and a product shortcut placed directly in Programs. On macOS it uses the product's `org.brightdesk.<app-id>` bundle identifier. On Linux it recognises the canonical `org.brightdesk.<app-id>.desktop` entry and the standalone package's executable-name fallback. This keeps the Suite's **Open** action connected when a product was installed from either approved packaging path.
 
-Opening a registered app is a launch operation, not an update or installation operation: the Suite starts the standalone build already installed on that device. An updated product installer must be delivered through the approved Brightdesk release process before the installed app itself changes.
+Opening an app starts the program already installed on that computer. The other buttons work like this:
+
+- **Install** and **Update** ask GitHub for the product's latest release and open its official page in the browser. The person downloads and runs the installer. The Suite never runs a downloaded file itself. No product has been released yet, so both currently say there is nothing to download.
+- **Uninstall** asks first, then starts the program's own uninstaller on Windows, moves the program to the Trash on macOS, or removes its DEB package on Linux after the system asks for permission. Documents stay on the computer. An AppImage that was added by hand has to be removed by hand.
+
+The Suite reads what is installed from the operating system when it starts and whenever its window is used again (`src/product-manager.js`). It keeps no list of its own.
 
 ## The ten Brightdesk products
 
@@ -130,9 +135,9 @@ Run `bash scripts/update-product-repositories.sh` to refresh all ten submodule p
 
 Brightdesk Pages and Brightdesk Notes now point at their latest `main` revisions: Pages includes the shell-free installer build and the repaired maintenance workflow, and Notes now runs on Node.js **26.14.0** like every other Brightdesk product.
 
-The Suite uses the product source links at runtime: when a customer opens one of the ten product workspaces inside the Suite, it loads that product repository's own `src/index.html`, scripts, styles and assets. The shared Suite main process selects the corresponding product file service and provides scoped IPC for Pages DOCX/recovery/dictation, Decks presenter mode and Lists installer downloads. If a product source is unavailable in a developer checkout, the Suite falls back to its common renderer.
+The Suite does not run these sources. They are checked out to build each product's own installer; the programs themselves are installed and started separately.
 
-The Suite installer bundles all ten product renderers; each standalone app installer bundles only its own product renderer. The installer workflow checks out all ten submodules before building. Run `node scripts/verify-product-sources.js` before a local release build. Updating the submodule pins does not itself publish installers; releases still require successful artifact verification and the owner's separate approval.
+The Suite installer still contains the ten product renderers, although the Suite no longer opens them; removing them is the next step. Each standalone app installer bundles only its own product renderer. The installer workflow checks out all ten submodules before building. Run `node scripts/verify-product-sources.js` before a local release build. Updating the submodule pins does not itself publish installers; releases still require successful artifact verification and the owner's separate approval.
 
 ## Renderer service isolation
 

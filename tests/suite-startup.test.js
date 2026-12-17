@@ -22,7 +22,9 @@ async function startSuite(launchAppId) {
     getVersion: '1.0.0',
     listLanguagePacks: { available: [], installed: [], spellCheckerLanguages: [] },
     listDictionaries: [],
-    listDictionaryCatalogue: []
+    listDictionaryCatalogue: [],
+    listProducts: Object.fromEntries(Object.keys(PRODUCT_WORKSPACES).map(id => [id, { installed: id === 'pages', version: id === 'pages' ? '0.1.0' : null }])),
+    getProduct: { opened: false, message: 'Brightdesk Sheets has not been released yet, so there is nothing to download.' }
   };
   const dom = await JSDOM.fromFile(PAGE, {
     url: pathToFileURL(PAGE).href,
@@ -90,6 +92,22 @@ test('focus mode in Pages switches on without a script error', async () => {
     assert.deepEqual(problems, []);
     assert.equal(document.getElementById('workspace').classList.contains('focus-mode'), true);
     assert.equal(document.getElementById('workspace').classList.contains('todo-mode'), false);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('the buttons follow what is really installed on the computer', async () => {
+  const { dom } = await startSuite(null);
+  try {
+    const { document } = dom.window;
+    const labels = id => [...document.querySelectorAll(`[data-app-id="${id}"] .app-install-action`)].map(button => button.textContent);
+    assert.deepEqual(labels('pages'), ['Open', 'Update', 'Uninstall']);
+    assert.deepEqual(labels('sheets'), ['Install']);
+    document.querySelector('[data-app-id="sheets"] .app-install-action').click();
+    await new Promise(resolve => setTimeout(resolve, 50));
+    assert.match(document.querySelector('[data-app-id="sheets"] .app-card-message').textContent, /has not been released yet/);
+    assert.deepEqual(labels('sheets'), ['Install']);
   } finally {
     dom.window.close();
   }
