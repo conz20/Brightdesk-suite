@@ -89,7 +89,10 @@
     "electron": "45.8.0",
     "electron-builder": "26.18.1"
   },
-  "author": "Brightdesk",
+  "author": {
+    "name": "Brightdesk",
+    "email": "noreply@github.com"
+  },
   "license": "MIT",
   "engines": {
     "node": "26.14.0"
