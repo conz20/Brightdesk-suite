@@ -1197,9 +1197,7 @@ document.addEventListener('keydown', event => {
 });
 $('home-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'home';render();});
 $('app-centre-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'manager';render();});
-$('files-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'files';render();});
-$('files-open-button').addEventListener('click', openFile);
-$('files-save-button').addEventListener('click', saveProject);
+$('files-nav').addEventListener('click',()=>{if(launchAppId)return;$('recent-message').hidden=true;state.view = 'files';render();refreshRecentWork().catch(error => console.error('Recent work could not be read.', error));});
 $('open-settings').addEventListener('click',()=>{if (!launchAppId) openLanguageManager();});
 $('open-notifications').addEventListener('click',()=>{const panel=$('notification-panel');$('notification-toast').hidden=true;panel.hidden=!panel.hidden;$('open-notifications').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)rememberUpdatesSeen();});
 $('clear-notifications').addEventListener('click',clearNotifications);
@@ -1243,6 +1241,58 @@ loadLocal();
   // Last, so that it can compare with what is really installed.
   if (!launchAppId) checkUpdates('opened').catch(reportUpdateCheck);
 })();
+// The programs write these lists while they are used, so the open Files page keeps looking.
+let recentWorkShown = '';
+function renderRecentWork(work) {
+  const rows = work.map(item => ({
+    ...item,
+    app: catalog.find(entry => entry.id === item.productId),
+    installed: Boolean(state.products?.[item.productId]?.installed),
+    time: window.BrightdeskRecentWork.describeTime(item.changedAt)
+  }));
+  const next = JSON.stringify(rows);
+  // A redraw would take the keyboard focus away, so it only happens after a change.
+  if (next === recentWorkShown) return;
+  recentWorkShown = next;
+  const focused = document.activeElement?.dataset?.recentWork;
+  $('recent-list').replaceChildren(...rows.map(row => {
+    const line = document.createElement('li');
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'recent-item';
+    button.dataset.recentWork = `${row.productId}/${row.id}`; button.disabled = !row.installed;
+    const icon = document.createElement('img'); icon.src = appIconPath(row.app); icon.alt = '';
+    const label = document.createElement('span');
+    const title = document.createElement('b'); title.textContent = row.title;
+    const program = document.createElement('small'); program.textContent = row.installed ? row.app.name : `${row.app.name} is not installed`;
+    const time = document.createElement('time'); time.dateTime = new Date(row.changedAt).toISOString(); time.textContent = row.time;
+    label.append(title, program); button.append(icon, label, time);
+    button.addEventListener('click', () => openRecentWork(row));
+    line.append(button); return line;
+  }));
+  $('recent-empty').hidden = rows.length > 0;
+  [...$('recent-list').querySelectorAll('button')].find(button => button.dataset.recentWork === focused)?.focus();
+}
+function showRecentMessage(message) { $('recent-message').textContent = message; $('recent-message').hidden = !message; }
+async function refreshRecentWork() {
+  if (launchAppId || state.view !== 'files') return [];
+  const work = await window.brightdesk.listRecentWork() || [];
+  renderRecentWork(work);
+  return work;
+}
+async function openRecentWork({ productId, id, title, app }) {
+  showRecentMessage('');
+  try {
+    const work = await refreshRecentWork();
+    if (!work.some(item => item.productId === productId && item.id === id)) {
+      showRecentMessage(`“${title}” could not be found. It may have been deleted in ${app.name}.`);
+      return;
+    }
+    await window.brightdesk.openApplication(productId);
+  } catch (error) { showRecentMessage(error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')); }
+}
+const reportRecentWork = error => console.error('Recent work could not be read.', error);
+if (!launchAppId) {
+  setInterval(() => { if (!document.hidden) refreshRecentWork().catch(reportRecentWork); }, 2000);
+}
 // Programs can be installed or removed while the Suite is open.
 function refreshAfterChange() {
   if (launchAppId) return;

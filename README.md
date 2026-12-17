@@ -52,6 +52,8 @@ Opening an app starts the program already installed on that computer. Each card 
 
 The **cogwheel** opens Language settings: the display language, the spelling language and the dictionaries. The sidebar and the bell stay on that page.
 
+**Files** shows recent work only: the last 12 pieces of work that were changed in any Brightdesk app, newest first. It refreshes by itself while it is open. A click opens the app that the work belongs to. Work that was deleted cannot be opened, and work whose app is not installed is greyed out. Each app keeps its own list of titles and times on this computer (`Brightdesk Recent Work`); the Suite only reads those lists (`src/recent-work-store.js`).
+
 **Updates** are in the bell. Every time the Suite opens, in both modes, it asks GitHub for the latest releases of the Suite and of the installed apps. Nothing about the person or their documents is sent. Without a connection the Suite stays quiet.
 
 1. A new version asks once, in a pop-up with **Update** and **Later**.

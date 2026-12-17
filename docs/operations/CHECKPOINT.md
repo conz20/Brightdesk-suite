@@ -19,7 +19,7 @@ The ten apps are separate programs. The Suite is only an optional launcher that 
 - Apps shows only installed apps, those in use first. Update settings offer Manual (default) and Automatic. This replaces the earlier rule that downloads and installation always need confirmation. Settings saved by older versions still start in Manual. Tests 407/407, vitest 2/2; a running Notes was recognised in real Electron on Linux.
 - The Manual and Automatic choice is now in the bell, and one notice at every opening names updates for the Suite, the apps or both. Because the owner wants to be told at every opening, Manual now also asks GitHub once when the Suite opens. Tests 408/408, vitest 2/2; checked in real Electron on Linux with stand-in releases: both, apps only, none and offline.
 - An update asks once (Update or Later), waits in the bell, and leaves when it is installed. In Automatic, the Suite asks only when its update is ready, and Later keeps the current version. Tests 414/414, vitest 2/2; four openings checked in real Electron on Linux with stand-in releases.
-- Done from the lists below: the Suite installer no longer includes the ten apps' source folders, and a language file that differs from the packaged one is replaced instead of stopping the program (`src/language-pack-store.js`). Older copies of the app screens remain in `src`, because the product builds in this repository use them. The ten products already had the same language-file fix on their main branches. A new Suite installer has not been built.
+- Done from the lists below: the Suite installer no longer includes the ten apps' source folders, and a language file that differs from the packaged one is replaced instead of stopping the program (`src/language-pack-store.js`). Older copies of the app screens remain in `src`, because the product builds in this repository use them. The ten products got the same language-file fix on 18 December; an earlier note here said they already had it, which was wrong (it was only in unsaved local changes). A new Suite installer has not been built.
 - The cogwheel opens the existing Language settings page instead of repeating Apps; the language button on Apps is gone. The owner asked to keep it simple, so nothing new was added. Tests 415/415, vitest 2/2; checked in real Electron on Linux.
 - Open question for the owner: should each app announce its own update when it is opened directly?
 - Automatic updates have not been tried from end to end, because no release exists. On macOS they also need a signed Suite.
@@ -30,6 +30,13 @@ The ten apps are separate programs. The Suite is only an optional launcher that 
 3. Installing inside the Suite, without the browser, needs signed releases first.
 4. Work saved in the Suite's old built-in copies is still on the computer, but nothing opens it now. No version was released, so this should only affect test copies.
 5. Changing a bundled language file would make an updated program refuse to start, because `src/main.js` treats the previous copy as modified. Fix before the first update is released. The new button labels are therefore English only for now.
+
+### Files shows recent work (18 Dec 2026)
+- The owner asked for the Files page to show recent work only, newest first, updating by itself, with a click opening the app. Done in the Suite and in all ten products; the Pages part waits in pull request #323 (`src/recent-work.js`, `src/recent-work-preload.js`). Each product writes titles and times to `Brightdesk Recent Work` in the app data folder; the Suite reads them. Checked in real Electron 45.8.0 on Linux: a change in each of the ten products appeared on the page. A click opens the app, not yet the exact note, list, form, plan or workspace page.
+- **Two copies of one product could be open at once, and only one could save.** Fixed in all ten: the second start shows the open window.
+- Also published with it, from work that had stayed unsaved in the local folders: the language-file fix and the Brightdesk icon for each product's own installers. The icon was checked inside the Notes Linux package.
+- Main (Pages still without these changes): sheets bd5ffb8, decks a990e4b, notes 1b9fd3c, database 53c69a8, forms 8f8e6b5, lists f444bd3, planner c1043c5, to-do d99dbf5, workspace d91824a, pages 4450d84. Tests: 0 fail in all ten; Suite 419/419, vitest 2/2.
+- **Found, not fixed: `prompt()` does nothing in Electron** ("prompt() is not supported"). Every button that asks for a name this way fails, for example New page and Rename in Workspace. It is used in all ten products, most often in Notes (`app.js`), Sheets, Planner, Database and Workspace. Next task.
 
 ### Electron 45.8.0 is on main in all ten products (18 Dec 2026, owner's approval at 01:52 Sydney)
 Main: Pages 4450d84, Sheets 4085f7d, Decks 9aa9015, Notes 9283448, Database c51a4a2, Forms 0175b1c, Lists a01faec, Planner 419f586, To-Do 7a2b36f, Workspace 3de04a3. The Suite's links point at these commits. Suite tests 415/415, vitest 2/2.
@@ -50,7 +57,8 @@ Main: Pages 4450d84, Sheets 4085f7d, Decks 9aa9015, Notes 9283448, Database c51a
 ### Next tasks (supersede every list below)
 Items 1 and 5 above and the Electron pull requests are done.
 1. Owner's answer: should each app announce its own update when opened directly?
-2. Brightdesk icons in every product's own installers; then the rest of the list below.
+2. Replace `prompt()` with a small window of our own in every product.
+3. Let a click on recent work open the exact piece of work; then the rest of the list below.
 
 ## Earlier run: 17 Dec 2026, late evening Sydney (interactive cloud session)
 

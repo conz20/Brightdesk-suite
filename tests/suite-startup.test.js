@@ -252,3 +252,48 @@ test('the cogwheel opens Language settings, with the sidebar and bell still ther
     dom.window.close();
   }
 });
+
+test('Files shows only recent work, stays up to date and opens the app that made it', async () => {
+  const now = Date.now();
+  const letter = { productId: 'pages', id: 'pages', title: 'Letter', changedAt: now - 5 * 60 * 1000 };
+  const budget = { productId: 'sheets', id: 'sheets', title: 'Budget', changedAt: now - 10 * 60 * 1000 };
+  const ideas = { productId: 'notes', id: 'n1', title: '<b>Ideas</b>', changedAt: now };
+  const calls = [];
+  const { dom, problems } = await startSuite(null, { calls });
+  const { document } = dom.window;
+  // jsdom calls every page hidden; a hidden Suite does not keep looking.
+  Object.defineProperty(document, 'hidden', { value: false });
+  const settle = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const rows = () => [...document.querySelectorAll('.recent-item')].map(row => [row.querySelector('b').textContent, row.querySelector('small').textContent, row.querySelector('time').textContent, row.disabled]);
+  let work = [];
+  const bridge = dom.window.brightdesk;
+  dom.window.brightdesk = new Proxy(bridge, { get: (target, key) => key === 'listRecentWork' ? async () => work : target[key] });
+  try {
+    document.getElementById('files-nav').click(); await settle(30);
+    assert.equal(document.getElementById('recent-empty').hidden, false);
+    assert.equal(document.querySelector('#files-manager .files-action-card'), null, 'nothing but recent work');
+
+    work = [letter, budget];
+    await settle(2100);
+    assert.deepEqual(rows(), [['Letter', 'Brightdesk Pages', '5 minutes ago', false], ['Budget', 'Brightdesk Sheets is not installed', '10 minutes ago', true]]);
+    assert.equal(document.getElementById('recent-empty').hidden, true);
+    document.querySelector('.recent-item').focus();
+
+    work = [ideas, letter, budget];
+    await settle(2100);
+    assert.deepEqual(rows()[0], ['<b>Ideas</b>', 'Brightdesk Notes', 'Just now', false], 'new work comes in at the top, and its title is only text');
+    assert.equal(document.activeElement.dataset.recentWork, 'pages/pages', 'the keyboard stays where it was');
+
+    document.querySelector('.recent-item').click(); await settle(30);
+    assert.deepEqual(calls.filter(([name]) => name === 'openApplication'), [['openApplication', 'notes']]);
+
+    const gone = document.querySelector('[data-recent-work="pages/pages"]');
+    work = [ideas, budget];
+    gone.click(); await settle(30);
+    assert.equal(calls.filter(([name]) => name === 'openApplication').length, 1, 'deleted work opens nothing');
+    assert.match(document.getElementById('recent-message').textContent, /“Letter” could not be found/);
+    assert.deepEqual(problems, []);
+  } finally {
+    dom.window.close();
+  }
+});

@@ -38,6 +38,7 @@ const { DictionaryService } = require('./dictionary-service');
 const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, mayUpdateByItself } = require('./update-policy');
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
+const { readRecentWork } = require('./recent-work-store');
 const { findInstalledProducts, findProductRelease, findRunningProducts, findSuiteRelease, findUpdates, uninstallProduct } = require('./product-manager');
 let mainWindow;
 let agreementWindow;
@@ -261,6 +262,10 @@ ipcMain.handle('products:list', async event => {
   if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
   const [products, running] = await Promise.all([findInstalledProducts(), findRunningProducts()]);
   return Object.fromEntries(Object.entries(products).map(([id, { installed, version = null }]) => [id, { installed, version, running: installed && running.includes(id) }]));
+});
+ipcMain.handle('recent-work:list', async event => {
+  if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
+  return readRecentWork(app.getPath('appData'), Object.keys(PRODUCT_MANIFEST));
 });
 ipcMain.handle('updates:find', async (event, reason) => {
   if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
