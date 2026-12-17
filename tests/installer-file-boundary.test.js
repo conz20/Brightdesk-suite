@@ -99,3 +99,8 @@ test('all ten standalone app installers use the same narrow file allow-list', ()
     else process.env.BRIGHTDESK_APP_ID = previousAppId;
   }
 });
+
+test('the Suite names a maintainer, which the Linux .deb package requires', () => {
+  const { author } = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'package.json'), 'utf8'));
+  assert.deepEqual(author, { name: 'Brightdesk', email: 'noreply@github.com' });
+});
