@@ -41,15 +41,16 @@ Main: Pages 4450d84, Sheets 4085f7d, Decks 9aa9015, Notes 9283448, Database c51a
 | Notes | Linux only, in the cloud workspace. GitHub does not start its checks because of billing. Tests run here: 729, 727 pass, 0 fail |
 | Lists | Not built: GitHub billing, and the Rust download is blocked in the cloud workspace. Tests run here: 228, 209 pass, 0 fail, the rest did not run |
 
-- **The Suite itself stays on 45.6.1.** The owner's answer named the ten products. Branch `chore/electron-45.8.0` of the Suite is behind main, and no Suite installer has been built with 45.8.0.
+- **The Suite is on 45.8.0 too** (PR #227, merged on 18 December after the owner's approval at 08:43 Sydney). Before merging, its Windows, macOS and Linux installers were built and verified on GitHub, unsigned, by a temporary workflow without secrets that is not on main. Tests 416/416, vitest 2/2; opened in real Electron 45.8.0 on Linux.
+- The first Linux build failed because the Suite named no maintainer for its .deb package. It now has the same author entry as the products, with a test.
+- **The full release build has not run.** `build-release.yml` builds only from main and needs the Actions secret `BRIGHTDESK_PROJECT_TOKEN` to read the private Notes and Lists. The macOS pull request check skipped its build, which is what it does when that secret is missing. A green result there does not mean an installer was built.
 - Planner, To-Do and Workspace have two installer workflows. Use `product-installers.yml`. `desktop-installers.yml` fails in its test step because a module is missing, before it builds anything.
 - GitHub had no free macOS computers for a while. Those jobs end as "cancelled" with "not acquired by Runner"; re-run the failed jobs.
 
 ### Next tasks (supersede every list below)
 Items 1 and 5 above and the Electron pull requests are done.
-1. Owner's answer: move the Suite itself to Electron 45.8.0?
-2. Owner's answer: should each app announce its own update when opened directly?
-3. Brightdesk icons in every product's own installers; then the rest of the list below.
+1. Owner's answer: should each app announce its own update when opened directly?
+2. Brightdesk icons in every product's own installers; then the rest of the list below.
 
 ## Earlier run: 17 Dec 2026, late evening Sydney (interactive cloud session)
 

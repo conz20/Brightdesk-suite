@@ -1,6 +1,6 @@
 # Electron version review, 17 December 2026
 
-**Status: on 17 December 2026 the owner approved 45.8.0 on condition that the installers build with it. On 18 December the owner approved merging, and it is on main in all ten products. The Suite itself is still on 45.6.1. Installer results are in the checkpoint.**
+**Status: on 17 December 2026 the owner approved 45.8.0 on condition that the installers build with it. On 18 December the owner approved merging, and it is on main in all ten products. The Suite followed on the same day. Installer results are in the checkpoint.**
 
 The owner's approved baseline is Electron 45.6.0. Pages uses it. The Suite and the other nine products already pin 45.6.1, which the owner has not approved.
 
