@@ -1,0 +1,61 @@
+name: Temporary Suite installer check (unsigned, never merged)
+
+# Uses no secrets and cannot publish. Exists only on this branch.
+on:
+  push:
+    branches: ["check/suite-installers-electron-45.8.0"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Suite installer on ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: Linux, runner: ubuntu-latest, script: linux, targets: "--linux AppImage deb --x64" }
+          - { platform: Windows, runner: windows-latest, script: win, targets: "--win nsis --x64" }
+          - { platform: macOS, runner: macos-latest, script: mac, targets: "--mac dmg pkg zip --universal" }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned action revision
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+      - name: Verify the dependency lock
+        run: npm run lock:verify
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      # The same steps as npm run dist:*, without the check of the ten private product folders.
+      - name: Build the Suite installer
+        shell: bash
+        run: |
+          npm run release:prepare:icons
+          npm run native:build
+          npm run verify:licenses
+          npx --no-install electron-builder ${{ matrix.targets }} --publish never
+      - name: Show the Electron version that was packaged
+        shell: bash
+        run: node -p "'Electron ' + require('./node_modules/electron/package.json').version"
+      - name: Test the native engine
+        shell: bash
+        env:
+          BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"
+        run: node --test test/rust-engine.test.mjs test/embedding-bridge.test.mjs
+      - name: Prepare and verify the installer files
+        shell: bash
+        run: |
+          npm run release:prepare -- ${{ matrix.script }}
+          npm run release:verify:${{ matrix.script }}
+          ls -l release
