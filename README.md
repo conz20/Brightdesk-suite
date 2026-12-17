@@ -50,6 +50,8 @@ Opening an app starts the program already installed on that computer. Each card 
 - **Install** and **Update** ask GitHub for the product's latest release and open its official page in the browser. The person downloads and runs the installer. The Suite never runs a downloaded file itself. No product has been released yet, so both currently say there is nothing to download.
 - **Uninstall** asks first, then starts the program's own uninstaller on Windows, moves the program to the Trash on macOS, or removes its DEB package on Linux after the system asks for permission. Documents stay on the computer. An AppImage that was added by hand has to be removed by hand.
 
+The **cogwheel** opens Language settings: the display language, the spelling language and the dictionaries. The sidebar and the bell stay on that page.
+
 **Updates** are in the bell. Every time the Suite opens, in both modes, it asks GitHub for the latest releases of the Suite and of the installed apps. Nothing about the person or their documents is sent. Without a connection the Suite stays quiet.
 
 1. A new version asks once, in a pop-up with **Update** and **Later**.

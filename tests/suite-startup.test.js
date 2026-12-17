@@ -228,3 +228,27 @@ test('an automatic Suite update speaks up when it is ready, and an old download 
     assert.deepEqual(buttons(prompt), ['Update Suite', 'Later']);
   });
 });
+
+test('the cogwheel opens Language settings, with the sidebar and bell still there to leave by', async () => {
+  const { dom, problems } = await startSuite(null);
+  try {
+    const { document } = dom.window;
+    document.getElementById('open-settings').click();
+    await new Promise(resolve => setTimeout(resolve, 50));
+    assert.deepEqual(problems, []);
+    assert.equal(document.getElementById('language-manager').hidden, false);
+    assert.equal(document.getElementById('app-title').textContent, 'Language settings');
+    for (const id of ['home-nav', 'app-centre-nav', 'files-nav', 'top-actions', 'open-notifications']) {
+      assert.equal(document.getElementById(id).hidden, false, `${id} must stay visible on Language settings`);
+    }
+    for (const id of ['open-button', 'save-project', 'export-button', 'workspace']) {
+      assert.equal(document.getElementById(id).hidden, true, `${id} must stay hidden on Language settings`);
+    }
+    document.getElementById('app-centre-nav').click();
+    assert.equal(document.getElementById('app-manager').hidden, false);
+    assert.equal(document.getElementById('language-manager').hidden, true);
+    assert.equal(document.querySelector('.settings-toolbar').hidden, true, 'languages are opened from the cogwheel only');
+  } finally {
+    dom.window.close();
+  }
+});
