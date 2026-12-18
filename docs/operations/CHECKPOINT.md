@@ -21,9 +21,9 @@ The ten canonical application SVGs were already present in their respective prod
 | Planner | [#58](https://github.com/conz20/Brightdesk-Planner/pull/58) | `d2b38087` | Merged; tests, native-engine checks and README check passed |
 | To Do | [#56](https://github.com/conz20/Brightdesk-To-Do/pull/56) | `6df81a02` | Merged; tests, native-engine checks and README check passed |
 | Workspace | [#54](https://github.com/conz20/Brightdesk-Workspace/pull/54) | `2f05690b` | Merged; tests, native-engine checks and README check passed |
-| Pages | [#324](https://github.com/conz20/Brightdesk-Pages/pull/324) | pending | Open; app checks, dependency lock, project and README checks passed; three native document-engine platform jobs were still running at last inspection |
-| Notes | [#119](https://github.com/conz20/Brightdesk-Notes/pull/119) | pending | Open; Notes regression-test and shared Cargo-lockfile jobs failed on retry; logs were unavailable. Do not bypass the checks |
-| Lists | [#51](https://github.com/conz20/Brightdesk-Lists/pull/51) | pending | Open; native-engine validation and README freshness jobs failed on retry; logs were unavailable. Do not bypass the checks |
+| Pages | [#324](https://github.com/conz20/Brightdesk-Pages/pull/324) | pending | Open; app checks, dependency lock, project and README checks passed; Linux native document-engine build passed, Windows and macOS native document-engine builds were still running at last inspection |
+| Notes | — | existing main configuration | Already had its original Notes SVG configured for Windows, macOS and Linux in both `package.json` and `electron-builder.app.config.js`; no packaging fix was needed. Supplementary PR #119 was closed because it added only a guard test and README note while its broader CI was failing |
+| Lists | [#51](https://github.com/conz20/Brightdesk-Lists/pull/51) | pending | Open; branch sets `build.win.icon`, `build.mac.icon` and `build.linux.icon` to the canonical Lists SVG and includes the root README. Both validation and README checks failed again on attempt 3; job log downloads are unavailable, so the cause is unverified. Do not bypass the checks |
 
 **Verification boundary:** these seven PR merge responses confirm the changes are on product `main`. The passing CI checks verify their repository tests/configuration, not installed OS behaviour. This session did **not** build, install or smoke-test new Windows, macOS or Linux installers. The normal installer jobs in several PR workflows are intentionally skipped until an owner-triggered workflow on `main`; do not claim native packaging is fully verified until that build/install matrix passes.
 
@@ -31,6 +31,16 @@ The ten canonical application SVGs were already present in their respective prod
 - `AGENTS.md`: locks the existing launcher design and dual direct/launcher application entry requirement.
 - `docs/BRIGHTDESK_VISUAL_STANDARD.md`: records that the approved launcher appearance must remain unchanged, while direct and launcher paths open the same standalone program.
 - `docs/requirements/MICROSOFT_FEATURE_PARITY_AUDIT.md`: adds the owner-supplied Microsoft and Storytold/Craft reference links and their reuse boundaries.
+
+
+### Follow-up audit — 18 December 2026
+
+- Product launch wiring was re-read in `src/main.js`, `src/product-launcher.js` and `src/product-manager.js`. The Suite calls `launchProduct` and starts the separately installed program through its OS registration: macOS bundle ID, Windows Start Menu shortcut, or Linux desktop entry. The suite tests cover all three OS launch routes, package registration, and no-shell process spawning. This supports the required direct-or-launcher model; a live Windows/macOS/Linux end-to-end launch test is still outstanding.
+- Rechecked all ten product `package.json` default build icon settings. Sheets, Decks, Notes, Database, Forms, Planner, To Do and Workspace already have explicit product SVG icons on all three platforms on main. Pages and Lists are the only missing default build mappings; their fixes remain in PR #324 and PR #51 respectively.
+- Notes main already had the native product icon in both its normal package build settings and standalone electron-builder app config, so the test/documentation-only PR #119 was closed as unnecessary.
+- Lists PR #51 was retried through attempt 3. README freshness and validation still reported failure; GitHub supplied no retrievable job logs or step summaries in this session, so the underlying reason cannot be established. Keep it open and do not merge until required checks succeed or the actual failure is diagnosed.
+- Pages PR #324: Linux native document-engine build is now green; Windows and macOS jobs were still in progress at the latest check.
+- No new installers were built or published during this session. Keep publication disabled.
 
 ### Next work
 1. Recheck and complete the Pages PR if its remaining native-engine jobs pass.
