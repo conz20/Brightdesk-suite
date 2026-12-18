@@ -113,3 +113,27 @@ The Suite main branch now contains a native product-launch service and platform-
 The manual release workflow now invokes all ten individual product builds after building the Suite, then verifies the expected product package formats and records a separate product SHA-256 manifest for each platform.
 
 **Important verification boundary:** these are source/configuration and workflow changes only. No new packaged Windows, macOS or Linux installer has yet been run through an end-to-end installation and relaunch test. CI results are not available for the current code head. Linux AppImages do not automatically register desktop entries; a user must integrate the AppImage, or install the DEB package, before the Suite can discover it. The real process launch, app focus, concurrent operation, upgrade and uninstall behaviour remain pending native-platform acceptance.
+
+## Owner-supplied product and workflow references — 18 December 2026
+
+The owner supplied the following current product pages and project repositories as visual, workflow and architecture references. Use them to inspect expected capabilities and conventions; retain Brightdesk's original branding, icon artwork, implementation, local-first scope and approved ten-product order.
+
+### Microsoft product references
+
+- [Word](https://www.microsoft.com/en-au/microsoft-365/word) — Pages document experience.
+- [Excel](https://www.microsoft.com/en-au/microsoft-365/excel) — Sheets spreadsheet experience.
+- [PowerPoint](https://www.microsoft.com/en-au/microsoft-365/powerpoint) — Decks presentation experience.
+- [OneNote](https://www.microsoft.com/en-au/microsoft-365/onenote/digital-note-taking-app) — Notes notebooks and note-taking.
+- [Access](https://www.microsoft.com/en-au/microsoft-365/access) — Database tables, relationships and queries.
+- [Microsoft Forms](https://www.microsoft.com/en-gb/microsoft-365/online-surveys-polls-quizzes) — Forms, surveys and quizzes.
+- [Microsoft Lists](https://www.microsoft.com/en-us/microsoft-365/microsoft-lists) — Lists, views and structured tracking.
+- [Microsoft Planner](https://www.microsoft.com/en-us/microsoft-365/planner/microsoft-planner) — Planner boards and scheduling.
+- [Microsoft To Do](https://www.microsoft.com/en-us/microsoft-365/microsoft-to-do-list-app) — personal task management.
+
+### Storytold and Craft references
+
+- [Storytold repositories](https://github.com/orgs/storytold/repositories)
+- [Craft Wiki](https://craft.wiki/)
+
+Use Storytold/Craft to study repository organisation, application independence, launcher conventions, documentation, icon delivery and workflow patterns. Do not wholesale-copy a repository, product identity or visual artwork. Before adopting any implementation, inspect the exact source and its licence, then adapt only what is compatible with Brightdesk's scope, dependencies, privacy and offline requirements.
+
