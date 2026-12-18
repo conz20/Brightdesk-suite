@@ -4,16 +4,26 @@
 
 The owner set the look and behaviour of all ten app windows. Read [The ten app windows](../BRIGHTDESK_VISUAL_STANDARD.md#the-ten-app-windows-owner-direction-18-december-2026) before changing any app's interface. The Suite launcher stays as it is.
 
-| App | Window, AutoSave and email | Dictation |
+| Product | Window, AutoSave, email and dictation | Test installers (publishing off) |
 | --- | --- | --- |
-| Pages | On `main`, merge `c259c6f5` ([PR #325](https://github.com/conz20/Brightdesk-Pages/pull/325)) | Shown as not ready |
-| Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do, Workspace | Drawn, not built | Not built |
+| Pages | On `main`, `a12f8c9` ([PR #326](https://github.com/conz20/Brightdesk-Pages/pull/326)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Pages/actions/runs/50305083776)) |
+| Sheets | On `main`, `2b37b02` ([PR #94](https://github.com/conz20/Brightdesk-Sheets/pull/94)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50293395916)) |
+| Decks | On `main`, `886fb30e` ([PR #97](https://github.com/conz20/Brightdesk-Decks/pull/97)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Decks/actions/runs/50305087332)) |
+| Notes | **Not on `main`.** Finished in [PR #120](https://github.com/conz20/Brightdesk-Notes/pull/120) | Not run |
+| Database | On `main`, `3fa993d1` ([PR #75](https://github.com/conz20/Brightdesk-Database/pull/75)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Database/actions/runs/50305091433)) |
+| Forms | On `main`, `17762fb8` ([PR #74](https://github.com/conz20/Brightdesk-Forms/pull/74)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Forms/actions/runs/50305095810)) |
+| Lists | **Not on `main`.** Finished in [PR #52](https://github.com/conz20/Brightdesk-Lists/pull/52) | Not run |
+| Planner | On `main`, `c2da7446` ([PR #59](https://github.com/conz20/Brightdesk-Planner/pull/59)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Planner/actions/runs/50305099985)) |
+| To Do | On `main`, `ee176c12` ([PR #57](https://github.com/conz20/Brightdesk-To-Do/pull/57)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-To-Do/actions/runs/50305103677)) |
+| Workspace | On `main`, `058eadcc` ([PR #65](https://github.com/conz20/Brightdesk-Workspace/pull/65)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50305107469)) |
 
-**Next:** one app at a time, Sheets first, then in the approved order. Each needs its own tests, a run of the real app and passing checks before it goes to `main`.
+**Waiting on the owner:** Notes and Lists are private repositories, and GitHub will not start their checks because of an account payment or spending-limit problem. Their tests pass on Linux in the cloud session (Notes 750, Lists 233, none failing), but the Lists and Notes native-engine checks have not run on these commits. Do not merge either until the checks run, or the owner says to merge without them.
 
-**Dictation evidence:** the WebAssembly build of sherpa-onnx 2.0.4 with the English Moonshine tiny int8 model (MIT, 108 MB download, about 125 MB unpacked) turned the three sample recordings supplied with the model into text on Linux, on one processor thread, faster than the recordings play. Microphone use, Windows, macOS and other languages are untested. **Waiting on the owner:** approval of that model.
+**Checked:** each product's main tasks, Undo and Redo, AutoSave off, email, PDF, dictation from a recording, light and dark, and a small window, in the real program on Linux.
 
-**Pages, not checked:** Windows and macOS by hand, and installed packages. The macOS engine job never started for the last commit because GitHub had no free Mac; it passed on `49bc5f0`, and the engine files have not changed since. **Not done:** Word export of pictures, colours, alignment and spacing; Comments, Track changes and Draw.
+**Not checked:** Windows and macOS by hand, installing from the test installers, a real microphone, and Australian accents. Nothing has been published. The speech files add about 140 MB to each installer; the owner asked for dictation after being told that size, but did not separately approve the model by name.
+
+**Not done:** in Pages, Comments, Track changes, Draw, and Word export of pictures, colours, alignment and spacing.
 
 ## Latest owner request and icon-packaging work — 18 December 2026
 

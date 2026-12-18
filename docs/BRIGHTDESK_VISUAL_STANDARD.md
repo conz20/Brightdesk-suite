@@ -16,13 +16,13 @@ This section applies to the ten app windows only, and wins over older wording in
 - **Separate apps.** Each app is its own program with its own window. It opens by itself or from the Suite. The Suite is only a launcher and never shows an app inside itself.
 - **Very close to the owner's reference screenshots** in layout, ribbon tabs, groups, panes, status bar and the way things work. Names, icons and artwork stay Brightdesk's own. Never use Microsoft or ArtCraft logos, icons or artwork.
 - **AutoSave on/off switch** at the top left of all ten apps, and nowhere else. On saves by itself. Off waits for Save, shows "Not saved", and closing asks Save, Don't save or Cancel. The choice is remembered. Crash recovery still works when it is off.
-- **Dictation** in the apps, worked out on the computer with no internet. Show it as not ready until a speech model is approved and it truly works.
+- **Dictation** in the apps, worked out on the computer with no internet. It uses sherpa-onnx with the English Moonshine tiny model, pinned by checksum and added when an installer is built. The microphone is blocked unless Dictate is pressed, and no sound is stored or sent.
 - **Email** from the apps. It opens a new message in the person's own mail program. Brightdesk never signs in to mail, reads contacts or sends anything.
 - **Light, dark and match my computer** in every app.
 - **Windows, macOS and Linux** share one design. Each system supplies its own window buttons.
 - A command with nothing behind it is left out, or shown as not ready with the reason. Never fake one.
 
-The drawings for every app are on the owner's private design canvas, titled "Brightdesk ten-app look". Pages is the working example: copy its window, AutoSave and ribbon code rather than starting again.
+The drawings for every app are on the owner's private design canvas, titled "Brightdesk ten-app look". The shared window lives in `src/frame/` in each product repository. Change it there and carry the same change to the others; do not write a second window. Pages and Sheets hold an earlier copy, without `frame-history.js` and `frame-print.css`.
 
 | App | Looks and works like | Light accent / tint | Dark accent / tint |
 | --- | --- | --- | --- |
@@ -37,9 +37,12 @@ The drawings for every app are on the owner's private design canvas, titled "Bri
 | To Do | Microsoft To Do | `#2F6E1D` / `#DFF0D8` | `#98D47C` / `#2F4726` |
 | Workspace | Microsoft Loop | `#5A55B8` / `#E6E5F7` | `#B4B0FF` / `#3A3868` |
 
+Two layouts share that window. Pages, Sheets, Decks, Notes and Database have ribbon tabs with groups. Forms, Lists, Planner, To Do and Workspace have one command bar, as the matching Microsoft products do.
+
 | Surface | Light | Dark |
 | --- | --- | --- |
-| Title bar | `#F0F0F2` | `#1F1F22` |
+| Title bar | The app's light accent, with white text | `#1F1F22` |
+| Tabs row | `#F0F0F2` | `#1F1F22` |
 | Ribbon | `#FBFBFC` | `#2A2A2E` |
 | Lines | `#D8D8DD` | `#434349` |
 | Text | `#232327` | `#F1F1F4` |
