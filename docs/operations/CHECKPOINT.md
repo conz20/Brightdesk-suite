@@ -1,5 +1,20 @@
 # Brightdesk agent checkpoint
 
+## Ten app windows — 18 December 2026, night (interactive cloud session)
+
+The owner set the look and behaviour of all ten app windows. Read [The ten app windows](../BRIGHTDESK_VISUAL_STANDARD.md#the-ten-app-windows-owner-direction-18-december-2026) before changing any app's interface. The Suite launcher stays as it is.
+
+| App | Window, AutoSave and email | Dictation |
+| --- | --- | --- |
+| Pages | On `main`, merge `c259c6f5` ([PR #325](https://github.com/conz20/Brightdesk-Pages/pull/325)) | Shown as not ready |
+| Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do, Workspace | Drawn, not built | Not built |
+
+**Next:** one app at a time, Sheets first, then in the approved order. Each needs its own tests, a run of the real app and passing checks before it goes to `main`.
+
+**Dictation evidence:** the WebAssembly build of sherpa-onnx 2.0.4 with the English Moonshine tiny int8 model (MIT, 108 MB download, about 125 MB unpacked) turned the three sample recordings supplied with the model into text on Linux, on one processor thread, faster than the recordings play. Microphone use, Windows, macOS and other languages are untested. **Waiting on the owner:** approval of that model.
+
+**Pages, not checked:** Windows and macOS by hand, and installed packages. The macOS engine job never started for the last commit because GitHub had no free Mac; it passed on `49bc5f0`, and the engine files have not changed since. **Not done:** Word export of pictures, colours, alignment and spacing; Comments, Track changes and Draw.
+
 ## Latest owner request and icon-packaging work — 18 December 2026
 
 ### Owner-approved behaviour (must preserve)
