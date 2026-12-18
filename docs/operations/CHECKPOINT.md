@@ -1,5 +1,44 @@
 # Brightdesk agent checkpoint
 
+## Latest owner request and icon-packaging work — 18 December 2026
+
+### Owner-approved behaviour (must preserve)
+- The owner likes the existing Brightdesk Suite launcher. **Do not redesign or alter its current layout, navigation, Home, Apps grid, cards or appearance.**
+- Every product must be launchable directly as its own installed desktop application from its Windows shortcut, macOS Applications/Dock icon or Linux desktop entry.
+- The same application must also be launchable or focusable from the Suite launcher. The launcher is optional; it must not embed a product, replace the Suite renderer or be required to stay open.
+- Keep the original, individual Brightdesk product icon in the product's native application/window identity, desktop shortcut, taskbar/Dock, installer and metadata. Never show Electron's generic icon or substitute the Suite mark.
+- Microsoft's current Word, Excel, PowerPoint, OneNote, Access, Forms, Lists, Planner and To Do pages are functional/visual benchmarks. Storytold repositories and Craft Wiki are architecture/workflow references only; do not copy protected code or artwork. See the updated [Microsoft feature-parity audit](../requirements/MICROSOFT_FEATURE_PARITY_AUDIT.md).
+
+### Native product icon packaging correction
+The ten canonical application SVGs were already present in their respective product repositories and matched the Suite's corresponding icon artwork byte-for-byte. The defect was that the ordinary `package.json` Electron Builder configuration did not consistently point all three platform installer targets at those canonical SVGs. The product repositories now set `build.win.icon`, `build.mac.icon` and `build.linux.icon` to their existing product-specific SVG, add `tests/native-icon-config.test.js`, and document direct/launcher opening alongside the existing README icon.
+
+| Product | PR | Main commit | Status |
+| --- | --- | --- | --- |
+| Sheets | [#93](https://github.com/conz20/Brightdesk-Sheets/pull/93) | `24e7a112` | Merged; tests and README check passed |
+| Decks | [#96](https://github.com/conz20/Brightdesk-Decks/pull/96) | `ff33a0c3` | Merged; tests and README check passed |
+| Database | [#74](https://github.com/conz20/Brightdesk-Database/pull/74) | `4f9e1825` | Merged; tests and README check passed |
+| Forms | [#73](https://github.com/conz20/Brightdesk-Forms/pull/73) | `a9d0842e` | Merged; tests and README check passed |
+| Planner | [#58](https://github.com/conz20/Brightdesk-Planner/pull/58) | `d2b38087` | Merged; tests, native-engine checks and README check passed |
+| To Do | [#56](https://github.com/conz20/Brightdesk-To-Do/pull/56) | `6df81a02` | Merged; tests, native-engine checks and README check passed |
+| Workspace | [#54](https://github.com/conz20/Brightdesk-Workspace/pull/54) | `2f05690b` | Merged; tests, native-engine checks and README check passed |
+| Pages | [#324](https://github.com/conz20/Brightdesk-Pages/pull/324) | pending | Open; app checks, dependency lock, project and README checks passed; three native document-engine platform jobs were still running at last inspection |
+| Notes | [#119](https://github.com/conz20/Brightdesk-Notes/pull/119) | pending | Open; Notes regression-test and shared Cargo-lockfile jobs failed on retry; logs were unavailable. Do not bypass the checks |
+| Lists | [#51](https://github.com/conz20/Brightdesk-Lists/pull/51) | pending | Open; native-engine validation and README freshness jobs failed on retry; logs were unavailable. Do not bypass the checks |
+
+**Verification boundary:** these seven PR merge responses confirm the changes are on product `main`. The passing CI checks verify their repository tests/configuration, not installed OS behaviour. This session did **not** build, install or smoke-test new Windows, macOS or Linux installers. The normal installer jobs in several PR workflows are intentionally skipped until an owner-triggered workflow on `main`; do not claim native packaging is fully verified until that build/install matrix passes.
+
+### Suite documentation updated on main
+- `AGENTS.md`: locks the existing launcher design and dual direct/launcher application entry requirement.
+- `docs/BRIGHTDESK_VISUAL_STANDARD.md`: records that the approved launcher appearance must remain unchanged, while direct and launcher paths open the same standalone program.
+- `docs/requirements/MICROSOFT_FEATURE_PARITY_AUDIT.md`: adds the owner-supplied Microsoft and Storytold/Craft reference links and their reuse boundaries.
+
+### Next work
+1. Recheck and complete the Pages PR if its remaining native-engine jobs pass.
+2. Diagnose Notes #119 and Lists #51 CI failures from a working runner/logs; repair only evidence-backed blockers, then merge through their protected-branch PRs.
+3. Once all ten icon mappings are on main, trigger approved no-publish installer builds and verify native icons and direct/launcher launch paths on Windows, macOS and Linux. Do not publish a release without the owner's explicit release approval.
+
+
+
 Durable checkpoint for Brightdesk development agents. The primary copy is GitHub issue conz20/Brightdesk-suite#207; this file mirrors it on main. Every run reads both first, resumes unfinished work, and updates both at the end. If a run cannot write to #207, it updates this file and says so here.
 
 _Last updated: 17 Dec 2026, late evening Sydney (interactive cloud session)._
