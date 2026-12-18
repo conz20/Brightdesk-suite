@@ -20,6 +20,17 @@ Keep the approved ten-app catalogue unchanged:
 
 Each of the ten is a separate program with its own installer, data and updates. The Suite is only the launcher: it opens, updates and uninstalls the separately installed programs, and never runs them inside itself (owner, 17 December 2026). Keep availability and implementation claims accurate.
 
+### Owner-approved launcher and standalone-app direction (18 December 2026)
+
+- **Preserve the existing Suite launcher.** The owner likes its current appearance and layout. Do not redesign, replace, rearrange or restyle the launcher, Home, Apps grid, navigation or product cards as part of the icon and standalone-launch work.
+- The launcher is an optional way to open an application, not the only way. Every product must also be launchable directly from its own installed Windows shortcut, macOS application icon/Dock entry, or Linux desktop entry.
+- Selecting **Open** in the Suite launches or focuses the separately installed native application. It must not embed the app, replace the Suite renderer or require the Suite to remain open after the product starts.
+- Each product keeps its own native identity, process, window title, application/bundle ID and local document context. Direct launch and launcher launch must open the same installed product.
+- Use that product's existing original canonical SVG icon consistently in its Home/Apps card, product navigation, native window/application identity, OS shortcuts, Dock/taskbar, Windows/macOS/Linux installers and README. Never fall back to Electron's generic icon or use the Suite mark as a substitute.
+- Keep the launcher visual design unchanged while fixing only the app's native icon and launch integration. Verify both entry paths on Windows, macOS and Linux.
+- Use the [Brightdesk visual and interaction standard](docs/BRIGHTDESK_VISUAL_STANDARD.md) and [Microsoft feature-parity audit](docs/requirements/MICROSOFT_FEATURE_PARITY_AUDIT.md) as the shared product requirements. Current Microsoft apps are functional benchmarks; do not copy their branding or proprietary assets. Storytold/Craft is an architecture and workflow reference only; review the applicable source and asset licence before adopting any code or artwork.
+
+
 Do not add Outlook, OneDrive, Teams or any other unapproved app.
 
 ## Product identity
