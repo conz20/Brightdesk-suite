@@ -2,6 +2,13 @@
 
 This is the shared design contract for Brightdesk Office Suite and all ten approved applications. It draws on familiar productivity-software conventions while keeping Brightdesk's own brand, layout, icon artwork and interaction language. It must not copy proprietary Microsoft, Adobe or ArtCraft code, logos, screenshots or distinctive trade dress.
 
+## Owner-approved launcher preservation
+
+The owner has explicitly approved the current Brightdesk Suite launcher appearance and layout. Keep the existing launcher, Home screen, Apps grid, navigation rail, cards, spacing and visual hierarchy as they are. Do not redesign or replace them while implementing these product requirements.
+
+The required change is that every product works both ways: it opens directly from its own installed operating-system application icon/shortcut, and it can also be opened or focused from the Suite launcher. Both entry paths must start the same separately installed native application. The launcher must not embed the product or replace its own renderer. Keep the product's original icon consistent in the existing launcher and in its native window, desktop shortcut, Dock/taskbar, installer, metadata and product README. This is an application identity and packaging requirement, not permission to change the launcher design.
+
+
 ## Brand foundation
 
 - Keep the Suite's Brightdesk Office Suite name and original icon in its native application identity and window title so it is recognisable when opened or closed. Do not repeat the Suite logo or wordmark inside the Suite Home interface, README hero or Home SVG artwork.
