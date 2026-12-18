@@ -1,29 +1,33 @@
 # Brightdesk agent checkpoint
 
-## Ten app windows — 18 December 2026, night (interactive cloud session)
+## Ten app windows — 19 December 2026 (interactive cloud session)
 
 The owner set the look and behaviour of all ten app windows. Read [The ten app windows](../BRIGHTDESK_VISUAL_STANDARD.md#the-ten-app-windows-owner-direction-18-december-2026) before changing any app's interface. The Suite launcher stays as it is.
 
-| Product | Window, AutoSave, email and dictation | Test installers (publishing off) |
-| --- | --- | --- |
-| Pages | On `main`, `a12f8c9` ([PR #326](https://github.com/conz20/Brightdesk-Pages/pull/326)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Pages/actions/runs/50305083776)) |
-| Sheets | On `main`, `2b37b02` ([PR #94](https://github.com/conz20/Brightdesk-Sheets/pull/94)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50293395916)) |
-| Decks | On `main`, `886fb30e` ([PR #97](https://github.com/conz20/Brightdesk-Decks/pull/97)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Decks/actions/runs/50305087332)) |
-| Notes | **Not on `main`.** Finished in [PR #120](https://github.com/conz20/Brightdesk-Notes/pull/120) | Not run |
-| Database | On `main`, `3fa993d1` ([PR #75](https://github.com/conz20/Brightdesk-Database/pull/75)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Database/actions/runs/50305091433)) |
-| Forms | On `main`, `17762fb8` ([PR #74](https://github.com/conz20/Brightdesk-Forms/pull/74)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Forms/actions/runs/50305095810)) |
-| Lists | **Not on `main`.** Finished in [PR #52](https://github.com/conz20/Brightdesk-Lists/pull/52) | Not run |
-| Planner | On `main`, `c2da7446` ([PR #59](https://github.com/conz20/Brightdesk-Planner/pull/59)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Planner/actions/runs/50305099985)) |
-| To Do | On `main`, `ee176c12` ([PR #57](https://github.com/conz20/Brightdesk-To-Do/pull/57)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-To-Do/actions/runs/50305103677)) |
-| Workspace | On `main`, `058eadcc` ([PR #65](https://github.com/conz20/Brightdesk-Workspace/pull/65)) | Windows, macOS and Linux built ([run](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50305107469)) |
+Every window, with AutoSave, email and dictation, is on `main`.
 
-**Waiting on the owner:** Notes and Lists are private repositories, and GitHub will not start their checks because of an account payment or spending-limit problem. Their tests pass on Linux in the cloud session (Notes 750, Lists 233, none failing), but the Lists and Notes native-engine checks have not run on these commits. Do not merge either until the checks run, or the owner says to merge without them.
+| Product | `main` | Added on 19 December | Test installers (publishing off) |
+| --- | --- | --- | --- |
+| Pages | `808c8cb3` ([#326](https://github.com/conz20/Brightdesk-Pages/pull/326), [#327](https://github.com/conz20/Brightdesk-Pages/pull/327)) | choose what the bottom bar shows | Windows, macOS and Linux built from `808c8cb3` ([run](https://github.com/conz20/Brightdesk-Pages/actions/runs/50390959000)) |
+| Sheets | `ead7f7b1` ([#94](https://github.com/conz20/Brightdesk-Sheets/pull/94), [#95](https://github.com/conz20/Brightdesk-Sheets/pull/95)) | sheet tab menu, hidden and coloured tabs, bottom bar choices | Windows, macOS and Linux built from `ead7f7b1` ([run](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50390963143)) |
+| Decks | `a53b5984` ([#97](https://github.com/conz20/Brightdesk-Decks/pull/97), [#98](https://github.com/conz20/Brightdesk-Decks/pull/98)) | text formatting, rulers, bottom bar choices | Windows, macOS and Linux built from `a53b5984` ([run](https://github.com/conz20/Brightdesk-Decks/actions/runs/50390966733)) |
+| Notes | `6a10ae5c` ([#120](https://github.com/conz20/Brightdesk-Notes/pull/120), [#121](https://github.com/conz20/Brightdesk-Notes/pull/121)) | section tabs and right-click menus | Not run: GitHub billing |
+| Database | `5fba7f23` ([#75](https://github.com/conz20/Brightdesk-Database/pull/75), [#76](https://github.com/conz20/Brightdesk-Database/pull/76), [#77](https://github.com/conz20/Brightdesk-Database/pull/77)) | design view, total row, record bar, column menus | Windows, macOS and Linux built from `5fba7f23` ([run](https://github.com/conz20/Brightdesk-Database/actions/runs/50394212098)) |
+| Forms | `ad0320fd` ([#74](https://github.com/conz20/Brightdesk-Forms/pull/74), [#75](https://github.com/conz20/Brightdesk-Forms/pull/75)) | star ratings, copy and move questions, response summary | Windows, macOS and Linux built from `ad0320fd` ([run](https://github.com/conz20/Brightdesk-Forms/actions/runs/50394215228)) |
+| Lists | `148a07d2` ([#52](https://github.com/conz20/Brightdesk-Lists/pull/52), [#53](https://github.com/conz20/Brightdesk-Lists/pull/53)) | calendar, gallery, grouping, grid editing | Not run: GitHub billing |
+| Planner | `b4d27663` ([#59](https://github.com/conz20/Brightdesk-Planner/pull/59), [#60](https://github.com/conz20/Brightdesk-Planner/pull/60)) | charts and schedule | Windows, macOS and Linux built from `b4d27663` ([run](https://github.com/conz20/Brightdesk-Planner/actions/runs/50394204836)) |
+| To Do | `4b424633` ([#57](https://github.com/conz20/Brightdesk-To-Do/pull/57), [#58](https://github.com/conz20/Brightdesk-To-Do/pull/58)) | steps, repeating tasks, reminders, own lists, shortcuts | Windows, macOS and Linux built from `4b424633` ([run](https://github.com/conz20/Brightdesk-To-Do/actions/runs/50394201524)) |
+| Workspace | `cbc541b8` ([#65](https://github.com/conz20/Brightdesk-Workspace/pull/65), [#66](https://github.com/conz20/Brightdesk-Workspace/pull/66)) | slash menu, tables, numbered lists, quotes | Windows, macOS and Linux built from `cbc541b8` ([run](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50394208546)) |
 
-**Checked:** each product's main tasks, Undo and Redo, AutoSave off, email, PDF, dictation from a recording, light and dark, and a small window, in the real program on Linux.
+**Notes and Lists:** private repositories. GitHub will not start their checks or installers because of an account payment or spending-limit problem. The owner asked for finished work to be saved to `main`, so their pull requests were merged without those checks. Their tests pass on Linux in the cloud session (Notes 753, Lists 237, none failing). Run the checks and build the installers once billing is fixed.
+
+**Checked:** each product's main tasks, Undo and Redo, AutoSave off, email, PDF, light and dark, and a small window, in the real program on Linux.
 
 **Not checked:** Windows and macOS by hand, installing from the test installers, a real microphone, and Australian accents. Nothing has been published. The speech files add about 140 MB to each installer; the owner asked for dictation after being told that size, but did not separately approve the model by name.
 
-**Not done:** in Pages, Comments, Track changes, Draw, and Word export of pictures, colours, alignment and spacing.
+**Not done:** Pages: Comments, Track changes, Draw, and Word export of pictures, colours, alignment and spacing. Sheets: page layout and page break views, and protecting a sheet. Decks: reading text styles from a PowerPoint file. Notes: deleting sections and notebooks. To Do: reminders while the program is closed, and file attachments. Forms: ranking, Likert and branching. Lists: number, person and yes or no columns, and saved views. Workspace: comments and mentions. Database: queries, forms, reports and relationships.
+
+**For agents:** window styles for new features are kept in each feature's own script (`adoptedStyleSheets`), not in the CSS files.
 
 ## Latest owner request and icon-packaging work — 18 December 2026
 
