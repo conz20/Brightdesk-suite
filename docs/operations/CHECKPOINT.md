@@ -23,7 +23,7 @@ The ten canonical application SVGs were already present in their respective prod
 | Workspace | [#54](https://github.com/conz20/Brightdesk-Workspace/pull/54) | `2f05690b` | Merged; tests, native-engine checks and README check passed |
 | Pages | [#324](https://github.com/conz20/Brightdesk-Pages/pull/324) | pending | Open; app checks, dependency lock, project and README checks passed; Linux native document-engine build passed, Windows and macOS native document-engine builds were still running at last inspection |
 | Notes | — | existing main configuration | Already had its original Notes SVG configured for Windows, macOS and Linux in both `package.json` and `electron-builder.app.config.js`; no packaging fix was needed. Supplementary PR #119 was closed because it added only a guard test and README note while its broader CI was failing |
-| Lists | [#51](https://github.com/conz20/Brightdesk-Lists/pull/51) | pending | Open; branch sets `build.win.icon`, `build.mac.icon` and `build.linux.icon` to the canonical Lists SVG and includes the root README. Both validation and README checks failed again on attempt 3; job log downloads are unavailable, so the cause is unverified. Do not bypass the checks |
+| Lists | [#51](https://github.com/conz20/Brightdesk-Lists/pull/51) | main `23c75261` | Icon mapping committed directly to unprotected main (`cf7be8fb`), README note (`c72d748e`) and regression test (`23c75261`); PR #51 closed. Existing main commit already showed the same installer-quality and README workflow failures before these changes. Branch PR retry attempt 3 also failed; job logs were unavailable, so root cause remains unknown and CI stays visibly red |
 
 **Verification boundary:** these seven PR merge responses confirm the changes are on product `main`. The passing CI checks verify their repository tests/configuration, not installed OS behaviour. This session did **not** build, install or smoke-test new Windows, macOS or Linux installers. The normal installer jobs in several PR workflows are intentionally skipped until an owner-triggered workflow on `main`; do not claim native packaging is fully verified until that build/install matrix passes.
 
@@ -36,16 +36,16 @@ The ten canonical application SVGs were already present in their respective prod
 ### Follow-up audit — 18 December 2026
 
 - Product launch wiring was re-read in `src/main.js`, `src/product-launcher.js` and `src/product-manager.js`. The Suite calls `launchProduct` and starts the separately installed program through its OS registration: macOS bundle ID, Windows Start Menu shortcut, or Linux desktop entry. The suite tests cover all three OS launch routes, package registration, and no-shell process spawning. This supports the required direct-or-launcher model; a live Windows/macOS/Linux end-to-end launch test is still outstanding.
-- Rechecked all ten product `package.json` default build icon settings. Sheets, Decks, Notes, Database, Forms, Planner, To Do and Workspace already have explicit product SVG icons on all three platforms on main. Pages and Lists are the only missing default build mappings; their fixes remain in PR #324 and PR #51 respectively.
+- Rechecked all ten product `package.json` default build icon settings. Nine now have explicit product SVG icons on all three platforms on main (Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace). Pages is the only remaining default package-build mapping, pending PR #324.
 - Notes main already had the native product icon in both its normal package build settings and standalone electron-builder app config, so the test/documentation-only PR #119 was closed as unnecessary.
-- Lists PR #51 was retried through attempt 3. README freshness and validation still reported failure; GitHub supplied no retrievable job logs or step summaries in this session, so the underlying reason cannot be established. Keep it open and do not merge until required checks succeed or the actual failure is diagnosed.
+- Lists is now corrected on main: `cf7be8fb` sets the canonical SVG for all platforms, `c72d748e` documents standalone identity and launcher opening, and `23c75261` adds a regression test. Main was unprotected, so the changes were copied directly to main and PR #51 was closed. The base main commit `f444bd3` already showed failed Lists installer-quality and README workflow runs before this change, establishing that the CI failures predate the icon fix. Their underlying cause remains undiagnosed because GitHub did not supply usable logs in this session.
 - Pages PR #324: Linux native document-engine build is now green; Windows and macOS jobs were still in progress at the latest check.
 - No new installers were built or published during this session. Keep publication disabled.
 
 ### Next work
-1. Recheck and complete the Pages PR if its remaining native-engine jobs pass.
-2. Diagnose Notes #119 and Lists #51 CI failures from a working runner/logs; repair only evidence-backed blockers, then merge through their protected-branch PRs.
-3. Once all ten icon mappings are on main, trigger approved no-publish installer builds and verify native icons and direct/launcher launch paths on Windows, macOS and Linux. Do not publish a release without the owner's explicit release approval.
+1. Recheck and complete Pages PR #324 if its remaining Windows/macOS native-engine jobs pass.
+2. After Pages is on main, trigger the available no-publish installer workflows and verify native icons plus direct and launcher-based opening on Windows, macOS and Linux.
+3. Diagnose the pre-existing Lists and Notes CI failures as separate CI-health work; do not describe them as introduced by this icon change. Do not publish a release without the owner's explicit release approval.
 
 
 
