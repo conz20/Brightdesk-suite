@@ -116,14 +116,14 @@ Run the product's complete domain workflow with networking disabled. These minim
 
 **Procedure**
 1. Instrument outbound network activity at the process or system boundary, using a proxy, firewall log or equivalent test harness.
-2. Exercise normal startup, local work, update check and customer-directed language-resource acquisition separately.
+2. Exercise normal startup, local work, update check, customer-directed language-resource acquisition and a customer-chosen font download separately.
 3. Record destination, timing, operation purpose and request metadata sufficient to classify the traffic, while redacting secrets and customer data.
 4. Compare every runtime destination with the existing approved Brightdesk update/resource host configuration.
 5. Deny all other destinations and repeat the everyday local workflows.
 
-**Pass when:** Runtime traffic is limited to the two permitted purposes and the approved official Brightdesk destinations. All everyday local workflows continue with every non-allowlisted destination blocked.
+**Pass when:** Runtime traffic is limited to the three permitted purposes, the approved official Brightdesk destinations and, only after a customer chooses a font or asks for new ones, the addresses in the Brightdesk-Fonts catalogue. All everyday local workflows continue with every non-allowlisted destination blocked.
 
-**Important:** Do not invent or broaden the allowlist to make a test pass. If an existing destination cannot be demonstrated to be an approved official Brightdesk endpoint for one of the two allowed purposes, treat it as unauthorised pending owner clarification.
+**Important:** Do not invent or broaden the allowlist to make a test pass. If an existing destination cannot be demonstrated to be an approved official Brightdesk endpoint, or a Brightdesk-Fonts catalogue address, for one of the three allowed purposes, treat it as unauthorised pending owner clarification.
 
 ### OF-010 — Customer-content non-egress and privacy boundary
 
