@@ -58,10 +58,12 @@ test('Suite licence verifier enforces the pinned native runtime and consent noti
   assert.match(verifier, /source voice locally before conversion/);
 });
 
-test('Suite Voice validation initializes and verifies all ten product submodules before packaging', () => {
+test('Suite Voice validation builds the Suite shell without private product submodule credentials', () => {
   const workflow = read('.github/workflows/voice-conversion-validation.yml');
-  assert.match(workflow, /PRODUCT_REPO_TOKEN: \$\{\{ secrets\.BRIGHTDESK_PROJECT_TOKEN \}\}/);
-  assert.match(workflow, /git submodule update --init --recursive/);
-  assert.match(workflow, /npm run verify:product-sources/);
-  assert.match(workflow, /Initialise and verify all ten product sources/);
+  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN/);
+  assert.doesNotMatch(workflow, /git submodule update --init --recursive/);
+  assert.doesNotMatch(workflow, /npm run verify:product-sources/);
+  assert.match(workflow, /npm ci --workspaces=false --no-audit --no-fund/);
+  assert.match(workflow, /npm run native:build/);
+  assert.match(workflow, /electron-builder --linux AppImage deb --x64 --publish never/);
 });
