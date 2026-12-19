@@ -45,7 +45,7 @@ Run the product's complete domain workflow with networking disabled. These minim
 
 | Product | Required scenario |
 | --- | --- |
-| Brightdesk Pages | Create a document; edit text and formatting; save, close, reopen and recover it; use installed fonts and spelling/language resources. |
+| Brightdesk Pages | Create a document; edit text and formatting; save, close, reopen and recover it; use installed fonts and spelling/language resources; run dictation using the bundled local speech model with networking disabled. |
 | Brightdesk Sheets | Create a workbook; enter and edit values; calculate representative formulas; sort and filter data; use tables and charts; save and reopen; verify calculated results. |
 | Brightdesk Decks | Create a presentation; add and edit slides, layouts and content; use locally available media; save, reopen and present locally. |
 | Brightdesk Notes | Create notebooks, sections and pages; edit and organise notes; add/open local attachments; save, reopen and search locally. |
@@ -139,13 +139,14 @@ Run the product's complete domain workflow with networking disabled. These minim
 ### OF-011 — Installed resources and offline fallback
 
 **Procedure**
-1. Install or bundle the baseline fonts, dictionaries, spelling data, locale data and language resources that the product claims to support.
-2. Disable networking and verify the installed resources remain available in real workflows.
-3. Attempt to access an optional approved language resource that is not installed while offline.
-4. Verify the product uses an installed fallback where available or shows a feature-specific explanation.
-5. Where online acquisition is supported, initiate it deliberately, interrupt it, and verify integrity checks and atomic installation preserve the prior resource.
+1. Install or bundle the baseline fonts, dictionaries, spelling data, locale data, language resources and any local speech models/runtime that the product claims to support.
+2. Disable networking and verify the installed resources remain available in real workflows. For products with dictation or speech recognition, exercise the feature using its installed model and confirm the first use does not fetch model files.
+3. For speech features, confirm microphone audio and recognised text remain on-device; no remote transcription or model endpoint is contacted.
+4. Attempt to access an optional approved language resource that is not installed while offline.
+5. Verify the product uses an installed fallback where available or shows a feature-specific explanation.
+6. Where online acquisition is supported for an approved language resource, initiate it deliberately, interrupt it, and verify integrity checks and atomic installation preserve the prior resource.
 
-**Pass when:** Installed resources keep working offline; a missing optional resource affects only its related feature; a failed download cannot corrupt or replace a working installed resource.
+**Pass when:** Installed fonts, dictionaries, language packs and supported local speech models keep working offline; speech processing remains on-device; a missing optional resource affects only its related feature; a failed approved resource download cannot corrupt or replace a working installed resource.
 
 ### OF-012 — Offline local migration and existing-data preservation
 
