@@ -38,6 +38,12 @@ Each merged change disables automatic update downloads and automatic installatio
 
 [Brightdesk Lists #62](https://github.com/conz20/Brightdesk-Lists/pull/62) remains open and unmerged. It contains the same updater correction plus removal of the separate desktop-installer download path, including the UI control, preload bridge, main-process IPC handler, helper module and obsolete helper tests. A new update-only network-boundary regression test is included. Its current validation and README checks are failing, and GitHub is not exposing job steps or logs, so the cause is unresolved. Do not mark Lists verified or merge this PR until the validation failure is understood and cleared. A separate source audit confirmed that all ten products include dictation test coverage for local speech processing, model integrity and prohibiting runtime network use; the shared matrix now explicitly tests dictation offline in all ten products. Keep all ten product statuses and platform evidence fields above unchanged until OF-001 through OF-013 and the required platform evidence are completed.
 
+## Official update-feed prerequisite
+
+Checked 20 December 2026. The `build.publish` array is empty in the Suite and each of the ten application `package.json` manifests. The GitHub `releases/latest` endpoint currently returns 404 for all eleven Brightdesk repositories. The application updater guard therefore reports that automatic updates are not configured for this build, rather than contacting an unconfigured feed.
+
+This is a pre-release configuration prerequisite, not a reason to enable an unverified host. Before the first official release, configure each product's intended official Brightdesk repository in both its packaged update metadata and runtime manifest, publish the corresponding update metadata/artifacts, and verify that checks, customer-initiated downloads and separate installation work end-to-end. Keep automatic download and automatic installation disabled. Until a real official release exists, mark update-feed verification as outstanding; do not claim the online update path has passed.
+
 ## Evidence required before changing a status
 
 For each product, record:
