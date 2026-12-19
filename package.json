@@ -98,7 +98,7 @@
     "node": "26.14.0"
   },
   "dependencies": {
-    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#242aa25f1d1f4b0095bee1d64665b9bb0565f111",
+    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#dba346cb00b9458cceb9735fea2d181a4b059301",
     "docx": "9.16.2",
     "electron-updater": "6.8.12",
     "exceljs": "4.4.0",
