@@ -8,6 +8,8 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const preload = fs.readFileSync(path.join(root, 'src', 'preload.js'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
+const builderConfig = fs.readFileSync(path.join(root, 'electron-builder.app.config.js'), 'utf8');
+const packageManifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const presentation = fs.readFileSync(path.join(root, 'src', 'presentation-manager.js'), 'utf8');
 
 const productApis = [
@@ -61,4 +63,11 @@ test('Suite file and project dialogs use the selected product repository file se
   assert.ok((main.match(/getProductFileServiceForEvent\(event\)/g) || []).length >= 5);
   assert.match(main, /retainDocxPackage/);
   assert.match(main, /retainDocxModel/);
+});
+
+test('Suite installer builds and stages the shared native voice runtime', () => {
+  assert.ok(packageManifest.dependencies['@brightdesk/voice'].endsWith('#dba346cb00b9458cceb9735fea2d181a4b059301'));
+  assert.ok(builderConfig.includes('@brightdesk/voice/prepare-native-host'));
+  assert.ok(builderConfig.includes('release/voice-runtime'));
+  assert.ok(builderConfig.includes("to: 'native-host'"));
 });
