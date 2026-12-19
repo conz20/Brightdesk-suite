@@ -82,6 +82,25 @@ Each installed product must open as its own top-level application window and pro
 | **Brightdesk To Do** | Task list and completion check | Green |
 | **Brightdesk Workspace** | Connected project panels | Slate indigo |
 
+### One colour for the logo and the window
+
+Each product has one colour. Its window, its buttons and its logo all use it. The logo starts a little lighter at the top left, reaches the exact window colour, and ends a little deeper. The marks on the white paper use the same hue. All ten logos share this light, depth and paper, so they look like one family.
+
+| Product | Colour |
+| --- | --- |
+| Pages | `#4650D0` |
+| Sheets | `#12703F` |
+| Decks | `#B24A00` |
+| Notes | `#0B6480` |
+| Database | `#7433A8` |
+| Forms | `#B13A33` |
+| Lists | `#0A665E` |
+| Planner | `#2B52C0` |
+| To Do | `#2F6E1D` |
+| Workspace | `#5A55B8` |
+
+White words on every one of these colours have a contrast of at least 4.5 to 1. `tests/brand-colour.test.js` in each product fails when its logo and window stop matching.
+
 The product-specific accents should help recognition, not create ten unrelated design systems. Shared surfaces, typography and interaction patterns remain common. Use the full **Brightdesk [Product]** name on Home cards, the Apps catalogue, product headings, application/window titles and installer identity. Keep the product names in the approved order: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Do not abbreviate or alter the brand in primary labels.
 
 ## Suite Home and Apps experience
