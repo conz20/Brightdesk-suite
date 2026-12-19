@@ -1,7 +1,8 @@
 # Offline-First Implementation Tracker
 
 **Authority:** [Offline-first and optional-online build contract](OFFLINE_FIRST_OPTIONAL_ONLINE_CONTRACT.md)  
-**Purpose:** Track implementation and evidence for the ten Brightdesk applications.  
+**Purpose:** Track implementation and evidence for the ten Brightdesk applications.
+**Test procedure:** [Offline-First Test Execution Matrix](OFFLINE_FIRST_TEST_EXECUTION_MATRIX.md) (OF-001 through OF-013).  
 **Rule:** Documentation, a prototype, or a passing unit test alone does not count as completion. Do not mark a product complete without working-product evidence for every required platform.
 
 ## Portfolio status
