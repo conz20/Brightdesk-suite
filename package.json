@@ -107,7 +107,7 @@
     "mammoth": "1.13.0",
     "nspell": "2.1.5",
     "pptxgenjs": "4.0.1",
-    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#4c2bb3d5d3c535bce2f1941eb9548388afac7150"
+    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#cbdbd3b59af820b1bb604d5e66d2cf8c6297fdda"
   },
   "build": {
     "appId": "org.brightdesk.suite",
