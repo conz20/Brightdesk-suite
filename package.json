@@ -38,7 +38,7 @@
     "setup:dev": "node scripts/setup/bootstrap-dev.js",
     "rea:inspect": "node scripts/brightdesk-rea.js inspect",
     "fix:app-js": "node scripts/fix-app-js.js",
-    "native:build": "node scripts/build-native.js",
+    "native:build": "node scripts/build-native.js && node scripts/prepare-voice-native.js",
     "release": "node scripts/verify-product-sources.js && npm run release:prepare:icons && npm run native:build && npm run verify:licenses && electron-builder --publish never",
     "dist:pages:win": "npm run native:build && node scripts/build-app.js pages win",
     "dist:pages:mac": "npm run native:build && node scripts/build-app.js pages mac",
@@ -79,7 +79,8 @@
     "release:verify:products:mac": "node scripts/verify-product-artifacts.js mac",
     "release:verify:products:linux": "node scripts/verify-product-artifacts.js linux",
     "capture:screenshots": "node scripts/capture-suite-screenshots.js",
-    "verify:product-sources": "node scripts/verify-product-sources.js"
+    "verify:product-sources": "node scripts/verify-product-sources.js",
+    "verify:voice-native": "node scripts/verify-native-voice-runtime.js"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
@@ -105,7 +106,8 @@
     "jszip": "3.10.2",
     "mammoth": "1.13.0",
     "nspell": "2.1.5",
-    "pptxgenjs": "4.0.1"
+    "pptxgenjs": "4.0.1",
+    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#4c2bb3d5d3c535bce2f1941eb9548388afac7150"
   },
   "build": {
     "appId": "org.brightdesk.suite",
@@ -174,7 +176,16 @@
     },
     "appImage": {
       "artifactName": "Brightdesk-Office-Suite-${version}-${arch}.${ext}"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "release/voice-native-host",
+        "to": "native-host",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
   },
   "overrides": {
     "pptxgenjs": {
