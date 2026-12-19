@@ -71,3 +71,10 @@ test('Suite installer builds and stages the shared native voice runtime', () => 
   assert.ok(builderConfig.includes('release/voice-runtime'));
   assert.ok(builderConfig.includes("to: 'native-host'"));
 });
+
+
+test('Suite voice manager receives the initialized Electron module', () => {
+  assert.match(main, /^const electron = require\('electron'\);$/m);
+  assert.match(main, /const \{ app, BrowserWindow, Menu, ipcMain, dialog, Notification, screen, shell \} = electron;/);
+  assert.match(main, /createVoiceManagerHost\(\{\s*electron,/);
+});
