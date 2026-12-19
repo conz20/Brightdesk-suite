@@ -7,7 +7,7 @@
 
 ## Portfolio status
 
-No application is marked complete by this tracker. The requirements and Claude handoff instructions have been committed to the product branches; implementation and runtime acceptance evidence must be supplied by the application build work.
+No application is marked complete by this tracker. The canonical contract, test matrix and tracker are merged into Suite `main`. Product-specific offline-first requirements and Claude instructions are now merged into all ten application `main` branches. This establishes the implementation handoff only; product runtime implementation and platform acceptance evidence remain outstanding.
 
 | Product | Repository | Handoff PR | Implementation status | Offline launch | Local workflow | Disconnect/reconnect | Network/privacy boundary | Windows | macOS | Linux |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,9 +22,25 @@ No application is marked complete by this tracker. The requirements and Claude h
 | Brightdesk To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | [#67](https://github.com/conz20/Brightdesk-To-Do/pull/67) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | [#72](https://github.com/conz20/Brightdesk-Workspace/pull/72) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 
+## Application handoff integration status
+
+All ten application handoff PRs have now been merged into the corresponding product `main` branches:
+
+- Pages [#335](https://github.com/conz20/Brightdesk-Pages/pull/335) — merged as `19b4830fa6a43dba0253417755001c13fdaabee2`; Windows, macOS and Linux native-engine checks, product validation and README check passed.
+- Sheets [#101](https://github.com/conz20/Brightdesk-Sheets/pull/101) — merged as `f1dbd3d4ffce40ddb74f9419abdb5d812e6da745`.
+- Decks [#106](https://github.com/conz20/Brightdesk-Decks/pull/106) — merged as `ba4db1250c3b275e128538ada86ee76df8982719`.
+- Notes [#128](https://github.com/conz20/Brightdesk-Notes/pull/128) — merged as `788b5a0ca8689224d387f3bfb1346a94d5e9378d`.
+- Database [#84](https://github.com/conz20/Brightdesk-Database/pull/84) — merged as `0fdb1d0adb32771d5f1d2234fba95f282253f0d2`.
+- Forms [#82](https://github.com/conz20/Brightdesk-Forms/pull/82) — merged as `283c9245fb349e87c0b56849ac9683403382e3b3`.
+- Planner [#69](https://github.com/conz20/Brightdesk-Planner/pull/69) — merged as `2477a1e61329557d5cb7b560884a54bb75b123db`.
+- To Do [#67](https://github.com/conz20/Brightdesk-To-Do/pull/67) — merged as `0a09a35d20d0f696b65af2b79062928797cb39bb`.
+- Workspace [#72](https://github.com/conz20/Brightdesk-Workspace/pull/72) — merged as `0fd1dae8484be60cca9e50592fcaaa4ef7adbc1d`.
+
+Lists [#60](https://github.com/conz20/Brightdesk-Lists/pull/60) remains open because its validation and README checks fail; it must be resolved separately. Lists' functional offline-first correction is tracked in [PR #62](https://github.com/conz20/Brightdesk-Lists/pull/62), which also remains open for the same unresolved validation blocker. A successful handoff merge records the requirements only; it does not change the product's **Not yet evidenced** implementation status.
+
 ## Code audit follow-up — update consent
 
-A source review of the current application `main` branches on 19 December 2026 found that Pages, Sheets, Decks and Notes already configure the official updater with automatic download and automatic installation disabled. Lists, Database, Forms, Planner, To Do and Workspace were found to enable both behaviours without a separate customer download action.
+A source review of the application `main` branches on 19 December 2026 found that Pages, Sheets, Decks and Notes already configured the official updater with automatic download and automatic installation disabled. Database, Forms, Planner, To Do and Workspace initially enabled both behaviours without a separate customer download action; those five corrections are now merged and read-back verified on `main`. Lists was also corrected in PR #62, but that PR remains unmerged pending validation.
 
 The customer-controlled updater corrections are now merged into five application `main` branches:
 
