@@ -26,18 +26,17 @@ No application is marked complete by this tracker. The requirements and Claude h
 
 A source review of the current application `main` branches on 19 December 2026 found that Pages, Sheets, Decks and Notes already configure the official updater with automatic download and automatic installation disabled. Lists, Database, Forms, Planner, To Do and Workspace were found to enable both behaviours without a separate customer download action.
 
-Focused corrections have been prepared as separate, unmerged pull requests:
+The customer-controlled updater corrections are now merged into five application `main` branches:
 
-- [Brightdesk Lists #62](https://github.com/conz20/Brightdesk-Lists/pull/62)
-- [Brightdesk Database #86](https://github.com/conz20/Brightdesk-Database/pull/86)
-- [Brightdesk Forms #84](https://github.com/conz20/Brightdesk-Forms/pull/84)
-- [Brightdesk Planner #71](https://github.com/conz20/Brightdesk-Planner/pull/71)
-- [Brightdesk To Do #69](https://github.com/conz20/Brightdesk-To-Do/pull/69)
-- [Brightdesk Workspace #76](https://github.com/conz20/Brightdesk-Workspace/pull/76)
+- [Brightdesk Database #86](https://github.com/conz20/Brightdesk-Database/pull/86) — merged; `ba2f4ceddc9db0efedf76cfb4fc6666d06b11716`.
+- [Brightdesk Forms #84](https://github.com/conz20/Brightdesk-Forms/pull/84) — merged; `ffe072546f535c0a4077f538f07fa7159f6343a0`.
+- [Brightdesk Planner #71](https://github.com/conz20/Brightdesk-Planner/pull/71) — merged; `5935e1e4c311301cb51794530a3ac15e6f2cbbe2`.
+- [Brightdesk To Do #69](https://github.com/conz20/Brightdesk-To-Do/pull/69) — merged; `5e9d396bbc1a955e6890fc27b12011aac3ee8f2a`.
+- [Brightdesk Workspace #76](https://github.com/conz20/Brightdesk-Workspace/pull/76) — merged; `86d1b7d0c5fda810a5255526a9c144dfa8422aa3`.
 
-These changes keep checking for official updates optional, require a customer action to download, and require a separate customer action to install. They include updater regression tests and user-facing README/translation updates. They are code-review findings and pending changes, not evidence that the products passed offline acceptance.
+Each merged change disables automatic update downloads and automatic installation on quit, keeps official update checks optional, adds separate customer actions for download and installation, and adds regression tests and translations. App test/validation and README checks passed for these five PRs. Their CI results are not end-to-end offline acceptance evidence.
 
-The Lists audit also found a separate desktop-installer download route that opened GitHub release URLs from the product UI. The pending [Lists PR #62](https://github.com/conz20/Brightdesk-Lists/pull/62) removes the UI control, preload bridge, main-process IPC handler, helper module and obsolete helper tests, and adds the same update-only network-boundary regression test used by the other apps. A separate source audit confirmed that all ten products include dictation test coverage for local speech processing, model integrity and prohibiting runtime network use; the shared matrix now explicitly tests dictation offline in all ten products. Keep all ten product statuses and platform evidence fields above unchanged until OF-001 through OF-013 and the required platform evidence are completed.
+[Brightdesk Lists #62](https://github.com/conz20/Brightdesk-Lists/pull/62) remains open and unmerged. It contains the same updater correction plus removal of the separate desktop-installer download path, including the UI control, preload bridge, main-process IPC handler, helper module and obsolete helper tests. A new update-only network-boundary regression test is included. Its current validation and README checks are failing, and GitHub is not exposing job steps or logs, so the cause is unresolved. Do not mark Lists verified or merge this PR until the validation failure is understood and cleared. A separate source audit confirmed that all ten products include dictation test coverage for local speech processing, model integrity and prohibiting runtime network use; the shared matrix now explicitly tests dictation offline in all ten products. Keep all ten product statuses and platform evidence fields above unchanged until OF-001 through OF-013 and the required platform evidence are completed.
 
 ## Evidence required before changing a status
 
