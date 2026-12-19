@@ -46,10 +46,10 @@ Run the product's complete domain workflow with networking disabled. These minim
 | Product | Required scenario |
 | --- | --- |
 | Brightdesk Pages | Create a document; edit text and formatting; save, close, reopen and recover it; use installed fonts and spelling/language resources; run dictation using the bundled local speech model with networking disabled. |
-| Brightdesk Sheets | Create a workbook; enter and edit values; calculate representative formulas; sort and filter data; use tables and charts; save and reopen; verify calculated results. |
-| Brightdesk Decks | Create a presentation; add and edit slides, layouts and content; use locally available media; save, reopen and present locally. |
-| Brightdesk Notes | Create notebooks, sections and pages; edit and organise notes; add/open local attachments; save, reopen and search locally. |
-| Brightdesk Database | Create local tables, fields and records; query, sort, filter and search; edit and save records; close and reopen the database. |
+| Brightdesk Sheets | Create a workbook; enter and edit values; calculate representative formulas; sort and filter data; use tables and charts; save and reopen; verify calculated results; run dictation using the bundled local speech model with networking disabled. |
+| Brightdesk Decks | Create a presentation; add and edit slides, layouts and content; use locally available media; save, reopen and present locally; run dictation using the bundled local speech model with networking disabled. |
+| Brightdesk Notes | Create notebooks, sections and pages; edit and organise notes; add/open local attachments; save, reopen and search locally; run dictation using the bundled local speech model with networking disabled. |
+| Brightdesk Database | Create local tables, fields and records; query, sort, filter and search; edit and save records; close and reopen the database; run dictation using the bundled local speech model with networking disabled. |
 | Brightdesk Forms | Build and edit a form; validate input locally; collect representative responses locally; view, manage, save and export responses. |
 | Brightdesk Lists | Create lists, columns and records; edit, sort, filter and search; save, close and reopen the list. |
 | Brightdesk Planner | Create and manage a project/plan/board; edit schedules, priorities and progress; close and reopen; verify state survives restart. |
