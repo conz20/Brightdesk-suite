@@ -22,6 +22,12 @@ contextBridge.exposeInMainWorld('brightdesk', {
   launchAppId: supportedApps.has(launchAppId) ? launchAppId : null,
   suiteLaunchedProduct,
   openApplication: (applicationId) => ipcRenderer.invoke('apps:open', applicationId),
+  openVoiceConversionManager: () => {
+    if (typeof window === 'undefined' || window.navigator?.userActivation?.isActive !== true) {
+      return Promise.reject(new Error('Open voice conversion from a direct user action.'));
+    }
+    return ipcRenderer.invoke('brightdesk:voice-conversion:open-manager');
+  },
   listProducts: () => ipcRenderer.invoke('products:list'),
   findUpdates: (reason) => ipcRenderer.invoke('updates:find', reason),
   declineSuiteUpdate: (version) => ipcRenderer.invoke('updates:decline-suite', version),
