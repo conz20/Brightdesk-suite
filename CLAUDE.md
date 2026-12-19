@@ -1,6 +1,7 @@
 # Brightdesk Suite: agent index
 
 @AGENTS.md
+@docs/architecture/OFFLINE_FIRST_OPTIONAL_ONLINE_CONTRACT.md
 
 Read only what the task needs:
 
