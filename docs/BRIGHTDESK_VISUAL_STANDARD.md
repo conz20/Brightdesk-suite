@@ -37,7 +37,7 @@ The drawings for every app are on the owner's private design canvas, titled "Bri
 | To Do | Microsoft To Do | `#2F6E1D` / `#DFF0D8` | `#98D47C` / `#2F4726` |
 | Workspace | Microsoft Loop | `#5A55B8` / `#E6E5F7` | `#B4B0FF` / `#3A3868` |
 
-Views each app offers, as its Microsoft counterpart does: Database has Datasheet and Design view. Lists has All items, Board, Calendar and Gallery. Planner has Board, Grid, Schedule and Charts. Notes has coloured section tabs above the page. Workspace adds content with `/`. Keep these names and places when adding to them.
+Views each app offers, as its Microsoft counterpart does: Database has Datasheet and Design view. Lists has All items, Board, Calendar and Gallery. Planner has Board, Grid, Schedule and Charts. Notes has coloured section tabs above the page. Every app has a full page File area with a coloured list at the side, and a Print page with the choices on the left and the real paper on the right. Pages shows comments in a pane at the right of the page, and Track changes sits on its Review tab. Workspace adds content with `/`. Keep these names and places when adding to them.
 
 Two layouts share that window. Pages, Sheets, Decks, Notes and Database have ribbon tabs with groups. Forms, Lists, Planner, To Do and Workspace have one command bar, as the matching Microsoft products do.
 
