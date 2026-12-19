@@ -35,6 +35,7 @@ const { requireProductModule, getProductSourceRoot, getProductFileService, getPr
 const { createPresentationManager } = require('./presentation-manager');
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
+const { createVoiceManagerHost } = require('@brightdesk/voice/electron/voice-manager');
 const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, mayUpdateByItself } = require('./update-policy');
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
@@ -51,6 +52,7 @@ let updateCheckTimeout = null;
 let updateCheckInterval = null;
 let automaticUpdateChecksEnabled = DEFAULT_UPDATE_SETTINGS.mode === 'automatic';
 let dictionaryService;
+let voiceManagerHost;
 let docxPackageStore;
 let recoveryService;
 let pagesFeatureModules;
@@ -783,6 +785,11 @@ app.whenReady().then(async () => {
   if (process.platform === 'win32') app.setAppUserModelId(applicationId ? `org.brightdesk.${applicationId}` : 'org.brightdesk.suite');
   const sharedResources = await ensureSharedResourcesDirectory();
   dictionaryService = new DictionaryService(sharedResources);
+  voiceManagerHost = createVoiceManagerHost({
+    electron: require('electron'),
+    productName: 'Brightdesk Office Suite',
+    getMainWindow: () => mainWindow
+  });
   Menu.setApplicationMenu(null);
   if (process.env.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1') {
     await runScreenshotCaptureTest({
@@ -808,5 +815,6 @@ app.whenReady().then(async () => {
     }
   });
 });
+app.on('before-quit', () => { void voiceManagerHost?.dispose(); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 

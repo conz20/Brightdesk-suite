@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   platform: process.platform,
   version: ipcRenderer.sendSync('app:version-sync'),
   getVersion: () => ipcRenderer.invoke('app:version'),
+  openVoiceConversion: () => ipcRenderer.invoke('brightdesk:voice-conversion:open-manager'),
   getNativeEngineInfo: () => ipcRenderer.invoke('native:engine-info'),
   chunkSource: (source, maxBytes) => ipcRenderer.invoke('native:chunk-source', source, maxBytes),
   analyzeSource: (source) => ipcRenderer.invoke('native:analyze-source', source),

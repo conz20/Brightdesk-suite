@@ -49,6 +49,8 @@ jobs:
           done
       - name: Check Electron main-process syntax
         run: node --check src/main.js
+      - name: Install locked Node dependencies
+        run: npm ci --no-audit --no-fund
       - name: Build the Suite Node-API addon
         run: npm run native:build
       - name: Test the native Node-API module and provider bridge

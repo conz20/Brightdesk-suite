@@ -951,9 +951,11 @@ function render() {
   $('home-nav').hidden = !suitePage || Boolean(launchAppId);
   $('app-centre-nav').hidden = !suitePage || Boolean(launchAppId);
   $('files-nav').hidden = !suitePage || Boolean(launchAppId);
+  $('voice-conversion-nav').hidden = !suitePage || Boolean(launchAppId);
   $('home-nav').classList.toggle('active', home);
   $('app-centre-nav').classList.toggle('active', manager);
   $('files-nav').classList.toggle('active', files);
+  $('voice-conversion-nav').classList.toggle('active', false);
   $('home-nav').setAttribute('aria-current', home ? 'page' : 'false');
   $('app-centre-nav').setAttribute('aria-current', manager ? 'page' : 'false');
   $('files-nav').setAttribute('aria-current', files ? 'page' : 'false');
@@ -1198,6 +1200,14 @@ document.addEventListener('keydown', event => {
 $('home-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'home';render();});
 $('app-centre-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'manager';render();});
 $('files-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'files';render();});
+$('voice-conversion-nav').addEventListener('click', async () => {
+  if (launchAppId) return;
+  const button = $('voice-conversion-nav');
+  button.disabled = true;
+  try { await window.brightdesk.openVoiceConversion(); }
+  catch (error) { alert('Brightdesk Voice could not open: ' + (error?.message || 'conversion-failed')); }
+  finally { button.disabled = false; }
+});
 $('files-open-button').addEventListener('click', openFile);
 $('files-save-button').addEventListener('click', saveProject);
 $('open-settings').addEventListener('click',()=>{if (!launchAppId) openLanguageManager();});

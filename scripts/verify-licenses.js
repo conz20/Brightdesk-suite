@@ -116,9 +116,20 @@ function auditProject({ rootDir, nodeModulesDir, outputPath }) {
     throw new Error('Brightdesk MIT LICENSE file is missing or does not contain the expected MIT notice.');
   }
 
+  const voiceDependency = rootManifest.dependencies?.['@brightdesk/voice'];
+  const requiredVoiceDependency = 'git+https://github.com/conz20/Brightdesk-Voice.git#3e08977fc98ece1836095c709f7bf9fb315b47dc';
+  if (voiceDependency !== requiredVoiceDependency) {
+    throw new Error('The exact reviewed Brightdesk Voice runtime revision must be pinned in package.json.');
+  }
+
   const packages = collectInstalledPackages(nodeModulesDir);
   if (packages.length === 0) {
     throw new Error('No installed dependencies were found. Run npm install before checking dependency licences.');
+  }
+
+  const installedVoiceDependency = packages.find(item => item.name === '@brightdesk/voice');
+  if (!installedVoiceDependency || installedVoiceDependency.license !== 'MIT' || !installedVoiceDependency.licenseFile) {
+    throw new Error('The pinned @brightdesk/voice package and its MIT licence file must be present in node_modules.');
   }
 
   const problems = [];
@@ -159,6 +170,8 @@ function auditProject({ rootDir, nodeModulesDir, outputPath }) {
     }
     lines.push('');
   }
+
+  lines.push(...["## Local voice-conversion runtime","","Brightdesk Voice provides optional, fully local RVC audio-to-audio conversion. Its native host and oneDNN CPU runtime are built for the target desktop platform and packaged under resources/native-host. Brightdesk does not bundle voice models, source voices or recordings, and does not download models or upload audio.","","Runtime source: MosRat/vocal-fast-rs v0.4.1 at exact commit 5ffc3637f27af1cf74f57394a81a1096106adc48 (MIT). The Brightdesk Voice package is pinned to the exact immutable Git revision in package.json.","","CPU runtime: oneDNN 3.14.2 at exact commit 4db284662a37cf46401655b5ee99391d9de52c00 (Apache-2.0, THREADPOOL CPU runtime, GPU support disabled). Its complete licence and third-party notices ship beside the native host.","","Voice model packages, Synth, HuBERT, RMVPE, retrieval indexes and training data have separate licences and permissions. The user must confirm their rights to each model and source voice locally before conversion. The runtime source-code licences do not grant rights to model assets or voices.","","Upstream source: https://github.com/MosRat/vocal-fast-rs/tree/5ffc3637f27af1cf74f57394a81a1096106adc48","oneDNN source: https://github.com/uxlfoundation/oneDNN/tree/4db284662a37cf46401655b5ee99391d9de52c00",""]);
 
   const report = `${lines.join('\n').trim()}\n`;
   fs.writeFileSync(outputPath, report, 'utf8');
