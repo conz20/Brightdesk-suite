@@ -39,7 +39,9 @@ const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, mayUpdateByItself } = 
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
 const { findInstalledProducts, findProductRelease, findRunningProducts, findSuiteRelease, findUpdates, uninstallProduct } = require('./product-manager');
+const { createVoiceManagerHost } = require('@brightdesk/voice/electron/voice-manager');
 let mainWindow;
+let voiceManager;
 let agreementWindow;
 let termsAccepted = false;
 let autoUpdater;
@@ -781,6 +783,14 @@ app.whenReady().then(async () => {
   if (!hasSingleInstanceLock) return;
   app.setName(packageConfig.productName || packageConfig.build?.productName || (applicationId ? `Brightdesk ${PRODUCT_MANIFEST[applicationId].name}` : 'Brightdesk Office Suite'));
   if (process.platform === 'win32') app.setAppUserModelId(applicationId ? `org.brightdesk.${applicationId}` : 'org.brightdesk.suite');
+  voiceManager = createVoiceManagerHost({
+    electron,
+    productName: applicationId
+      ? `Brightdesk ${PRODUCT_MANIFEST[applicationId].name}`
+      : 'Brightdesk Office Suite',
+    getMainWindow: () => mainWindow
+  });
+  app.once('before-quit', () => { void voiceManager?.dispose(); });
   const sharedResources = await ensureSharedResourcesDirectory();
   dictionaryService = new DictionaryService(sharedResources);
   Menu.setApplicationMenu(null);
