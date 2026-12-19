@@ -4,6 +4,11 @@
 
 Use exactly Node.js **26.14.0 LTS** for development, CI and release preparation, updating this version when a newer official stable LTS release becomes available. The project owner has explicitly authorized portfolio-wide stable-version updates without per-version approval. The current verified toolchain baseline on 17 December 2026 is Rust **1.100.1 stable**, Electron **45.8.0 stable** (bundled Node.js **24.24.0**) and electron-builder **26.18.1 stable**. Recheck official release sources before making changes and align package manifests, lockfiles, runtime selectors, bootstrap scripts, CI, regression tests and documentation together. Do not downgrade or weaken compatibility tests. Merging, release publication and paid-service use remain separate approval gates.
 
+
+## Offline-first and optional-online contract
+
+For any work affecting the ten customer products, their local data, resources, startup, or network access, read and follow `docs/architecture/OFFLINE_FIRST_OPTIONAL_ONLINE_CONTRACT.md`. It is mandatory, not advisory. Every everyday workflow must work offline; the only approved customer-runtime network purposes are official Brightdesk update checks and approved official language-resource acquisition. Test clean offline launch, product-specific local workflows, connection loss, reconnection, privacy/network boundaries and installed resources. Do not broaden this task into unrelated product work. Product repositories must carry the same contract locally and expose it through their Claude instructions. Track implementation and platform evidence in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`; never mark a product verified without recorded runtime evidence. Execute the repeatable procedures in `docs/architecture/OFFLINE_FIRST_TEST_EXECUTION_MATRIX.md` (OF-001 through OF-013) for each product and required platform; generic CI success is not offline-runtime evidence.
+
 ## Product scope
 
 Keep the approved ten-app catalogue unchanged:
