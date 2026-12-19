@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '..');
 const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
 const packageJson = JSON.parse(read('package.json'));
 const packageLock = JSON.parse(read('package-lock.json'));
-const voiceRevision = '4c2bb3d5d3c535bce2f1941eb9548388afac7150';
+const voiceRevision = '2eaf9bc9426aa8e2b3763dc0c75b97f9b1076c84';
 const dependency = `git+https://github.com/conz20/Brightdesk-Voice.git#${voiceRevision}`;
 
 test('Suite pins the exact immutable shared Brightdesk Voice revision', () => {
