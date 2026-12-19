@@ -7,7 +7,7 @@
 
 ## Portfolio status
 
-No application is marked complete by this tracker. The canonical contract, test matrix and tracker are merged into Suite `main`. Product-specific offline-first requirements and Claude instructions are now merged into all ten application `main` branches. This establishes the implementation handoff only; product runtime implementation and platform acceptance evidence remain outstanding.
+No application is marked complete by this tracker. The canonical contract, test matrix and tracker are merged into Suite `main`. Product-specific offline-first requirements and Claude instructions are merged into nine of the ten application `main` branches. Lists remains the only outstanding handoff because its PR checks fail. This establishes the implementation handoff only; product runtime implementation and platform acceptance evidence remain outstanding.
 
 | Product | Repository | Handoff PR | Implementation status | Offline launch | Local workflow | Disconnect/reconnect | Network/privacy boundary | Windows | macOS | Linux |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ No application is marked complete by this tracker. The canonical contract, test 
 
 ## Application handoff integration status
 
-All ten application handoff PRs have now been merged into the corresponding product `main` branches:
+Nine of ten application handoff PRs have been merged into the corresponding product `main` branches:
 
 - Pages [#335](https://github.com/conz20/Brightdesk-Pages/pull/335) — merged as `19b4830fa6a43dba0253417755001c13fdaabee2`; Windows, macOS and Linux native-engine checks, product validation and README check passed.
 - Sheets [#101](https://github.com/conz20/Brightdesk-Sheets/pull/101) — merged as `f1dbd3d4ffce40ddb74f9419abdb5d812e6da745`.
@@ -36,7 +36,7 @@ All ten application handoff PRs have now been merged into the corresponding prod
 - To Do [#67](https://github.com/conz20/Brightdesk-To-Do/pull/67) — merged as `0a09a35d20d0f696b65af2b79062928797cb39bb`.
 - Workspace [#72](https://github.com/conz20/Brightdesk-Workspace/pull/72) — merged as `0fd1dae8484be60cca9e50592fcaaa4ef7adbc1d`.
 
-Lists [#60](https://github.com/conz20/Brightdesk-Lists/pull/60) remains open because its validation and README checks fail; it must be resolved separately. Lists' functional offline-first correction is tracked in [PR #62](https://github.com/conz20/Brightdesk-Lists/pull/62), which also remains open for the same unresolved validation blocker. A successful handoff merge records the requirements only; it does not change the product's **Not yet evidenced** implementation status.
+Lists [#60](https://github.com/conz20/Brightdesk-Lists/pull/60) is the tenth and only unmerged handoff; it remains open because its validation and README checks fail. Lists' functional offline-first correction is tracked in [PR #62](https://github.com/conz20/Brightdesk-Lists/pull/62), which also remains open for the same unresolved validation blocker. A successful handoff merge records the requirements only; it does not change the product's **Not yet evidenced** implementation status.
 
 ## Code audit follow-up — update consent
 
