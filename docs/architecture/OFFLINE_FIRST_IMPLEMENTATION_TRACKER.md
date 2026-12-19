@@ -49,7 +49,7 @@ For each product, record:
 - Result when connectivity is lost during an optional request.
 - Result when connectivity returns without restarting the application.
 - Captured or instrumented outbound destinations proving the strict online allowlist and absence of customer-content egress.
-- Installed font, dictionary and language-resource offline results.
+- Installed font, dictionary and language-resource offline results, plus bundled local speech-model execution and on-device audio/text handling wherever speech features are offered.
 - Relevant CI run or test report reference.
 
 Use only these status values: **Not yet evidenced**, **In progress**, **Blocked**, **Verified**. A platform remains **Outstanding** until its evidence is recorded. If any required test fails, keep the product unverified and record the failure without weakening the contract.
