@@ -5,6 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
+const normaliseGitUrl = value => value.replace(/^git\+ssh:\/\/git@github\.com\//, 'git+https://github.com/');
+
 const root = path.resolve(__dirname, '..');
 const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
 const packageJson = JSON.parse(read('package.json'));
@@ -13,9 +15,9 @@ const voiceRevision = '4c2bb3d5d3c535bce2f1941eb9548388afac7150';
 const dependency = `git+https://github.com/conz20/Brightdesk-Voice.git#${voiceRevision}`;
 
 test('Suite pins the exact immutable shared Brightdesk Voice revision', () => {
-  assert.equal(packageJson.dependencies['@brightdesk/voice'], dependency);
-  assert.equal(packageLock.packages[''].dependencies['@brightdesk/voice'], dependency);
-  assert.equal(packageLock.packages['node_modules/@brightdesk/voice'].resolved, dependency);
+  assert.equal(normaliseGitUrl(packageJson.dependencies['@brightdesk/voice']), dependency);
+  assert.equal(normaliseGitUrl(packageLock.packages[''].dependencies['@brightdesk/voice']), dependency);
+  assert.equal(normaliseGitUrl(packageLock.packages['node_modules/@brightdesk/voice'].resolved), dependency);
 });
 
 test('Suite main process owns and disposes the local voice manager', () => {
