@@ -1201,6 +1201,17 @@ $('files-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 
 $('files-open-button').addEventListener('click', openFile);
 $('files-save-button').addEventListener('click', saveProject);
 $('open-settings').addEventListener('click',()=>{if (!launchAppId) openLanguageManager();});
+ $('open-voice-conversion').addEventListener('click', async () => {
+   try {
+     await window.brightdesk.openVoiceConversionManager();
+   } catch {
+     addNotification({
+       title: 'Voice conversion',
+       message: 'The local voice conversion manager could not be opened. Check the Brightdesk Voice runtime installation.',
+       status: 'voice-conversion-open-failed'
+     });
+   }
+ });
 $('open-notifications').addEventListener('click',()=>{const panel=$('notification-panel');$('notification-toast').hidden=true;panel.hidden=!panel.hidden;$('open-notifications').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)rememberUpdatesSeen();});
 $('clear-notifications').addEventListener('click',clearNotifications);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('notification-panel').hidden){$('notification-panel').hidden=true;$('open-notifications').setAttribute('aria-expanded','false');}});
