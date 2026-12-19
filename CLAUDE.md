@@ -11,6 +11,7 @@ Read only what the task needs:
 | Repository responsibilities and boundaries | `docs/architecture/REPOSITORY_HANDOFF_MAP.md` |
 | Electron version review (owner decision pending) | `docs/architecture/ELECTRON_VERSION_REVIEW.md` |
 | Portfolio rules | `docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md` |
+| Offline-first and optional-online build rules | `docs/architecture/OFFLINE_FIRST_OPTIONAL_ONLINE_CONTRACT.md` |
 | Standing decisions, including licensing | `PROJECT_MEMORY.md` |
 | Fixed product scope | `PRODUCT_SCOPE_LOCK.md` |
 | Third-party notices | `THIRD_PARTY_NOTICES.md` |
