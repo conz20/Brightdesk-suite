@@ -63,6 +63,14 @@ module.exports = {
   files: ['src/**/*', '!src/screenshot-capture.js', '!src/screenshot-evidence.js', ...productRendererFiles, 'native/brightdesk_engine.node', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
   asarUnpack: ['native/brightdesk_engine.node'],
   directories: { output: path.join('release', 'apps', appId), buildResources: 'assets/platform-icons/native' },
+  beforePack: async () => {
+    await require('@brightdesk/voice/prepare-native-host').prepareNativeHost({
+      destinationDirectory: path.resolve('release', 'voice-runtime')
+    });
+  },
+  extraResources: [
+    { from: 'release/voice-runtime', to: 'native-host', filter: ['**/*'] }
+  ],
   publish: [],
   win: {
     icon: `${appIcons[appId]}.svg`,
