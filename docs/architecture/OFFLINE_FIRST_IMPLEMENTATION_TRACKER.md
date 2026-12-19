@@ -22,6 +22,21 @@ No application is marked complete by this tracker. The requirements and Claude h
 | Brightdesk To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | [#67](https://github.com/conz20/Brightdesk-To-Do/pull/67) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | [#72](https://github.com/conz20/Brightdesk-Workspace/pull/72) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 
+## Code audit follow-up — update consent
+
+A source review of the current application `main` branches on 19 December 2026 found that Pages, Sheets, Decks and Notes already configure the official updater with automatic download and automatic installation disabled. Lists, Database, Forms, Planner, To Do and Workspace were found to enable both behaviours without a separate customer download action.
+
+Focused corrections have been prepared as separate, unmerged pull requests:
+
+- [Brightdesk Lists #62](https://github.com/conz20/Brightdesk-Lists/pull/62)
+- [Brightdesk Database #86](https://github.com/conz20/Brightdesk-Database/pull/86)
+- [Brightdesk Forms #84](https://github.com/conz20/Brightdesk-Forms/pull/84)
+- [Brightdesk Planner #71](https://github.com/conz20/Brightdesk-Planner/pull/71)
+- [Brightdesk To Do #69](https://github.com/conz20/Brightdesk-To-Do/pull/69)
+- [Brightdesk Workspace #76](https://github.com/conz20/Brightdesk-Workspace/pull/76)
+
+These changes keep checking for official updates optional, require a customer action to download, and require a separate customer action to install. They include updater regression tests and user-facing README/translation updates. They are code-review findings and pending changes, not evidence that the products passed offline acceptance. Keep all ten product statuses and platform evidence fields above unchanged until OF-001 through OF-013 and the required platform evidence are completed.
+
 ## Evidence required before changing a status
 
 For each product, record:
