@@ -1,9 +1,7 @@
 'use strict';
 
 const path = require('node:path');
-const voiceEntry = require.resolve('@brightdesk/voice');
-const voicePackageRoot = path.resolve(path.dirname(voiceEntry), '..', '..');
-const { prepareNativeHost } = require(path.join(voicePackageRoot, 'scripts', 'prepare-native-host.cjs'));
+const { prepareNativeHost } = require('@brightdesk/voice/prepare-native-host');
 const { verifyNativeVoiceRuntime } = require('./verify-native-voice-runtime');
 
 async function prepareVoiceNative() {
