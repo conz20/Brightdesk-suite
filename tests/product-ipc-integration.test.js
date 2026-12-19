@@ -21,7 +21,8 @@ const productApis = [
   ['deleteRecovery', 'recovery:delete', 'pages'],
   ['startPresentation', 'presentation:start', 'slides'],
   ['onPresentationEnded', 'presentation:ended', 'slides'],
-  ['downloadDesktopInstaller', 'downloads:desktop-installer', 'lists']
+  ['downloadDesktopInstaller', 'downloads:desktop-installer', 'lists'],
+  ['openVoiceConversionManager', 'brightdesk:voice-conversion:open-manager', 'suite']
 ];
 
 test('Suite preload exposes every product-owned feature bridge', () => {
@@ -36,10 +37,15 @@ test('all product-owned invoke channels are registered by the Suite main process
       assert.match(preload, /ipcRenderer\.on\('presentation:ended'/);
       assert.match(presentation, /webContents\.send\('presentation:ended'/);
     } else {
-      assert.ok(
-        main.includes(`ipcMain.handle('${channel}'`) || main.includes(`ipcMain.on('${channel}'`),
-        `Missing IPC handler: ${channel}`
-      );
+      if (channel === 'brightdesk:voice-conversion:open-manager') {
+        assert.match(main, /createVoiceManagerHost/);
+        assert.match(main, /getMainWindow: \(\) => mainWindow/);
+      } else {
+        assert.ok(
+          main.includes(`ipcMain.handle('${channel}'`) || main.includes(`ipcMain.on('${channel}'`),
+          `Missing IPC handler: ${channel}`
+        );
+      }
     }
   }
 });
