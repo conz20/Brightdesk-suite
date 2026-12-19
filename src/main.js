@@ -1,4 +1,5 @@
-const { app, BrowserWindow, Menu, ipcMain, dialog, Notification, screen, shell } = require('electron');
+const electron = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, Notification, screen, shell } = electron;
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
