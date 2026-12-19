@@ -1,4 +1,5 @@
 name: Verify Brightdesk Suite local voice conversion
+
 on:
   pull_request:
     branches: [main]
@@ -22,41 +23,70 @@ permissions:
   contents: read
 
 jobs:
-  linux-native-voice:
-    name: Build and verify the Linux Suite native voice runtime
-    runs-on: ubuntu-latest
+  platform-native-voice:
+    name: Build and verify ${{ matrix.platform_label }} Brightdesk Suite native voice runtime
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: win
+            platform_label: Windows x64
+            runner: windows-latest
+            unpacked_dir: win-unpacked
+          - platform: mac
+            platform_label: macOS universal2
+            runner: macos-latest
+            unpacked_dir: mac-universal
+          - platform: linux
+            platform_label: Linux x64
+            runner: ubuntu-latest
+            unpacked_dir: linux-unpacked
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.14.0
-          cache: npm
-      - name: Install native build dependencies
+          package-manager-cache: false
+      - name: Configure the Windows x64 MSVC toolchain
+        if: matrix.platform == 'win'
+        uses: ilammy/msvc-dev-cmd@460a772e4cf7358f9f2f23773240813e40e7a894
+        with:
+          arch: x64
+      - name: Install Windows CMake and Ninja
+        if: matrix.platform == 'win'
+        shell: pwsh
+        run: choco install cmake ninja --yes --no-progress
+      - name: Install macOS CMake and Ninja
+        if: matrix.platform == 'mac'
+        run: brew install cmake ninja pkg-config
+      - name: Install Linux native audio and build dependencies
+        if: matrix.platform == 'linux'
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends pkg-config libasound2-dev cmake ninja-build
-      - name: Install pinned Rust toolchain
-        run: |
-          rustup toolchain install 1.100.1 --profile minimal
-          rustup default 1.100.1
+      - name: Install the pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
       - run: npm ci --workspaces=false --no-audit --no-fund
       - run: npm run lock:verify
       - run: npm run verify:licenses
       - run: npm test
-      - name: Build and verify the local CPU RVC native host
-        run: |
-          npm run native:build
-          npm run verify:voice-native
-      - name: Prepare Suite platform icons
-        run: npm run release:prepare:icons
-      - name: Build the Suite Linux installer
-        run: node_modules/.bin/electron-builder --linux AppImage deb --x64 --publish never
+      - name: Build the Suite and its local CPU RVC native runtime
+        run: npm run dist:${{ matrix.platform }}
+      - run: npm run verify:voice-native
       - name: Verify the native RVC runtime inside the unpacked Suite
-        run: node scripts/verify-native-voice-runtime.js release/linux-unpacked/resources/native-host
+        run: node scripts/verify-native-voice-runtime.js release/${{ matrix.unpacked_dir }}/resources/native-host
+      - name: Verify the Suite platform installers and checksums
+        run: npm run release:verify:${{ matrix.platform }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Brightdesk-Office-Suite-linux-voice-native
+          name: Brightdesk-Office-Suite-${{ matrix.platform }}-voice-native
           path: release/**
           if-no-files-found: error
           retention-days: 14
