@@ -190,3 +190,8 @@ On Windows and Linux, Electron's built-in spell checker used to download diction
 ### Language files after an update
 
 The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.
+
+
+## Local voice conversion
+
+The Suite opens the shared Brightdesk Voice conversion manager from a direct user action. During installer packaging, the pinned shared Voice build helper compiles the local native conversion host and matching oneDNN CPU runtime, then stages those files under the application resources directory. Voice conversion stays separate from dictation; model weights are not bundled and the manager requires local model licence and source-voice permission confirmation. The native installer and hardware checks remain required before release.
