@@ -394,3 +394,22 @@ None uncommitted.
 - **npm audit:** `npx -y npm@11 audit` (add `--omit=dev` for production only).
 - **Gitleaks:** not installable in cloud runs; use Semgrep `generic/secrets`.
 - **Semgrep Guardian / paid scanners:** never reinstall or require.
+
+## Keyboard shortcuts and one colour per product (19 December 2026)
+
+Every product has Microsoft-style shortcuts, the list of them under F1, and a logo painted in its window colour. Sheets can insert and delete rows and columns, Decks has the full slide show keys, and Pages has endnotes.
+
+| Product | Pull request | On main | Installer test (nothing published) |
+| --- | --- | --- | --- |
+| Pages | #332 | `b3ec649d` | 50450141917 |
+| Sheets | #98 | `e540b223` | 50449805301 |
+| Decks | #103 | `d01996ec` | 50449807098 |
+| Notes | #125 | `9d8c0f33` | Not built: GitHub billing |
+| Database | #81 | `0b4e230e` | 50449808852 |
+| Forms | #79 | `4d0e28f3` | 50449810714 |
+| Lists | #57 | `c9bd54fa` | Not built: GitHub billing |
+| Planner | #66 | `06ec0565` | 50449812377 |
+| To Do | #62 | `5edb9d5d` | 50449814007 |
+| Workspace | #69 | `d67d7566` | 50449815963 |
+
+Still to build: Database queries, forms and reports; Forms branching, ranking and Likert questions; Sheets page layout, protected sheets and whole-workbook print; Pages drawing, page-bottom footnotes and reading comments from Word files; more column types in Lists; To Do reminders while closed.
