@@ -35,7 +35,9 @@ Focused corrections have been prepared as separate, unmerged pull requests:
 - [Brightdesk To Do #69](https://github.com/conz20/Brightdesk-To-Do/pull/69)
 - [Brightdesk Workspace #76](https://github.com/conz20/Brightdesk-Workspace/pull/76)
 
-These changes keep checking for official updates optional, require a customer action to download, and require a separate customer action to install. They include updater regression tests and user-facing README/translation updates. They are code-review findings and pending changes, not evidence that the products passed offline acceptance. A separate source audit confirmed that all ten products include dictation test coverage for local speech processing, model integrity and prohibiting runtime network use; the shared matrix now explicitly tests dictation offline in all ten products. Keep all ten product statuses and platform evidence fields above unchanged until OF-001 through OF-013 and the required platform evidence are completed.
+These changes keep checking for official updates optional, require a customer action to download, and require a separate customer action to install. They include updater regression tests and user-facing README/translation updates. They are code-review findings and pending changes, not evidence that the products passed offline acceptance.
+
+The Lists audit also found a separate desktop-installer download route that opened GitHub release URLs from the product UI. The pending [Lists PR #62](https://github.com/conz20/Brightdesk-Lists/pull/62) removes the UI control, preload bridge, main-process IPC handler, helper module and obsolete helper tests, and adds the same update-only network-boundary regression test used by the other apps. A separate source audit confirmed that all ten products include dictation test coverage for local speech processing, model integrity and prohibiting runtime network use; the shared matrix now explicitly tests dictation offline in all ten products. Keep all ten product statuses and platform evidence fields above unchanged until OF-001 through OF-013 and the required platform evidence are completed.
 
 ## Evidence required before changing a status
 
