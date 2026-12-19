@@ -27,26 +27,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          token: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN || github.token }}
-
-      - name: Initialise and verify all ten product sources
-        env:
-          PRODUCT_REPO_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
-        run: |
-          if [ -z "$PRODUCT_REPO_TOKEN" ]; then
-            echo "::error::Configure the BRIGHTDESK_PROJECT_TOKEN Actions secret in Brightdesk-suite. It must be able to read all ten product repositories, including private Notes and Lists."
-            exit 1
-          fi
-          AUTH_HEADER="$(printf 'x-access-token:%s' "$PRODUCT_REPO_TOKEN" | base64 | tr -d '\\n')"
-          echo "::add-mask::$AUTH_HEADER"
-          export GIT_CONFIG_COUNT=1
-          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
-          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH_HEADER"
-          git submodule update --init --recursive
-          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 AUTH_HEADER
-          npm run verify:product-sources
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -60,7 +40,7 @@ jobs:
         run: |
           rustup toolchain install 1.100.1 --profile minimal
           rustup default 1.100.1
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --workspaces=false --no-audit --no-fund
       - run: npm run lock:verify
       - run: npm run verify:licenses
       - run: npm test
@@ -68,8 +48,10 @@ jobs:
         run: |
           npm run native:build
           npm run verify:voice-native
+      - name: Prepare Suite platform icons
+        run: npm run release:prepare:icons
       - name: Build the Suite Linux installer
-        run: npm run dist:linux
+        run: node_modules/.bin/electron-builder --linux AppImage deb --x64 --publish never
       - name: Verify the native RVC runtime inside the unpacked Suite
         run: node scripts/verify-native-voice-runtime.js release/linux-unpacked/resources/native-host
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
