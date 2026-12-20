@@ -85,6 +85,9 @@ jobs:
             script: mac
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Check out Brightdesk
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -96,15 +99,14 @@ jobs:
         env:
           PRODUCT_REPO_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
         run: |
-          if [ -z "$PRODUCT_REPO_TOKEN" ]; then
-            echo "::error::Configure the BRIGHTDESK_PROJECT_TOKEN Actions secret in Brightdesk-suite. It must be able to read all ten product repositories, including private Notes and Lists."
-            exit 1
+          # All ten product repositories are public. The secret is needed only if one becomes private.
+          if [ -n "$PRODUCT_REPO_TOKEN" ]; then
+            AUTH_HEADER="$(printf 'x-access-token:%s' "$PRODUCT_REPO_TOKEN" | base64 | tr -d '\n')"
+            echo "::add-mask::$AUTH_HEADER"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH_HEADER"
           fi
-          AUTH_HEADER="$(printf 'x-access-token:%s' "$PRODUCT_REPO_TOKEN" | base64 | tr -d '\n')"
-          echo "::add-mask::$AUTH_HEADER"
-          export GIT_CONFIG_COUNT=1
-          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
-          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH_HEADER"
           git submodule update --init --recursive
           unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 AUTH_HEADER
           npm run verify:product-sources

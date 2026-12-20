@@ -445,3 +445,16 @@ test('Windows runner can be started from one verified download', () => {
   assert.ok(installer.includes("'--token', $registrationToken"));
   assert.ok(releaseGuide.includes('Download only the [single Windows launcher file]'));
 });
+
+test('every step of the platform builds runs in Bash, including on Windows', () => {
+  // Windows uses PowerShell by default. It cannot run these Bash scripts, and a failed command
+  // followed by a passing one would not stop the step.
+  const build = read('.github/workflows/build-release.yml').split('\n  build:\n')[1].split('\n  collect:\n')[0];
+  assert.match(build, /\n    defaults:\n      run:\n        shell: bash\n/);
+});
+
+test('the full build reads the public product repositories without a secret', () => {
+  const build = read('.github/workflows/build-release.yml').split('\n  build:\n')[1].split('\n  collect:\n')[0];
+  assert.match(build, /if \[ -n "\$PRODUCT_REPO_TOKEN" \]; then/);
+  assert.doesNotMatch(build, /::error::Configure the BRIGHTDESK_PROJECT_TOKEN/);
+});
