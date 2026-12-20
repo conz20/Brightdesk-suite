@@ -297,3 +297,43 @@ test('Files shows only recent work, stays up to date and opens the app that made
     dom.window.close();
   }
 });
+
+const languagePack = code => JSON.parse(require('node:fs').readFileSync(path.join(__dirname, '..', 'src', 'languages', `${code}.json`), 'utf8'));
+const { BUILTIN_LANGUAGES } = require('../src/language-service');
+
+test('the Suite starts in the language of the computer once, and after that keeps the choice', async () => {
+  const stored = new Map();
+  const installed = [languagePack('en-AU')];
+  const { dom, problems } = await startSuite(null, { stored, changes: { listLanguagePacks: { available: BUILTIN_LANGUAGES, installed, spellCheckerLanguages: [] } } });
+  const { window } = dom;
+  try {
+    assert.equal(stored.get('brightdesk-display-language'), 'en-AU');
+    const pick = wanted => window.BrightdeskI18n.pickLanguage(wanted, BUILTIN_LANGUAGES);
+    assert.equal(pick(['pt-PT', 'en-US']), 'pt-BR', 'the same language from another place');
+    assert.equal(pick(['xx-XX', 'ja']), 'ja-JP', 'the next language the person reads');
+    assert.deepEqual(['zh', 'zh-SG', 'zh-HK', 'zh-Hant-TW', 'zh-Hans-CN'].map(tag => pick([tag])), ['zh-CN', 'zh-CN', 'zh-TW', 'zh-TW', 'zh-CN']);
+    assert.equal(pick(['xx-XX']), null);
+    assert.deepEqual(problems, []);
+  } finally { window.close(); }
+});
+
+test('choosing Arabic installs it, turns the window around and translates the cards', async () => {
+  const stored = new Map();
+  const installed = [languagePack('en-AU')];
+  const { dom, problems } = await startSuite(null, { stored, changes: { findUpdates: { suite: null, products: {}, failed: 0 }, listLanguagePacks: { available: BUILTIN_LANGUAGES, installed, spellCheckerLanguages: [] } } });
+  const { window } = dom; const { document } = window;
+  const bridge = window.brightdesk;
+  window.brightdesk = new Proxy(bridge, { get: (target, key) => key === 'installLanguagePack' ? async code => { installed.push(languagePack(code)); } : target[key] });
+  try {
+    document.getElementById('open-settings').click(); await new Promise(resolve => setTimeout(resolve, 50));
+    const choice = document.getElementById('display-language');
+    assert.equal([...choice.options].filter(option => option.value).length, BUILTIN_LANGUAGES.length, 'every language can be chosen at once');
+    choice.value = 'ar-SA'; choice.dispatchEvent(new window.Event('change')); await new Promise(resolve => setTimeout(resolve, 80));
+    assert.equal(document.documentElement.dir, 'rtl');
+    assert.equal(stored.get('brightdesk-display-language'), 'ar-SA');
+    document.getElementById('home-nav').click();
+    assert.equal(document.querySelector('[data-app-id="pages"] .app-install-action').textContent, 'فتح');
+    assert.equal(document.querySelector('[data-app-id="sheets"] .app-install-action').textContent, 'تثبيت');
+    assert.deepEqual(problems, []);
+  } finally { window.close(); }
+});

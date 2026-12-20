@@ -1,5 +1,14 @@
 # Brightdesk agent checkpoint
 
+## Suite languages — 20 December 2026 (interactive cloud session)
+
+The owner wants Brightdesk to cater for people who speak many languages.
+
+- **Done:** the Suite's own screens are complete in 16 languages (12 new). It starts in the computer's language the first time. Arabic is laid out from right to left.
+- **How:** `SUITE_TRANSLATION_KEYS` in `src/language-service.js` lists every word. New words go there, in all 16 files and in `src/i18n.js`.
+- **Next:** native speakers to read the translations, more languages, then the screens of the ten apps.
+- **Not checked:** Windows and macOS by hand.
+
 ## Suite launcher finish — 20 December 2026 (interactive cloud session)
 
 The owner asked for a more professional Suite with the same layout, and approved the work.

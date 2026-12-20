@@ -339,18 +339,19 @@ ipcMain.handle('updates:get-suite', async event => {
 ipcMain.handle('products:get', async (event, productId) => {
   requireSuiteProduct(event, productId);
   const release = await findProductRelease(productId);
-  if (!release.available) return { opened: false, message: release.message };
+  if (!release.available) return { opened: false, reason: release.reason, message: release.message };
   const { installed, version } = (await findInstalledProducts())[productId];
-  if (installed && version === release.version) return { opened: false, message: `Version ${version} is the latest.` };
+  if (installed && version === release.version) return { opened: false, reason: 'latest', version, message: `Version ${version} is the latest.` };
   await shell.openExternal(release.url);
-  return { opened: true, message: `Version ${release.version} is open in your browser. Download it and run the installer.` };
+  return { opened: true, reason: 'opened', version: release.version, message: `Version ${release.version} is open in your browser. Download it and run the installer.` };
 });
-ipcMain.handle('products:uninstall', async (event, productId) => {
+ipcMain.handle('products:uninstall', async (event, productId, language) => {
   const name = requireSuiteProduct(event, productId);
+  const words = getBuiltinLanguage(language) ? (await readBundledLanguagePack(language)).pack.translations : {};
   const { response } = await dialog.showMessageBox(mainWindow, {
-    type: 'warning', buttons: ['Cancel', 'Uninstall'], defaultId: 0, cancelId: 0, noLink: true,
-    message: `Uninstall ${name} from this computer?`,
-    detail: 'The program is removed. Your files and documents stay on this computer.'
+    type: 'warning', buttons: [words['uninstall.cancel'] || 'Cancel', words['action.uninstall'] || 'Uninstall'], defaultId: 0, cancelId: 0, noLink: true,
+    message: (words['uninstall.question'] || 'Uninstall {name} from this computer?').replace('{name}', name),
+    detail: words['uninstall.detail'] || 'The program is removed. Your files and documents stay on this computer.'
   });
   if (response !== 1) return { removed: false, message: '' };
   await uninstallProduct(productId, { trashItem: file => shell.trashItem(file) });

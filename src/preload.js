@@ -28,7 +28,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   declineSuiteUpdate: (version) => ipcRenderer.invoke('updates:decline-suite', version),
   getSuiteUpdate: () => ipcRenderer.invoke('updates:get-suite'),
   getProduct: (applicationId) => ipcRenderer.invoke('products:get', applicationId),
-  uninstallProduct: (applicationId) => ipcRenderer.invoke('products:uninstall', applicationId),
+  uninstallProduct: (applicationId, language) => ipcRenderer.invoke('products:uninstall', applicationId, language),
   platform: process.platform,
   appearance: ipcRenderer.sendSync('appearance:current'),
   setAppearance: (value) => ipcRenderer.invoke('appearance:set', value),

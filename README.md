@@ -58,6 +58,30 @@ Files lists the last 12 pieces of work that were changed in the Brightdesk apps,
 
 The **cogwheel** opens Settings: the appearance, the display language, the spelling language and the dictionaries. Update choices are in the bell.
 
+### Languages
+
+The Suite's own screens are in 16 languages:
+
+| Language | | Language | |
+| --- | --- | --- | --- |
+| English (Australia) | English | Indonesian | Bahasa Indonesia |
+| Arabic | العربية | Italian | Italiano |
+| Chinese (Simplified) | 简体中文 | Japanese | 日本語 |
+| Chinese (Traditional) | 繁體中文 | Korean | 한국어 |
+| French | Français | Portuguese (Brazil) | Português (Brasil) |
+| German | Deutsch | Russian | Русский |
+| Hindi | हिन्दी | Spanish | Español |
+| Turkish | Türkçe | Vietnamese | Tiếng Việt |
+
+The first time it opens, the Suite uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen in Settings, works at once and needs no internet. Arabic turns the whole window around to read from right to left.
+
+- **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
+- **Still in English:** product names, some update and error messages, the Terms, the Voice window, and the names in the spelling list.
+- **The ten apps are separate.** Their own screens are not covered by this list.
+- **Spelling** is separate too. No Brightdesk spelling dictionary has been released yet.
+
+To add a language, add its file to `src/languages/` and its line to `src/language-service.js`. The tests fail when a word, or a blank such as `{name}`, is missing.
+
 ### The side bar
 
 The side bar is 76 px wide. This 76 px rail stays in view while a page scrolls. Every destination has its own icon above its name: **Home**, **Apps**, **Files** and **Voice**. Home, Apps, Files and Settings all use the same 76 px solid-navy rail and the same page frame, so nothing jumps when moving between them. Voice opens the [voice conversion](#local-voice-conversion) window. The Suite logo is not repeated here; it belongs to the installed program and its window.

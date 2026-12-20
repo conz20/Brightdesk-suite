@@ -196,5 +196,6 @@
 <rect x="1339.34" y="533.77" width="58.66" height="38" rx="8" fill="#5B57D9"/>
 <text x="1353.34" y="557.27" font-size="12" font-weight="650" textLength="30.66" fill="#FFFFFF">Done</text>
 <text x="558.58" y="741" font-size="12" font-weight="400" textLength="89.66" fill="#5F6E85">Brightdesk 0.1.0</text>
-<text x="651.61" y="741" font-size="12" font-weight="400" textLength="297.8" fill="#5F6E85">· Independent software · Not affiliated with Microsoft</text>
+<text x="651.61" y="741" font-size="12" font-weight="400" fill="#5F6E85">·</text>
+<text x="658.45" y="741" font-size="12" font-weight="400" textLength="290.97" fill="#5F6E85">Independent software · Not affiliated with Microsoft</text>
 </svg>

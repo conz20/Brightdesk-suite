@@ -231,6 +231,25 @@ body.suite-navigation .update-mode-options { background: var(--shell-hover); }
 body.suite-navigation .update-mode-option span { color: var(--shell-text); }
 body.suite-navigation .update-mode-option input:checked + span { background: var(--shell-selected); color: var(--shell-accent-ink); }
 
+/* ---------- Languages that are written from right to left ---------- */
+[dir="rtl"] body.suite-navigation .sidebar { border-right: 0; border-left: 1px solid #253957; }
+[dir="rtl"] body.suite-navigation .sidebar > .nav.active::before { left: auto; right: -8px; border-radius: 3px 0 0 3px; }
+[dir="rtl"] body.suite-navigation .main,
+[dir="rtl"] body.suite-navigation.suite-home .main { padding-left: 40px; padding-right: 32px; }
+[dir="rtl"] body.suite-navigation #app-manager .app-card-header { padding-right: 0; padding-left: 30px; }
+[dir="rtl"] body.suite-navigation .app-card-menu-wrap { right: auto; left: -5px; }
+[dir="rtl"] body.suite-navigation .app-card-menu { right: auto; left: 0; }
+[dir="rtl"] body.suite-navigation :is(.app-card-menu-item, .recent-item) { text-align: right; }
+[dir="rtl"] body.suite-navigation .notification-popover { right: auto; left: 0; }
+[dir="rtl"] body.suite-navigation .notification-toast { right: auto; left: 22px; }
+[dir="rtl"] body.suite-navigation .language-card > p { padding-left: 0; padding-right: 54px; }
+/* Letters that join, and letters that fill a square, need their own natural spacing. */
+html:is(:lang(ar), :lang(hi), :lang(ja), :lang(ko), :lang(zh)) body.suite-navigation * { letter-spacing: normal; }
+
+/* Long words: a little smaller in the side bar, and broken with a hyphen on a card. */
+html:is(:lang(ru), :lang(tr), :lang(vi)) body.suite-navigation .sidebar > .nav b { margin-inline: -7px; font-size: 10px; letter-spacing: -.01em; }
+body.suite-navigation :is(.app-card-heading, .app-card p) { overflow-wrap: anywhere; hyphens: auto; }
+
 /* ---------- Smaller windows ---------- */
 @media (max-width: 1100px) {
   body.suite-navigation .main,

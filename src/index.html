@@ -26,7 +26,7 @@
     </button>
     <button type="button" class="nav suite-nav" id="voice-conversion-nav" aria-label="Voice conversion" title="Voice conversion">
       <img class="app-icon-image" src="assets/icons/voice.svg" alt="" aria-hidden="true" />
-      <span><b>Voice</b><small>Local models and audio</small></span>
+      <span><b data-i18n="sidebar.voice">Voice</b><small>Local models and audio</small></span>
     </button>
     <div id="dynamic-app-nav"></div>
     <div class="sidebar-divider"></div>
@@ -38,7 +38,7 @@
   <main class="main">
     <header class="topbar">
       <div><div class="eyebrow" data-i18n="sidebar.workspace">YOUR WORKSPACE</div><h1 id="app-title">Your apps</h1></div>
-      <div class="top-actions" id="top-actions"><span class="save-status" id="save-status" data-i18n="top.savedOnDevice">Saved on this device</span><button class="secondary" id="open-button" data-i18n="top.open">Open</button><button class="primary top-save-button" id="save-project"><img src="assets/icons/save.svg" alt="" aria-hidden="true" /><span data-i18n="top.saveProject">Save project</span></button><button class="secondary" id="export-button" data-i18n="top.export">Export</button><button type="button" id="open-notifications" class="icon-button top-notifications-button" aria-label="Open notifications" title="Notifications" aria-controls="notification-panel" aria-expanded="false"><img src="assets/icons/notifications.svg" alt="" aria-hidden="true" /><span id="notification-count" class="notification-count" hidden></span></button><section class="notification-popover" id="notification-panel" role="region" aria-label="Notifications" hidden><div class="notification-panel-header"><b>Notifications</b><button type="button" class="text-button" id="clear-notifications">Clear all</button></div><section id="update-settings-panel" class="update-settings-panel" aria-label="Updates"></section><div class="notification-list" id="notification-list"><p class="notification-empty">No notifications yet.</p></div></section><div class="notification-toast" id="notification-toast" role="status" aria-live="polite" hidden></div><button type="button" id="open-settings" class="icon-button top-settings-button" aria-label="Open Brightdesk settings" title="Settings"><img src="assets/icons/settings.svg" alt="" aria-hidden="true" /></button></div>
+      <div class="top-actions" id="top-actions"><span class="save-status" id="save-status" data-i18n="top.savedOnDevice">Saved on this device</span><button class="secondary" id="open-button" data-i18n="top.open">Open</button><button class="primary top-save-button" id="save-project"><img src="assets/icons/save.svg" alt="" aria-hidden="true" /><span data-i18n="top.saveProject">Save project</span></button><button class="secondary" id="export-button" data-i18n="top.export">Export</button><button type="button" id="open-notifications" class="icon-button top-notifications-button" aria-label="Open notifications" title="Notifications" aria-controls="notification-panel" aria-expanded="false"><img src="assets/icons/notifications.svg" alt="" aria-hidden="true" /><span id="notification-count" class="notification-count" hidden></span></button><section class="notification-popover" id="notification-panel" role="region" aria-label="Notifications" hidden><div class="notification-panel-header"><b data-i18n="bell.title">Notifications</b><button type="button" class="text-button" id="clear-notifications" data-i18n="bell.clear">Clear all</button></div><section id="update-settings-panel" class="update-settings-panel" aria-label="Updates"></section><div class="notification-list" id="notification-list"><p class="notification-empty">No notifications yet.</p></div></section><div class="notification-toast" id="notification-toast" role="status" aria-live="polite" hidden></div><button type="button" id="open-settings" class="icon-button top-settings-button" aria-label="Open Brightdesk settings" data-i18n-aria-label="settings.title" title="Settings"><img src="assets/icons/settings.svg" alt="" aria-hidden="true" /></button></div>
     </header>
     <section class="welcome" id="welcome" hidden><div><div class="eyebrow" data-i18n="welcome.eyebrow">YOUR WORK. ONE DESKTOP SUITE.</div><h2 id="welcome-title">Make room for your ideas.</h2><p id="welcome-desc">Write letters, reports and documents with Brightdesk Pages.</p></div></section>
     <section class="workspace" id="workspace" hidden>
@@ -365,7 +365,7 @@
       </div>
       <p class="recent-message" id="recent-message" role="status" hidden></p>
       <ul class="recent-list" id="recent-list" aria-label="Recent work"></ul>
-      <p class="recent-empty" id="recent-empty" hidden>Nothing here yet. When you change something in a Brightdesk app, it appears here.</p>
+      <p class="recent-empty" id="recent-empty" data-i18n="files.empty" hidden>Nothing here yet. When you change something in a Brightdesk app, it appears here.</p>
     </section>
     <section class="language-manager" id="language-manager" hidden>
       <section class="appearance-section" id="appearance-section" aria-labelledby="appearance-title">
@@ -387,26 +387,26 @@
       <h3 class="language-section-title" data-i18n="language.availableTitle">Available language packs</h3>
       <div class="manager-grid" id="available-language-grid"></div>
       <section class="dictionary-centre" aria-labelledby="dictionary-centre-title">
-        <h3 class="language-section-title" id="dictionary-centre-title">Spelling dictionaries</h3>
-        <p class="dictionary-intro">Dictionaries are protected: their words, licences, source details and author credits cannot be edited, replaced or removed.</p>
+        <h3 class="language-section-title" id="dictionary-centre-title" data-i18n="dictionary.title">Spelling dictionaries</h3>
+        <p class="dictionary-intro" data-i18n="dictionary.protected">Dictionaries are protected: their words, licences, source details and author credits cannot be edited, replaced or removed.</p>
         <p class="language-help" id="dictionary-status" role="status">No separate dictionaries installed yet.</p>
         <article class="language-setting-card dictionary-check-card">
           <h3>Check the current document</h3>
           <p>Choose an installed dictionary, then run a spelling check on the open Brightdesk Pages, Sheets, Decks or Notes document.</p>
           <div class="dictionary-check-controls"><select id="proofing-dictionary" aria-label="Spelling dictionary"></select><button class="primary" id="check-current-document">Check spelling</button></div>
         </article>
-        <h3 class="language-section-title">Available spelling dictionaries</h3>
-        <p class="dictionary-intro">Browse the 92 language and regional variants in the built-in catalogue. Search by language, region or locale code. Installing adds the original read-only dictionary pack for that locale.</p>
-        <label class="dictionary-search-label" for="dictionary-search">Find a language</label>
-        <input id="dictionary-search" class="dictionary-search" type="search" placeholder="Search languages, regions or codes (for example, English Australia)" autocomplete="off">
+        <h3 class="language-section-title" data-i18n="dictionary.available">Planned spelling dictionaries</h3>
+        <p class="dictionary-intro" data-i18n="dictionary.intro">These are the languages planned for spelling. They cannot be downloaded yet.</p>
+        <label class="dictionary-search-label" for="dictionary-search" data-i18n="dictionary.search">Find a language</label>
+        <input id="dictionary-search" class="dictionary-search" type="search" placeholder="English, Deutsch, hi, zh…" autocomplete="off">
         <small id="dictionary-catalogue-count" class="language-help" role="status"></small>
         <div class="manager-grid" id="available-dictionary-grid"></div>
-        <h3 class="language-section-title">Installed spelling dictionaries</h3>
+        <h3 class="language-section-title" id="installed-dictionary-title" data-i18n="dictionary.installed">Installed spelling dictionaries</h3>
         <div class="manager-grid" id="installed-dictionary-grid"></div>
       </section>
       <div class="manager-bottom"><p id="language-status" role="status"></p><button class="secondary" id="back-to-apps" data-i18n="language.backToApps">Back to apps</button></div>
     </section>
-    <footer><span id="footer-version">Brightdesk</span> · Independent software · Not affiliated with Microsoft</footer>
+    <footer><span id="footer-version">Brightdesk</span> · <span data-i18n="footer.independent">Independent software · Not affiliated with Microsoft</span></footer>
   </main>
   <script src="formula.js"></script>
   <script src="page-layout.js"></script>

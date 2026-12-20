@@ -37,8 +37,8 @@ test('product settings menu can hide an installed product from Switch product na
   assert.match(app, /hiddenProducts: state\.hiddenProducts/);
   assert.match(app, /state\.hiddenProducts = Array\.isArray\(appSetup\?\.hiddenProducts\)/);
   assert.match(app, /getNavigationProducts\(/);
-  assert.match(app, /More options for \$\{item\.name\}/);
-  assert.match(app, /Hide from Switch product/);
+  assert.match(app, /t\('card\.more', \{ name: item\.name \}\)/);
+  assert.match(app, /'action\.show' : 'action\.hide'/);
   assert.match(app, /setProductVisibility\(/);
   assert.doesNotMatch(app, /visibleProducts\.length <= 1/);
   assert.match(read('src/assets/icons/more.svg'), /circle/);

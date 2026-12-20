@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const t = (key) => window.BrightdeskI18n.t(key);
+const t = (key, values) => window.BrightdeskI18n.t(key, values);
 const defaults = {
   pages: { title: 'Untitled document', html: '' },
   sheets: { title: 'Untitled spreadsheet', cells: Array.from({ length: 20 }, () => Array(12).fill('')) },
@@ -43,6 +43,7 @@ const state = {
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
 
+let firstLanguageChoice = false;
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
 function activeDoc() { return state.docs[state.app]; }
 function setStatus(message) { $('save-status').textContent = message; }
@@ -70,6 +71,7 @@ function loadLocal() {
     if (launchAppId) { state.app = launchAppId; state.view = 'workspace'; }
     else if (!state.setupComplete) state.view = 'manager';
     else { state.view = 'home'; if (!installedApp(state.app)) state.app = state.installedApps[0] || 'pages'; }
+    firstLanguageChoice = !localStorage.getItem('brightdesk-display-language');
     state.displayLanguage = localStorage.getItem('brightdesk-display-language') || 'en-AU';
     state.proofingLanguage = localStorage.getItem('brightdesk-proofing-language') || state.displayLanguage;
     try {
@@ -475,14 +477,14 @@ function renderAppManager() {
   const inUse = item => Boolean(state.products?.[item.id]?.running);
   // Home offers all ten products. Apps holds the installed ones, with those in use first.
   const shown = homeView ? catalog : catalog.filter(item => installedApp(item.id)).sort((left, right) => inUse(right) - inUse(left));
-  $('manager-title').textContent = homeView ? t('home.productsTitle') : 'Your installed apps';
-  $('manager-description').textContent = homeView ? t('home.productsDescription') : 'Apps you are using now come first. To add another app, go to Home.';
-  $('manager-note').textContent = 'Each app is a separate program with its own installer, files and updates. The Suite opens, updates and uninstalls them. Uninstalling an app keeps your documents.';
+  $('manager-title').textContent = homeView ? t('home.productsTitle') : t('installed.title');
+  $('manager-description').textContent = homeView ? t('home.productsDescription') : t('installed.description');
+  $('manager-note').textContent = t('installed.note');
   $('finish-app-setup').textContent = state.setupComplete ? t('manager.done') : t('manager.installSelected');
   if (!shown.length) {
     const empty = document.createElement('div'); empty.className = 'app-empty';
-    const text = document.createElement('p'); text.textContent = 'No Brightdesk apps are installed on this computer yet.';
-    const home = document.createElement('button'); home.type = 'button'; home.className = 'primary small-action'; home.textContent = 'See all apps';
+    const text = document.createElement('p'); text.textContent = t('installed.none');
+    const home = document.createElement('button'); home.type = 'button'; home.className = 'primary small-action'; home.textContent = t('installed.seeAll');
     home.addEventListener('click', () => { state.view = 'home'; render(); });
     empty.append(text, home); grid.append(empty);
   }
@@ -496,16 +498,16 @@ function renderAppManager() {
     const heading = document.createElement('div'); heading.className = 'app-card-heading';
     // "To Do" is one name, so it never breaks across two lines.
     const name = document.createElement('b'); name.textContent = item.name.replace('To Do', 'To\u00a0Do');
-    const subtitle = document.createElement('small'); subtitle.textContent = item.subtitle;
+    const subtitle = document.createElement('small'); subtitle.textContent = t(`apps.${item.id}Subtitle`);
     const stateChip = document.createElement('span'); stateChip.className = `app-status-chip ${!canInstall ? 'development' : (checking ? 'checking' : (isInstalled ? 'installed' : 'available'))}`;
-    stateChip.textContent = !canInstall ? 'In development' : checking ? 'Checking…' : (inUse(item) ? 'In use' : (isInstalled ? 'Installed' : 'Not installed'));
+    stateChip.textContent = !canInstall ? 'In development' : t(checking ? 'status.checking' : (inUse(item) ? 'status.running' : (isInstalled ? 'status.installed' : 'status.missing')));
     heading.append(name, subtitle, stateChip);
     const menuWrap = document.createElement('div'); menuWrap.className = 'app-card-menu-wrap';
-    const menuTrigger = document.createElement('button'); menuTrigger.type = 'button'; menuTrigger.className = 'app-card-menu-trigger'; menuTrigger.title = 'Product settings'; menuTrigger.setAttribute('aria-label', `More options for ${item.name}`); menuTrigger.setAttribute('aria-haspopup', 'menu'); menuTrigger.setAttribute('aria-expanded', 'false');
+    const menuTrigger = document.createElement('button'); menuTrigger.type = 'button'; menuTrigger.className = 'app-card-menu-trigger'; menuTrigger.title = t('card.more', { name: item.name }); menuTrigger.setAttribute('aria-label', menuTrigger.title); menuTrigger.setAttribute('aria-haspopup', 'menu'); menuTrigger.setAttribute('aria-expanded', 'false');
     const menuIcon = document.createElement('img'); menuIcon.src = 'assets/icons/more.svg'; menuIcon.alt = ''; menuIcon.setAttribute('aria-hidden', 'true'); menuTrigger.append(menuIcon);
     const menu = document.createElement('div'); menu.className = 'app-card-menu'; menu.setAttribute('role', 'menu'); menu.hidden = true;
     const hiddenFromSidebar = state.hiddenProducts.includes(item.id);
-    const visibilityAction = document.createElement('button'); visibilityAction.type = 'button'; visibilityAction.className = 'app-card-menu-item'; visibilityAction.setAttribute('role', 'menuitemcheckbox'); visibilityAction.setAttribute('aria-checked', String(!hiddenFromSidebar)); visibilityAction.textContent = hiddenFromSidebar ? 'Show in Switch product' : 'Hide from Switch product'; visibilityAction.disabled = !isInstalled;
+    const visibilityAction = document.createElement('button'); visibilityAction.type = 'button'; visibilityAction.className = 'app-card-menu-item'; visibilityAction.setAttribute('role', 'menuitemcheckbox'); visibilityAction.setAttribute('aria-checked', String(!hiddenFromSidebar)); visibilityAction.textContent = t(hiddenFromSidebar ? 'action.show' : 'action.hide'); visibilityAction.disabled = !isInstalled;
     visibilityAction.addEventListener('click', () => {
       if (!isInstalled) return;
       state.hiddenProducts = setProductVisibility(state.hiddenProducts, state.installedApps, item.id, !hiddenFromSidebar);
@@ -516,9 +518,9 @@ function renderAppManager() {
       button.setAttribute('role', 'menuitem'); button.textContent = label;
       button.addEventListener('click', () => manageProduct(item.id, run)); menu.append(button);
     };
-    addMenuAction('Update', window.brightdesk.getProduct);
+    addMenuAction(t('action.update'), window.brightdesk.getProduct);
     menu.append(visibilityAction);
-    addMenuAction('Uninstall', window.brightdesk.uninstallProduct);
+    addMenuAction(t('action.uninstall'), id => window.brightdesk.uninstallProduct(id, state.displayLanguage));
     // Everything in this menu is about an installed program.
     menuWrap.hidden = !isInstalled;
     menuTrigger.addEventListener('click', () => {
@@ -539,9 +541,9 @@ function renderAppManager() {
       choices.at(target % choices.length).focus();
     });
     menuWrap.append(menuTrigger, menu); header.append(icon, heading, menuWrap);
-    const description = document.createElement('p'); description.textContent = item.description;
+    const description = document.createElement('p'); description.textContent = t(`apps.${item.id}Description`);
     const footer = document.createElement('div'); footer.className = 'app-card-footer app-card-actions';
-    const version = document.createElement('span'); version.className = 'module-version'; version.textContent = state.products?.[item.id]?.version ? `Version ${state.products[item.id].version}${state.productUpdates?.[item.id] ? ` · ${state.productUpdates[item.id]} is available` : ''}` : '';
+    const version = document.createElement('span'); version.className = 'module-version'; version.textContent = state.products?.[item.id]?.version ? `${t('card.version', { version: state.products[item.id].version })}${state.productUpdates?.[item.id] ? ` · ${t('card.newer', { version: state.productUpdates[item.id] })}` : ''}` : '';
     footer.append(version);
     if (!canInstall) {
       const comingSoon = document.createElement('span'); comingSoon.className = 'app-state'; comingSoon.textContent = 'In development'; footer.append(comingSoon);
@@ -555,7 +557,7 @@ function renderAppManager() {
     } else {
       if (isInstalled) {
         const open = document.createElement('button'); open.className = 'primary small-action app-install-action';
-        open.textContent = 'Open'; open.setAttribute('aria-label', `Open ${item.name}`);
+        open.textContent = t('action.open'); open.setAttribute('aria-label', `${t('action.open')} ${item.name}`);
         open.addEventListener('click', () => manageProduct(item.id, window.brightdesk.openApplication)); footer.append(open);
       }
       const addAction = (label, style, run) => {
@@ -563,7 +565,7 @@ function renderAppManager() {
         button.textContent = label; button.setAttribute('aria-label', `${label} ${item.name}`);
         button.addEventListener('click', () => manageProduct(item.id, run)); footer.append(button);
       };
-      if (!isInstalled) addAction('Install', 'primary', window.brightdesk.getProduct);
+      if (!isInstalled) addAction(t('action.install'), 'primary', window.brightdesk.getProduct);
       if (checking) footer.querySelector('button').disabled = true;
     }
     const message = document.createElement('p'); message.className = 'app-card-message'; message.setAttribute('role', 'status');
@@ -632,7 +634,7 @@ async function checkUpdates(reason) {
   showPendingUpdates(pending, { popUp: wanted && (reason === 'opened' || (reason === 'timer' && isNew)) });
   if (reason === 'requested') {
     $('update-message').hidden = false;
-    $('update-message').textContent = result.failed ? 'Some updates could not be checked. Check your internet connection and try again.' : (keys.length ? 'Updates are ready. See below.' : 'There are no new updates.');
+    $('update-message').textContent = result.failed ? t('bell.failed') : (keys.length ? 'Updates are ready. See below.' : t('bell.none'));
   }
   render();
 }
@@ -673,14 +675,17 @@ function addUpdateActions(host, updates, { popUp = false } = {}) {
 }
 function reportUpdateCheck(error) {
   console.warn('Updates could not be checked.', error);
-  $('update-message').hidden = false; $('update-message').textContent = 'Updates could not be checked. Try again later.';
+  $('update-message').hidden = false; $('update-message').textContent = t('bell.failed');
 }
 window.addEventListener('brightdesk-check-updates', () => { checkUpdates('requested').catch(reportUpdateCheck); });
 async function manageProduct(id, action) {
-  state.productMessages = { [id]: 'Working…' };
+  state.productMessages = { [id]: t('card.working') };
   renderAppManager();
   let message = '';
-  try { message = (await action(id))?.message || ''; }
+  try {
+    const result = await action(id);
+    message = result?.reason ? t(`result.${result.reason}`, { name: appLabel(id), version: result.version }) : (result?.message || '');
+  }
   catch (error) { message = error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); }
   state.productMessages = { [id]: message };
   try { await refreshProducts(); } catch (error) { console.error('Installed products could not be read.', error); }
@@ -741,16 +746,17 @@ function languageCard(pack, installed) {
   const header = document.createElement('div'); header.className = 'app-card-header';
   const icon = document.createElement('span'); icon.className = 'language-code-mark'; icon.textContent = pack.code.split('-')[0].toUpperCase();
   const heading = document.createElement('div'); heading.className = 'app-card-heading';
-  const name = document.createElement('b'); name.textContent = pack.name;
-  const subtitle = document.createElement('small'); subtitle.textContent = `${pack.nativeName} · ${pack.code}`;
+  // People look for their own language by its own name.
+  const name = document.createElement('b'); name.textContent = pack.nativeName; name.lang = pack.code;
+  const subtitle = document.createElement('small'); subtitle.textContent = `${pack.name} · ${pack.code}`;
   heading.append(name, subtitle); header.append(icon, heading);
   const footer = document.createElement('div'); footer.className = 'app-card-footer';
   const stateLabel = document.createElement('span'); stateLabel.className = installed ? 'app-state installed' : 'app-state';
-  stateLabel.textContent = pack.code === 'en-AU' ? 'Default · protected' : (installed ? 'Installed · protected' : ''); footer.append(stateLabel);
+  stateLabel.textContent = pack.code === 'en-AU' ? t('language.defaultProtected') : (installed ? t('language.protected') : ''); footer.append(stateLabel);
   if (installed) {
     // Installed language resources are bundled catalogue data and remain read-only.
   } else {
-    const install = document.createElement('button'); install.className = 'primary small-action'; install.textContent = t('language.install');
+    const install = document.createElement('button'); install.className = 'primary small-action'; install.textContent = t('action.install');
     install.addEventListener('click', () => installLanguagePack(pack.code)); footer.append(install);
   }
   card.append(header, footer); return card;
@@ -762,8 +768,11 @@ function renderLanguageManager() {
   display.innerHTML = ''; proofing.innerHTML = '';
   const displayPlaceholder = document.createElement('option'); displayPlaceholder.value = ''; displayPlaceholder.textContent = t('language.selectDisplay'); display.append(displayPlaceholder);
   const proofingPlaceholder = document.createElement('option'); proofingPlaceholder.value = ''; proofingPlaceholder.textContent = t('language.selectProofing'); proofing.append(proofingPlaceholder);
+  // All languages are in the list. Choosing one that is not installed yet installs it.
+  for (const pack of [...state.languageCatalog].sort((left, right) => left.nativeName.localeCompare(right.nativeName))) {
+    const displayOption = document.createElement('option'); displayOption.value = pack.code; displayOption.textContent = pack.nativeName; displayOption.lang = pack.code; display.append(displayOption);
+  }
   for (const pack of state.installedLanguagePacks) {
-    const displayOption = document.createElement('option'); displayOption.value = pack.code; displayOption.textContent = `${pack.nativeName} (${pack.code})`; display.append(displayOption);
     const proofingOption = document.createElement('option'); proofingOption.value = pack.code; proofingOption.textContent = `${pack.nativeName} (${pack.code})`; proofing.append(proofingOption);
     installedGrid.append(languageCard(pack, true));
   }
@@ -816,8 +825,8 @@ function renderDictionaryManager() {
   }
   select.value = state.selectedDictionary;
   $('dictionary-status').textContent = state.installedDictionaries.length
-    ? `${state.installedDictionaries.length} spelling dictionary/dictionaries installed. The built-in OS spell checker remains available too.`
-    : 'No separate dictionaries installed yet. Approved packs will appear here after Brightdesk publishes and verifies them. The built-in operating-system spell checker remains available.';
+    ? `${t('dictionary.installed')}: ${state.installedDictionaries.length}` : '';
+  $('installed-dictionary-title').hidden = !state.installedDictionaries.length;
   renderAvailableDictionaryCatalogue();
   renderToolbar();
 }
@@ -833,9 +842,7 @@ function renderAvailableDictionaryCatalogue() {
   );
   const visible = query ? matching.slice(0, 30) : matching.slice(0, 18);
   grid.innerHTML = '';
-  count.textContent = query
-    ? `${matching.length} matching dictionaries${matching.length > visible.length ? ` · showing first ${visible.length}` : ''}`
-    : `Showing ${visible.length} of ${matching.length} dictionaries. Search to find more.`;
+  count.textContent = t('dictionary.count', { shown: visible.length, total: matching.length });
 
   for (const item of visible) {
     const card = document.createElement('article'); card.className = 'app-card language-card';
@@ -851,7 +858,7 @@ function renderAvailableDictionaryCatalogue() {
       ? `Licence: ${item.license} · Verified installed pack`
       : available
         ? `Licence: ${item.license} · Official Brightdesk pack verified`
-        : `Licence: ${item.license} · Compatibility and redistribution review pending`;
+        : t('dictionary.licence', { licence: item.license });
     const source = document.createElement('small'); source.className = 'dictionary-source';
     source.textContent = item.installed
       ? `Verified local pack · provenance revision ${item.upstreamRevision.slice(0, 8)}`
@@ -860,17 +867,17 @@ function renderAvailableDictionaryCatalogue() {
         : `Brightdesk official pack: not yet published · provenance record ${item.upstream}@${item.upstreamRevision.slice(0, 8)}`;
     const footer = document.createElement('div'); footer.className = 'app-card-footer';
     const status = document.createElement('span'); status.className = item.installed ? 'app-state installed' : 'app-state';
-    status.textContent = item.installed ? 'Installed' : available ? 'Available' : 'Not yet available'; footer.append(status);
+    status.textContent = item.installed ? t('status.installed') : available ? '' : t('dictionary.later'); footer.append(status);
     const install = document.createElement('button');
     install.className = item.installed || !available ? 'secondary small-action' : 'primary small-action';
-    install.textContent = item.installed ? 'Installed' : available ? 'Install' : 'Coming later';
+    install.textContent = t('action.install'); install.hidden = item.installed || !available;
     install.disabled = item.installed || !available; install.dataset.dictionaryId = item.id;
     if (available && !item.installed) install.addEventListener('click', () => installCatalogueDictionary(item.id));
     footer.append(install);
     card.title = source.textContent; card.append(header, description, source, footer); grid.append(card);
   }
   if (!visible.length) {
-    const empty = document.createElement('p'); empty.className = 'language-empty'; empty.textContent = 'No dictionaries match that search.'; grid.append(empty);
+    const empty = document.createElement('p'); empty.className = 'language-empty'; empty.textContent = t('dictionary.noMatch'); grid.append(empty);
   }
 }
 
@@ -918,6 +925,12 @@ async function openLanguageManager() {
   try { await refreshLanguageData(); await refreshDictionaries(); } catch (error) { console.error(error); $('language-status').textContent = error.message; }
   render();
 }
+// The first time, the Suite starts in the language of the computer. After that the person's choice stays.
+async function followComputerLanguage() {
+  if (launchAppId || !firstLanguageChoice) return;
+  const code = window.BrightdeskI18n.pickLanguage(navigator.languages || [navigator.language], state.languageCatalog);
+  if (code && code !== state.displayLanguage) await changeDisplayLanguage(code);
+}
 async function installLanguagePack(code) {
   try {
     await window.brightdesk.installLanguagePack(code);
@@ -925,8 +938,13 @@ async function installLanguagePack(code) {
   } catch (error) { $('language-status').textContent = error.message; }
 }
 async function changeDisplayLanguage(code) {
-  if (!installedPack(code)) return;
+  if (!state.languageCatalog.some(pack => pack.code === code)) return;
+  if (!installedPack(code)) {
+    try { await window.brightdesk.installLanguagePack(code); }
+    catch (error) { renderLanguageManager(); $('language-status').textContent = error.message; return; }
+  }
   state.displayLanguage = code; localStorage.setItem('brightdesk-display-language', code);
+  await refreshLanguageData();
   window.BrightdeskI18n.setPacks(state.installedLanguagePacks, code);
   render();
 }
@@ -984,7 +1002,7 @@ function render() {
   $('language-manager').querySelector('.dictionary-check-card').hidden = !launchAppId;
   $('workspace').hidden = suitePage || files || languages;
   $('welcome').hidden = suitePage || files || languages || ['todo','lists','forms','planner','database','loop'].includes(state.app);
-  $('app-title').textContent = home ? t('home.title') : (manager ? t('sidebar.applications') : (files ? 'Files' : (languages ? t(launchAppId ? 'language.title' : 'settings.title') : (catalog.find(item => item.id === state.app)?.name || state.app))));
+  $('app-title').textContent = home ? t('home.title') : (manager ? t('sidebar.applications') : (files ? t('sidebar.files') : (languages ? t(launchAppId ? 'language.title' : 'settings.title') : (catalog.find(item => item.id === state.app)?.name || state.app))));
   $('top-actions').hidden = languages && Boolean(launchAppId);
   $('save-status').hidden = suitePage || files || languages;
   $('open-button').hidden = suitePage || files || languages;
@@ -1052,15 +1070,16 @@ function renderNotifications() {
   const unread = state.notifications.filter(item => !item.read).length;
   count.textContent = unread > 9 ? '9+' : String(unread);
   count.hidden = unread === 0;
-  button.setAttribute('aria-label', unread ? `Open notifications, ${unread} unread` : 'Open notifications');
+  button.title = t('bell.title');
+  button.setAttribute('aria-label', unread ? `${button.title} (${unread})` : button.title);
   if (!state.notifications.length) {
-    const empty = document.createElement('p'); empty.className = 'notification-empty'; empty.textContent = 'No notifications yet.'; list.append(empty); return;
+    const empty = document.createElement('p'); empty.className = 'notification-empty'; empty.textContent = t('bell.empty'); list.append(empty); return;
   }
   state.notifications.forEach(item => {
     const card = document.createElement('article'); card.className = `notification-item${item.read ? '' : ' unread'}`;
     const heading = document.createElement('b'); heading.textContent = item.title;
     const message = document.createElement('p'); message.textContent = item.message;
-    const time = document.createElement('small'); time.textContent = new Date(item.createdAt).toLocaleString();
+    const time = document.createElement('small'); time.textContent = new Date(item.createdAt).toLocaleString(state.displayLanguage);
     const content = document.createElement('div'); content.className = 'notification-item-copy'; content.append(heading, message, time); card.append(content);
     if (item.action === 'download-update' || item.action === 'install-update') {
       const action = document.createElement('button'); action.type = 'button'; action.className = 'secondary small-action notification-action';
@@ -1280,6 +1299,7 @@ loadLocal();
     if (version) { $('footer-version').textContent = `Brightdesk ${version}`; }
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
+  try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
   // Home is there at once. The cards say Checking until the computer has answered.
   if (!launchAppId) { state.setupComplete = true; state.view = 'home'; render(); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
@@ -1295,8 +1315,9 @@ function renderRecentWork(work) {
     ...item,
     app: catalog.find(entry => entry.id === item.productId),
     installed: Boolean(state.products?.[item.productId]?.installed),
-    time: window.BrightdeskRecentWork.describeTime(item.changedAt)
+    time: window.BrightdeskRecentWork.describeTime(item.changedAt, Date.now(), state.displayLanguage, t('files.justNow'))
   }));
+  rows.forEach(row => { row.program = row.installed ? row.app.name : t('files.notInstalled', { name: row.app.name }); });
   const next = JSON.stringify(rows);
   // A redraw would take the keyboard focus away, so it only happens after a change.
   if (next === recentWorkShown) return;
@@ -1308,8 +1329,8 @@ function renderRecentWork(work) {
     button.dataset.recentWork = `${row.productId}/${row.id}`; button.disabled = !row.installed;
     const icon = document.createElement('img'); icon.src = appIconPath(row.app); icon.alt = '';
     const label = document.createElement('span');
-    const title = document.createElement('b'); title.textContent = row.title;
-    const program = document.createElement('small'); program.textContent = row.installed ? row.app.name : `${row.app.name} is not installed`;
+    const title = document.createElement('b'); title.textContent = row.title; title.dir = 'auto';
+    const program = document.createElement('small'); program.textContent = row.program;
     const time = document.createElement('time'); time.dateTime = new Date(row.changedAt).toISOString(); time.textContent = row.time;
     label.append(title, program); button.append(icon, label, time);
     button.addEventListener('click', () => openRecentWork(row));
@@ -1330,7 +1351,7 @@ async function openRecentWork({ productId, id, title, app }) {
   try {
     const work = await refreshRecentWork();
     if (!work.some(item => item.productId === productId && item.id === id)) {
-      showRecentMessage(`“${title}” could not be found. It may have been deleted in ${app.name}.`);
+      showRecentMessage(t('files.missing', { title, name: app.name }));
       return;
     }
     await window.brightdesk.openApplication(productId);

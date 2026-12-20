@@ -116,7 +116,7 @@
 </svg>
 <text x="175" y="421.02" font-size="14" font-weight="700" textLength="137.7" fill="#1B2941">Garden working bee</text>
 <text x="175" y="438.02" font-size="12" font-weight="400" textLength="97.61" fill="#5F6E85">Brightdesk To Do</text>
-<text x="1291.14" y="428.52" font-size="12" font-weight="400" textLength="87.86" fill="#5F6E85">Today, 7:43 PM</text>
+<text x="1293.59" y="428.52" font-size="12" font-weight="400" textLength="85.41" fill="#5F6E85">Today, 9:18 pm</text>
 <path d="M109 454.52h1290" stroke="#E0E6EF"/>
 <svg data-icon="line" x="129" y="469.02" width="32" height="32" viewBox="0 0 256 256" opacity="0.6">
 
@@ -135,7 +135,8 @@
 </svg>
 <text x="175" y="482.02" font-size="14" font-weight="700" textLength="138.61" fill="#1B2941" opacity="0.6">Garden beds project</text>
 <text x="175" y="499.02" font-size="12" font-weight="400" textLength="192.16" fill="#5F6E85" opacity="0.6">Brightdesk Planner is not installed</text>
-<text x="1271.3" y="489.52" font-size="12" font-weight="400" textLength="107.7" fill="#5F6E85" opacity="0.6">Yesterday, 8:18 PM</text>
+<text x="1269.52" y="489.52" font-size="12" font-weight="400" textLength="109.48" fill="#5F6E85" opacity="0.6">Yesterday, 9:53 pm</text>
 <text x="558.58" y="741" font-size="12" font-weight="400" textLength="89.66" fill="#5F6E85">Brightdesk 0.1.0</text>
-<text x="651.61" y="741" font-size="12" font-weight="400" textLength="297.8" fill="#5F6E85">· Independent software · Not affiliated with Microsoft</text>
+<text x="651.61" y="741" font-size="12" font-weight="400" fill="#5F6E85">·</text>
+<text x="658.45" y="741" font-size="12" font-weight="400" textLength="290.97" fill="#5F6E85">Independent software · Not affiliated with Microsoft</text>
 </svg>
