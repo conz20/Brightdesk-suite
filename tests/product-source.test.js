@@ -49,7 +49,7 @@ test('missing private or uninitialised submodules retain the safe Suite renderer
       srcDirectory: '/suite/src',
       exists: () => false
     });
-    assert.equal(actual, '/suite/src/index.html', id);
+    assert.equal(actual, path.join('/suite/src', 'index.html'), id);
   }
 });
 
@@ -59,7 +59,7 @@ test('unknown application identifiers cannot select an arbitrary source director
     repositoryRoot: '/suite',
     srcDirectory: '/suite/src',
     exists: () => true
-  }), '/suite/src/index.html');
+  }), path.join('/suite/src', 'index.html'));
 });
 
 test('the Suite installer carries no product, and a product installer carries only its own', () => {
