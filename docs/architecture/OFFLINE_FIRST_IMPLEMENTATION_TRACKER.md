@@ -1,0 +1,82 @@
+# Offline-First Implementation Tracker
+
+**Authority:** [Offline-first and optional-online build contract](OFFLINE_FIRST_OPTIONAL_ONLINE_CONTRACT.md)  
+**Purpose:** Track implementation and evidence for the ten Brightdesk applications.
+**Test procedure:** [Offline-First Test Execution Matrix](OFFLINE_FIRST_TEST_EXECUTION_MATRIX.md) (OF-001 through OF-013).  
+**Rule:** Documentation, a prototype, or a passing unit test alone does not count as completion. Do not mark a product complete without working-product evidence for every required platform.
+
+## Portfolio status
+
+No application is marked complete by this tracker. The canonical contract, test matrix and tracker are merged into Suite `main`. Product-specific offline-first requirements and Claude instructions are merged into nine of the ten application `main` branches. Lists remains the only outstanding handoff because its PR checks fail. This establishes the implementation handoff only; product runtime implementation and platform acceptance evidence remain outstanding.
+
+| Product | Repository | Handoff PR | Implementation status | Offline launch | Local workflow | Disconnect/reconnect | Network/privacy boundary | Windows | macOS | Linux |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Brightdesk Pages | [Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) | [#335](https://github.com/conz20/Brightdesk-Pages/pull/335) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+| Brightdesk Sheets | [Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) | [#101](https://github.com/conz20/Brightdesk-Sheets/pull/101) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+| Brightdesk Decks | [Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) | [#106](https://github.com/conz20/Brightdesk-Decks/pull/106) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+| Brightdesk Notes | [Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) | [#128](https://github.com/conz20/Brightdesk-Notes/pull/128) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+| Brightdesk Database | [Brightdesk-Database](https://github.com/conz20/Brightdesk-Database) | [#84](https://github.com/conz20/Brightdesk-Database/pull/84) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+| Brightdesk Forms | [Brightdesk-Forms](https://github.com/conz20/Brightdesk-Forms) | [#82](https://github.com/conz20/Brightdesk-Forms/pull/82) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+| Brightdesk Lists | [Brightdesk-Lists](https://github.com/conz20/Brightdesk-Lists) | [#60](https://github.com/conz20/Brightdesk-Lists/pull/60) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+| Brightdesk Planner | [Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) | [#69](https://github.com/conz20/Brightdesk-Planner/pull/69) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+| Brightdesk To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | [#67](https://github.com/conz20/Brightdesk-To-Do/pull/67) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+| Brightdesk Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | [#72](https://github.com/conz20/Brightdesk-Workspace/pull/72) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+
+## Application handoff integration status
+
+Nine of ten application handoff PRs have been merged into the corresponding product `main` branches:
+
+- Pages [#335](https://github.com/conz20/Brightdesk-Pages/pull/335) — merged as `19b4830fa6a43dba0253417755001c13fdaabee2`; Windows, macOS and Linux native-engine checks, product validation and README check passed.
+- Sheets [#101](https://github.com/conz20/Brightdesk-Sheets/pull/101) — merged as `f1dbd3d4ffce40ddb74f9419abdb5d812e6da745`.
+- Decks [#106](https://github.com/conz20/Brightdesk-Decks/pull/106) — merged as `ba4db1250c3b275e128538ada86ee76df8982719`.
+- Notes [#128](https://github.com/conz20/Brightdesk-Notes/pull/128) — merged as `788b5a0ca8689224d387f3bfb1346a94d5e9378d`.
+- Database [#84](https://github.com/conz20/Brightdesk-Database/pull/84) — merged as `0fdb1d0adb32771d5f1d2234fba95f282253f0d2`.
+- Forms [#82](https://github.com/conz20/Brightdesk-Forms/pull/82) — merged as `283c9245fb349e87c0b56849ac9683403382e3b3`.
+- Planner [#69](https://github.com/conz20/Brightdesk-Planner/pull/69) — merged as `2477a1e61329557d5cb7b560884a54bb75b123db`.
+- To Do [#67](https://github.com/conz20/Brightdesk-To-Do/pull/67) — merged as `0a09a35d20d0f696b65af2b79062928797cb39bb`.
+- Workspace [#72](https://github.com/conz20/Brightdesk-Workspace/pull/72) — merged as `0fd1dae8484be60cca9e50592fcaaa4ef7adbc1d`.
+
+Lists [#60](https://github.com/conz20/Brightdesk-Lists/pull/60) is the tenth and only unmerged handoff; it remains open because its validation and README checks fail. Lists' functional offline-first correction is tracked in [PR #62](https://github.com/conz20/Brightdesk-Lists/pull/62), which also remains open for the same unresolved validation blocker. A successful handoff merge records the requirements only; it does not change the product's **Not yet evidenced** implementation status.
+
+## Code audit follow-up — update consent
+
+A source review of the application `main` branches on 19 December 2026 found that Pages, Sheets, Decks and Notes already configured the official updater with automatic download and automatic installation disabled. Database, Forms, Planner, To Do and Workspace initially enabled both behaviours without a separate customer download action; those five corrections are now merged and read-back verified on `main`. Lists was also corrected in PR #62, but that PR remains unmerged pending validation.
+
+The customer-controlled updater corrections are now merged into five application `main` branches:
+
+- [Brightdesk Database #86](https://github.com/conz20/Brightdesk-Database/pull/86) — merged; `ba2f4ceddc9db0efedf76cfb4fc6666d06b11716`.
+- [Brightdesk Forms #84](https://github.com/conz20/Brightdesk-Forms/pull/84) — merged; `ffe072546f535c0a4077f538f07fa7159f6343a0`.
+- [Brightdesk Planner #71](https://github.com/conz20/Brightdesk-Planner/pull/71) — merged; `5935e1e4c311301cb51794530a3ac15e6f2cbbe2`.
+- [Brightdesk To Do #69](https://github.com/conz20/Brightdesk-To-Do/pull/69) — merged; `5e9d396bbc1a955e6890fc27b12011aac3ee8f2a`.
+- [Brightdesk Workspace #76](https://github.com/conz20/Brightdesk-Workspace/pull/76) — merged; `86d1b7d0c5fda810a5255526a9c144dfa8422aa3`.
+
+Each merged change disables automatic update downloads and automatic installation on quit, keeps official update checks optional, adds separate customer actions for download and installation, and adds regression tests and translations. App test/validation and README checks passed for these five PRs. Their CI results are not end-to-end offline acceptance evidence.
+
+[Brightdesk Lists #62](https://github.com/conz20/Brightdesk-Lists/pull/62) remains open and unmerged. It contains the same updater correction plus removal of the separate desktop-installer download path, including the UI control, preload bridge, main-process IPC handler, helper module and obsolete helper tests. A new update-only network-boundary regression test is included. Its current validation and README checks are failing, and GitHub is not exposing job steps or logs, so the cause is unresolved. Do not mark Lists verified or merge this PR until the validation failure is understood and cleared. A separate source audit confirmed that all ten products include dictation test coverage for local speech processing, model integrity and prohibiting runtime network use; the shared matrix now explicitly tests dictation offline in all ten products. Keep all ten product statuses and platform evidence fields above unchanged until OF-001 through OF-013 and the required platform evidence are completed.
+
+## Official update-feed prerequisite
+
+Checked 20 December 2026. The `build.publish` array is empty in the Suite and each of the ten application `package.json` manifests. The GitHub `releases/latest` endpoint currently returns 404 for all eleven Brightdesk repositories. The application updater guard therefore reports that automatic updates are not configured for this build, rather than contacting an unconfigured feed.
+
+This is a pre-release configuration prerequisite, not a reason to enable an unverified host. Before the first official release, configure each product's intended official Brightdesk repository in both its packaged update metadata and runtime manifest, publish the corresponding update metadata/artifacts, and verify that checks, customer-initiated downloads and separate installation work end-to-end. Keep automatic download and automatic installation disabled. Until a real official release exists, mark update-feed verification as outstanding; do not claim the online update path has passed.
+
+## Evidence required before changing a status
+
+For each product, record:
+
+- Repository and exact tested commit SHA.
+- Platform and OS version.
+- Exact test command or repeatable manual test procedure.
+- Result for clean offline launch and first-run initialisation.
+- Result for representative create, edit, save, close, reopen, search and recovery workflows.
+- Result when connectivity is lost during an optional request.
+- Result when connectivity returns without restarting the application.
+- Captured or instrumented outbound destinations proving the strict online allowlist and absence of customer-content egress.
+- Installed font, dictionary and language-resource offline results, plus bundled local speech-model execution and on-device audio/text handling wherever speech features are offered.
+- Relevant CI run or test report reference.
+
+Use only these status values: **Not yet evidenced**, **In progress**, **Blocked**, **Verified**. A platform remains **Outstanding** until its evidence is recorded. If any required test fails, keep the product unverified and record the failure without weakening the contract.
+
+## Handoff
+
+The product-specific AGENTS.md, CLAUDE.md and docs/OFFLINE_FIRST_OPTIONAL_ONLINE_REQUIREMENTS.md files in each application repository make the contract mandatory for its implementation agent. Each application PR links back here. Use the repository and PR links above to locate the implementation handoff. Update this tracker only from actual implementation and test evidence; never infer completion from the presence of those documents.

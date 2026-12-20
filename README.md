@@ -19,6 +19,12 @@ The Suite's identity belongs in the installed application identity and native ap
 
 ## The Brightdesk Suite experience
 
+<p align="center"><img src="assets/product-experience/brightdesk-home-window.svg" alt="Brightdesk Suite Home window with all ten products" width="100%"></p>
+
+This is a vector drawing of the real Suite Home window as it was on 20 December 2026, running from source on Linux before any product is installed. It is not a verified screenshot of an installed copy.
+
+### Design reference
+
 <p align="center"><img src="assets/product-experience/brightdesk-home.svg" alt="Brightdesk Suite Home design showing a 76-pixel full-height vertical navigation rail with stacked Home, Apps and Files icons and labels beside all ten product cards" width="100%"></p>
 
 The artwork above is the refreshed Home screen design reference. It shows the intended Brightdesk Suite appearance: a narrow, full-height navigation rail on the far left, ten original product cards, and Notifications and Settings controls.

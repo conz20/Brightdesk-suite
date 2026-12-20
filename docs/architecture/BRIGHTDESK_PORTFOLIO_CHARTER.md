@@ -75,7 +75,7 @@ The default architecture is local-first and offline-capable. Customer documents,
 
 Do not make a Brightdesk customer application depend on a hosted Brightdesk service, Brightdesk-AI, an external AI provider, a third-party account, a subscription, or an always-online connection. Optional owner-operated engineering experiments must stay outside the customer runtime.
 
-Network access is restricted to explicitly approved Brightdesk-controlled software updates and official language-resource locations. Resource downloads must use the approved Resource-Delivery trust and integrity process. A user-selected document, image, audio file or other customer asset must never be routed through Resource-Delivery or uploaded to a remote service.
+Network access is restricted to explicitly approved Brightdesk-controlled software updates, official language-resource locations, and the catalogued address of a free font after a customer chooses it (approved by the project owner on 20 December 2026). Font downloads follow the Brightdesk-Fonts catalogue and its size and SHA-256 checks. Other resource downloads must use the approved Resource-Delivery trust and integrity process. A user-selected document, image, audio file or other customer asset must never be routed through Resource-Delivery or uploaded to a remote service.
 
 Do not introduce PDF conversion as a product feature. Printing must use the host operating system's supported printing facilities and must report honestly what the operating system confirms; submission is not proof that a physical page printed.
 
