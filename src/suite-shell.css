@@ -1,0 +1,248 @@
+/* The finish of the Suite's own screens: Home, Apps, Files and Settings.
+   Loaded after styles.css. Everything here needs body.suite-navigation, so documents and
+   single-product windows are never touched. Colours are named once for light and once for dark. */
+
+body.suite-navigation {
+  --shell-canvas: #f4f6fa;
+  --shell-surface: #ffffff;
+  --shell-raised: #ffffff;
+  --shell-hover: #f3f5fa;
+  --shell-line: #e0e6ef;
+  --shell-line-strong: #cdd6e4;
+  --shell-ink: #1b2941;
+  --shell-text: #4d5d75;
+  --shell-quiet: #5f6e85;
+  --shell-accent: #5b57d9;
+  --shell-accent-hover: #4642b8;
+  --shell-accent-ink: #4642b8;
+  --shell-accent-tint: #efeefe;
+  --shell-good: #1f6b43;
+  --shell-good-tint: #ebf6ef;
+  --shell-good-line: #c5e2d1;
+  --shell-chip: #eef3fb;
+  --shell-chip-line: #d5dfef;
+  --shell-chip-ink: #435c86;
+  --shell-alert: #9a3412;
+  --shell-shadow: 0 1px 2px #1a2b4b0a, 0 4px 14px #1a2b4b0a;
+  --shell-shadow-up: 0 2px 4px #1a2b4b0d, 0 12px 28px #1a2b4b17;
+  --shell-icon-filter: none;
+  --shell-selected: #ffffff;
+  background: var(--shell-canvas);
+  color: var(--shell-ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:has(body.suite-navigation) { color-scheme: dark; background: #1b1b1e; }
+  body.suite-navigation {
+    --shell-canvas: #1b1b1e;
+    --shell-surface: #27272b;
+    --shell-raised: #2e2e33;
+    --shell-hover: #34343a;
+    --shell-line: #3a3a40;
+    --shell-line-strong: #505058;
+    --shell-ink: #f1f1f4;
+    --shell-text: #c9c9d2;
+    --shell-quiet: #b0b0bb;
+    --shell-accent-hover: #4f4bc9;
+    --shell-accent-ink: #b9b6ff;
+    --shell-accent-tint: #34324f;
+    --shell-good: #8fd9ae;
+    --shell-good-tint: #203329;
+    --shell-good-line: #35533f;
+    --shell-chip: #2c3342;
+    --shell-chip-line: #3f4960;
+    --shell-chip-ink: #b4c6e8;
+    --shell-alert: #ffb08f;
+    --shell-shadow: 0 1px 2px #0005;
+    --shell-shadow-up: 0 10px 26px #0007;
+    --shell-icon-filter: brightness(0) invert(.84);
+    --shell-selected: #4a4858;
+  }
+}
+
+/* ---------- Side bar: stays in view while a page scrolls ---------- */
+body.suite-navigation .sidebar { position: sticky; top: 0; height: 100vh; align-self: flex-start; }
+body.suite-navigation .sidebar > .nav { position: relative; }
+body.suite-navigation .sidebar > .nav b { font-size: 11px; }
+body.suite-navigation .sidebar > .nav.active::before {
+  content: ""; position: absolute; left: -8px; top: 18px; bottom: 18px; width: 3px;
+  border-radius: 0 3px 3px 0; background: #a9b8ff;
+}
+body.suite-navigation .sidebar > .nav:disabled { opacity: .6; }
+
+/* ---------- One page frame: every screen starts at the same place ---------- */
+body.suite-navigation .main,
+body.suite-navigation.suite-home .main { display: flex; flex-direction: column; min-height: 100vh; padding: 36px 40px 16px 32px; }
+body.suite-navigation .topbar { flex-flow: row nowrap; align-items: center; padding: 0 0 16px; border-color: var(--shell-line); }
+body.suite-navigation .topbar .eyebrow { color: var(--shell-quiet); font-size: 11px; }
+body.suite-navigation .topbar h1,
+body.suite-navigation.suite-home .topbar h1 { margin-top: 8px; color: var(--shell-ink); font-size: 34px; line-height: 1.15; letter-spacing: -.035em; }
+body.suite-navigation .top-actions,
+body.suite-navigation.suite-home .top-actions { width: auto; flex: none; gap: 10px; padding-right: 0; }
+body.suite-navigation .icon-button { border-color: var(--shell-line); border-radius: 50%; background: var(--shell-surface); color: var(--shell-text); }
+body.suite-navigation .icon-button:hover,
+body.suite-navigation .icon-button[aria-expanded="true"] { border-color: var(--shell-line-strong); background: var(--shell-accent-tint); box-shadow: none; }
+body.suite-navigation .icon-button img,
+body.suite-navigation .app-card-menu-trigger img { filter: var(--shell-icon-filter); }
+body.suite-navigation .app-manager,
+body.suite-navigation .files-manager,
+body.suite-navigation .language-manager { width: 100%; max-width: 1500px; min-height: 0; flex: 1 0 auto; margin: 0 auto; padding: 0; overflow: visible; }
+body.suite-navigation.suite-home .app-manager.home-view .manager-grid { margin-top: 18px; margin-bottom: 0; }
+body.suite-navigation .main > footer { margin-top: 32px; color: var(--shell-quiet); font-size: 12px; }
+
+/* ---------- Page introductions ---------- */
+body.suite-navigation .manager-hero,
+body.suite-navigation.suite-home .app-manager.home-view .manager-hero,
+body.suite-navigation .files-hero { margin: 26px 0 0; padding: 0; border: 0; border-radius: 0; background: none; }
+body.suite-navigation .manager-hero .eyebrow,
+body.suite-navigation .files-hero .eyebrow { display: none; }
+body.suite-navigation .manager-hero h2,
+body.suite-navigation .app-manager.home-view .manager-hero h2,
+body.suite-navigation .files-hero h2 { margin: 0 0 5px; color: var(--shell-ink); font-size: 20px; letter-spacing: -.35px; }
+body.suite-navigation .manager-hero p,
+body.suite-navigation .app-manager.home-view .manager-hero p,
+body.suite-navigation .files-hero p { max-width: 72ch; color: var(--shell-quiet); font-size: 13.5px; line-height: 1.55; }
+
+/* ---------- Buttons ---------- */
+body.suite-navigation .primary { border-color: var(--shell-accent); background: var(--shell-accent); color: #fff; }
+body.suite-navigation .primary:hover { border-color: var(--shell-accent-hover); background: var(--shell-accent-hover); }
+body.suite-navigation .secondary { border-color: var(--shell-line-strong); background: var(--shell-surface); color: var(--shell-ink); }
+body.suite-navigation .secondary:hover { background: var(--shell-hover); }
+body.suite-navigation .small-action { font-size: 13px; }
+body.suite-navigation .text-button { color: var(--shell-accent-ink); }
+body.suite-navigation :is(button, input, select, summary):focus-visible { outline: 2px solid var(--shell-accent-ink); outline-offset: 2px; }
+body.suite-navigation .sidebar > .nav:focus-visible { outline-color: #9bb8ed; }
+
+/* ---------- Product cards. Each product has one colour, the same as its logo and its window. ---------- */
+body.suite-navigation .app-card[data-app-id="pages"] { --app-card-accent: #4650d0; --app-card-tint: #dee1f9; }
+body.suite-navigation .app-card[data-app-id="sheets"] { --app-card-accent: #12703f; --app-card-tint: #dcf0e4; }
+body.suite-navigation .app-card[data-app-id="slides"] { --app-card-accent: #b24a00; --app-card-tint: #fbe6d4; }
+body.suite-navigation .app-card[data-app-id="notes"] { --app-card-accent: #0b6480; --app-card-tint: #d3e9f0; }
+body.suite-navigation .app-card[data-app-id="database"] { --app-card-accent: #7433a8; --app-card-tint: #eedff8; }
+body.suite-navigation .app-card[data-app-id="forms"] { --app-card-accent: #b13a33; --app-card-tint: #fadfdc; }
+body.suite-navigation .app-card[data-app-id="lists"] { --app-card-accent: #0a665e; --app-card-tint: #d4eeeb; }
+body.suite-navigation .app-card[data-app-id="planner"] { --app-card-accent: #2b52c0; --app-card-tint: #dfe7fb; }
+body.suite-navigation .app-card[data-app-id="todo"] { --app-card-accent: #2f6e1d; --app-card-tint: #dff0d8; }
+body.suite-navigation .app-card[data-app-id="loop"] { --app-card-accent: #5a55b8; --app-card-tint: #e6e5f7; }
+@media (prefers-color-scheme: dark) {
+  body.suite-navigation .app-card[data-app-id="pages"] { --app-card-tint: #33386b; }
+  body.suite-navigation .app-card[data-app-id="sheets"] { --app-card-tint: #1f4a34; }
+  body.suite-navigation .app-card[data-app-id="slides"] { --app-card-tint: #54331b; }
+  body.suite-navigation .app-card[data-app-id="notes"] { --app-card-tint: #1d4350; }
+  body.suite-navigation .app-card[data-app-id="database"] { --app-card-tint: #452f59; }
+  body.suite-navigation .app-card[data-app-id="forms"] { --app-card-tint: #56302e; }
+  body.suite-navigation .app-card[data-app-id="lists"] { --app-card-tint: #1c4541; }
+  body.suite-navigation .app-card[data-app-id="planner"] { --app-card-tint: #2b3c69; }
+  body.suite-navigation .app-card[data-app-id="todo"] { --app-card-tint: #2f4726; }
+  body.suite-navigation .app-card[data-app-id="loop"] { --app-card-tint: #3a3868; }
+}
+body.suite-navigation .app-card { border-color: var(--shell-line); background: var(--shell-surface); box-shadow: var(--shell-shadow); }
+body.suite-navigation .app-card:hover { border-color: var(--shell-line-strong); box-shadow: var(--shell-shadow-up); }
+body.suite-navigation .app-card:focus-within { outline: 0; }
+/* The four parts of a card share their rows with the cards beside it, so text, lines and buttons line up. */
+body.suite-navigation #app-manager .app-card {
+  display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 12px;
+  min-height: 0; padding: 20px 18px 8px;
+}
+body.suite-navigation #app-manager .app-card-header { align-items: flex-start; padding-right: 30px; }
+body.suite-navigation .app-card-heading b { color: var(--shell-ink); font-size: 15px; line-height: 1.25; }
+body.suite-navigation .app-card-heading small { color: var(--shell-quiet); font-size: 12px; }
+body.suite-navigation .app-card p { min-height: 0; color: var(--shell-text); font-size: 13px; }
+body.suite-navigation .app-card-footer { margin: 0; border-color: var(--shell-line); }
+body.suite-navigation #app-manager .app-card-actions { align-content: end; }
+body.suite-navigation .module-version { color: var(--shell-quiet); font-size: 12px; }
+body.suite-navigation .app-card .primary { border-color: var(--app-card-accent, var(--shell-accent)); background: var(--app-card-accent, var(--shell-accent)); }
+body.suite-navigation .app-card .primary:hover { filter: brightness(.92); }
+body.suite-navigation .app-status-chip { border-color: var(--shell-chip-line); background: var(--shell-chip); color: var(--shell-chip-ink); font-size: 11px; }
+body.suite-navigation .app-status-chip.installed { border-color: var(--shell-good-line); background: var(--shell-good-tint); color: var(--shell-good); }
+body.suite-navigation .app-status-chip.checking { border-color: var(--shell-line); background: none; color: var(--shell-quiet); }
+body.suite-navigation .app-card-menu-trigger:hover,
+body.suite-navigation .app-card-menu-trigger[aria-expanded="true"] { border-color: var(--shell-line); background: var(--shell-hover); }
+body.suite-navigation .app-card-menu { border-color: var(--shell-line); background: var(--shell-raised); box-shadow: var(--shell-shadow-up); }
+body.suite-navigation .app-card-menu-item { color: var(--shell-ink); font-size: 13px; }
+body.suite-navigation .app-card-menu-item:hover:not(:disabled) { background: var(--shell-hover); }
+body.suite-navigation .app-empty { border-color: var(--shell-line-strong); color: var(--shell-text); }
+body.suite-navigation .manager-bottom p { color: var(--shell-quiet); font-size: 12.5px; }
+
+/* ---------- Files ---------- */
+body.suite-navigation .recent-list { border-color: var(--shell-line); background: var(--shell-surface); box-shadow: var(--shell-shadow); }
+body.suite-navigation .recent-list li + li { border-color: var(--shell-line); }
+body.suite-navigation .recent-item { color: var(--shell-ink); }
+body.suite-navigation .recent-item:hover:not(:disabled) { background: var(--shell-hover); }
+body.suite-navigation .recent-item:focus-visible { outline-offset: -2px; }
+body.suite-navigation .recent-item small,
+body.suite-navigation .recent-item time { color: var(--shell-quiet); }
+body.suite-navigation .recent-message { color: var(--shell-alert); }
+body.suite-navigation .recent-empty { border-color: var(--shell-line-strong); color: var(--shell-text); font-size: 13.5px; }
+
+/* ---------- Settings ---------- */
+body.suite-navigation .appearance-section { margin-top: 26px; }
+.appearance-options { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0 0; }
+.appearance-option { position: relative; display: grid; gap: 9px; width: 172px; padding: 10px 10px 11px; border: 1px solid var(--shell-line); border-radius: 13px; background: var(--shell-surface); color: var(--shell-ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+.appearance-option:hover { border-color: var(--shell-line-strong); }
+.appearance-option:has(:checked) { border-color: var(--shell-accent-ink); box-shadow: 0 0 0 1px var(--shell-accent-ink); }
+.appearance-option:has(:focus-visible) { outline: 2px solid var(--shell-accent-ink); outline-offset: 3px; }
+.appearance-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.appearance-option span:last-child { padding-left: 3px; }
+.appearance-sample { --page: #f4f6fa; --card: #fff; --edge: #d5dde9; position: relative; display: block; height: 74px; overflow: hidden; border: 1px solid var(--edge); border-radius: 8px; background: linear-gradient(90deg, #14233f 13px, var(--page) 13px); }
+.appearance-sample::after { content: ""; position: absolute; left: 24px; top: 14px; width: 34px; height: 44px; border: 1px solid var(--edge); border-radius: 5px; background: var(--card); box-shadow: 42px 0 0 -1px var(--card), 42px 0 0 0 var(--edge), 84px 0 0 -1px var(--card), 84px 0 0 0 var(--edge); }
+.appearance-sample.dark { --page: #1b1b1e; --card: #34343a; --edge: #505058; }
+.appearance-sample.system::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(#34343a, #34343a) 67px 15px / 34px 44px no-repeat, linear-gradient(#34343a, #34343a) 109px 15px / 34px 44px no-repeat, #1b1b1e; clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); }
+body.suite-navigation .appearance-section p { margin: 0; color: var(--shell-quiet); font-size: 13.5px; }
+body.suite-navigation .language-section-title { margin: 32px 0 12px; color: var(--shell-ink); font-size: 16px; letter-spacing: -.01em; }
+body.suite-navigation .appearance-section .language-section-title { margin: 0 0 5px; font-size: 20px; letter-spacing: -.35px; }
+body.suite-navigation .language-setting-card { border-color: var(--shell-line); border-radius: 14px; background: var(--shell-surface); box-shadow: var(--shell-shadow); }
+body.suite-navigation .language-setting-card h3 { color: var(--shell-ink); font-size: 14px; }
+body.suite-navigation .language-setting-card p { min-height: 0; color: var(--shell-text); font-size: 13px; }
+body.suite-navigation .language-settings-grid { margin-bottom: 0; }
+body.suite-navigation .language-manager :is(select, input[type="search"]) { border-color: var(--shell-line-strong); background: var(--shell-surface); color: var(--shell-ink); font-size: 13px; }
+body.suite-navigation .language-help,
+body.suite-navigation .dictionary-intro,
+body.suite-navigation #language-status { color: var(--shell-quiet); font-size: 13px; }
+body.suite-navigation .dictionary-centre { margin-top: 32px; border-color: var(--shell-line); }
+body.suite-navigation .dictionary-search-label { color: var(--shell-ink); font-size: 13px; }
+body.suite-navigation .language-manager .manager-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; margin: 0; }
+/* Languages and dictionaries are short facts, so they are rows instead of tall boxes. */
+body.suite-navigation .language-card { --app-card-accent: var(--shell-accent); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; min-height: 0; padding: 13px 16px; border-radius: 12px; }
+body.suite-navigation .language-card:hover { transform: none; box-shadow: var(--shell-shadow); }
+body.suite-navigation .language-card .app-card-header { padding: 0; align-items: center; }
+body.suite-navigation .language-card .app-card-heading b { font-size: 14px; }
+body.suite-navigation .language-card > p { grid-column: 1 / -1; grid-row: 2; margin: 0; padding-left: 54px; color: var(--shell-quiet); font-size: 12px; }
+body.suite-navigation .language-card .dictionary-source { display: none; }
+body.suite-navigation .language-card .app-card-footer { grid-column: 2; grid-row: 1; padding: 0; border: 0; }
+body.suite-navigation .language-card .app-state { color: var(--shell-quiet); font-size: 12px; }
+body.suite-navigation .language-card .app-state.installed { color: var(--shell-good); }
+body.suite-navigation .language-card .app-state:empty { display: none; }
+body.suite-navigation .language-code-mark { background: var(--shell-accent-tint); color: var(--shell-accent-ink); }
+body.suite-navigation .language-empty { color: var(--shell-quiet); font-size: 13px; }
+
+/* ---------- Bell and messages ---------- */
+body.suite-navigation .notification-popover,
+body.suite-navigation .notification-toast-card { border-color: var(--shell-line); background: var(--shell-raised); color: var(--shell-ink); box-shadow: var(--shell-shadow-up); }
+body.suite-navigation .notification-popover { right: 0; border-radius: 14px; }
+body.suite-navigation :is(.notification-panel-header, .update-settings-panel) { border-color: var(--shell-line); }
+body.suite-navigation :is(.notification-popover p, .notification-popover small, .notification-toast-copy p, .notification-empty, .notification-item-copy p, .notification-item-copy small) { color: var(--shell-text); font-size: 12.5px; }
+body.suite-navigation .notification-empty { font-weight: 450; }
+body.suite-navigation .notification-item { border-color: var(--shell-line); background: var(--shell-surface); }
+body.suite-navigation .notification-item.unread { border-color: var(--shell-chip-line); background: var(--shell-chip); }
+body.suite-navigation .notification-count { border-color: var(--shell-canvas); }
+body.suite-navigation .notification-toast-dismiss { color: var(--shell-quiet); }
+body.suite-navigation .update-mode-options { background: var(--shell-hover); }
+body.suite-navigation .update-mode-option span { color: var(--shell-text); }
+body.suite-navigation .update-mode-option input:checked + span { background: var(--shell-selected); color: var(--shell-accent-ink); }
+
+/* ---------- Smaller windows ---------- */
+@media (max-width: 1100px) {
+  body.suite-navigation .main,
+  body.suite-navigation.suite-home .main { padding: 32px 24px 18px; }
+}
+@media (max-width: 700px) {
+  body.suite-navigation .sidebar { position: static; height: auto; }
+  body.suite-navigation .sidebar > .nav.active::before { display: none; }
+  body.suite-navigation .main,
+  body.suite-navigation.suite-home .main { min-height: 0; padding: 18px 14px; }
+}
+/* People who ask their computer for stronger contrast get clear edges. */
+@media (prefers-contrast: more) {
+  body.suite-navigation { --shell-line: currentColor; --shell-line-strong: currentColor; --shell-quiet: var(--shell-ink); --shell-text: var(--shell-ink); }
+}

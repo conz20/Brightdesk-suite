@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<title id="title">Brightdesk Suite Files</title>
+<desc id="desc">The Files page with recent work from several products, newest first. The titles are made-up examples.</desc>
+<rect width="1440" height="760" fill="#F4F6FA"/>
+<rect x="0" y="0" width="76" height="760" fill="#14233F"/>
+<g id="sidebar-home">
+<svg data-icon="line" x="26" y="22.67" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9D6ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg>
+<text x="22.22" y="62.67" font-size="11" font-weight="650" textLength="31.56" fill="#C4CFE2">Home</text>
+</g>
+<g id="sidebar-applications">
+<svg data-icon="line" x="26" y="94.67" id="apps-launcher-icon" width="24" height="24" viewBox="0 0 32 32"><rect x="3" y="3" width="11" height="11" rx="2.5" fill="none" stroke="#C9D6ED" stroke-width="1.8"/><rect x="18" y="3" width="11" height="11" rx="2.5" fill="none" stroke="#C9D6ED" stroke-width="1.8"/><rect x="3" y="18" width="11" height="11" rx="2.5" fill="none" stroke="#C9D6ED" stroke-width="1.8"/><rect x="18" y="18" width="11" height="11" rx="2.5" fill="none" stroke="#C9D6ED" stroke-width="1.8"/></svg>
+<text x="23.88" y="134.67" font-size="11" font-weight="650" textLength="28.25" fill="#C4CFE2">Apps</text>
+</g>
+<g id="sidebar-files">
+<rect x="8" y="156" width="60" height="64" rx="9" fill="#293E65"/>
+<rect x="0" y="174" width="3" height="28" rx="1.5" fill="#A9B8FF"/>
+<svg data-icon="line" x="26" y="166.67" id="files-folder-documents-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9D6ED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path data-role="document-stack" d="M7 8V4.2A1.2 1.2 0 0 1 8.2 3h6.4L18 6.4V17H7z"/><path d="M14.5 3.2v3.5H18M9.5 9.5h6M9.5 12.5h6"/><path d="M3 9h5l1.8 2H21v8.2a1.3 1.3 0 0 1-1.3 1.3H4.3A1.3 1.3 0 0 1 3 19.2z"/><path d="M3 9V7.3A1.3 1.3 0 0 1 4.3 6H7"/></svg>
+<text x="25.42" y="206.67" font-size="11" font-weight="650" textLength="25.14" fill="#FFFFFF">Files</text>
+</g>
+<g id="sidebar-voice">
+<svg data-icon="line" x="26" y="238.67" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9D6ED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M7.5 6.5v11M12 3.5v17M16.5 7.5v9M21 10.5v3"/></svg>
+<text x="22.84" y="278.67" font-size="11" font-weight="650" textLength="30.3" fill="#C4CFE2">Voice</text>
+</g>
+<path d="M108 113.59h1292" stroke="#E0E6EF"/>
+<text x="108" y="47" font-size="11" font-weight="700" textLength="121.5" fill="#5F6E85">YOUR WORKSPACE</text>
+<text x="108" y="90" font-size="34" font-weight="680" textLength="71.73" fill="#1B2941">Files</text>
+<g id="notifications-bell">
+<rect x="1314.5" y="48.05" width="37" height="37" rx="18.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<svg data-icon="line" x="1324" y="57.55" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#53627B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/>
+  <path d="M10 21h4"/>
+</svg>
+</g>
+<g id="settings-cogwheel">
+<rect x="1362.5" y="48.05" width="37" height="37" rx="18.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<svg data-icon="line" x="1372" y="57.55" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#53627B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/>
+  <path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.45-1.12-1.8-3.12-1.72.7a7.7 7.7 0 0 0-2.6-1.5L14.45 3h-4.9l-.28 2.46a7.7 7.7 0 0 0-2.6 1.5l-1.72-.7-1.8 3.12L4.6 10.5a7.7 7.7 0 0 0 0 3l-1.45 1.12 1.8 3.12 1.72-.7a7.7 7.7 0 0 0 2.6 1.5L9.55 21h4.9l.28-2.46a7.7 7.7 0 0 0 2.6-1.5l1.72.7 1.8-3.12L19.4 13.5Z"/>
+</svg>
+</g>
+<text x="108" y="159.09" font-size="20" font-weight="700" textLength="118.2" fill="#1B2941">Recent work</text>
+<text x="108" y="184.09" font-size="13.5" font-weight="400" textLength="377.78" fill="#5F6E85">What you changed last is at the top. Click it to open its app.</text>
+<rect x="108" y="214.02" width="1292" height="306" rx="15" fill="#14233F" opacity="0.05"/>
+<rect x="108.5" y="210.52" width="1291" height="305" rx="14.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<svg data-icon="line" x="129" y="225.02" width="32" height="32" viewBox="0 0 256 256">
+
+<defs>
+<linearGradient id="i6-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#49A16B"/><stop offset=".62" stop-color="#12703F"/><stop offset="1" stop-color="#005A2F"/></linearGradient>
+<radialGradient id="i6-light" cx="24%" cy="12%" r="90%"><stop offset="0" stop-color="#9CE5B3" stop-opacity=".55"/><stop offset="1" stop-color="#9CE5B3" stop-opacity="0"/></radialGradient>
+<linearGradient id="i6-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".21"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="i6-shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#10234A" flood-opacity=".24"/></filter>
+</defs>
+<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#i6-bg)"/>
+<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#i6-light)"/>
+<path d="M66 9h124a58 58 0 0 1 58 58v14C173 52 93 43 9 100V67A58 58 0 0 1 66 9z" fill="url(#i6-glass)"/>
+<rect x="9.5" y="9.5" width="237" height="237" rx="56.5" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="3"/>
+<ellipse cx="128" cy="219" rx="73" ry="10" fill="#10234A" opacity=".15"/>
+<g filter="url(#i6-shadow)"><rect x="54" y="58" width="151" height="145" rx="17" fill="#F7FFF9"/><rect x="54" y="58" width="151" height="29" rx="17" fill="#D9F4E0"/><path d="M54 75v12h151V75" fill="#D9F4E0"/><rect x="68" y="101" width="121" height="85" rx="7" fill="#EBF8EE"/><path d="M98 101v85M128 101v85M158 101v85M68 129h121M68 157h121" stroke="#AEDBBB" stroke-width="3"/><rect x="101" y="132" width="24" height="22" rx="4" fill="#6BC98D"/><rect x="131" y="160" width="24" height="23" rx="4" fill="#B5E6C3"/><path d="M74 176l24-14 24 2 25-26 29-10" fill="none" stroke="#237144" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="176" cy="128" r="6" fill="#237144"/></g>
+</svg>
+<text x="175" y="238.02" font-size="14" font-weight="700" textLength="183.11" fill="#1B2941">Community garden budget</text>
+<text x="175" y="255.02" font-size="12" font-weight="400" textLength="103.3" fill="#5F6E85">Brightdesk Sheets</text>
+<text x="1298.45" y="245.52" font-size="12" font-weight="400" textLength="80.55" fill="#5F6E85">4 minutes ago</text>
+<path d="M109 271.52h1290" stroke="#E0E6EF"/>
+<svg data-icon="line" x="129" y="286.02" width="32" height="32" viewBox="0 0 256 256">
+
+<defs>
+<linearGradient id="i7-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4494B3"/><stop offset=".62" stop-color="#0B6480"/><stop offset="1" stop-color="#004F67"/></linearGradient>
+<radialGradient id="i7-light" cx="24%" cy="12%" r="90%"><stop offset="0" stop-color="#91DDFD" stop-opacity=".55"/><stop offset="1" stop-color="#91DDFD" stop-opacity="0"/></radialGradient>
+<linearGradient id="i7-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".21"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="i7-shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#10234A" flood-opacity=".24"/></filter>
+</defs>
+<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#i7-bg)"/>
+<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#i7-light)"/>
+<path d="M66 9h124a58 58 0 0 1 58 58v14C173 52 93 43 9 100V67A58 58 0 0 1 66 9z" fill="url(#i7-glass)"/>
+<rect x="9.5" y="9.5" width="237" height="237" rx="56.5" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="3"/>
+<ellipse cx="128" cy="219" rx="73" ry="10" fill="#10234A" opacity=".15"/>
+<g filter="url(#i7-shadow)"><path d="M55 72q0-15 15-15h55q26 0 48 18l26 20v91q0 13-13 13H69q-14 0-14-14z" fill="#F0FAFF"/><path d="M126 57v117q-22-17-42-17H55V72q0-15 15-15z" fill="#FAFDFF"/><path d="M126 57v117q22-17 42-17h31V95l-26-20q-22-18-47-18z" fill="#D3F1FF"/><path d="M126 57v117" stroke="#97D2EB" stroke-width="5"/><path d="M73 91h39M73 110h39M73 129h35M142 91h39M142 110h39M142 129h27" stroke="#93CEE7" stroke-width="5" stroke-linecap="round"/><path d="M172 57h20a9 9 0 0 1 9 9v44l-29-18z" fill="#57ACCE"/><path d="M172 57v31a8 8 0 0 0 8 8h21" fill="#96D1EB"/></g>
+</svg>
+<text x="175" y="299.02" font-size="14" font-weight="700" textLength="166.59" fill="#1B2941">Planting ideas for spring</text>
+<text x="175" y="316.02" font-size="12" font-weight="400" textLength="97.75" fill="#5F6E85">Brightdesk Notes</text>
+<text x="1291.38" y="306.52" font-size="12" font-weight="400" textLength="87.63" fill="#5F6E85">38 minutes ago</text>
+<path d="M109 332.52h1290" stroke="#E0E6EF"/>
+<svg data-icon="line" x="129" y="347.02" width="32" height="32" viewBox="0 0 256 256">
+
+<defs>
+<linearGradient id="i8-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4494B3"/><stop offset=".62" stop-color="#0B6480"/><stop offset="1" stop-color="#004F67"/></linearGradient>
+<radialGradient id="i8-light" cx="24%" cy="12%" r="90%"><stop offset="0" stop-color="#91DDFD" stop-opacity=".55"/><stop offset="1" stop-color="#91DDFD" stop-opacity="0"/></radialGradient>
+<linearGradient id="i8-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".21"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="i8-shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#10234A" flood-opacity=".24"/></filter>
+</defs>
+<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#i8-bg)"/>
+<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#i8-light)"/>
+<path d="M66 9h124a58 58 0 0 1 58 58v14C173 52 93 43 9 100V67A58 58 0 0 1 66 9z" fill="url(#i8-glass)"/>
+<rect x="9.5" y="9.5" width="237" height="237" rx="56.5" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="3"/>
+<ellipse cx="128" cy="219" rx="73" ry="10" fill="#10234A" opacity=".15"/>
+<g filter="url(#i8-shadow)"><path d="M55 72q0-15 15-15h55q26 0 48 18l26 20v91q0 13-13 13H69q-14 0-14-14z" fill="#F0FAFF"/><path d="M126 57v117q-22-17-42-17H55V72q0-15 15-15z" fill="#FAFDFF"/><path d="M126 57v117q22-17 42-17h31V95l-26-20q-22-18-47-18z" fill="#D3F1FF"/><path d="M126 57v117" stroke="#97D2EB" stroke-width="5"/><path d="M73 91h39M73 110h39M73 129h35M142 91h39M142 110h39M142 129h27" stroke="#93CEE7" stroke-width="5" stroke-linecap="round"/><path d="M172 57h20a9 9 0 0 1 9 9v44l-29-18z" fill="#57ACCE"/><path d="M172 57v31a8 8 0 0 0 8 8h21" fill="#96D1EB"/></g>
+</svg>
+<text x="175" y="360.02" font-size="14" font-weight="700" textLength="98" fill="#1B2941">Meeting notes</text>
+<text x="175" y="377.02" font-size="12" font-weight="400" textLength="97.75" fill="#5F6E85">Brightdesk Notes</text>
+<text x="1291.59" y="367.52" font-size="12" font-weight="400" textLength="87.41" fill="#5F6E85">52 minutes ago</text>
+<path d="M109 393.52h1290" stroke="#E0E6EF"/>
+<svg data-icon="line" x="129" y="408.02" width="32" height="32" viewBox="0 0 256 256">
+
+<defs>
+<linearGradient id="i9-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5C9F4C"/><stop offset=".62" stop-color="#2F6E1D"/><stop offset="1" stop-color="#195A00"/></linearGradient>
+<radialGradient id="i9-light" cx="24%" cy="12%" r="90%"><stop offset="0" stop-color="#AFE1A3" stop-opacity=".55"/><stop offset="1" stop-color="#AFE1A3" stop-opacity="0"/></radialGradient>
+<linearGradient id="i9-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".21"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="i9-shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#10234A" flood-opacity=".24"/></filter>
+</defs>
+<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#i9-bg)"/>
+<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#i9-light)"/>
+<path d="M66 9h124a58 58 0 0 1 58 58v14C173 52 93 43 9 100V67A58 58 0 0 1 66 9z" fill="url(#i9-glass)"/>
+<rect x="9.5" y="9.5" width="237" height="237" rx="56.5" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="3"/>
+<ellipse cx="128" cy="219" rx="73" ry="10" fill="#10234A" opacity=".15"/>
+<g filter="url(#i9-shadow)"><rect x="54" y="59" width="148" height="145" rx="19" fill="#F9FFF8"/><rect x="74" y="82" width="108" height="33" rx="9" fill="#E7F7E4"/><circle cx="92" cy="98" r="10" fill="#68B056"/><path d="m87 98 4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="111" y="94" width="57" height="7" rx="3.5" fill="#A1C997"/><rect x="74" y="126" width="108" height="27" rx="8" fill="#F2F8F1"/><circle cx="92" cy="139" r="8" fill="none" stroke="#B3CAAE" stroke-width="3"/><rect x="111" y="136" width="53" height="6" rx="3" fill="#CBDBC8"/><rect x="74" y="162" width="108" height="27" rx="8" fill="#F2F8F1"/><circle cx="92" cy="175" r="8" fill="none" stroke="#B3CAAE" stroke-width="3"/><rect x="111" y="172" width="42" height="6" rx="3" fill="#CBDBC8"/><circle cx="174" cy="72" r="27" fill="#5BA349" stroke="#EFFEEB" stroke-width="5"/><path d="m160 72 9 9 19-22" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+<text x="175" y="421.02" font-size="14" font-weight="700" textLength="137.7" fill="#1B2941">Garden working bee</text>
+<text x="175" y="438.02" font-size="12" font-weight="400" textLength="97.61" fill="#5F6E85">Brightdesk To Do</text>
+<text x="1291.14" y="428.52" font-size="12" font-weight="400" textLength="87.86" fill="#5F6E85">Today, 7:43 PM</text>
+<path d="M109 454.52h1290" stroke="#E0E6EF"/>
+<svg data-icon="line" x="129" y="469.02" width="32" height="32" viewBox="0 0 256 256" opacity="0.6">
+
+<defs>
+<linearGradient id="i10-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5483FB"/><stop offset=".62" stop-color="#2B52C0"/><stop offset="1" stop-color="#1A3CA9"/></linearGradient>
+<radialGradient id="i10-light" cx="24%" cy="12%" r="90%"><stop offset="0" stop-color="#BCD1FE" stop-opacity=".55"/><stop offset="1" stop-color="#BCD1FE" stop-opacity="0"/></radialGradient>
+<linearGradient id="i10-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".21"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="i10-shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#10234A" flood-opacity=".24"/></filter>
+</defs>
+<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#i10-bg)"/>
+<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#i10-light)"/>
+<path d="M66 9h124a58 58 0 0 1 58 58v14C173 52 93 43 9 100V67A58 58 0 0 1 66 9z" fill="url(#i10-glass)"/>
+<rect x="9.5" y="9.5" width="237" height="237" rx="56.5" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="3"/>
+<ellipse cx="128" cy="219" rx="73" ry="10" fill="#10234A" opacity=".15"/>
+<g filter="url(#i10-shadow)"><rect x="58" y="60" width="140" height="146" rx="17" fill="#F7FAFF"/><rect x="58" y="60" width="140" height="39" rx="17" fill="#DCE7FF"/><path d="M58 82h140v17H58z" fill="#DCE7FF"/><path d="M92 53v22m72-22v22" stroke="#2B4CA8" stroke-width="9" stroke-linecap="round"/><g fill="#B5C8F2"><rect x="77" y="116" width="17" height="15" rx="4"/><rect x="105" y="116" width="17" height="15" rx="4"/><rect x="133" y="116" width="17" height="15" rx="4"/><rect x="161" y="116" width="17" height="15" rx="4"/><rect x="77" y="143" width="17" height="15" rx="4"/><rect x="105" y="143" width="17" height="15" rx="4"/><rect x="161" y="143" width="17" height="15" rx="4"/></g><rect x="131" y="140" width="22" height="21" rx="5" fill="#537EE7"/><rect x="77" y="170" width="101" height="8" rx="4" fill="#D6E0F5"/><rect x="77" y="185" width="69" height="6" rx="3" fill="#B5C8F2"/><path d="M138 174h28" stroke="#537EE7" stroke-width="5" stroke-linecap="round"/></g>
+</svg>
+<text x="175" y="482.02" font-size="14" font-weight="700" textLength="138.61" fill="#1B2941" opacity="0.6">Garden beds project</text>
+<text x="175" y="499.02" font-size="12" font-weight="400" textLength="192.16" fill="#5F6E85" opacity="0.6">Brightdesk Planner is not installed</text>
+<text x="1271.3" y="489.52" font-size="12" font-weight="400" textLength="107.7" fill="#5F6E85" opacity="0.6">Yesterday, 8:18 PM</text>
+<text x="558.58" y="741" font-size="12" font-weight="400" textLength="89.66" fill="#5F6E85">Brightdesk 0.1.0</text>
+<text x="651.61" y="741" font-size="12" font-weight="400" textLength="297.8" fill="#5F6E85">· Independent software · Not affiliated with Microsoft</text>
+</svg>

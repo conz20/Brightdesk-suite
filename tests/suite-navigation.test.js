@@ -128,9 +128,7 @@ test('production Home artwork matches the live desktop headings and card layout'
   const guide = read('docs/BRIGHTDESK_VISUAL_STANDARD.md');
   const home = read('assets/product-experience/brightdesk-home.svg');
   assert.ok(html.includes('<h1 id="app-title">Your apps</h1>'));
-  assert.ok(home.includes('y="65" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2" fill="#7786A0">YOUR WORKSPACE</text>'));
-  assert.ok(home.includes('y="111" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#1B2941">Your apps</text>'));
-  assert.ok(home.includes('y="202" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#1B2941">Your products</text>'));
+  for (const words of ['YOUR WORKSPACE', 'Your apps', 'Your products']) assert.ok(home.includes(`>${words}</text>`), words);
   assert.ok(home.includes('Ten focused tools, connected by one Brightdesk experience.'));
   assert.ok(!home.includes('BRIGHTDESK APPS'));
   assert.ok(!home.includes('Your documents and applications, together in one place.'));
@@ -177,7 +175,7 @@ test('Suite navigation rail hides sidebar extras and keeps the compact icon labe
   assert.ok(styles.includes('body.suite-navigation .sidebar > .nav > span'));
   assert.ok(styles.includes('body.suite-navigation .sidebar > .nav {'));
   assert.ok(readme.includes('76 px wide'));
-  assert.ok(readme.includes('icon above its name'));
+  assert.ok(readme.includes('own icon above its name'));
 });
 test('Suite-level navigation uses a solid 76 px rail with vertically stacked icon labels', () => {
   const html = read('src/index.html');

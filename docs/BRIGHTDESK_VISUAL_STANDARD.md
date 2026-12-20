@@ -9,6 +9,19 @@ The owner has explicitly approved the current Brightdesk Suite launcher appearan
 The required change is that every product works both ways: it opens directly from its own installed operating-system application icon/shortcut, and it can also be opened or focused from the Suite launcher. Both entry paths must start the same separately installed native application. The launcher must not embed the product or replace its own renderer. Keep the product's original icon consistent in the existing launcher and in its native window, desktop shortcut, Dock/taskbar, installer, metadata and product README. This is an application identity and packaging requirement, not permission to change the launcher design.
 
 
+### Finish approved on 20 December 2026
+
+The owner asked for the same launcher with a more professional finish. The layout above stays. These points are now part of it, and win over older measurements in this file where they differ:
+
+- Home, Apps, Files and Settings share one page frame: the same heading, the same left edge and the same round buttons at the right.
+- Every product card uses that product's one colour from [One colour for the logo and the window](#one-colour-for-the-logo-and-the-window). The parts of neighbouring cards line up.
+- The side bar holds Home, Apps, Files and Voice, and stays in view while a page scrolls.
+- Readable text is at least 11 px and has a contrast of at least 4.5 to 1, in light and in dark.
+- Settings offers Light, Dark and Match my computer. Light is the starting choice.
+- Languages and dictionaries are short rows, not tall boxes.
+
+The styles are in `src/suite-shell.css`. The pictures in `assets/product-experience/` are drawn from the running window.
+
 ## The ten app windows: owner direction, 18 December 2026
 
 This section applies to the ten app windows only, and wins over older wording in this file where they differ. The Suite launcher keeps its approved design.
@@ -114,7 +127,7 @@ The suite home should make each product immediately recognisable and manageable:
 - Label product-card options **Product settings** in the three-dot menu so they are clearly distinct from suite-wide Settings. The current menu lets users hide or restore a product in **Switch product** without changing its inclusion in the Suite; save this preference locally.
 - Show all ten approved products in a responsive app grid with strong, product-specific application artwork.
 - On Home, use the top-bar eyebrow **YOUR WORKSPACE** and heading **Your apps**. The product section below uses the heading **Your products** and the description **Ten focused tools, connected by one Brightdesk experience.** Do not place an additional eyebrow label above this heading. Keep this wording and hierarchy consistent in the running desktop interface and `assets/product-experience/brightdesk-home.svg`.
-- At the 1600 × 900 reference size, use a 76 px solid deep-navy navigation rail for Home, Apps and Files. The main area starts immediately beside the rail and keeps a 56 px Home top inset and 38 px circular Notifications and Settings controls. The Home heading is 34 px. Keep the wider contextual Switch product sidebar for active product workspaces.
+- At the 1600 × 900 reference size, use a 76 px solid deep-navy navigation rail for Home, Apps and Files. The main area starts immediately beside the rail and keeps a 36 px top inset and 38 px circular Notifications and Settings controls. The Home heading is 34 px. Keep the wider contextual Switch product sidebar for active product workspaces.
 - At the 1600 × 900 reference size, use a five-column, two-row product grid with 240 px minimum card width, 240 px minimum card height, 16 px column gaps and 18 px row gaps. Reduce the column count responsively without horizontal clipping; keep the original product icons and card actions visible.
 - Every card contains the app icon, product name, a concise purpose line, and a truthful In your Suite or Available to add state. Show Open plus Remove from Suite when included, or Add to Suite when not included. These are workspace-inclusion controls, not native operating-system installation actions.
 - Keep Suite-inclusion state and primary actions visible; do not hide them in overflow menus.
