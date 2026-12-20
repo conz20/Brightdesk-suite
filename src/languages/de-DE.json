@@ -161,6 +161,14 @@
     "language.allInstalled": "Alle Sprachpakete in diesem Katalog sind installiert.",
     "common.words": "Wörter",
     "common.zoomIn": "Vergrößern",
-    "common.zoomOut": "Verkleinern"
+    "common.zoomOut": "Verkleinern",
+    "settings.title": "Einstellungen",
+    "appearance.title": "Darstellung",
+    "appearance.description": "Legen Sie fest, wie die Suite aussieht. Ihre Apps und Dokumente ändern sich dadurch nicht.",
+    "appearance.light": "Hell",
+    "appearance.dark": "Dunkel",
+    "appearance.system": "Wie mein Computer",
+    "files.recentTitle": "Zuletzt bearbeitet",
+    "files.recentDescription": "Ihre letzten Änderungen stehen oben. Klicken Sie darauf, um die passende App zu öffnen."
   }
 }

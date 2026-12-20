@@ -10,7 +10,7 @@ function assertPackagedVersion(runtimeVersion, manifestVersion) {
 }
 
 function assertMainWindowReady(state) {
-  if (!state || state.title !== 'Brightdesk' ||
+  if (!state || state.title !== 'Brightdesk Office Suite' ||
       state.hasSidebar !== true ||
       state.hasAppManager !== true ||
       state.hasLanguageManager !== true) {

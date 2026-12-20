@@ -62,16 +62,14 @@ test('the live desktop shell provides Home, Apps and Files navigation', () => {
   assert.match(html, /id="app-centre-nav"/);
   assert.match(html, /id="files-nav"/);
   assert.match(html, /id="files-manager"/);
-  assert.match(html, /id="files-open-button"/);
-  assert.match(html, /id="files-save-button"/);
+  assert.match(html, /id="recent-list"/);
+  assert.doesNotMatch(html, /files-(open|save)-button/);
   assert.match(app, /state\.view = 'home'/);
   assert.match(app, /state\.view = 'files'/);
   assert.match(app, /finish-app-setup'\)\.addEventListener\('click',[\s\S]*?state\.view='home'/);
   assert.match(app, /back-to-apps'\)\.addEventListener\('click',[\s\S]*?state\.view='manager'/);
   assert.match(app, /\$\('home-nav'\)\.addEventListener/);
   assert.match(app, /\$\('files-nav'\)\.addEventListener/);
-  assert.match(app, /\$\('files-open-button'\)\.addEventListener\('click', openFile\)/);
-  assert.match(app, /\$\('files-save-button'\)\.addEventListener\('click', saveProject\)/);
 });
 test('all ten approved products can appear in the product-switching sidebar during workspace use', () => {
   const app = read('src/app.js');
@@ -100,7 +98,7 @@ test('Apps cards use the approved icon-first layout without concept preview imag
   const app = read('src/app.js');
   const styles = read('src/styles.css');
   assert.doesNotMatch(app, /className = 'app-preview'/);
-  assert.match(app, /card\.append\(header, description, footer\)/);
+  assert.match(app, /card\.append\(header, description, footer, message\)/);
   assert.match(styles, /\.manager-grid\{[^}]*repeat\(auto-fit,minmax\(min\(100%,230px\),1fr\)\)/);
   assert.match(styles, /\.app-card\{[^}]*border-radius:16px/);
   assert.doesNotMatch(styles, /app-preview/);

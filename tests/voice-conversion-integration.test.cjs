@@ -37,7 +37,7 @@ test('isolated Suite preload exposes the fixed manager launch operation', () => 
 
 test('Suite launcher presents a visible Voice conversion navigation entry', () => {
   assert.match(read('src/index.html'), /id="voice-conversion-nav"/);
-  assert.match(read('src/index.html'), /<b>Voice conversion<\/b>/);
+  assert.match(read('src/index.html'), /aria-label="Voice conversion"[^>]*>\s*<img[^>]*assets\/icons\/voice\.svg[^>]*>\s*<span><b>Voice<\/b>/);
   assert.match(read('src/app.js'), /window\.brightdesk\.openVoiceConversion\(\)/);
 });
 

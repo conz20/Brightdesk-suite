@@ -180,6 +180,14 @@
     "common.zoomIn": "Zoom in",
     "common.zoomOut": "Zoom out",
     "sidebar.applications": "Apps",
-    "sidebar.applicationsDescription": "All your apps"
+    "sidebar.applicationsDescription": "All your apps",
+    "settings.title": "Settings",
+    "appearance.title": "Appearance",
+    "appearance.description": "Choose how the Suite looks. This does not change your apps or documents.",
+    "appearance.light": "Light",
+    "appearance.dark": "Dark",
+    "appearance.system": "Match my computer",
+    "files.recentTitle": "Recent work",
+    "files.recentDescription": "What you changed last is at the top. Click it to open its app."
   }
 }

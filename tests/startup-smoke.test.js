@@ -28,7 +28,7 @@ test('packaged startup rejects a missing or mismatched runtime version', () => {
 
 test('packaged startup accepts the loaded Brightdesk navigation shell', () => {
   assert.equal(assertMainWindowReady({
-    title: 'Brightdesk',
+    title: 'Brightdesk Office Suite',
     hasSidebar: true,
     hasAppManager: true,
     hasLanguageManager: true
@@ -38,8 +38,8 @@ test('packaged startup accepts the loaded Brightdesk navigation shell', () => {
 test('packaged startup rejects a partial or unloaded interface', () => {
   for (const state of [
     null,
-    { title: 'Brightdesk', hasSidebar: false, hasAppManager: true, hasLanguageManager: true },
-    { title: 'Brightdesk', hasSidebar: true, hasAppManager: false, hasLanguageManager: true },
+    { title: 'Brightdesk Office Suite', hasSidebar: false, hasAppManager: true, hasLanguageManager: true },
+    { title: 'Brightdesk Office Suite', hasSidebar: true, hasAppManager: false, hasLanguageManager: true },
     { title: 'Unexpected page', hasSidebar: true, hasAppManager: true, hasLanguageManager: true }
   ]) {
     assert.throws(

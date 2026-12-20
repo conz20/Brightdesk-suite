@@ -39,7 +39,7 @@ The top bar reads **Your apps**. The product grid is headed **Your products** wi
 
 The live Home, Apps and Files screens now use the same **76 px solid-navy rail** shown in the artwork. Product workspaces retain the wider contextual Switch product sidebar. The artwork’s main area retains a 34 px Home heading, 38 px circular Notifications and Settings controls, and 240 px product cards with 16 px column and 18 px row gaps. The grid presents five cards per row at this size and adapts to fewer columns on narrower screens.
 
-Home opens to the ten-product grid: five products across and two down, with fewer across in a smaller window. Apps uses the same grid for the installed apps only: those in use come first and are marked **In use**. Apps opens product management. Files provides local Open file and Save project actions. Product settings let users hide or restore an enabled product. Hiding a product removes it from the contextual navigation shown in the **Switch product** sidebar, but does not uninstall the product, remove local files or remove it from the Suite.
+Home opens to the ten-product grid: five products across and two down, with fewer across in a smaller window. Apps uses the same grid for the installed apps only: those in use come first and are marked **In use**. Apps opens product management. Files lists recent work. Product settings let users hide or restore an enabled product. Hiding a product removes it from the contextual navigation shown in the **Switch product** sidebar, but does not uninstall the product, remove local files or remove it from the Suite.
 
 The Home artwork is the approved visual reference for the running Suite Home experience. Keep the live Home, Apps and Files rail aligned with this design.
 
@@ -57,6 +57,8 @@ Opening an app starts the program already installed on that computer. Each card 
 - **Uninstall** asks first, then starts the program's own uninstaller on Windows, moves the program to the Trash on macOS, or removes its DEB package on Linux after the system asks for permission. Documents stay on the computer. An AppImage that was added by hand has to be removed by hand.
 
 The **cogwheel** opens Language settings: the display language, the spelling language and the dictionaries. The sidebar and the bell stay on that page.
+
+**Files** shows recent work only: the last 12 pieces of work that were changed in any Brightdesk app, newest first. It refreshes by itself while it is open. A click opens the app that the work belongs to. Work that was deleted cannot be opened, and work whose app is not installed is greyed out. Each app keeps its own list of titles and times on this computer (`Brightdesk Recent Work`); the Suite only reads those lists (`src/recent-work-store.js`).
 
 **Updates** are in the bell. Every time the Suite opens, in both modes, it asks GitHub for the latest releases of the Suite and of the installed apps. Nothing about the person or their documents is sent. Without a connection the Suite stays quiet.
 
