@@ -4,9 +4,8 @@
 
 The shared engine and adapter are in Brightdesk-Voice `main` ([#68](https://github.com/conz20/Brightdesk-Voice/pull/68)). Every product pins Voice `d4e5837`. How it works: [Voice adapter](https://github.com/conz20/Brightdesk-Voice/blob/main/docs/VOICE-ADAPTER.md).
 
-- **In `main`:** Suite, Pages, Sheets, Decks, Database, Forms, Planner, To Do and Workspace. Each passed its tests and built its installers with the engine inside on Windows x64, macOS universal and Linux x64.
-- **Notes [#129](https://github.com/conz20/Brightdesk-Notes/pull/129), open:** the Voice checks pass on all three systems. The OneNote helper's own check fails: the helper had never compiled, and seven of its tests still fail.
-- **Lists [#61](https://github.com/conz20/Brightdesk-Lists/pull/61), open:** private repository; GitHub will not start its checks because of billing. Its 321 tests pass on Linux in the cloud session.
+- **In `main`:** Suite, Pages, Sheets, Decks, Notes, Database, Forms, Planner, To Do and Workspace. Each passed its tests and built its installers with the engine inside on Windows x64, macOS universal and Linux x64.
+- **Lists [#61](https://github.com/conz20/Brightdesk-Lists/pull/61), open:** private repository whose free GitHub Actions allowance for December is used up, so GitHub starts none of its checks until it resets on 1 January 2027. Its 333 tests pass on Linux in the cloud session. Run the checks then, and merge if they pass.
 - **Not tested:** converting a real voice (needs a licensed model, microphone and speakers), an Intel Mac, and signed macOS builds. Dictation is separate and unchanged.
 
 ## Ten app windows — 19 December 2026 (interactive cloud session)
