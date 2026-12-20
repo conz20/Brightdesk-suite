@@ -200,6 +200,10 @@ On Windows and Linux, Electron's built-in spell checker used to download diction
 The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.
 
 
+### Mac microphone permission
+
+A signed Mac build blocks the microphone unless the installer declares it. `installer/entitlements.mac.plist` now does, so dictation and local voice conversion can ask for permission once the installers are signed. This has not been tested in a signed build, because signing credentials are not set up yet.
+
 ## Local voice conversion
 
 Brightdesk Office Suite includes a dedicated Voice conversion entry in its launcher. It opens the same shared Brightdesk Voice manager used by the ten standalone apps. Compatible VFRM model bundles are imported locally, with model licence and source-voice permission confirmations recorded on this device. Microphone capture, voice conversion and speaker output stay in the native process; the renderer only receives control and status events. Dictation remains a separate speech-to-text feature.
