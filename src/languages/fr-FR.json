@@ -161,6 +161,14 @@
     "language.allInstalled": "Tous les packs linguistiques de ce catalogue sont installés.",
     "common.words": "mots",
     "common.zoomIn": "Agrandir",
-    "common.zoomOut": "Réduire"
+    "common.zoomOut": "Réduire",
+    "settings.title": "Paramètres",
+    "appearance.title": "Apparence",
+    "appearance.description": "Choisissez l’apparence de la Suite. Vos applications et vos documents ne changent pas.",
+    "appearance.light": "Clair",
+    "appearance.dark": "Sombre",
+    "appearance.system": "Comme mon ordinateur",
+    "files.recentTitle": "Travaux récents",
+    "files.recentDescription": "Vos dernières modifications sont en haut. Cliquez dessus pour ouvrir l’application."
   }
 }

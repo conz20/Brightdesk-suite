@@ -7,8 +7,9 @@
   <meta name="color-scheme" content="light" />
   <title>Brightdesk Office Suite</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="suite-shell.css" />
 </head>
-<body>
+<body class="suite-navigation suite-home">
   <aside class="sidebar">
     <div class="section-label" id="sidebar-section-label">YOUR WORKSPACE</div>
     <button type="button" class="nav suite-nav active" id="home-nav" aria-current="page">
@@ -21,11 +22,11 @@
     </button>
     <button type="button" class="nav suite-nav" id="files-nav">
       <img class="app-icon-image" src="assets/icons/files.svg" alt="" aria-hidden="true" />
-      <span><b data-i18n="sidebar.files">Files</b><small data-i18n="sidebar.filesDescription">Open and save files on this device</small></span>
+      <span><b data-i18n="sidebar.files">Files</b><small>Your recent work</small></span>
     </button>
     <button type="button" class="nav suite-nav" id="voice-conversion-nav" aria-label="Voice conversion" title="Voice conversion">
-      <span class="app-icon" aria-hidden="true">♫</span>
-      <span><b>Voice conversion</b><small>Local models and audio</small></span>
+      <img class="app-icon-image" src="assets/icons/voice.svg" alt="" aria-hidden="true" />
+      <span><b>Voice</b><small>Local models and audio</small></span>
     </button>
     <div id="dynamic-app-nav"></div>
     <div class="sidebar-divider"></div>
@@ -39,8 +40,8 @@
       <div><div class="eyebrow" data-i18n="sidebar.workspace">YOUR WORKSPACE</div><h1 id="app-title">Your apps</h1></div>
       <div class="top-actions" id="top-actions"><span class="save-status" id="save-status" data-i18n="top.savedOnDevice">Saved on this device</span><button class="secondary" id="open-button" data-i18n="top.open">Open</button><button class="primary top-save-button" id="save-project"><img src="assets/icons/save.svg" alt="" aria-hidden="true" /><span data-i18n="top.saveProject">Save project</span></button><button class="secondary" id="export-button" data-i18n="top.export">Export</button><button type="button" id="open-notifications" class="icon-button top-notifications-button" aria-label="Open notifications" title="Notifications" aria-controls="notification-panel" aria-expanded="false"><img src="assets/icons/notifications.svg" alt="" aria-hidden="true" /><span id="notification-count" class="notification-count" hidden></span></button><section class="notification-popover" id="notification-panel" role="region" aria-label="Notifications" hidden><div class="notification-panel-header"><b>Notifications</b><button type="button" class="text-button" id="clear-notifications">Clear all</button></div><section id="update-settings-panel" class="update-settings-panel" aria-label="Updates"></section><div class="notification-list" id="notification-list"><p class="notification-empty">No notifications yet.</p></div></section><div class="notification-toast" id="notification-toast" role="status" aria-live="polite" hidden></div><button type="button" id="open-settings" class="icon-button top-settings-button" aria-label="Open Brightdesk settings" title="Settings"><img src="assets/icons/settings.svg" alt="" aria-hidden="true" /></button></div>
     </header>
-    <section class="welcome" id="welcome"><div><div class="eyebrow" data-i18n="welcome.eyebrow">YOUR WORK. ONE DESKTOP SUITE.</div><h2 id="welcome-title">Make room for your ideas.</h2><p id="welcome-desc">Write letters, reports and documents with Brightdesk Pages.</p></div></section>
-    <section class="workspace" id="workspace">
+    <section class="welcome" id="welcome" hidden><div><div class="eyebrow" data-i18n="welcome.eyebrow">YOUR WORK. ONE DESKTOP SUITE.</div><h2 id="welcome-title">Make room for your ideas.</h2><p id="welcome-desc">Write letters, reports and documents with Brightdesk Pages.</p></div></section>
+    <section class="workspace" id="workspace" hidden>
       <div class="document-bar"><input id="doc-title" value="Untitled document" aria-label="Document title" /><span class="local-tag" data-i18n="top.storedLocally">● Stored locally</span></div>
       <div id="ribbon-tabs" class="ribbon-tabs" role="tablist" aria-label="Application ribbon"></div>
       <div id="toolbar" class="toolbar" aria-label="Ribbon commands"></div>
@@ -359,26 +360,23 @@
     <section class="files-manager" id="files-manager" hidden>
       <div class="files-hero">
         <span class="eyebrow" data-i18n="files.eyebrow">YOUR FILES</span>
-        <h2 data-i18n="files.title">Files on this device</h2>
-        <p data-i18n="files.description">Open a supported file or save your current Brightdesk project. Your work stays on this computer.</p>
+        <h2 data-i18n="files.recentTitle">Recent work</h2>
+        <p data-i18n="files.recentDescription">What you changed last is at the top. Click it to open its app.</p>
       </div>
-      <div class="files-actions">
-        <article class="files-action-card">
-          <div class="files-action-icon"><img src="assets/icons/files.svg" alt="" aria-hidden="true" /></div>
-          <h3 data-i18n="files.openTitle">Open a file</h3>
-          <p data-i18n="files.openDescription">Choose a supported document, spreadsheet, presentation or Brightdesk project from this device.</p>
-          <button type="button" class="primary" id="files-open-button" data-i18n="files.openButton">Open file</button>
-        </article>
-        <article class="files-action-card">
-          <div class="files-action-icon"><img src="assets/icons/save.svg" alt="" aria-hidden="true" /></div>
-          <h3 data-i18n="files.saveTitle">Save your project</h3>
-          <p data-i18n="files.saveDescription">Save your current Brightdesk work to a location you choose on this device.</p>
-          <button type="button" class="secondary" id="files-save-button" data-i18n="files.saveButton">Save project</button>
-        </article>
-      </div>
-      <p class="files-note" data-i18n="files.note">Brightdesk does not upload your files to an online storage service.</p>
+      <p class="recent-message" id="recent-message" role="status" hidden></p>
+      <ul class="recent-list" id="recent-list" aria-label="Recent work"></ul>
+      <p class="recent-empty" id="recent-empty" hidden>Nothing here yet. When you change something in a Brightdesk app, it appears here.</p>
     </section>
     <section class="language-manager" id="language-manager" hidden>
+      <section class="appearance-section" id="appearance-section" aria-labelledby="appearance-title">
+        <h2 class="language-section-title" id="appearance-title" data-i18n="appearance.title">Appearance</h2>
+        <p data-i18n="appearance.description">Choose how the Suite looks. This does not change your apps or documents.</p>
+        <div class="appearance-options" role="radiogroup" aria-labelledby="appearance-title">
+          <label class="appearance-option"><input type="radio" name="appearance" value="light" /><span class="appearance-sample" aria-hidden="true"></span><span data-i18n="appearance.light">Light</span></label>
+          <label class="appearance-option"><input type="radio" name="appearance" value="dark" /><span class="appearance-sample dark" aria-hidden="true"></span><span data-i18n="appearance.dark">Dark</span></label>
+          <label class="appearance-option"><input type="radio" name="appearance" value="system" /><span class="appearance-sample system" aria-hidden="true"></span><span data-i18n="appearance.system">Match my computer</span></label>
+        </div>
+      </section>
       <div class="manager-hero"><div><div class="eyebrow" data-i18n="language.eyebrow">BRIGHTDESK LANGUAGE CENTRE</div><h2 data-i18n="language.title">Language settings</h2><p data-i18n="language.description">Choose how Brightdesk displays and checks language.</p></div></div>
       <div class="language-settings-grid">
         <article class="language-setting-card"><h3 data-i18n="language.displayTitle">Display language</h3><p data-i18n="language.displayDescription">Changes the language used for Brightdesk menus, labels and messages.</p><select id="display-language" aria-label="Display language"></select></article>
@@ -390,13 +388,12 @@
       <div class="manager-grid" id="available-language-grid"></div>
       <section class="dictionary-centre" aria-labelledby="dictionary-centre-title">
         <h3 class="language-section-title" id="dictionary-centre-title">Spelling dictionaries</h3>
-        <p class="dictionary-intro">Protected resources: you can install and select a language, but dictionary words, licences, source details and author credits cannot be edited, replaced or removed by users.</p>
-        <p class="dictionary-intro">Choose from the protected Brightdesk dictionary catalogue. Dictionary contents, original licence terms and attribution records cannot be edited or replaced by users.</p>
+        <p class="dictionary-intro">Dictionaries are protected: their words, licences, source details and author credits cannot be edited, replaced or removed.</p>
+        <p class="language-help" id="dictionary-status" role="status">No separate dictionaries installed yet.</p>
         <article class="language-setting-card dictionary-check-card">
           <h3>Check the current document</h3>
           <p>Choose an installed dictionary, then run a spelling check on the open Brightdesk Pages, Sheets, Decks or Notes document.</p>
           <div class="dictionary-check-controls"><select id="proofing-dictionary" aria-label="Spelling dictionary"></select><button class="primary" id="check-current-document">Check spelling</button></div>
-          <small class="language-help" id="dictionary-status" role="status">No separate dictionaries installed yet.</small>
         </article>
         <h3 class="language-section-title">Available spelling dictionaries</h3>
         <p class="dictionary-intro">Browse the 92 language and regional variants in the built-in catalogue. Search by language, region or locale code. Installing adds the original read-only dictionary pack for that locale.</p>
@@ -428,6 +425,7 @@
   <script src="update-settings.js"></script>
   <script src="app-setup-policy.js"></script>
   <script src="update-notices.js"></script>
+  <script src="recent-work-view.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

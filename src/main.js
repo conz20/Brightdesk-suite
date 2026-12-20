@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, dialog, Notification, screen, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, nativeTheme, Notification, screen, shell } = require('electron');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
@@ -39,6 +39,8 @@ const { createVoiceManagerHost } = require('@brightdesk/voice/electron/voice-man
 const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, mayUpdateByItself } = require('./update-policy');
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
+const { readRecentWork } = require('./recent-work-store');
+const { MIN_SIZE, chooseBounds, normalizeAppearance, readState: readWindowState, writeState: writeWindowState } = require('./window-state');
 const { findInstalledProducts, findProductRelease, findRunningProducts, findSuiteRelease, findUpdates, uninstallProduct } = require('./product-manager');
 let mainWindow;
 let agreementWindow;
@@ -209,14 +211,41 @@ function registerApplicationWindow(window, productId = applicationId) {
   return window;
 }
 
+const windowStatePath = path.join(app.getPath('userData'), 'window-state.json');
+
+function usableScreenAreas() {
+  const main = screen.getPrimaryDisplay();
+  return [main, ...screen.getAllDisplays().filter(display => display.id !== main.id)].map(display => display.workArea);
+}
+
+function rememberWindow(window) {
+  window.on('close', () => {
+    try { writeWindowState(windowStatePath, { bounds: window.getNormalBounds(), maximized: window.isMaximized() }); }
+    catch (error) { console.warn('The window size could not be saved.', error); }
+  });
+}
+
+// The window appears when its first picture is ready, so there is no white flash.
+function showWhenReady(window, maximized) {
+  const reveal = () => {
+    if (window.isDestroyed() || window.isVisible()) return;
+    if (maximized) window.maximize();
+    window.show();
+  };
+  window.once('ready-to-show', reveal);
+  window.webContents.once('did-fail-load', reveal);
+}
+
 function createWindow({ show = true } = {}) {
+  const saved = readWindowState(windowStatePath);
   mainWindow = registerApplicationWindow(new BrowserWindow({
-    width: 1440, height: 920, minWidth: 980, minHeight: 680, show,
+    ...chooseBounds(saved, usableScreenAreas()), minWidth: MIN_SIZE.width, minHeight: MIN_SIZE.height, show: false,
     title: applicationId ? `Brightdesk ${PRODUCT_MANIFEST[applicationId].name}` : 'Brightdesk Office Suite',
     icon: applicationId ? path.join(__dirname, 'assets', 'icons', PRODUCT_MANIFEST[applicationId].iconAsset) : undefined,
-    backgroundColor: '#f5f6fa',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#1b1b1e' : '#f5f6fa',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), partition: getProductSessionPartition(applicationId), contextIsolation: true, nodeIntegration: false, sandbox: true, additionalArguments: applicationId ? [`--brightdesk-app=${applicationId}`] : [] }
   }), applicationId);
+  if (show) { rememberWindow(mainWindow); showWhenReady(mainWindow, saved.maximized === true); }
   const rendererPath = resolveProductRendererPath(applicationId, { srcDirectory: __dirname });
   const hasProductRenderer = rendererPath !== path.join(__dirname, 'index.html');
   if (hasProductRenderer && applicationId === 'pages') {
@@ -263,6 +292,18 @@ ipcMain.handle('products:list', async event => {
   if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
   const [products, running] = await Promise.all([findInstalledProducts(), findRunningProducts()]);
   return Object.fromEntries(Object.entries(products).map(([id, { installed, version = null }]) => [id, { installed, version, running: installed && running.includes(id) }]));
+});
+ipcMain.handle('recent-work:list', async event => {
+  if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
+  return readRecentWork(app.getPath('appData'), Object.keys(PRODUCT_MANIFEST));
+});
+ipcMain.on('appearance:current', event => { event.returnValue = normalizeAppearance(readWindowState(windowStatePath).appearance); });
+ipcMain.handle('appearance:set', (event, value) => {
+  if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
+  const appearance = normalizeAppearance(value);
+  writeWindowState(windowStatePath, { appearance });
+  nativeTheme.themeSource = appearance;
+  return appearance;
 });
 ipcMain.handle('updates:find', async (event, reason) => {
   if (applicationId || !senderIsMain(event)) throw new Error('Invalid sender.');
@@ -790,7 +831,12 @@ app.whenReady().then(async () => {
     productName: 'Brightdesk Office Suite',
     getMainWindow: () => mainWindow
   });
-  Menu.setApplicationMenu(null);
+  // macOS needs its own menu for Copy, Paste, Hide and Quit to work from the keyboard.
+  Menu.setApplicationMenu(process.platform === 'darwin'
+    ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }])
+    : null);
+  // The page follows this setting, and so does the title bar. Light unless the person chose otherwise.
+  nativeTheme.themeSource = applicationId ? 'light' : normalizeAppearance(readWindowState(windowStatePath).appearance);
   if (process.env.BRIGHTDESK_SCREENSHOT_CAPTURE_TEST === '1') {
     await runScreenshotCaptureTest({
       app,

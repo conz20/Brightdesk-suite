@@ -21,29 +21,71 @@ The Suite's identity belongs in the installed application identity and native ap
 
 ## The Brightdesk Suite experience
 
-<p align="center"><img src="assets/product-experience/brightdesk-home-window.svg" alt="Brightdesk Suite Home window with all ten products" width="100%"></p>
+The Suite is the front door to the ten Brightdesk programs. It opens them, shows what is installed, lists recent work and brings updates.
 
-This is a vector drawing of the real Suite Home window as it was on 20 December 2026, running from source on Linux before any product is installed. It is not a verified screenshot of an installed copy.
+### Home
 
-### Design reference
+<p align="center"><img src="assets/product-experience/brightdesk-home.svg" alt="Brightdesk Suite Home with the navy side bar and all ten product cards" width="100%"></p>
 
-<p align="center"><img src="assets/product-experience/brightdesk-home.svg" alt="Brightdesk Suite Home design showing a 76-pixel full-height vertical navigation rail with stacked Home, Apps and Files icons and labels beside all ten product cards" width="100%"></p>
+The picture above is the refreshed Home screen design reference. The top bar reads **Your apps**. The products are headed **Your products**, with the line **Ten focused tools, connected by one Brightdesk experience.** The redundant **MY APPS** label is hidden on Home, so the section has one clear heading.
 
-The artwork above is the refreshed Home screen design reference. It shows the intended Brightdesk Suite appearance: a narrow, full-height navigation rail on the far left, ten original product cards, and Notifications and Settings controls.
+- **The cards always keep the same order:** Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do, then Workspace. Five sit side by side in a normal window, fewer in a smaller one.
+- **Each card has one colour**, the same as that product's logo and window. Names, text, lines and buttons line up from card to card.
+- **Each card says where it stands:** Checking, Not installed, Installed or In use.
+- **Top right:** 38 px circular Notifications and Settings controls.
 
-The illustrated rail is **76 px wide** at the 1600 × 900 reference size and runs the full height of the screen. It contains only three vertically stacked navigation buttons: each has its original icon above its name — **Home**, **Apps** and **Files**. **Home** is selected. There are no secondary descriptions, extra sidebar heading, repeated Brightdesk logo or wordmark, divider, or footer in this artwork. The Files icon is an open folder with a visible document stack.
+### Dark mode
 
-This is Brightdesk’s own design, using its original solid navy colour, icons and labels while taking compact far-left navigation-rail proportions as inspiration from Adobe Creative Cloud. The running Suite uses the same **76 px rail** on its Home, Apps and Files screens. Each destination is a real button, with its original icon above its name: **Home** opens the Home view, **Apps** opens product management, and **Files** opens local file access. The selected destination is highlighted. The rail has no secondary descriptions, extra heading, repeated Brightdesk logo or wordmark, divider, or footer. The Suite identity remains in the installed application identity and native application window.
+<p align="center"><img src="assets/product-experience/brightdesk-home-dark.svg" alt="Brightdesk Suite Home in dark mode" width="100%"></p>
 
-When a product workspace is active in the Suite, the Suite-level Home/Apps/Files rail is replaced by the wider contextual **SWITCH PRODUCT** sidebar. It shows other installed products that are enabled for navigation, excluding the active product and products the user has hidden. This preserves readable product names and keeps the compact rail focused on the three Suite destinations.
+In Settings, choose **Light**, **Dark** or **Match my computer**. The Suite starts in light. The choice is kept on this computer and does not change the apps or any document.
 
-The top bar reads **Your apps**. The product grid is headed **Your products** with the line **Ten focused tools, connected by one Brightdesk experience.** The redundant **MY APPS** label is hidden on Home so the section has one clear heading. The ten Home cards always appear left-to-right, top-to-bottom in this exact order: **Brightdesk Pages**, **Brightdesk Sheets**, **Brightdesk Decks**, **Brightdesk Notes**, **Brightdesk Database**, **Brightdesk Forms**, **Brightdesk Lists**, **Brightdesk Planner**, **Brightdesk To Do**, then **Brightdesk Workspace**. The Apps catalogue and Switch product navigation use the same order; saved installation order and filtering never reorder the remaining cards. Every Home card shows its full Brightdesk product name.
+### Apps
 
-The live Home, Apps and Files screens now use the same **76 px solid-navy rail** shown in the artwork. Product workspaces retain the wider contextual Switch product sidebar. The artwork’s main area retains a 34 px Home heading, 38 px circular Notifications and Settings controls, and 240 px product cards with 16 px column and 18 px row gaps. The grid presents five cards per row at this size and adapts to fewer columns on narrower screens.
+<p align="center"><img src="assets/product-experience/brightdesk-apps.svg" alt="The Apps page with four installed products" width="100%"></p>
 
-Home opens to the ten-product grid: five products across and two down, with fewer across in a smaller window. Apps uses the same grid for the installed apps only: those in use come first and are marked **In use**. Apps opens product management. Files provides local Open file and Save project actions. Product settings let users hide or restore an enabled product. Hiding a product removes it from the contextual navigation shown in the **Switch product** sidebar, but does not uninstall the product, remove local files or remove it from the Suite.
+Apps shows only the programs that are installed. Those in use come first and are marked **In use**. The three dots hold **Update**, **Hide from Switch product** and **Uninstall**. Hiding a product removes it from the contextual navigation shown in the **Switch product** sidebar, but does not uninstall it or touch any files.
 
-The Home artwork is the approved visual reference for the running Suite Home experience. Keep the live Home, Apps and Files rail aligned with this design.
+### Files
+
+<p align="center"><img src="assets/product-experience/brightdesk-files.svg" alt="The Files page with recent work from several products, newest first" width="100%"></p>
+
+Files lists the last 12 pieces of work that were changed in the Brightdesk apps, newest first. It refreshes by itself while it is open. A click opens the app that the work belongs to. Work whose app is not installed is greyed out, and deleted work cannot be opened. Each app keeps its own list of titles and times on this computer (`Brightdesk Recent Work`); the Suite only reads those lists (`src/recent-work-store.js`). Database, Decks, Forms, Notes, Planner, Sheets, To Do and Workspace keep such a list. Pages does not yet, and Lists has not been checked.
+
+### Settings
+
+<p align="center"><img src="assets/product-experience/brightdesk-settings.svg" alt="The Settings page with the light, dark and match my computer choices" width="100%"></p>
+
+The **cogwheel** opens Settings: the appearance, the display language, the spelling language and the dictionaries. Update choices are in the bell.
+
+### The side bar
+
+The side bar is 76 px wide. This 76 px rail stays in view while a page scrolls. Every destination has its own icon above its name: **Home**, **Apps**, **Files** and **Voice**. Home, Apps, Files and Settings all use the same 76 px solid-navy rail and the same page frame, so nothing jumps when moving between them. Voice opens the [voice conversion](#local-voice-conversion) window. The Suite logo is not repeated here; it belongs to the installed program and its window.
+
+### Keyboard
+
+| Keys | What they do |
+| --- | --- |
+| Ctrl+1, Ctrl+2, Ctrl+3 | Home, Apps, Files |
+| Ctrl+, (comma) | Settings |
+| Up, Down, Home, End | Move inside a three dots menu |
+| Esc | Close a menu or the bell |
+
+On a Mac, use Cmd instead of Ctrl.
+
+### The window
+
+The Suite remembers its size and place. If the screen it was on is gone, it opens on the main screen. This and the appearance are kept in `window-state.json` in the Suite's own data folder (`src/window-state.js`).
+
+### Before any app is installed
+
+<p align="center"><img src="assets/product-experience/brightdesk-home-window.svg" alt="Brightdesk Suite Home before any product is installed" width="100%"></p>
+
+### About these pictures
+
+They are drawings made from the real Suite window, version 0.1.0, running from source on Linux on 20 December 2026. The installed apps and the titles in Files are made-up examples. They are not screenshots of an installed copy, and Windows and macOS have not been checked by hand.
+
+The look of the Suite's own pages is in `src/suite-shell.css`, with one list of colours for light and one for dark. Older product screens use the wider **SWITCH PRODUCT** sidebar and `src/styles.css`.
 
 ## Independent application launching
 
@@ -57,8 +99,6 @@ Opening an app starts the program already installed on that computer. Each card 
 
 - **Install** and **Update** ask GitHub for the product's latest release and open its official page in the browser. The person downloads and runs the installer. The Suite never runs a downloaded file itself. No product has been released yet, so both currently say there is nothing to download.
 - **Uninstall** asks first, then starts the program's own uninstaller on Windows, moves the program to the Trash on macOS, or removes its DEB package on Linux after the system asks for permission. Documents stay on the computer. An AppImage that was added by hand has to be removed by hand.
-
-The **cogwheel** opens Language settings: the display language, the spelling language and the dictionaries. The sidebar and the bell stay on that page.
 
 **Updates** are in the bell. Every time the Suite opens, in both modes, it asks GitHub for the latest releases of the Suite and of the installed apps. Nothing about the person or their documents is sent. Without a connection the Suite stays quiet.
 

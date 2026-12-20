@@ -418,15 +418,21 @@ input:disabled, select:disabled, textarea:disabled, button:disabled { cursor: no
 .files-hero .eyebrow{color:#667995}
 .files-hero h2{margin:8px 0;font-size:26px;letter-spacing:-.65px;color:#1b2941}
 .files-hero p{max-width:650px;margin:0;color:#68778f;font-size:13px;line-height:1.6}
-.files-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:20px}
-.files-action-card{display:flex;min-height:220px;flex-direction:column;align-items:flex-start;padding:24px;border:1px solid #e1e6ef;border-radius:15px;background:#fff;box-shadow:0 5px 18px #1a2b4b0a}
-.files-action-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#f0f3fa}
-.files-action-icon img{width:23px;height:23px;display:block}
-.files-action-card h3{margin:16px 0 7px;color:#27364d;font-size:16px}
-.files-action-card p{flex:1;margin:0 0 18px;color:#68778f;font-size:12px;line-height:1.6}
-.files-action-card button{min-width:126px}
-.files-note{margin:18px 2px;color:#8995a7;font-size:11px}
-@media(max-width:700px){.files-hero{padding:20px}.files-hero h2{font-size:22px}.files-action-card{min-height:190px;padding:19px}}
+.recent-list{margin:20px 0 0;padding:0;list-style:none;border:1px solid #e1e6ef;border-radius:15px;background:#fff;box-shadow:0 5px 18px #1a2b4b0a;overflow:hidden}
+.recent-list:empty{display:none}
+.recent-list li+li{border-top:1px solid #edf0f5}
+.recent-item{display:flex;width:100%;align-items:center;gap:14px;padding:13px 20px;border:0;background:none;color:#27364d;font:inherit;text-align:left;cursor:pointer}
+.recent-item:hover:not(:disabled){background:#f5f8ff}
+.recent-item:focus-visible{outline:2px solid #2f6fed;outline-offset:-2px}
+.recent-item:disabled{cursor:default;opacity:.6}
+.recent-item img{width:32px;height:32px;flex:none}
+.recent-item span{display:flex;min-width:0;flex:1;flex-direction:column;gap:2px}
+.recent-item b{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+.recent-item small,.recent-item time{color:#5f6e85;font-size:12px}
+.recent-item time{flex:none}
+.recent-message{margin:16px 2px 0;color:#9a3412;font-size:13px}
+.recent-empty{margin:20px 0 0;padding:34px 24px;border:1px dashed #d5dce8;border-radius:15px;color:#5f6e85;font-size:13px;text-align:center}
+@media(max-width:700px){.files-hero{padding:20px}.files-hero h2{font-size:22px}.recent-item{padding:12px 14px}}
 
 /* The production sidebar follows the approved deep-navy Brightdesk shell. */
 .sidebar{background:#14233f;border-right:1px solid #253957;color:#fff}

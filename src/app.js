@@ -471,6 +471,7 @@ function renderGenericWorkspace() {
 function renderAppManager() {
   const grid = $('app-manager-grid'); grid.innerHTML = '';
   const homeView = state.view === 'home';
+  const checking = !state.products;
   const inUse = item => Boolean(state.products?.[item.id]?.running);
   // Home offers all ten products. Apps holds the installed ones, with those in use first.
   const shown = homeView ? catalog : catalog.filter(item => installedApp(item.id)).sort((left, right) => inUse(right) - inUse(left));
@@ -488,15 +489,16 @@ function renderAppManager() {
   shown.forEach(item => {
     const canInstall = item.availability === 'available';
     const selected = state.firstRunSelection.has(item.id);
-    const isInstalled = installedApp(item.id);
+    const isInstalled = !checking && installedApp(item.id);
     const card = document.createElement('article'); card.className = 'app-card'; card.dataset.appId = item.id;
     const header = document.createElement('div'); header.className = 'app-card-header';
     const icon = document.createElement('img'); icon.className = 'app-icon-image app-card-app-icon'; icon.src = appIconPath(item); icon.alt = `${item.name} icon`; icon.width = 48; icon.height = 48;
     const heading = document.createElement('div'); heading.className = 'app-card-heading';
-    const name = document.createElement('b'); name.textContent = item.name;
+    // "To Do" is one name, so it never breaks across two lines.
+    const name = document.createElement('b'); name.textContent = item.name.replace('To Do', 'To\u00a0Do');
     const subtitle = document.createElement('small'); subtitle.textContent = item.subtitle;
-    const stateChip = document.createElement('span'); stateChip.className = `app-status-chip ${!canInstall ? 'development' : (isInstalled ? 'installed' : 'available')}`;
-    stateChip.textContent = !canInstall ? 'In development' : (inUse(item) ? 'In use' : (isInstalled ? 'Installed' : 'Not installed'));
+    const stateChip = document.createElement('span'); stateChip.className = `app-status-chip ${!canInstall ? 'development' : (checking ? 'checking' : (isInstalled ? 'installed' : 'available'))}`;
+    stateChip.textContent = !canInstall ? 'In development' : checking ? 'Checking…' : (inUse(item) ? 'In use' : (isInstalled ? 'Installed' : 'Not installed'));
     heading.append(name, subtitle, stateChip);
     const menuWrap = document.createElement('div'); menuWrap.className = 'app-card-menu-wrap';
     const menuTrigger = document.createElement('button'); menuTrigger.type = 'button'; menuTrigger.className = 'app-card-menu-trigger'; menuTrigger.title = 'Product settings'; menuTrigger.setAttribute('aria-label', `More options for ${item.name}`); menuTrigger.setAttribute('aria-haspopup', 'menu'); menuTrigger.setAttribute('aria-expanded', 'false');
@@ -524,6 +526,17 @@ function renderAppManager() {
       document.querySelectorAll('.app-card-menu').forEach(openMenu => { openMenu.hidden = true; openMenu.closest('.app-card-menu-wrap')?.querySelector('.app-card-menu-trigger')?.setAttribute('aria-expanded', 'false'); });
       menu.hidden = !shouldOpen;
       menuTrigger.setAttribute('aria-expanded', String(shouldOpen));
+      if (shouldOpen) menu.querySelector('button:not(:disabled)')?.focus();
+    });
+    menuWrap.addEventListener('keydown', event => {
+      if (menu.hidden) return;
+      if (event.key === 'Escape') { menuTrigger.focus(); return; }
+      const choices = [...menu.querySelectorAll('button:not(:disabled)')];
+      const current = choices.indexOf(document.activeElement);
+      const target = { ArrowDown: current + 1, ArrowUp: current < 0 ? -1 : current - 1, Home: 0, End: -1 }[event.key];
+      if (target === undefined || !choices.length) return;
+      event.preventDefault();
+      choices.at(target % choices.length).focus();
     });
     menuWrap.append(menuTrigger, menu); header.append(icon, heading, menuWrap);
     const description = document.createElement('p'); description.textContent = item.description;
@@ -551,6 +564,7 @@ function renderAppManager() {
         button.addEventListener('click', () => manageProduct(item.id, run)); footer.append(button);
       };
       if (!isInstalled) addAction('Install', 'primary', window.brightdesk.getProduct);
+      if (checking) footer.querySelector('button').disabled = true;
     }
     const message = document.createElement('p'); message.className = 'app-card-message'; message.setAttribute('role', 'status');
     message.textContent = state.productMessages?.[item.id] || ''; message.hidden = !message.textContent;
@@ -730,7 +744,6 @@ function languageCard(pack, installed) {
   const name = document.createElement('b'); name.textContent = pack.name;
   const subtitle = document.createElement('small'); subtitle.textContent = `${pack.nativeName} · ${pack.code}`;
   heading.append(name, subtitle); header.append(icon, heading);
-  const description = document.createElement('p'); description.textContent = installed ? t('language.installed') : t('language.install');
   const footer = document.createElement('div'); footer.className = 'app-card-footer';
   const stateLabel = document.createElement('span'); stateLabel.className = installed ? 'app-state installed' : 'app-state';
   stateLabel.textContent = pack.code === 'en-AU' ? 'Default · protected' : (installed ? 'Installed · protected' : ''); footer.append(stateLabel);
@@ -740,7 +753,7 @@ function languageCard(pack, installed) {
     const install = document.createElement('button'); install.className = 'primary small-action'; install.textContent = t('language.install');
     install.addEventListener('click', () => installLanguagePack(pack.code)); footer.append(install);
   }
-  card.append(header, description, footer); return card;
+  card.append(header, footer); return card;
 }
 function renderLanguageManager() {
   const installedGrid = $('installed-language-grid'), availableGrid = $('available-language-grid');
@@ -799,7 +812,7 @@ function renderDictionaryManager() {
     const source = document.createElement('small'); source.className = 'dictionary-source'; source.textContent = `Verified local pack · provenance revision ${item.upstreamRevision || 'recorded'}`;
     const footer = document.createElement('div'); footer.className = 'app-card-footer';
     const status = document.createElement('span'); status.className = 'app-state installed'; status.textContent = 'Installed · protected'; footer.append(status);
-    card.append(header, description, source, footer); grid.append(card);
+    card.title = source.textContent; card.append(header, description, source, footer); grid.append(card);
   }
   select.value = state.selectedDictionary;
   $('dictionary-status').textContent = state.installedDictionaries.length
@@ -854,7 +867,7 @@ function renderAvailableDictionaryCatalogue() {
     install.disabled = item.installed || !available; install.dataset.dictionaryId = item.id;
     if (available && !item.installed) install.addEventListener('click', () => installCatalogueDictionary(item.id));
     footer.append(install);
-    card.append(header, description, source, footer); grid.append(card);
+    card.title = source.textContent; card.append(header, description, source, footer); grid.append(card);
   }
   if (!visible.length) {
     const empty = document.createElement('p'); empty.className = 'language-empty'; empty.textContent = 'No dictionaries match that search.'; grid.append(empty);
@@ -901,7 +914,7 @@ async function checkCurrentDocumentSpelling() {
   } catch (error) { $('dictionary-status').textContent = `Spell check failed: ${error.message}`; }
 }
 async function openLanguageManager() {
-  state.view = 'languages';
+  state.view = 'languages'; render();
   try { await refreshLanguageData(); await refreshDictionaries(); } catch (error) { console.error(error); $('language-status').textContent = error.message; }
   render();
 }
@@ -966,9 +979,12 @@ function render() {
   $('app-manager').querySelector('.manager-bottom').hidden = home;
   $('files-manager').hidden = !files;
   $('language-manager').hidden = !languages;
+  $('appearance-section').hidden = Boolean(launchAppId);
+  // Documents are open in their own programs, so the Suite has none to check.
+  $('language-manager').querySelector('.dictionary-check-card').hidden = !launchAppId;
   $('workspace').hidden = suitePage || files || languages;
   $('welcome').hidden = suitePage || files || languages || ['todo','lists','forms','planner','database','loop'].includes(state.app);
-  $('app-title').textContent = home ? t('home.title') : (manager ? t('sidebar.applications') : (files ? 'Files' : (languages ? t('language.title') : (catalog.find(item => item.id === state.app)?.name || state.app))));
+  $('app-title').textContent = home ? t('home.title') : (manager ? t('sidebar.applications') : (files ? 'Files' : (languages ? t(launchAppId ? 'language.title' : 'settings.title') : (catalog.find(item => item.id === state.app)?.name || state.app))));
   $('top-actions').hidden = languages && Boolean(launchAppId);
   $('save-status').hidden = suitePage || files || languages;
   $('open-button').hidden = suitePage || files || languages;
@@ -1199,7 +1215,7 @@ document.addEventListener('keydown', event => {
 });
 $('home-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'home';render();});
 $('app-centre-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'manager';render();});
-$('files-nav').addEventListener('click',()=>{if(launchAppId)return;state.view = 'files';render();});
+$('files-nav').addEventListener('click',()=>{if(launchAppId)return;$('recent-message').hidden=true;state.view = 'files';render();refreshRecentWork().catch(error => console.error('Recent work could not be read.', error));});
 $('voice-conversion-nav').addEventListener('click', async () => {
   if (launchAppId) return;
   const button = $('voice-conversion-nav');
@@ -1208,12 +1224,29 @@ $('voice-conversion-nav').addEventListener('click', async () => {
   catch (error) { alert('Brightdesk Voice could not open: ' + (error?.message || 'conversion-failed')); }
   finally { button.disabled = false; }
 });
-$('files-open-button').addEventListener('click', openFile);
-$('files-save-button').addEventListener('click', saveProject);
 $('open-settings').addEventListener('click',()=>{if (!launchAppId) openLanguageManager();});
 $('open-notifications').addEventListener('click',()=>{const panel=$('notification-panel');$('notification-toast').hidden=true;panel.hidden=!panel.hidden;$('open-notifications').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)rememberUpdatesSeen();});
 $('clear-notifications').addEventListener('click',clearNotifications);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('notification-panel').hidden){$('notification-panel').hidden=true;$('open-notifications').setAttribute('aria-expanded','false');}});
+// A click anywhere else closes the bell.
+document.addEventListener('pointerdown', event => {
+  if (!$('notification-panel').hidden && !event.target.closest('#notification-panel, #open-notifications, #notification-toast')) closeNotifications();
+});
+const appearanceOptions = [...document.querySelectorAll('input[name="appearance"]')];
+function showAppearance(value) { (appearanceOptions.find(option => option.value === value) || appearanceOptions[0]).checked = true; }
+let appearance = window.brightdesk.appearance;
+showAppearance(appearance);
+appearanceOptions.forEach(option => option.addEventListener('change', async () => {
+  try { appearance = await window.brightdesk.setAppearance(option.value); }
+  catch (error) { console.error('The appearance could not be saved.', error); showAppearance(appearance); $('language-status').textContent = 'The appearance could not be changed. Try again.'; }
+}));
+// Ctrl (Cmd on a Mac) with 1, 2 or 3 goes to Home, Apps or Files. With a comma it opens Settings.
+const SHORTCUTS = { 1: 'home-nav', 2: 'app-centre-nav', 3: 'files-nav', ',': 'open-settings' };
+document.addEventListener('keydown', event => {
+  if (launchAppId || event.altKey || event.shiftKey || !(window.brightdesk.platform === 'darwin' ? event.metaKey : event.ctrlKey)) return;
+  if (!Object.hasOwn(SHORTCUTS, event.key)) return;
+  event.preventDefault(); closeNotifications(); $(SHORTCUTS[event.key]).click();
+});
 $('manage-languages').addEventListener('click',openLanguageManager);
 $('display-language').addEventListener('change',event=>changeDisplayLanguage(event.target.value));
 $('proofing-language').addEventListener('change',event=>changeProofingLanguage(event.target.value));
@@ -1247,12 +1280,66 @@ loadLocal();
     if (version) { $('footer-version').textContent = `Brightdesk ${version}`; }
   } catch (error) { console.warn('The desktop version could not be read.', error); }
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
+  // Home is there at once. The cards say Checking until the computer has answered.
+  if (!launchAppId) { state.setupComplete = true; state.view = 'home'; render(); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
-  try { await refreshProducts(); } catch (error) { console.error('Installed products could not be read.', error); }
+  try { await refreshProducts(); } catch (error) { state.products ??= {}; console.error('Installed products could not be read.', error); }
   render();
   // Last, so that it can compare with what is really installed.
   if (!launchAppId) checkUpdates('opened').catch(reportUpdateCheck);
 })();
+// The programs write these lists while they are used, so the open Files page keeps looking.
+let recentWorkShown = '';
+function renderRecentWork(work) {
+  const rows = work.map(item => ({
+    ...item,
+    app: catalog.find(entry => entry.id === item.productId),
+    installed: Boolean(state.products?.[item.productId]?.installed),
+    time: window.BrightdeskRecentWork.describeTime(item.changedAt)
+  }));
+  const next = JSON.stringify(rows);
+  // A redraw would take the keyboard focus away, so it only happens after a change.
+  if (next === recentWorkShown) return;
+  recentWorkShown = next;
+  const focused = document.activeElement?.dataset?.recentWork;
+  $('recent-list').replaceChildren(...rows.map(row => {
+    const line = document.createElement('li');
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'recent-item';
+    button.dataset.recentWork = `${row.productId}/${row.id}`; button.disabled = !row.installed;
+    const icon = document.createElement('img'); icon.src = appIconPath(row.app); icon.alt = '';
+    const label = document.createElement('span');
+    const title = document.createElement('b'); title.textContent = row.title;
+    const program = document.createElement('small'); program.textContent = row.installed ? row.app.name : `${row.app.name} is not installed`;
+    const time = document.createElement('time'); time.dateTime = new Date(row.changedAt).toISOString(); time.textContent = row.time;
+    label.append(title, program); button.append(icon, label, time);
+    button.addEventListener('click', () => openRecentWork(row));
+    line.append(button); return line;
+  }));
+  $('recent-empty').hidden = rows.length > 0;
+  [...$('recent-list').querySelectorAll('button')].find(button => button.dataset.recentWork === focused)?.focus();
+}
+function showRecentMessage(message) { $('recent-message').textContent = message; $('recent-message').hidden = !message; }
+async function refreshRecentWork() {
+  if (launchAppId || state.view !== 'files') return [];
+  const work = await window.brightdesk.listRecentWork() || [];
+  renderRecentWork(work);
+  return work;
+}
+async function openRecentWork({ productId, id, title, app }) {
+  showRecentMessage('');
+  try {
+    const work = await refreshRecentWork();
+    if (!work.some(item => item.productId === productId && item.id === id)) {
+      showRecentMessage(`“${title}” could not be found. It may have been deleted in ${app.name}.`);
+      return;
+    }
+    await window.brightdesk.openApplication(productId);
+  } catch (error) { showRecentMessage(error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')); }
+}
+const reportRecentWork = error => console.error('Recent work could not be read.', error);
+if (!launchAppId) {
+  setInterval(() => { if (!document.hidden) refreshRecentWork().catch(reportRecentWork); }, 2000);
+}
 // Programs can be installed or removed while the Suite is open.
 function refreshAfterChange() {
   if (launchAppId) return;

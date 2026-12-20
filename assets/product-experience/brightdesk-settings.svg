@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<title id="title">Brightdesk Suite Settings</title>
+<desc id="desc">The Settings page with the light, dark and match my computer choices, and the language settings.</desc>
+<rect width="1440" height="900" fill="#F4F6FA"/>
+<rect x="0" y="0" width="76" height="900" fill="#14233F"/>
+<g id="sidebar-home">
+<svg data-icon="line" x="26" y="22.67" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9D6ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg>
+<text x="22.22" y="62.67" font-size="11" font-weight="650" textLength="31.56" fill="#C4CFE2">Home</text>
+</g>
+<g id="sidebar-applications">
+<svg data-icon="line" x="26" y="94.67" id="apps-launcher-icon" width="24" height="24" viewBox="0 0 32 32"><rect x="3" y="3" width="11" height="11" rx="2.5" fill="none" stroke="#C9D6ED" stroke-width="1.8"/><rect x="18" y="3" width="11" height="11" rx="2.5" fill="none" stroke="#C9D6ED" stroke-width="1.8"/><rect x="3" y="18" width="11" height="11" rx="2.5" fill="none" stroke="#C9D6ED" stroke-width="1.8"/><rect x="18" y="18" width="11" height="11" rx="2.5" fill="none" stroke="#C9D6ED" stroke-width="1.8"/></svg>
+<text x="23.88" y="134.67" font-size="11" font-weight="650" textLength="28.25" fill="#C4CFE2">Apps</text>
+</g>
+<g id="sidebar-files">
+<svg data-icon="line" x="26" y="166.67" id="files-folder-documents-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9D6ED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path data-role="document-stack" d="M7 8V4.2A1.2 1.2 0 0 1 8.2 3h6.4L18 6.4V17H7z"/><path d="M14.5 3.2v3.5H18M9.5 9.5h6M9.5 12.5h6"/><path d="M3 9h5l1.8 2H21v8.2a1.3 1.3 0 0 1-1.3 1.3H4.3A1.3 1.3 0 0 1 3 19.2z"/><path d="M3 9V7.3A1.3 1.3 0 0 1 4.3 6H7"/></svg>
+<text x="25.42" y="206.67" font-size="11" font-weight="650" textLength="25.14" fill="#C4CFE2">Files</text>
+</g>
+<g id="sidebar-voice">
+<svg data-icon="line" x="26" y="238.67" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9D6ED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M7.5 6.5v11M12 3.5v17M16.5 7.5v9M21 10.5v3"/></svg>
+<text x="22.84" y="278.67" font-size="11" font-weight="650" textLength="30.3" fill="#C4CFE2">Voice</text>
+</g>
+<path d="M108 113.59h1292" stroke="#E0E6EF"/>
+<text x="108" y="47" font-size="11" font-weight="700" textLength="121.5" fill="#5F6E85">YOUR WORKSPACE</text>
+<text x="108" y="90" font-size="34" font-weight="680" textLength="127.61" fill="#1B2941">Settings</text>
+<g id="notifications-bell">
+<rect x="1314.5" y="48.05" width="37" height="37" rx="18.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<svg data-icon="line" x="1324" y="57.55" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#53627B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/>
+  <path d="M10 21h4"/>
+</svg>
+</g>
+<g id="settings-cogwheel">
+<rect x="1362.5" y="48.05" width="37" height="37" rx="18.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<svg data-icon="line" x="1372" y="57.55" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#53627B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/>
+  <path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.45-1.12-1.8-3.12-1.72.7a7.7 7.7 0 0 0-2.6-1.5L14.45 3h-4.9l-.28 2.46a7.7 7.7 0 0 0-2.6 1.5l-1.72-.7-1.8 3.12L4.6 10.5a7.7 7.7 0 0 0 0 3l-1.45 1.12 1.8 3.12 1.72-.7a7.7 7.7 0 0 0 2.6 1.5L9.55 21h4.9l.28-2.46a7.7 7.7 0 0 0 2.6-1.5l1.72.7 1.8-3.12L19.4 13.5Z"/>
+</svg>
+</g>
+<text x="108" y="159.09" font-size="20" font-weight="700" textLength="115.98" fill="#1B2941">Appearance</text>
+<text x="108" y="182.09" font-size="13.5" font-weight="400" textLength="485.97" fill="#5F6E85">Choose how the Suite looks. This does not change your apps or documents.</text>
+<rect x="108.5" y="199.59" width="171" height="121" rx="12.5" fill="#FFFFFF" stroke="#4642B8"/>
+<rect x="119.5" y="210.59" width="149" height="73" rx="7.5" fill="#F4F6FA" stroke="#D5DDE9"/>
+<path d="M133 211.09H127a7 7 0 0 0-7 7V276.09a7 7 0 0 0 7 7H133Z" fill="#14233F"/>
+<rect x="144" y="225.09" width="35" height="45" rx="5" fill="#FFFFFF" stroke="#D5DDE9"/>
+<rect x="186" y="225.09" width="35" height="45" rx="5" fill="#FFFFFF" stroke="#D5DDE9"/>
+<rect x="228" y="225.09" width="35" height="45" rx="5" fill="#FFFFFF" stroke="#D5DDE9"/>
+<text x="122" y="306.09" font-size="13" font-weight="600" textLength="31.44" fill="#1B2941">Light</text>
+<rect x="292.5" y="199.59" width="171" height="121" rx="12.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="303.5" y="210.59" width="149" height="73" rx="7.5" fill="#1B1B1E" stroke="#505058"/>
+<path d="M317 211.09H311a7 7 0 0 0-7 7V276.09a7 7 0 0 0 7 7H317Z" fill="#14233F"/>
+<rect x="328" y="225.09" width="35" height="45" rx="5" fill="#34343A" stroke="#505058"/>
+<rect x="370" y="225.09" width="35" height="45" rx="5" fill="#34343A" stroke="#505058"/>
+<rect x="412" y="225.09" width="35" height="45" rx="5" fill="#34343A" stroke="#505058"/>
+<text x="306" y="306.09" font-size="13" font-weight="600" textLength="29.63" fill="#1B2941">Dark</text>
+<rect x="476.5" y="199.59" width="171" height="121" rx="12.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="487.5" y="210.59" width="149" height="73" rx="7.5" fill="#F4F6FA" stroke="#D5DDE9"/>
+<path d="M574 211.09H630a6 6 0 0 1 6 6V277.09a6 6 0 0 1-6 6H550Z" fill="#1B1B1E"/>
+<path d="M501 211.09H495a7 7 0 0 0-7 7V276.09a7 7 0 0 0 7 7H501Z" fill="#14233F"/>
+<rect x="512" y="225.09" width="35" height="45" rx="5" fill="#FFFFFF" stroke="#D5DDE9"/>
+<rect x="554" y="225.09" width="35" height="45" rx="5" fill="#34343A" stroke="#505058"/>
+<rect x="596" y="225.09" width="35" height="45" rx="5" fill="#34343A" stroke="#505058"/>
+<text x="490" y="306.09" font-size="13" font-weight="600" textLength="125.72" fill="#1B2941">Match my computer</text>
+<text x="108" y="366.09" font-size="20" font-weight="700" textLength="174.19" fill="#1B2941">Language settings</text>
+<text x="108" y="391.09" font-size="13.5" font-weight="400" textLength="585.55" fill="#5F6E85">Install language packs to change Brightdesk’s menus and tools. Choose a separate proofing</text>
+<text x="108" y="412.02" font-size="13.5" font-weight="400" textLength="259.67" fill="#5F6E85">language for spelling in your documents.</text>
+<rect x="108" y="437.94" width="639.5" height="183.78" rx="14" fill="#14233F" opacity="0.05"/>
+<rect x="108.5" y="434.44" width="638.5" height="182.78" rx="13.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<text x="127" y="466.94" font-size="14" font-weight="700" textLength="117.52" fill="#1B2941">Display language</text>
+<text x="127" y="492.94" font-size="13" font-weight="400" textLength="569.98" fill="#4D5D75">Changes the language used for Brightdesk menus, buttons and tools. Changes apply straight</text>
+<text x="127" y="513.08" font-size="13" font-weight="400" textLength="35.53" fill="#4D5D75">away.</text>
+<rect x="127.5" y="531.72" width="600.5" height="37" rx="5.5" fill="#FFFFFF" stroke="#CDD6E4"/>
+<text x="137" y="554.82" font-size="13" font-weight="400" fill="#1B2941">English (Australia) (en-AU)</text>
+<path d="M710.5 548.22l4 4 4-4" fill="none" stroke="#1B2941" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="760.5" y="437.94" width="639.5" height="183.78" rx="14" fill="#14233F" opacity="0.05"/>
+<rect x="761" y="434.44" width="638.5" height="182.78" rx="13.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<text x="779.5" y="466.94" font-size="14" font-weight="700" textLength="125.48" fill="#1B2941">Proofing language</text>
+<text x="779.5" y="492.94" font-size="13" font-weight="400" textLength="565.27" fill="#4D5D75">Sets the language used for spelling checks while you write. This setting is separate from the</text>
+<text x="779.5" y="513.08" font-size="13" font-weight="400" textLength="107.55" fill="#4D5D75">display language.</text>
+<rect x="780" y="531.72" width="600.5" height="37" rx="5.5" fill="#FFFFFF" stroke="#CDD6E4"/>
+<text x="789.5" y="554.82" font-size="13" font-weight="400" fill="#1B2941">English (Australia) (en-AU)</text>
+<path d="M1363 548.22l4 4 4-4" fill="none" stroke="#1B2941" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="779.5" y="593.22" font-size="13" font-weight="400" textLength="427.17" fill="#5F6E85">The selected spelling dictionary is supported by this Brightdesk build.</text>
+<text x="108" y="665.72" font-size="16" font-weight="700" textLength="190.45" fill="#1B2941">Installed language packs</text>
+<rect x="108" y="685.72" width="422.66" height="69" rx="12" fill="#14233F" opacity="0.05"/>
+<rect x="108.5" y="682.22" width="421.66" height="68" rx="11.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="125" y="696.72" width="40" height="40" rx="9" fill="#EFEEFE"/>
+<text x="136.58" y="721.22" font-size="12" font-weight="750" textLength="16.84" fill="#4642B8">EN</text>
+<text x="176" y="712.06" font-size="14" font-weight="700" textLength="121.78" fill="#1B2941">English (Australia)</text>
+<text x="176" y="730.56" font-size="12" font-weight="400" textLength="148.86" fill="#5F6E85">English (Australia) · en-AU</text>
+<text x="408.02" y="720.72" font-size="12" font-weight="400" textLength="105.64" fill="#1F6B43">Default · protected</text>
+<text x="108" y="798.72" font-size="16" font-weight="700" textLength="195.02" fill="#1B2941">Available language packs</text>
+<rect x="108" y="818.72" width="422.66" height="69" rx="12" fill="#14233F" opacity="0.05"/>
+<rect x="108.5" y="815.22" width="421.66" height="68" rx="11.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="125" y="829.72" width="40" height="40" rx="9" fill="#EFEEFE"/>
+<text x="137.33" y="854.22" font-size="12" font-weight="750" textLength="15.33" fill="#4642B8">FR</text>
+<text x="176" y="845.06" font-size="14" font-weight="700" textLength="105.14" fill="#1B2941">French (France)</text>
+<text x="176" y="863.56" font-size="12" font-weight="400" textLength="137.98" fill="#5F6E85">Français (France) · fr-FR</text>
+<rect x="453.2" y="830.22" width="60.45" height="38" rx="7" fill="#5B57D9"/>
+<text x="464.2" y="854.22" font-size="13" font-weight="650" textLength="38.45" fill="#FFFFFF">Install</text>
+<rect x="542.66" y="818.72" width="422.67" height="69" rx="12" fill="#14233F" opacity="0.05"/>
+<rect x="543.16" y="815.22" width="421.67" height="68" rx="11.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="559.66" y="829.72" width="40" height="40" rx="9" fill="#EFEEFE"/>
+<text x="571.47" y="854.22" font-size="12" font-weight="750" textLength="16.36" fill="#4642B8">DE</text>
+<text x="610.66" y="845.06" font-size="14" font-weight="700" textLength="127.41" fill="#1B2941">German (Germany)</text>
+<text x="610.66" y="863.56" font-size="12" font-weight="400" textLength="175.86" fill="#5F6E85">Deutsch (Deutschland) · de-DE</text>
+<rect x="887.88" y="830.22" width="60.45" height="38" rx="7" fill="#5B57D9"/>
+<text x="898.88" y="854.22" font-size="13" font-weight="650" textLength="38.45" fill="#FFFFFF">Install</text>
+<rect x="977.33" y="818.72" width="422.66" height="69" rx="12" fill="#14233F" opacity="0.05"/>
+<rect x="977.83" y="815.22" width="421.66" height="68" rx="11.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="994.33" y="829.72" width="40" height="40" rx="9" fill="#EFEEFE"/>
+<text x="1006.55" y="854.22" font-size="12" font-weight="750" textLength="15.55" fill="#4642B8">ES</text>
+<text x="1045.33" y="845.06" font-size="14" font-weight="700" textLength="104.97" fill="#1B2941">Spanish (Spain)</text>
+<text x="1045.33" y="863.56" font-size="12" font-weight="400" textLength="142.63" fill="#5F6E85">Español (España) · es-ES</text>
+<rect x="1322.53" y="830.22" width="60.45" height="38" rx="7" fill="#5B57D9"/>
+<text x="1333.53" y="854.22" font-size="13" font-weight="650" textLength="38.45" fill="#FFFFFF">Install</text>
+</svg>

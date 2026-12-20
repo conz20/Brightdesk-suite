@@ -40,7 +40,7 @@ test('new selections and removals preserve the canonical product order', () => {
 
 test('Home artwork presents all ten full Brightdesk product names in the approved order', () => {
   const svg = fs.readFileSync(path.join(__dirname, '..', 'assets', 'product-experience', 'brightdesk-home.svg'), 'utf8');
-  const labels = [...svg.matchAll(/<text[^>]*font-size="16"[^>]*>(Brightdesk (?:Pages|Sheets|Decks|Notes|Database|Forms|Lists|Planner|To Do|Workspace))<\/text>/g)].map(match => match[1]);
+  const labels = [...svg.matchAll(/<g id="card-[a-z]+" aria-label="([^"]+)">/g)].map(match => match[1]);
   assert.deepEqual(labels, expectedNames);
 });
 

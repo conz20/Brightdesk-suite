@@ -1,5 +1,16 @@
 # Brightdesk agent checkpoint
 
+## Suite launcher finish — 20 December 2026 (interactive cloud session)
+
+The owner asked for a more professional Suite with the same layout, and approved the work.
+
+- **Look:** `src/suite-shell.css` finishes Home, Apps, Files and Settings, in light and dark. `src/styles.css` still serves the older product screens.
+- **Files:** lists recent work. This was built on 18 December on `feat/files-recent-work` and never merged; that branch is now superseded. Pages does not write a recent work list yet. Lists was not checked.
+- **Start-up check:** it expected the window title "Brightdesk" and always failed. It now expects the real title.
+- **Window:** remembers its size and place, and opens without a white flash. macOS gets its standard menu, so Copy, Paste and Quit work from the keyboard.
+- **Checked:** the real Suite on Linux, in light and dark, from 980 to 1920 px wide.
+- **Not checked:** Windows and macOS by hand, and an installed copy.
+
 ## Local voice conversion — 20 December 2026
 
 The shared engine and adapter are in Brightdesk-Voice `main` ([#68](https://github.com/conz20/Brightdesk-Voice/pull/68)). Every product pins Voice `d4e5837`. How it works: [Voice adapter](https://github.com/conz20/Brightdesk-Voice/blob/main/docs/VOICE-ADAPTER.md).
