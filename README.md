@@ -15,6 +15,8 @@ Brightdesk has its own original visual identity: a geometric four-panel mark, a 
 
 The full logo combines the four-panel symbol with the **brightdesk** wordmark and **OFFICE SUITE** lettering. The standalone application mark is the four-panel symbol without the wordmark. View the [full Brightdesk logo SVG](assets/brand/brightdesk-logo.svg) or the [standalone Suite mark SVG](src/assets/brand/brightdesk-suite-mark.svg).
 
+The Suite icon and the ten product icons were redrawn on 20 December 2026 as one family: the same ideas and product colours, on one shared grid. The interface pictures in this README were made before that and still show the earlier icons.
+
 The Suite's identity belongs in the installed application identity and native application window, not repeated inside the Home artwork. The Home design stays focused on the customer's products and work.
 
 ## The Brightdesk Suite experience
