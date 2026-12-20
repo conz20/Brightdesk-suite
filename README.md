@@ -204,4 +204,4 @@ Brightdesk Office Suite includes a dedicated Voice conversion entry in its launc
 
 The Suite installer builds and packages the pinned CPU RVC native host with its matching oneDNN THREADPOOL runtime and legal notices. No voice weights are bundled. The standalone applications have their own manager entry and installer integration. See [Brightdesk Voice PR #68](https://github.com/conz20/Brightdesk-Voice/pull/68).
 
-**Rollout status:** this integration is on a draft feature branch. The shared native runtime, Suite package, and all standalone app installers must pass exact-head CI and real local-model microphone/speaker acceptance before release.
+**Rollout status:** part of the current source, not yet in a released installer. Automated checks build the installers with the Voice engine inside on Windows x64, macOS universal and Linux x64. Converting a real voice with a licensed model, microphone and speakers has not been tested yet.
