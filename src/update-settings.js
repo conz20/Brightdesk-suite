@@ -2,18 +2,16 @@
   const panel = document.getElementById("update-settings-panel");
   if (!panel || window.brightdesk.launchAppId) return;
 
-  const DESCRIPTIONS = {
-    manual: 'We tell you when an update is ready. Nothing changes until you choose Update.',
-    automatic: 'The Suite gets its own updates, tells you when one is ready, and installs it when you close the Suite. Your other apps always ask you first.',
-  };
+  const { t } = window.BrightdeskI18n;
+  const DESCRIPTIONS = { manual: 'bell.manualDescription', automatic: 'bell.autoDescription' };
   panel.innerHTML = `
-    <b id="update-mode-heading">Updates</b>
+    <b id="update-mode-heading" data-i18n="bell.updates">Updates</b>
     <div class="update-mode-options" role="radiogroup" aria-labelledby="update-mode-heading">
-      <label class="update-mode-option"><input type="radio" name="update-mode" value="manual" /><span>Manual</span></label>
-      <label class="update-mode-option"><input type="radio" name="update-mode" value="automatic" /><span>Automatic</span></label>
+      <label class="update-mode-option"><input type="radio" name="update-mode" value="manual" /><span data-i18n="bell.manual">Manual</span></label>
+      <label class="update-mode-option"><input type="radio" name="update-mode" value="automatic" /><span data-i18n="bell.automatic">Automatic</span></label>
     </div>
     <small id="update-mode-description"></small>
-    <button class="secondary small-action" id="update-check-now" type="button">Check for updates now</button>
+    <button class="secondary small-action" id="update-check-now" type="button" data-i18n="bell.check">Check for updates now</button>
     <div class="update-message" id="update-message" role="status" hidden></div>`;
   const modes = [...panel.querySelectorAll('input[name="update-mode"]')];
   const message = panel.querySelector("#update-message");
@@ -27,8 +25,10 @@
     modes.forEach((option) => {
       option.checked = option.value === mode;
     });
-    panel.querySelector("#update-mode-description").textContent =
-      DESCRIPTIONS[mode];
+    const description = panel.querySelector("#update-mode-description");
+    // Keeps its key, so that it follows a change of language.
+    description.dataset.i18n = DESCRIPTIONS[mode];
+    description.textContent = t(DESCRIPTIONS[mode]);
   }
 
   async function loadMode() {
@@ -53,7 +53,7 @@
     }),
   );
   panel.querySelector("#update-check-now").addEventListener("click", () => {
-    showMessage("Checking for updates…");
+    showMessage(t("bell.checking"));
     window.dispatchEvent(new Event("brightdesk-check-updates"));
   });
   loadMode();

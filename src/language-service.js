@@ -4,7 +4,33 @@ const BUILTIN_LANGUAGES = [
   { code: 'en-AU', name: 'English (Australia)', nativeName: 'English (Australia)', file: 'en-AU.json', proofingCode: 'en-AU', isDefault: true },
   { code: 'fr-FR', name: 'French (France)', nativeName: 'Français (France)', file: 'fr-FR.json', proofingCode: 'fr', isDefault: false },
   { code: 'de-DE', name: 'German (Germany)', nativeName: 'Deutsch (Deutschland)', file: 'de-DE.json', proofingCode: 'de', isDefault: false },
-  { code: 'es-ES', name: 'Spanish (Spain)', nativeName: 'Español (España)', file: 'es-ES.json', proofingCode: 'es', isDefault: false }
+  { code: 'es-ES', name: 'Spanish (Spain)', nativeName: 'Español (España)', file: 'es-ES.json', proofingCode: 'es', isDefault: false },
+  { code: 'ar-SA', name: 'Arabic', nativeName: 'العربية', file: 'ar-SA.json', proofingCode: 'ar', isDefault: false },
+  { code: 'zh-CN', name: 'Chinese (Simplified)', nativeName: '简体中文', file: 'zh-CN.json', proofingCode: 'zh-CN', isDefault: false },
+  { code: 'zh-TW', name: 'Chinese (Traditional)', nativeName: '繁體中文', file: 'zh-TW.json', proofingCode: 'zh-TW', isDefault: false },
+  { code: 'hi-IN', name: 'Hindi', nativeName: 'हिन्दी', file: 'hi-IN.json', proofingCode: 'hi', isDefault: false },
+  { code: 'id-ID', name: 'Indonesian', nativeName: 'Bahasa Indonesia', file: 'id-ID.json', proofingCode: 'id', isDefault: false },
+  { code: 'it-IT', name: 'Italian', nativeName: 'Italiano', file: 'it-IT.json', proofingCode: 'it', isDefault: false },
+  { code: 'ja-JP', name: 'Japanese', nativeName: '日本語', file: 'ja-JP.json', proofingCode: 'ja', isDefault: false },
+  { code: 'ko-KR', name: 'Korean', nativeName: '한국어', file: 'ko-KR.json', proofingCode: 'ko', isDefault: false },
+  { code: 'pt-BR', name: 'Portuguese (Brazil)', nativeName: 'Português (Brasil)', file: 'pt-BR.json', proofingCode: 'pt-BR', isDefault: false },
+  { code: 'ru-RU', name: 'Russian', nativeName: 'Русский', file: 'ru-RU.json', proofingCode: 'ru', isDefault: false },
+  { code: 'tr-TR', name: 'Turkish', nativeName: 'Türkçe', file: 'tr-TR.json', proofingCode: 'tr', isDefault: false },
+  { code: 'vi-VN', name: 'Vietnamese', nativeName: 'Tiếng Việt', file: 'vi-VN.json', proofingCode: 'vi', isDefault: false }
+];
+
+// Every word of the Suite's own screens. Each language must have all of these.
+const SUITE_TRANSLATION_KEYS = [
+  'sidebar.workspace', 'sidebar.home', 'sidebar.applications', 'sidebar.files', 'sidebar.voice', 'home.title', 'home.productsTitle', 'home.productsDescription',
+  'apps.pagesSubtitle', 'apps.pagesDescription', 'apps.sheetsSubtitle', 'apps.sheetsDescription', 'apps.slidesSubtitle', 'apps.slidesDescription', 'apps.notesSubtitle', 'apps.notesDescription', 'apps.databaseSubtitle', 'apps.databaseDescription', 'apps.formsSubtitle', 'apps.formsDescription', 'apps.listsSubtitle', 'apps.listsDescription', 'apps.plannerSubtitle', 'apps.plannerDescription', 'apps.todoSubtitle', 'apps.todoDescription', 'apps.loopSubtitle', 'apps.loopDescription',
+  'status.checking', 'status.missing', 'status.installed', 'status.running', 'action.open', 'action.install', 'action.update', 'action.uninstall', 'action.hide', 'action.show', 'card.version', 'card.newer', 'card.more', 'card.working',
+  'installed.title', 'installed.description', 'installed.note', 'manager.done', 'installed.none', 'installed.seeAll',
+  'files.recentTitle', 'files.recentDescription', 'files.empty', 'files.notInstalled', 'files.missing', 'files.justNow',
+  'settings.title', 'appearance.title', 'appearance.description', 'appearance.light', 'appearance.dark', 'appearance.system',
+  'language.title', 'language.description', 'language.displayTitle', 'language.displayDescription', 'language.proofingTitle', 'language.proofingDescription', 'language.installedTitle', 'language.availableTitle', 'language.protected', 'language.defaultProtected', 'language.proofingNative', 'language.proofingSupported', 'language.proofingUnavailable', 'language.allInstalled', 'language.backToApps', 'language.packInstalled',
+  'dictionary.title', 'dictionary.protected', 'dictionary.intro', 'dictionary.available', 'dictionary.search', 'dictionary.count', 'dictionary.later', 'dictionary.installed', 'dictionary.licence', 'dictionary.noMatch',
+  'bell.title', 'bell.clear', 'bell.empty', 'bell.updates', 'bell.manual', 'bell.automatic', 'bell.manualDescription', 'bell.autoDescription', 'bell.check', 'bell.checking', 'bell.none', 'bell.failed',
+  'uninstall.question', 'uninstall.detail', 'uninstall.cancel', 'result.unreleased', 'result.latest', 'result.opened', 'footer.independent'
 ];
 
 const BASE_TRANSLATION_KEYS = [
@@ -43,4 +69,4 @@ function getBuiltinLanguage(code) {
   return BUILTIN_LANGUAGES.find(language => language.code === code) || null;
 }
 
-module.exports = { BUILTIN_LANGUAGES, BASE_TRANSLATION_KEYS, validateLanguagePack, getBuiltinLanguage };
+module.exports = { SUITE_TRANSLATION_KEYS, BUILTIN_LANGUAGES, BASE_TRANSLATION_KEYS, validateLanguagePack, getBuiltinLanguage };

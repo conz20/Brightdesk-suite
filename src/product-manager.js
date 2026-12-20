@@ -283,6 +283,7 @@ async function readLatestRelease(repositoryName, name, { fetch: request = fetch 
   if (response.status === 404)
     return {
       available: false,
+      reason: 'unreleased',
       message: `Brightdesk ${name} has not been released yet, so there is nothing to download.`,
     };
   if (!response.ok)
