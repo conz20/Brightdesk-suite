@@ -117,6 +117,8 @@ When a standalone Brightdesk product is installed and registered with the operat
 
 Installing, hiding or closing a product remains separate from the local documents it owns.
 
+**Terms:** people agree to the Brightdesk Terms and Conditions once. On Windows and macOS the installer shows them, so the Suite opens straight away afterwards. On Linux the Suite shows them the first time it opens.
+
 The native launcher checks the registrations produced by both the Suite's combined product packaging and the individual product repositories. On Windows it recognises the Brightdesk Start Menu group and a product shortcut placed directly in Programs. On macOS it uses the product's `org.brightdesk.<app-id>` bundle identifier. On Linux it recognises the canonical `org.brightdesk.<app-id>.desktop` entry and the standalone package's executable-name fallback. This keeps the Suite's **Open** action connected when a product was installed from either approved packaging path.
 
 Opening an app starts the program already installed on that computer. Each card has one main button, **Open** or **Install**. **Update** and **Uninstall** are in the three dots menu of an installed app:
