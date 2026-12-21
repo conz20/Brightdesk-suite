@@ -196,6 +196,8 @@ Brightdesk is written as one word with a capital **B** in normal text. Keep the 
 
 Do not add products, alter approved product names, introduce unrelated visual marks, or place Suite branding inside the Home artwork. The Suite identity and the ten product identities work together as one original Brightdesk family.
 
+Only the logos and icons approved on 21 December 2026 are kept in this project. Pictures that showed the earlier logo, such as the old `assets/hero-showcase.png` mock-up, have been removed.
+
 
 ## GitHub-only build and release automation
 
