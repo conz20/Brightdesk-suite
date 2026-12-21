@@ -214,11 +214,21 @@ test('ExcelJS uses patched unzipper 0.12.5 in its production lock tree', () => {
   const manifest = require('../package.json');
   const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package-lock.json'), 'utf8'));
   const packages = lock.packages || {};
-  const unzipper = 'node_modules/exceljs/node_modules/unzipper';
+  // npm may give ExcelJS its own copy or let it share the top-level one. Check the copy Node resolves
+  // for ExcelJS, and likewise for each of unzipper's own dependencies.
+  const ancestors = from => {
+    const parts = from.split('/node_modules/');
+    const dirs = [];
+    for (let i = parts.length - 1; i > 0; i -= 1) dirs.push(parts.slice(0, i).join('/node_modules/') + '/');
+    return [...dirs.map(dir => (dir === 'node_modules/' ? '' : dir)), ''];
+  };
+  const resolve = (from, name) => [`${from}/node_modules/${name}`, ...ancestors(from).map(dir => `${dir}node_modules/${name}`)].find(key => packages[key]);
+  const unzipper = resolve('node_modules/exceljs', 'unzipper');
 
   assert.equal(manifest.overrides.exceljs.unzipper, '0.12.5');
+  assert.ok(unzipper, 'ExcelJS must resolve an unzipper package');
   assert.equal(packages[unzipper].version, '0.12.5');
-  assert.equal(packages[unzipper + '/node_modules/bluebird'].version, '3.7.2');
-  assert.equal(packages[unzipper + '/node_modules/fs-extra'].version, '11.3.1');
-  assert.equal(packages[unzipper + '/node_modules/node-int64'].version, '0.4.0');
+  assert.equal(packages[resolve(unzipper, 'bluebird')].version, '3.7.2');
+  assert.equal(packages[resolve(unzipper, 'fs-extra')].version, '11.3.1');
+  assert.equal(packages[resolve(unzipper, 'node-int64')].version, '0.4.0');
 });
