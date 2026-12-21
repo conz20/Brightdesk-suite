@@ -12,7 +12,7 @@ No application is marked complete by this tracker. The canonical contract, test 
 | Product | Repository | Handoff PR | Implementation status | Offline launch | Local workflow | Disconnect/reconnect | Network/privacy boundary | Windows | macOS | Linux |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Brightdesk Pages | [Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) | [#335](https://github.com/conz20/Brightdesk-Pages/pull/335) | In progress | Passed from source; installed build outstanding | Passed from source; installed build outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Pages/actions/runs/50826285314/job/156861605345); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Pages/actions/runs/50826285314/job/156861604497); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Pages/actions/runs/50826285314/job/156861605129); installed build outstanding |
-| Brightdesk Sheets | [Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) | [#101](https://github.com/conz20/Brightdesk-Sheets/pull/101) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+| Brightdesk Sheets | [Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) | [#101](https://github.com/conz20/Brightdesk-Sheets/pull/101) | In progress | Passed from source; installed build outstanding | Passed from source; installed build outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50846512578/job/156932116756); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50846512578/job/156932116840); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50846512578/job/156932116351); installed build outstanding |
 | Brightdesk Decks | [Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) | [#106](https://github.com/conz20/Brightdesk-Decks/pull/106) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Notes | [Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) | [#128](https://github.com/conz20/Brightdesk-Notes/pull/128) | In progress | Passed from source; installed build outstanding | Passed from source; installed build outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013300); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013619); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013872); installed build outstanding |
 | Brightdesk Database | [Brightdesk-Database](https://github.com/conz20/Brightdesk-Database) | [#84](https://github.com/conz20/Brightdesk-Database/pull/84) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
@@ -21,6 +21,27 @@ No application is marked complete by this tracker. The canonical contract, test 
 | Brightdesk Planner | [Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) | [#69](https://github.com/conz20/Brightdesk-Planner/pull/69) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | [#67](https://github.com/conz20/Brightdesk-To-Do/pull/67) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | [#72](https://github.com/conz20/Brightdesk-Workspace/pull/72) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+
+## Brightdesk Sheets offline acceptance evidence — 22 December 2026
+
+Automated test [Brightdesk-Sheets #135](https://github.com/conz20/Brightdesk-Sheets/pull/135), merged as `d8e04c301b0de6fbbaa6cd861fe0038b163a9f53`. Tested commit: `035dc57` (the pull request head). Command: `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline` (`xvfb-run -a` on Linux), workflow `offline-acceptance.yml`. It uses the shared recorder, with Sheets' own steps in `tests/offline/product-steps.js`: typing into the next empty cell, and Find and replace.
+
+It covers OF-001 to OF-004 and OF-006 to OF-011:
+
+- the first-start agreement, typing a cell value and installing a bundled language pack (fr-FR) all work offline;
+- typing keeps saving while an update check fails, and the check answers again without a restart;
+- after reopening, all values are kept and Find and replace locates them;
+- no request carries customer workbook contents, and no destination outside the update allowlist is attempted. Recorded attempts: 0.
+
+The test was shown to fail when Sheets was temporarily made to post its saved workbook online; it flagged 3 requests carrying customer content. The first Windows run failed because the test typed before the grid was drawn, and the test now waits for the grid. The macOS native voice runtime build was cancelled twice while waiting for a machine and never ran; this change does not touch it.
+
+| Platform | OS version | Result |
+| --- | --- | --- |
+| Windows | Windows Server 2025 Datacenter 10.0.26100 (image windows-2025-vs2026) | [Passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50846512578/job/156932116756) |
+| macOS | macOS 26.7.3 (25G342), arm64 (image macos-26-arm64) | [Passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50846512578/job/156932116840) |
+| Linux | Ubuntu 26.04.1 LTS (image ubuntu-26.04) | [Passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50846512578/job/156932116351) |
+
+Still outstanding before Sheets can be **Verified**: the same checks on the installed Windows, macOS and Linux builds, the real update feed once an official release exists, interrupted-save recovery (OF-005), migration of existing workbooks (OF-012), offline formula calculation, sorting, filtering and charts as their own checks, offline dictation, and the installed fonts and dictionaries.
 
 ## Brightdesk Pages offline acceptance evidence — 22 December 2026
 
