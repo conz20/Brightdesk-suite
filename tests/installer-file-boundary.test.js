@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const rootManifest = require('../package.json');
-const { PRODUCT_SOURCE_FOLDERS } = require('../src/product-source');
+const { PRODUCT_SOURCE_FOLDERS, PRODUCT_RENDERER_EXTRA_FOLDERS } = require('../src/product-source');
 const approvedProducts = [
   'pages',
   'sheets',
@@ -71,6 +71,7 @@ test('all ten standalone app installers use the same narrow file allow-list', ()
         'src/**/*',
         ...excludedDevelopmentFiles,
         `${productFolder}/src/**/*`,
+        ...(PRODUCT_RENDERER_EXTRA_FOLDERS[appId] || []).map(extra => `${productFolder}/${extra}/**/*`),
         'native/brightdesk_engine.node',
         'package.json',
         'LICENSE',

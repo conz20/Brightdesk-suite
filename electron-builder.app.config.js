@@ -3,7 +3,7 @@
 const path = require('node:path');
 
 const appId = process.env.BRIGHTDESK_APP_ID;
-const { PRODUCT_SOURCE_FOLDERS } = require('./src/product-source');
+const { PRODUCT_SOURCE_FOLDERS, PRODUCT_RENDERER_EXTRA_FOLDERS } = require('./src/product-source');
 const appNames = {
   pages: 'Pages',
   sheets: 'Sheets',
@@ -53,7 +53,8 @@ const appSlug = appSlugs[appId];
 const bundledProductFolders = appId
   ? [PRODUCT_SOURCE_FOLDERS[appId]]
   : Object.values(PRODUCT_SOURCE_FOLDERS);
-const productRendererFiles = bundledProductFolders.map(folder => `${folder}/src/**/*`);
+const productRendererFiles = bundledProductFolders.map(folder => `${folder}/src/**/*`)
+  .concat((PRODUCT_RENDERER_EXTRA_FOLDERS[appId] || []).map(extra => `${PRODUCT_SOURCE_FOLDERS[appId]}/${extra}/**/*`));
 
 module.exports = {
   appId: `org.brightdesk.${appId}`,
