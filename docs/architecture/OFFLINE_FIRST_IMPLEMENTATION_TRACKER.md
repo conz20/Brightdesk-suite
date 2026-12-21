@@ -13,7 +13,7 @@ No application is marked complete by this tracker. The canonical contract, test 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Brightdesk Pages | [Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) | [#335](https://github.com/conz20/Brightdesk-Pages/pull/335) | In progress | Passed from source; installed build outstanding | Passed from source; installed build outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Pages/actions/runs/50826285314/job/156861605345); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Pages/actions/runs/50826285314/job/156861604497); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Pages/actions/runs/50826285314/job/156861605129); installed build outstanding |
 | Brightdesk Sheets | [Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) | [#101](https://github.com/conz20/Brightdesk-Sheets/pull/101) | In progress | Passed from source; installed build outstanding | Passed from source; installed build outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50846512578/job/156932116756); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50846512578/job/156932116840); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/50846512578/job/156932116351); installed build outstanding |
-| Brightdesk Decks | [Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) | [#106](https://github.com/conz20/Brightdesk-Decks/pull/106) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+| Brightdesk Decks | [Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) | [#106](https://github.com/conz20/Brightdesk-Decks/pull/106) | In progress | Passed from source; installed build outstanding | Passed from source; installed build outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/50857177498/job/156969105429); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/50857177498/job/156969105295); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/50857177498/job/156969104992); installed build outstanding |
 | Brightdesk Notes | [Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) | [#128](https://github.com/conz20/Brightdesk-Notes/pull/128) | In progress | Passed from source; installed build outstanding | Passed from source; installed build outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013300); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013619); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013872); installed build outstanding |
 | Brightdesk Database | [Brightdesk-Database](https://github.com/conz20/Brightdesk-Database) | [#84](https://github.com/conz20/Brightdesk-Database/pull/84) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Forms | [Brightdesk-Forms](https://github.com/conz20/Brightdesk-Forms) | [#82](https://github.com/conz20/Brightdesk-Forms/pull/82) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
@@ -21,6 +21,27 @@ No application is marked complete by this tracker. The canonical contract, test 
 | Brightdesk Planner | [Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) | [#69](https://github.com/conz20/Brightdesk-Planner/pull/69) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | [#67](https://github.com/conz20/Brightdesk-To-Do/pull/67) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | [#72](https://github.com/conz20/Brightdesk-Workspace/pull/72) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+
+## Brightdesk Decks offline acceptance evidence — 22 December 2026
+
+Automated test [Brightdesk-Decks #140](https://github.com/conz20/Brightdesk-Decks/pull/140), merged as `e4e5b94475e10d9dde0b8c6efa113dea50821b65`. Tested commit: `e27c8c8` (the pull request head). Command: `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline` (`xvfb-run -a` on Linux), workflow `offline-acceptance.yml`. It uses the shared recorder, with Decks' own steps in `tests/offline/product-steps.js`: typing on the current slide, and Find.
+
+It covers OF-001 to OF-004 and OF-006 to OF-011:
+
+- the first-start agreement, slide text and installing a bundled language pack (fr-FR) all work offline;
+- typing keeps saving while an update check fails, and the check answers again without a restart;
+- after reopening, all slide text is kept and Find locates it;
+- no request carries customer presentation contents, and no destination outside the update allowlist is attempted. Recorded attempts: 0.
+
+The test was shown to fail when Decks was temporarily made to post its saved presentation online; it flagged 3 requests carrying customer content. The first Windows and Linux runs failed because the test looked for the Find button before the ribbon was drawn; the test now waits for it, and presses Ctrl+F if it never appears.
+
+| Platform | OS version | Result |
+| --- | --- | --- |
+| Windows | Windows Server 2025 Datacenter 10.0.26100 (image windows-2025-vs2026) | [Passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/50857177498/job/156969105429) |
+| macOS | macOS 26.7.3 (25G342), arm64 (image macos-26-arm64) | [Passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/50857177498/job/156969105295) |
+| Linux | Ubuntu 26.04.1 LTS (image ubuntu-26.04) | [Passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/50857177498/job/156969104992) |
+
+Still outstanding before Decks can be **Verified**: the same checks on the installed Windows, macOS and Linux builds, the real update feed once an official release exists, interrupted-save recovery (OF-005), migration of existing presentations (OF-012), changing layouts, local media and presenting as their own checks, offline dictation, and the installed fonts and dictionaries.
 
 ## Brightdesk Sheets offline acceptance evidence — 22 December 2026
 
