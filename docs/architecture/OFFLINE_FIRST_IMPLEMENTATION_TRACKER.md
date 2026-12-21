@@ -14,13 +14,34 @@ No application is marked complete by this tracker. The canonical contract, test 
 | Brightdesk Pages | [Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) | [#335](https://github.com/conz20/Brightdesk-Pages/pull/335) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Sheets | [Brightdesk-Sheets](https://github.com/conz20/Brightdesk-Sheets) | [#101](https://github.com/conz20/Brightdesk-Sheets/pull/101) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Decks | [Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) | [#106](https://github.com/conz20/Brightdesk-Decks/pull/106) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
-| Brightdesk Notes | [Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) | [#128](https://github.com/conz20/Brightdesk-Notes/pull/128) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+| Brightdesk Notes | [Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) | [#128](https://github.com/conz20/Brightdesk-Notes/pull/128) | In progress | Passed from source; installed build outstanding | Passed from source; installed build outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013300); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013619); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013872); installed build outstanding |
 | Brightdesk Database | [Brightdesk-Database](https://github.com/conz20/Brightdesk-Database) | [#84](https://github.com/conz20/Brightdesk-Database/pull/84) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Forms | [Brightdesk-Forms](https://github.com/conz20/Brightdesk-Forms) | [#82](https://github.com/conz20/Brightdesk-Forms/pull/82) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Lists | [Brightdesk-Lists](https://github.com/conz20/Brightdesk-Lists) | [#60](https://github.com/conz20/Brightdesk-Lists/pull/60) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Planner | [Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) | [#69](https://github.com/conz20/Brightdesk-Planner/pull/69) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | [#67](https://github.com/conz20/Brightdesk-To-Do/pull/67) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | [#72](https://github.com/conz20/Brightdesk-Workspace/pull/72) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+
+## Brightdesk Notes offline acceptance evidence — 21 December 2026
+
+Automated test [Brightdesk-Notes #154](https://github.com/conz20/Brightdesk-Notes/pull/154), merged as `53f4b051315dbac9b75dc8e91bf754ac93be668e`. Tested commit: `2b9c59e` (the pull request head). Command: `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline` (`xvfb-run -a` on Linux), workflow `offline-acceptance.yml`.
+
+The test opens Notes from source three times with a new profile while every main-process connection, name lookup and Chromium request is blocked and recorded. It covers OF-001 to OF-004 and OF-006 to OF-011:
+
+- the first-start agreement, a new page and installing a bundled language pack (fr-FR) all work offline;
+- typing keeps saving while an update check fails, and the check answers again without a restart;
+- after reopening, all work is kept and local search finds it;
+- no request carries customer notes, and no destination outside the update allowlist is attempted. Recorded attempts: 0.
+
+The test was shown to fail when Notes was temporarily made to contact a website from Node.js, and when it posted its saved notes through Chromium; the second was flagged as carrying customer content.
+
+| Platform | OS version | Result |
+| --- | --- | --- |
+| Windows | Windows Server 2025 Datacenter 10.0.26100 (image windows-2025-vs2026) | [Passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013300) |
+| macOS | macOS 26.7.3 (25G342), arm64 (image macos-26-arm64) | [Passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013619) |
+| Linux | Ubuntu 26.04.1 LTS (image ubuntu-26.04) | [Passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013872) |
+
+Still outstanding before Notes can be **Verified**: the same checks on the installed Windows, macOS and Linux builds (OF-001 from the installed desktop entry), the real update feed once an official release exists (OF-007/OF-008 against a live check), interrupted-save recovery (OF-005), migration of existing data (OF-012), and offline dictation with the bundled speech model.
 
 ## Application handoff integration status
 
