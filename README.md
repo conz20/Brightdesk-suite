@@ -166,12 +166,12 @@ The Brightdesk visual language is professional, clear, calm and recognisable acr
 
 | Colour | Hex value | Use |
 | --- | --- | --- |
-| Deep navy | `#101B35` | Primary identity background and navigation |
-| Bright cyan | `#53C8E8` | Primary gradient highlight |
-| Violet | `#7868E8` | Primary gradient finish |
-| Soft violet | `#8C7CF0` | Supporting identity accent |
-| Teal | `#43B9A7` | Supporting identity accent |
-| Blue | `#4B8DE8` | Supporting identity accent |
+| Deep ink | `#16224A` | Logo tile (shaded from `#2C3C70` to `#0D1630`) |
+| Bright cyan | `#5AD3F0` | Large panel, shading to violet |
+| Violet | `#7868E8` | Large panel finish |
+| Soft violet | `#A899FF` | Top-right panel, shading to `#7C6AE6` |
+| Blue | `#63A6F7` | Bottom-left panel, shading to `#3F7BDB` |
+| Teal | `#56D0BC` | Bottom-right panel, shading to `#34A593` |
 | Ink | `#17233D` | Primary wordmark and heading colour |
 | Slate | `#63718B` | Secondary text |
 
