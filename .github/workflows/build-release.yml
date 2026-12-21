@@ -84,7 +84,8 @@ jobs:
             runner: macos-latest
             script: mac
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    # The macOS build of the Suite and all ten products takes about 50 minutes before its upload.
+    timeout-minutes: 120
     defaults:
       run:
         shell: bash
