@@ -458,3 +458,10 @@ test('the full build reads the public product repositories without a secret', ()
   assert.match(build, /if \[ -n "\$PRODUCT_REPO_TOKEN" \]; then/);
   assert.doesNotMatch(build, /::error::Configure the BRIGHTDESK_PROJECT_TOKEN/);
 });
+
+test('the platform builds have time to build and upload all eleven installers', () => {
+  // The macOS job needed 51 minutes to build and was stopped by a 60-minute limit during its upload.
+  const build = read('.github/workflows/build-release.yml').split('\n  build:\n')[1].split('\n  collect:\n')[0];
+  const minutes = Number(build.match(/\n    timeout-minutes: (\d+)\n/)[1]);
+  assert.ok(minutes >= 120, `build job limit is ${minutes} minutes`);
+});
