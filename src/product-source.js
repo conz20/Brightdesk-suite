@@ -16,6 +16,12 @@ const PRODUCT_SOURCE_FOLDERS = Object.freeze({
   loop: '10-Brightdesk-Workspace'
 });
 
+// Folders beside a product's src folder that its window loads files from. They are packed
+// with that product only, and its renderer may reference them.
+const PRODUCT_RENDERER_EXTRA_FOLDERS = Object.freeze({
+  notes: Object.freeze(['vendor-notecraft'])
+});
+
 function getProductSourceDirectory(applicationId, {
   repositoryRoot = path.resolve(__dirname, '..')
 } = {}) {
@@ -37,6 +43,7 @@ function resolveProductRendererPath(applicationId, {
 
 module.exports = {
   PRODUCT_SOURCE_FOLDERS,
+  PRODUCT_RENDERER_EXTRA_FOLDERS,
   getProductSourceDirectory,
   resolveProductRendererPath
 };
