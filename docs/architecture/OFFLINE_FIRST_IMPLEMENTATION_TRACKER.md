@@ -20,7 +20,7 @@ No application is marked complete by this tracker. The canonical contract, test 
 | Brightdesk Lists | [Brightdesk-Lists](https://github.com/conz20/Brightdesk-Lists) | [#60](https://github.com/conz20/Brightdesk-Lists/pull/60) | In progress | Passed from source; installed build outstanding | Passed from source; import and export outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Lists/actions/runs/50933569504/job/157254097907); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Lists/actions/runs/50933569504/job/157254098392); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Lists/actions/runs/50933569504/job/157254098470); installed build outstanding |
 | Brightdesk Planner | [Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) | [#69](https://github.com/conz20/Brightdesk-Planner/pull/69) | In progress | Passed from source; installed build outstanding | Passed from source; schedules and charts outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Planner/actions/runs/50942487088/job/157298005411); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Planner/actions/runs/50942487088/job/157298005908); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Planner/actions/runs/50942487088/job/157298005952); installed build outstanding |
 | Brightdesk To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | [#67](https://github.com/conz20/Brightdesk-To-Do/pull/67) | In progress | Passed from source; installed build outstanding | Passed from source; reminders outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/50970862650/job/157386595098); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/50970862650/job/157386510870); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/50970862650/job/157386513048); installed build outstanding |
-| Brightdesk Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | [#72](https://github.com/conz20/Brightdesk-Workspace/pull/72) | In progress | Passed from source; installed build outstanding | Passed from source; business workspaces, checklists and backup outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50971097990/job/157356424852); installed build outstanding | Outstanding: [source run](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50971097990/job/157356424503) had not run when merged | [Source run passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50971097990/job/157356424832); installed build outstanding |
+| Brightdesk Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | [#72](https://github.com/conz20/Brightdesk-Workspace/pull/72) | In progress | Passed from source; installed build outstanding | Passed from source; business workspaces, checklists and backup outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50971097990/job/157356424852); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50971097990/job/157424341748); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50971097990/job/157356424832); installed build outstanding |
 
 ## Brightdesk Workspace offline acceptance evidence — 22 December 2026
 
@@ -38,19 +38,17 @@ To check that the test can fail, the product was temporarily made to post its sa
 | Platform | OS version | Result |
 | --- | --- | --- |
 | Windows | Microsoft Windows Server 2025 10.0.26100 (image windows-2025-vs2026) | [Passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50971097990/job/157356424852) |
-| macOS | Not yet run | [Waiting for a runner when merged](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50971097990/job/157356424503) |
+| macOS | macOS 26.7.3 (image macos-26-arm64) | [Passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50971097990/job/157424341748) |
 | Linux | Ubuntu 26.04.1 (image ubuntu-26.04) | [Passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50971097990/job/157356424832) |
 
 Still outstanding before Workspace can be **Verified**:
 
-- the macOS source run, which was still waiting for a GitHub runner when the test was merged;
 - business workspaces, checklists, and backup and restore offline;
 - the same checks on the installed Windows, macOS and Linux builds;
 - the real update feed, once an official release exists;
 - interrupted-save recovery (OF-005);
 - migration of existing work (OF-012);
 - the installed fonts and dictionaries.
-
 ## Brightdesk To Do offline acceptance evidence — 22 December 2026
 
 Automated test [Brightdesk-To-Do #92](https://github.com/conz20/Brightdesk-To-Do/pull/92), merged as `40869af7496bf06c06a5ec9db84ba2f43ed358c3`. Tested commit: `e7ae544` (the pull request head). Command: `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline` (`xvfb-run -a` on Linux), workflow `offline-acceptance.yml`. It uses the shared recorder, with To Do's own steps in `tests/offline/product-steps.js`: adding tasks to My Day through the Add a task box, and searching the tasks.
