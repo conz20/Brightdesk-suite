@@ -65,7 +65,7 @@ The following 17 repositories complete the non-customer engineering and support 
 | [Brightdesk-Printing](https://github.com/conz20/Brightdesk-Printing) | Private | Shared local printing interfaces and OS printer support |
 | [Brightdesk-Voice](https://github.com/conz20/Brightdesk-Voice) | Private | Shared local voice, dictation and speech-model foundations |
 | [Brightdesk-Archives](https://github.com/conz20/Brightdesk-Archives) | Private | Portfolio backup, Version History, Safe designations and controlled recovery |
-| [Brightdesk-Resource-Delivery](https://github.com/conz20/Brightdesk-Resource-Delivery) | Private | Signed Brightdesk resource payload verification, download, installation, update and removal foundation |
+| [Brightdesk-Resource-Delivery](https://github.com/conz20/Brightdesk-Resource-Delivery) | Private | Signed list, download and offline check of the desktop packages of the Suite and the ten applications; signed Brightdesk resource payload verification, download, installation, update and removal foundation |
 
 ## 4. Verified dependency and connection rules
 
@@ -76,7 +76,8 @@ The following 17 repositories complete the non-customer engineering and support 
 - Common-Libs' background-work/media contract is proposed documentation only. There is no shared job service or cross-product exchange broker.
 - Engine currently provides low-level native helpers; image signature inspection, decoding/resizing and product-facing media integration must not be claimed without separate tests and consumer adoption.
 - Localization has catalogue and resolver foundations, but no approved translated locale or distributable dictionary pack is currently verified.
-- Resource-Delivery has a shared lifecycle foundation, but no production signing, published customer resource channel or verified product inventory/lock adapter. Resource acquisition remains disabled for customer apps until those gates pass.
+- Resource-Delivery can list, download and check the 66 desktop packages, but no Brightdesk release exists and no product uses it yet.
+- Resource-Delivery has a shared lifecycle foundation for resources, but no production signing, published customer resource channel or verified product inventory/lock adapter. Resource acquisition remains disabled for customer apps until those gates pass.
 - Release-Tools has a merged manifest generator and artifact auditor, but the Suite release workflow has not yet adopted them and no real 66-artifact bundle has passed the audit.
 - Archives is backup infrastructure, not application runtime storage. No complete portfolio baseline, Safe checkpoint or restore is verified.
 - AI is private development tooling, not a customer runtime. Services remains optional and owner-operated, not a product sync or job service.
