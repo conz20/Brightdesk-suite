@@ -16,11 +16,40 @@ No application is marked complete by this tracker. The canonical contract, test 
 | Brightdesk Decks | [Brightdesk-Decks](https://github.com/conz20/Brightdesk-Decks) | [#106](https://github.com/conz20/Brightdesk-Decks/pull/106) | In progress | Passed from source; installed build outstanding | Passed from source; installed build outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/50857177498/job/156969105429); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/50857177498/job/156969105295); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/50857177498/job/156969104992); installed build outstanding |
 | Brightdesk Notes | [Brightdesk-Notes](https://github.com/conz20/Brightdesk-Notes) | [#128](https://github.com/conz20/Brightdesk-Notes/pull/128) | In progress | Passed from source; installed build outstanding | Passed from source; installed build outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013300); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013619); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/50790140119/job/156738013872); installed build outstanding |
 | Brightdesk Database | [Brightdesk-Database](https://github.com/conz20/Brightdesk-Database) | [#84](https://github.com/conz20/Brightdesk-Database/pull/84) | In progress | Passed from source; installed build outstanding | Passed from source; installed build outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Database/actions/runs/50866734046/job/157002688981); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Database/actions/runs/50866734046/job/157002688970); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Database/actions/runs/50866734046/job/157002688668); installed build outstanding |
-| Brightdesk Forms | [Brightdesk-Forms](https://github.com/conz20/Brightdesk-Forms) | [#82](https://github.com/conz20/Brightdesk-Forms/pull/82) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+| Brightdesk Forms | [Brightdesk-Forms](https://github.com/conz20/Brightdesk-Forms) | [#82](https://github.com/conz20/Brightdesk-Forms/pull/82) | In progress | Passed from source; installed build outstanding | Passed from source; installed build outstanding; responses outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Forms/actions/runs/50875663830/job/157033760204); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Forms/actions/runs/50875663830/job/157033760178); installed build outstanding | [Source run passed](https://github.com/conz20/Brightdesk-Forms/actions/runs/50875663830/job/157033759625); installed build outstanding |
 | Brightdesk Lists | [Brightdesk-Lists](https://github.com/conz20/Brightdesk-Lists) | [#60](https://github.com/conz20/Brightdesk-Lists/pull/60) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Planner | [Brightdesk-Planner](https://github.com/conz20/Brightdesk-Planner) | [#69](https://github.com/conz20/Brightdesk-Planner/pull/69) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | [#67](https://github.com/conz20/Brightdesk-To-Do/pull/67) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
 | Brightdesk Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | [#72](https://github.com/conz20/Brightdesk-Workspace/pull/72) | Not yet evidenced | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding | Outstanding |
+
+## Brightdesk Forms offline acceptance evidence — 22 December 2026
+
+Automated test [Brightdesk-Forms #105](https://github.com/conz20/Brightdesk-Forms/pull/105), merged as `26e39b5e9621006b79b3f2df7771623613236ec4`. Tested commit: `ce36b64` (the pull request head). Command: `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline` (`xvfb-run -a` on Linux), workflow `offline-acceptance.yml`. It uses the shared recorder, with Forms' own steps in `tests/offline/product-steps.js`: creating a form, editing its description, and checking that the reopened form shows both.
+
+It covers OF-001 to OF-004 and OF-006 to OF-011:
+
+- the first-start agreement, a new form and installing a bundled language pack (fr-FR) all work offline;
+- editing keeps saving while an update check fails, and the check answers again without a restart;
+- after reopening, the form and its details are kept;
+- no request carries customer forms, and no destination outside the update allowlist is attempted. Recorded attempts: 0.
+
+To check that the test can fail, Forms was temporarily made to post its saved forms online, and the test flagged the requests carrying customer content. The first Windows and Linux runs failed because the test edited the form before Forms had opened it again. The test now opens the saved form first, as a person would.
+
+| Platform | OS version | Result |
+| --- | --- | --- |
+| Windows | Windows Server 2025 Datacenter 10.0.26100 (image windows-2025-vs2026) | [Passed](https://github.com/conz20/Brightdesk-Forms/actions/runs/50875663830/job/157033760204) |
+| macOS | macOS 26.7.3 (25G342), arm64 (image macos-26-arm64) | [Passed](https://github.com/conz20/Brightdesk-Forms/actions/runs/50875663830/job/157033760178) |
+| Linux | Ubuntu 26.04.1 LTS (image ubuntu-26.04) | [Passed](https://github.com/conz20/Brightdesk-Forms/actions/runs/50875663830/job/157033759625) |
+
+Still outstanding before Forms can be **Verified**:
+
+- collecting, viewing and exporting responses offline (Forms has no search box, so there is no search check);
+- the same checks on the installed Windows, macOS and Linux builds;
+- the real update feed, once an official release exists;
+- interrupted-save recovery (OF-005);
+- migration of existing forms (OF-012);
+- offline dictation;
+- the installed fonts and dictionaries.
 
 ## Brightdesk Database offline acceptance evidence — 22 December 2026
 
