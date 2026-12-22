@@ -66,6 +66,10 @@ test('desktop downloads use the canonical Brightdesk owner and product installer
     assert.equal(result.fileName, fileName);
     assert.equal(result.url, `https://github.com/conz20/Brightdesk-suite/releases/latest/download/${encodeURIComponent(fileName)}`);
   }
+  // electron-builder names a 64-bit AppImage x86_64, not x64.
+  for (const [platform, fileName] of [['win32', 'Brightdesk-To-Do-1.2.3-x64.exe'], ['linux', 'brightdesk-to-do-1.2.3-x86_64.AppImage']]) {
+    assert.equal(createDesktopInstallerDownload({ productId: 'todo', platform, version: '1.2.3' }).fileName, fileName);
+  }
   assert.throws(() => createDesktopInstallerDownload({ productId: 'unknown', platform: 'darwin', version: '1.2.3' }), /Unsupported/);
   assert.throws(() => createDesktopInstallerDownload({ productId: 'pages', platform: 'darwin', version: 'latest' }), /version/);
 });

@@ -60,7 +60,7 @@ function createDesktopInstallerDownload({ productId, platform, version, owner = 
     ? { arch: 'x64', extension: 'exe' }
     : platform === 'darwin'
       ? { arch: 'universal', extension: 'dmg' }
-      : { arch: 'x64', extension: 'AppImage' };
+      : { arch: 'x86_64', extension: 'AppImage' };
   const fileName = platform === 'linux'
     ? `brightdesk-${slug.toLowerCase()}-${version}-${target.arch}.${target.extension}`
     : `Brightdesk-${slug}-${version}-${target.arch}.${target.extension}`;

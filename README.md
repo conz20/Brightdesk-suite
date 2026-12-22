@@ -124,6 +124,7 @@ The native launcher checks the registrations produced by both the Suite's combin
 Opening an app starts the program already installed on that computer. Each card has one main button, **Open** or **Install**. **Update** and **Uninstall** are in the three dots menu of an installed app:
 
 - **Install** and **Update** ask GitHub for the product's latest release and open its official page in the browser. The person downloads and runs the installer. The Suite never runs a downloaded file itself. No product has been released yet, so both currently say there is nothing to download.
+- **Installer names** follow the ones electron-builder makes. For Pages 0.1.0 these are `Brightdesk-Pages-0.1.0-x64.exe`, `Brightdesk-Pages-0.1.0-universal.dmg` and `brightdesk-pages-0.1.0-x86_64.AppImage`.
 - **Uninstall** asks first, then starts the program's own uninstaller on Windows, moves the program to the Trash on macOS, or removes its DEB package on Linux after the system asks for permission. Documents stay on the computer. An AppImage that was added by hand has to be removed by hand.
 
 **Updates** are in the bell. Every time the Suite opens, in both modes, it asks GitHub for the latest releases of the Suite and of the installed apps. Nothing about the person or their documents is sent. Without a connection the Suite stays quiet.
