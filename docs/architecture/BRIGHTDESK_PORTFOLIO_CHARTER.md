@@ -51,7 +51,7 @@ These are the only ten customer applications. Brightdesk-AI, Wiki, Services, Ext
 22. **Brightdesk-Services** — optional owner-operated local engineering experiments only; never a required customer runtime service.
 23. **Brightdesk-Type-Preview** — local font-face resolution and typography preview contracts; no hosted preview service or remote preview API.
 24. **Brightdesk-Assets** — original Brightdesk artwork, icons, diagrams and approved product assets; not a CDN or runtime asset server.
-25. **Brightdesk-Resource-Delivery** — verified delivery, installation, update and removal of approved Brightdesk resource payloads; not a general customer-file downloader.
+25. **Brightdesk-Resource-Delivery** — verified delivery of the desktop packages of the Suite and the ten applications, and verified delivery, installation, update and removal of approved Brightdesk resource payloads; not a customer-facing application and not a general customer-file downloader.
 
 ### C. Supporting repositories — 2 repositories
 
@@ -99,7 +99,7 @@ The repositories cooperate through explicit, reviewable interfaces. They do not 
 - Engine owns low-level native work where a native implementation is justified. Products must not bypass safety checks by calling native code directly without the agreed contract.
 - Design-System owns shared presentation rules, not product data or business behaviour.
 - Fonts, Localization, Type-Preview and Assets provide governed local resources. Product builds bundle approved resources locally; they must not load essential UI, fonts or artwork from a remote server at runtime.
-- Resource-Delivery handles only approved, integrity-checked Brightdesk resource packages. It does not update the desktop applications themselves and does not process customer documents.
+- Resource-Delivery handles only approved, integrity-checked Brightdesk packages: the desktop packages of the Suite and the ten applications, and Brightdesk resources. It lists, downloads and checks a desktop package, and can say which update is available. It does not run it: each package's own installer installs, updates and uninstalls the application. An application never needs the Suite or Resource-Delivery in order to run. Resource-Delivery does not process customer documents. (Desktop packages added at the project owner's direction on 23 December 2026.)
 - Release-Tools validates release manifests and installer evidence. It does not certify a feature merely because a design document or checklist exists.
 - Printing owns OS printer discovery and submission. Products own preparing the content and explaining the result to the user.
 - Voice owns microphone capture, bounded audio buffers, local recognition sessions and worker cancellation. Products own their dictation controls, permission messaging and transcript insertion points.

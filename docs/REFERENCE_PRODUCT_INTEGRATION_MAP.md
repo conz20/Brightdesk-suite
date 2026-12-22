@@ -40,7 +40,7 @@ The directions for Decks through Workspace are capability areas to audit against
 - **Brightdesk-Extensions:** extension manifests, permissions and lifecycle contracts. A general runtime loader or marketplace is not implemented.
 - **Brightdesk-Wiki:** separate Help website, not a customer application embedded in the Suite.
 - **Brightdesk-Release-Tools:** merged manifest v1 generator and read-only artifact integrity auditor for the Suite-plus-ten release matrix. The Suite release workflow has not yet adopted the tool.
-- **Brightdesk-Resource-Delivery:** shared signed-resource lifecycle foundation. It has no production signing key, customer-accessible official resource channel or verified product consumer.
+- **Brightdesk-Resource-Delivery:** signed list, download and offline check of the desktop packages of the Suite and the ten applications, and a shared signed-resource lifecycle foundation. It has no production signing key, published Brightdesk release, customer-accessible official resource channel or verified product consumer.
 - **Brightdesk-Assets:** original Brightdesk artwork, icons, diagrams and release-validation resources.
 - **Brightdesk-Printing:** shared local printing support; product-specific hand-off must preserve OS queue and submission semantics.
 - **Brightdesk-Voice:** local voice and dictation support; speech capture and recognizer lifecycle remain separate from generic media jobs.
