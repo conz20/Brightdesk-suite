@@ -247,6 +247,8 @@ The Suite's Node-API module is generated from the root `rust/` workspace by `scr
 
 `npm run check:node` (`scripts/check-node24.js`) reads the required Node.js version only from `package.json` `engines.node`, so a runtime update never needs a second edit there; a missing value is reported as an error. `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary instead of `npx` through a shell, so standalone app builds on Windows work from project folders whose paths contain spaces or shell characters. `tests/check-node-runtime.test.js` and `tests/build-app-invocation.test.js` cover both.
 
+The build tools depend on `semver` 7 and `plist`. `package.json` overrides pin them to the patched `semver` **7.8.6** and `plist` **5.2.2**, so `npm audit --audit-level=high` passes. Older `semver` 5 and 6 copies used by other build tools are left as they are. ExcelJS keeps the patched `unzipper` **0.12.5**; `tests/dependency-security.test.js` checks the copy ExcelJS actually loads, whether npm nests it or shares the top-level one.
+
 The automated screenshot capture and screenshot-evidence helpers remain in `src/` for GitHub CI and regression tests. They load only when the explicit screenshot-test environment flag is enabled and are excluded from customer installer packages.
 
 ## Microsoft open-source reuse
