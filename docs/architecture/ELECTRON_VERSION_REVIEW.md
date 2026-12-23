@@ -4,7 +4,15 @@
 
 The owner's approved baseline is Electron 45.6.0. Pages uses it. The Suite and the other nine products already pin 45.6.1, which the owner has not approved.
 
-## Recommendation
+## Update, 23 December 2026: 45.8.2
+
+All eleven programs move to Electron 45.8.2, so that they share one version. Pages and Notes went first.
+
+- npm published it on 18 December 2026. It is a stable release of the same Electron 45 line.
+- The official notes of [45.8.1](https://github.com/electron/electron/releases/tag/v45.8.1) and [45.8.2](https://github.com/electron/electron/releases/tag/v45.8.2) list only newer Chromium versions: 156.0.8078.157, then 156.0.8078.159. Node.js stays at 24.24.0.
+- On Linux x64, the full tests, the licence check and the security audit pass with it for Lists, Planner, To Do, Workspace and the Suite, and each opened in it. Windows, macOS and the installers are checked by each repository's own builds.
+
+## Recommendation of 17 December 2026
 
 **Approve Electron 45.8.0 for all eleven programs, and move them together.** It is the only version tested here that contains Chromium 156.0.8078.149, and every program opened in it without errors.
 
