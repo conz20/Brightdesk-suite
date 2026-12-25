@@ -104,7 +104,7 @@
     "exceljs": "4.4.0",
     "fast-xml-parser": "5.12.1",
     "jszip": "3.10.2",
-    "mammoth": "1.13.0",
+    "mammoth": "1.13.1",
     "nspell": "2.1.5",
     "pptxgenjs": "4.0.1",
     "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d"
