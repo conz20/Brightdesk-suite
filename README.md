@@ -60,20 +60,29 @@ The **cogwheel** opens Settings: the appearance, the display language, the spell
 
 ### Languages
 
-The Suite's own screens are in 16 languages:
+The Suite's own screens are in 34 languages:
 
 | Language | | Language | |
 | --- | --- | --- | --- |
-| English (Australia) | English | Indonesian | Bahasa Indonesia |
-| Arabic | العربية | Italian | Italiano |
-| Chinese (Simplified) | 简体中文 | Japanese | 日本語 |
-| Chinese (Traditional) | 繁體中文 | Korean | 한국어 |
-| French | Français | Portuguese (Brazil) | Português (Brasil) |
-| German | Deutsch | Russian | Русский |
-| Hindi | हिन्दी | Spanish | Español |
-| Turkish | Türkçe | Vietnamese | Tiếng Việt |
+| English (Australia) | English (Australia) | Japanese | 日本語 |
+| Amharic | አማርኛ | Korean | 한국어 |
+| Arabic | العربية | Malay | Bahasa Melayu |
+| Bengali | বাংলা | Persian | فارسی |
+| Chinese (Simplified) | 简体中文 | Polish | Polski |
+| Chinese (Traditional) | 繁體中文 | Portuguese (Brazil) | Português (Brasil) |
+| Czech | Čeština | Russian | Русский |
+| Dutch | Nederlands | Spanish (Spain) | Español (España) |
+| Filipino | Filipino | Swahili | Kiswahili |
+| French (France) | Français (France) | Swedish | Svenska |
+| German (Germany) | Deutsch (Deutschland) | Tamil | தமிழ் |
+| Greek | Ελληνικά | Thai | ไทย |
+| Hausa | Hausa | Turkish | Türkçe |
+| Hebrew | עברית | Ukrainian | Українська |
+| Hindi | हिन्दी | Urdu | اردو |
+| Indonesian | Bahasa Indonesia | Vietnamese | Tiếng Việt |
+| Italian | Italiano | Yoruba | Yorùbá |
 
-The first time it opens, the Suite uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen in Settings, works at once and needs no internet. Arabic turns the whole window around to read from right to left.
+The first time it opens, the Suite uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen in Settings, works at once and needs no internet. Arabic, Hebrew, Persian and Urdu turn the whole window around to read from right to left.
 
 - **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
 - **Still in English:** product names, some update and error messages, the Terms, the Voice window, and the names in the spelling list.
