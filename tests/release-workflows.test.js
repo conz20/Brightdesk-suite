@@ -465,3 +465,11 @@ test('the platform builds have time to build and upload all eleven installers', 
   const minutes = Number(build.match(/\n    timeout-minutes: (\d+)\n/)[1]);
   assert.ok(minutes >= 120, `build job limit is ${minutes} minutes`);
 });
+
+test('README freshness accepts the README or one of its guides, and still blocks undocumented changes', () => {
+  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'readme-freshness.yml'), 'utf8');
+  for (const file of ['README.md', 'docs/SUITE-GUIDE.md', 'docs/BRAND-GUIDE.md', 'docs/TECHNICAL-NOTES.md']) {
+    assert.ok(workflow.includes(`"$file" == "${file}"`), `${file} must count as a documentation update`);
+  }
+  assert.match(workflow, /non_markdown_changed" == "true" && "\$readme_changed" != "true"[\s\S]*?exit 1/);
+});

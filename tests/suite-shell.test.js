@@ -57,10 +57,11 @@ test('the finish only reaches the Suite itself, and loads after the older styles
   assert.deepEqual(selectors.filter(text => !/suite-navigation|^\.appearance-/.test(text)), []);
 });
 
-test('each picture in the README exists and is safe to show', () => {
-  const pictures = [...read('README.md').matchAll(/src="(assets\/product-experience\/[^"]+\.svg)"/g)].map(match => match[1]);
-  assert.equal(pictures.length, 6);
-  for (const file of pictures) {
+test('each picture in the README and the Suite guide exists and is safe to show', () => {
+  const find = (file) => [...read(file).matchAll(/src="(?:\.\.\/)?(assets\/product-experience\/[^"]+\.svg)"/g)].map(match => match[1]);
+  assert.deepEqual(find('README.md'), ['assets/product-experience/brightdesk-ten-apps.svg', 'assets/product-experience/brightdesk-home.svg']);
+  assert.equal(find('docs/SUITE-GUIDE.md').length, 6);
+  for (const file of new Set([...find('README.md'), ...find('docs/SUITE-GUIDE.md')])) {
     const svg = read(file);
     assert.match(svg, /<title id="title">[^<]+<\/title>\n<desc id="desc">[^<]+<\/desc>/, file);
     assert.doesNotMatch(svg, /<script|<foreignObject|href="https?:|\son[a-z]+=/i, file);
