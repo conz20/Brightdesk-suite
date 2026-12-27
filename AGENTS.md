@@ -44,7 +44,7 @@ Brightdesk is an independent product. Use original names, source code, interface
 
 ## Development quality
 
-Read the README before each development stage and update it whenever implementation status, commands, requirements or release readiness changes. Add or update tests for behavioral changes. Run the repository's focused tests and full test suite whenever the available environment permits. Never claim tests or builds passed unless they were actually run successfully.
+Read the README before each development stage. Keep it a short introduction for visitors: update it when what people can use or download changes. Put everything else in its guide: Suite behaviour and languages in `docs/SUITE-GUIDE.md`, builds, toolchains and tests in `docs/TECHNICAL-NOTES.md`, and logo, colours and names in `docs/BRAND-GUIDE.md`. Add or update tests for behavioral changes. Run the repository's focused tests and full test suite whenever the available environment permits. Never claim tests or builds passed unless they were actually run successfully.
 
 ## Release safety and cost
 

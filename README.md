@@ -1,302 +1,57 @@
 # Brightdesk Suite
 
-> **Portfolio contract:** This repository follows the [Brightdesk Portfolio Charter](https://github.com/conz20/Brightdesk-suite/blob/main/docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md) alongside its repository-specific requirements.
-
+<p align="center"><img src="assets/product-experience/brightdesk-ten-apps.svg" alt="Ten apps for everyday work: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Free, private and made to work offline." width="100%"></p>
 
 **Ten focused desktop products. One consistent Brightdesk experience.**
 
-Brightdesk is an independent, local-first desktop productivity suite. It uses original product names, code, interface design and artwork. It is not affiliated with Microsoft, Adobe or ArtCraft.
+Brightdesk is a set of ten apps for writing, numbers, presentations, notes and planning. It is free, it needs no account, and your files stay on your own computer.
 
-## Brightdesk identity
+> **Not released yet.** Version 0.1.0 is still being built and tested for Windows, macOS and Linux, so there is nothing to download today.
 
-Brightdesk has its own original visual identity: a geometric four-panel mark, a distinctive wordmark, a deep-navy foundation and a cyan-to-violet accent gradient. The identity is recognisable across the Suite and all ten products.
+## The ten apps
 
-<p align="center"><img src="assets/brand/brightdesk-logo.svg" alt="Brightdesk Office Suite logo: the original four-panel mark and Brightdesk wordmark" width="420"></p>
+These are the only products in the approved suite.
 
-The full logo combines the four-panel symbol with the **brightdesk** wordmark and **OFFICE SUITE** lettering. The standalone application mark is the four-panel symbol without the wordmark. View the [full Brightdesk logo SVG](assets/brand/brightdesk-logo.svg) or the [standalone Suite mark SVG](src/assets/brand/brightdesk-suite-mark.svg).
+| | App | What it is for |
+| :---: | --- | --- |
+| <img src="assets/icons/pages.svg" alt="Pages icon" width="48"> | [**Brightdesk Pages**](https://github.com/conz20/Brightdesk-Pages) | Create and format documents, letters and reports. |
+| <img src="assets/icons/sheets.svg" alt="Sheets icon" width="48"> | [**Brightdesk Sheets**](https://github.com/conz20/Brightdesk-Sheets) | Work with spreadsheets, formulas, calculations and data. |
+| <img src="assets/icons/decks.svg" alt="Decks icon" width="48"> | [**Brightdesk Decks**](https://github.com/conz20/Brightdesk-Decks) | Create, edit and present slide presentations. |
+| <img src="assets/icons/notes.svg" alt="Notes icon" width="48"> | [**Brightdesk Notes**](https://github.com/conz20/Brightdesk-Notes) | Capture and organise quick notes and ideas. |
+| <img src="assets/icons/database.svg" alt="Database icon" width="48"> | [**Brightdesk Database**](https://github.com/conz20/Brightdesk-Database) | Build local tables, define fields and manage records. |
+| <img src="assets/icons/forms.svg" alt="Forms icon" width="48"> | [**Brightdesk Forms**](https://github.com/conz20/Brightdesk-Forms) | Create forms, preview questions and collect responses locally. |
+| <img src="assets/icons/lists.svg" alt="Lists icon" width="48"> | [**Brightdesk Lists**](https://github.com/conz20/Brightdesk-Lists) | Organise records with custom columns, search, filters and sorting. |
+| <img src="assets/icons/planner.svg" alt="Planner icon" width="48"> | [**Brightdesk Planner**](https://github.com/conz20/Brightdesk-Planner) | Organise plans, buckets, tasks, priorities and progress. |
+| <img src="assets/icons/to-do.svg" alt="To Do icon" width="48"> | [**Brightdesk To Do**](https://github.com/conz20/Brightdesk-To-Do) | Manage personal tasks, due dates and daily priorities. |
+| <img src="assets/icons/workspace.svg" alt="Workspace icon" width="48"> | [**Brightdesk Workspace**](https://github.com/conz20/Brightdesk-Workspace) | Bring project pages, notes, checklists and information together. |
 
-The Suite icon and the ten product icons were redrawn on 20 December 2026 as one family: the same ideas and product colours, on one shared grid. The interface pictures in this README show the new icons since 21 December 2026.
+## How it fits together
 
-The Suite's identity belongs in the installed application identity and native application window, not repeated inside the Home artwork. The Home design stays focused on the customer's products and work.
+- **Each app is its own program.** Install only the ones you want. Each opens by itself, from its own icon.
+- **The Suite is the front door.** It is an extra window that opens the apps, shows recent work and tells you about updates. The apps work without it.
+- **Your work stays with you.** Files are saved on your computer. The internet is only for extras you choose, such as updates, language files and fonts.
 
 ## The Brightdesk Suite experience
 
-The Suite is the front door to the ten Brightdesk programs. It opens them, shows what is installed, lists recent work and brings updates.
-
-### Home
+Home shows all ten apps in one place. Each card says whether the app is installed or in use, and has one main button to open or install it.
 
 <p align="center"><img src="assets/product-experience/brightdesk-home.svg" alt="Brightdesk Suite Home with the navy side bar and all ten product cards" width="100%"></p>
 
-The picture above is the refreshed Home screen design reference. The top bar reads **Your apps**. The products are headed **Your products**, with the line **Ten focused tools, connected by one Brightdesk experience.** The redundant **MY APPS** label is hidden on Home, so the section has one clear heading.
+This is a drawing of the Suite window with example content, not a photo of an installed copy. Dark mode, the other pages, languages and keyboard shortcuts are in the [Suite guide](docs/SUITE-GUIDE.md).
 
-- **The cards always keep the same order:** Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do, then Workspace. Five sit side by side in a normal window, fewer in a smaller one.
-- **Each card has one colour**, the same as that product's logo and window. Names, text, lines and buttons line up from card to card.
-- **Each card says where it stands:** Checking, Not installed, Installed or In use.
-- **Top right:** 38 px circular Notifications and Settings controls.
+## Find out more
 
-### Dark mode
-
-<p align="center"><img src="assets/product-experience/brightdesk-home-dark.svg" alt="Brightdesk Suite Home in dark mode" width="100%"></p>
-
-In Settings, choose **Light**, **Dark** or **Match my computer**. The Suite starts in light. The choice is kept on this computer and does not change the apps or any document.
-
-### Apps
-
-<p align="center"><img src="assets/product-experience/brightdesk-apps.svg" alt="The Apps page with four installed products" width="100%"></p>
-
-Apps shows only the programs that are installed. Those in use come first and are marked **In use**. The three dots hold **Update**, **Hide from Switch product** and **Uninstall**. Hiding a product removes it from the contextual navigation shown in the **Switch product** sidebar, but does not uninstall it or touch any files.
-
-### Files
-
-<p align="center"><img src="assets/product-experience/brightdesk-files.svg" alt="The Files page with recent work from several products, newest first" width="100%"></p>
-
-Files lists the last 12 pieces of work that were changed in the Brightdesk apps, newest first. It refreshes by itself while it is open. A click opens the app that the work belongs to. Work whose app is not installed is greyed out, and deleted work cannot be opened. Each app keeps its own list of titles and times on this computer (`Brightdesk Recent Work`); the Suite only reads those lists (`src/recent-work-store.js`). Database, Decks, Forms, Notes, Planner, Sheets, To Do and Workspace keep such a list. Pages does not yet, and Lists has not been checked.
-
-### Settings
-
-<p align="center"><img src="assets/product-experience/brightdesk-settings.svg" alt="The Settings page with the light, dark and match my computer choices" width="100%"></p>
-
-The **cogwheel** opens Settings: the appearance, the display language, the spelling language and the dictionaries. Update choices are in the bell.
-
-### Languages
-
-The Suite's own screens are in 52 languages:
-
-| Language | | Language | |
-| --- | --- | --- | --- |
-| English (Australia) | English (Australia) | Korean | 한국어 |
-| Amharic | አማርኛ | Malay | Bahasa Melayu |
-| Arabic | العربية | Malayalam | മലയാളം |
-| Bengali | বাংলা | Marathi | मराठी |
-| Burmese | မြန်မာ | Nepali | नेपाली |
-| Chinese (Simplified) | 简体中文 | Norwegian | Norsk bokmål |
-| Chinese (Traditional) | 繁體中文 | Persian | فارسی |
-| Czech | Čeština | Polish | Polski |
-| Danish | Dansk | Portuguese (Brazil) | Português (Brasil) |
-| Dutch | Nederlands | Punjabi | ਪੰਜਾਬੀ |
-| Filipino | Filipino | Romanian | Română |
-| Finnish | Suomi | Russian | Русский |
-| French (France) | Français (France) | Sinhala | සිංහල |
-| German (Germany) | Deutsch (Deutschland) | Slovak | Slovenčina |
-| Greek | Ελληνικά | Spanish (Spain) | Español (España) |
-| Gujarati | ગુજરાતી | Swahili | Kiswahili |
-| Hausa | Hausa | Swedish | Svenska |
-| Hebrew | עברית | Tamil | தமிழ் |
-| Hindi | हिन्दी | Telugu | తెలుగు |
-| Hungarian | Magyar | Thai | ไทย |
-| Igbo | Asụsụ Igbo | Turkish | Türkçe |
-| Indonesian | Bahasa Indonesia | Ukrainian | Українська |
-| Italian | Italiano | Urdu | اردو |
-| Japanese | 日本語 | Vietnamese | Tiếng Việt |
-| Kannada | ಕನ್ನಡ | Yoruba | Yorùbá |
-| Khmer | ខ្មែរ | Zulu | isiZulu |
-
-The first time it opens, the Suite uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen in Settings, works at once and needs no internet. Arabic, Hebrew, Persian and Urdu turn the whole window around to read from right to left.
-
-- **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
-- **Still in English:** product names, some update and error messages, the Terms, the Voice window, and the names in the spelling list.
-- **The ten apps are separate.** Their own screens are not covered by this list.
-- **Spelling** is separate too. No Brightdesk spelling dictionary has been released yet.
-
-To add a language, add its file to `src/languages/` and its line to `src/language-service.js`. The tests fail when a word, or a blank such as `{name}`, is missing.
-
-### The side bar
-
-The side bar is 76 px wide. This 76 px rail stays in view while a page scrolls. Every destination has its own icon above its name: **Home**, **Apps**, **Files** and **Voice**. Home, Apps, Files and Settings all use the same 76 px solid-navy rail and the same page frame, so nothing jumps when moving between them. Voice opens the [voice conversion](#local-voice-conversion) window. The Suite logo is not repeated here; it belongs to the installed program and its window.
-
-### Keyboard
-
-| Keys | What they do |
+| Page | What is in it |
 | --- | --- |
-| Ctrl+1, Ctrl+2, Ctrl+3 | Home, Apps, Files |
-| Ctrl+, (comma) | Settings |
-| Up, Down, Home, End | Move inside a three dots menu |
-| Esc | Close a menu or the bell |
+| [Suite guide](docs/SUITE-GUIDE.md) | Every page of the Suite, languages, shortcuts, updates and voice |
+| [Installing](docs/INSTALLATION.md) | How installing will work on each system |
+| [Brand guide](docs/BRAND-GUIDE.md) | Logo, colours, type and names |
+| [Technical notes](docs/TECHNICAL-NOTES.md) | How the Suite is built and tested |
+| [Repository guide](README-START-HERE.md) | Which Brightdesk repository holds what |
+| [Portfolio Charter](https://github.com/conz20/Brightdesk-suite/blob/main/docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md) | The rules every Brightdesk repository follows |
 
-On a Mac, use Cmd instead of Ctrl.
+## Brightdesk identity
 
-### The window
+<p align="center"><img src="assets/brand/brightdesk-logo.svg" alt="Brightdesk Office Suite logo: the original four-panel mark and Brightdesk wordmark" width="420"></p>
 
-The Suite remembers its size and place. If the screen it was on is gone, it opens on the main screen. This and the appearance are kept in `window-state.json` in the Suite's own data folder (`src/window-state.js`).
-
-### Before any app is installed
-
-<p align="center"><img src="assets/product-experience/brightdesk-home-window.svg" alt="Brightdesk Suite Home before any product is installed" width="100%"></p>
-
-### About these pictures
-
-They are drawings made from the real Suite window, version 0.1.0, running from source on Linux on 20 December 2026. The installed apps and the titles in Files are made-up examples. They are not screenshots of an installed copy, and Windows and macOS have not been checked by hand.
-
-The look of the Suite's own pages is in `src/suite-shell.css`, with one list of colours for light and one for dark. Older product screens use the wider **SWITCH PRODUCT** sidebar and `src/styles.css`.
-
-## Independent application launching
-
-When a standalone Brightdesk product is installed and registered with the operating system, choosing **Open** in the Suite launches that product as its own desktop application. If the product is not installed, the Suite says so and opens nothing else. It never runs a product inside itself.
-
-Installing, hiding or closing a product remains separate from the local documents it owns.
-
-**Terms:** people agree to the Brightdesk Terms and Conditions once. On Windows and macOS the installer shows them, so the Suite opens straight away afterwards. On Linux `installer/install-linux.sh` shows them, so the Suite opens straight away afterwards too. A Linux package installed without that script shows them the first time the Suite opens.
-
-The native launcher checks the registrations produced by both the Suite's combined product packaging and the individual product repositories. On Windows it recognises the Brightdesk Start Menu group and a product shortcut placed directly in Programs. On macOS it uses the product's `org.brightdesk.<app-id>` bundle identifier. On Linux it recognises the canonical `org.brightdesk.<app-id>.desktop` entry and the standalone package's executable-name fallback. This keeps the Suite's **Open** action connected when a product was installed from either approved packaging path.
-
-Opening an app starts the program already installed on that computer. Each card has one main button, **Open** or **Install**. **Update** and **Uninstall** are in the three dots menu of an installed app:
-
-- **Install** and **Update** ask GitHub for the product's latest release and open its official page in the browser. The person downloads and runs the installer. The Suite never runs a downloaded file itself. No product has been released yet, so both currently say there is nothing to download.
-- **Installer names** follow the ones electron-builder makes. For Pages 0.1.0 these are `Brightdesk-Pages-0.1.0-x64.exe`, `Brightdesk-Pages-0.1.0-universal.dmg` and `brightdesk-pages-0.1.0-x86_64.AppImage`.
-- **Uninstall** asks first, then starts the program's own uninstaller on Windows, moves the program to the Trash on macOS, or removes its DEB package on Linux after the system asks for permission. Documents stay on the computer. An AppImage that was added by hand has to be removed by hand.
-
-**Updates** are in the bell. Every time the Suite opens, in both modes, it asks GitHub for the latest releases of the Suite and of the installed apps. Nothing about the person or their documents is sent. Without a connection the Suite stays quiet.
-
-1. A new version asks once, in a pop-up with **Update** and **Later**.
-2. After **Later**, or once it has been seen in the bell, that version does not pop up again. The person stays on the current version, and the update waits in the bell. Clear all does not remove it.
-3. When the update is installed, it leaves the bell and a short message names the new version. A still newer version asks again.
-
-| Mode | The Suite itself | Installed apps |
-| --- | --- | --- |
-| Manual (starting choice) | Asks; the person chooses Update Suite | Asks; the person chooses Update |
-| Automatic | Downloads by itself, speaks up when the update is ready, and installs when the Suite closes. After Later, that version is not installed by itself. Looks again every six hours | Asks; looks again every six hours; the person chooses Update |
-
-Automatic updates of the Suite itself need a published release. Until then the Suite says that updates are not available for this build. A Suite installed from the DEB package is updated by installing the newer DEB.
-
-The Suite reads what is installed from the operating system when it starts and whenever its window is used again (`src/product-manager.js`). It keeps no list of its own.
-
-## The ten Brightdesk products
-
-These are the only products in the approved suite. The ten-product lineup is complete.
-
-| Product | Original icon | Purpose |
-| --- | :---: | --- |
-| **Brightdesk Pages** | <img src="assets/icons/pages.svg" alt="Pages icon" width="48"> | Create and format documents, letters and reports. |
-| **Brightdesk Sheets** | <img src="assets/icons/sheets.svg" alt="Sheets icon" width="48"> | Work with spreadsheets, formulas, calculations and data. |
-| **Brightdesk Decks** | <img src="assets/icons/decks.svg" alt="Decks icon" width="48"> | Create, edit and present slide presentations. |
-| **Brightdesk Notes** | <img src="assets/icons/notes.svg" alt="Notes icon" width="48"> | Capture and organise quick notes and ideas. |
-| **Brightdesk Database** | <img src="assets/icons/database.svg" alt="Database icon" width="48"> | Build local tables, define fields and manage records. |
-| **Brightdesk Forms** | <img src="assets/icons/forms.svg" alt="Forms icon" width="48"> | Create forms, preview questions and collect responses locally. |
-| **Brightdesk Lists** | <img src="assets/icons/lists.svg" alt="Lists icon" width="48"> | Organise records with custom columns, search, filters and sorting. |
-| **Brightdesk Planner** | <img src="assets/icons/planner.svg" alt="Planner icon" width="48"> | Organise plans, buckets, tasks, priorities and progress. |
-| **Brightdesk To Do** | <img src="assets/icons/to-do.svg" alt="To Do icon" width="48"> | Manage personal tasks, due dates and daily priorities. |
-| **Brightdesk Workspace** | <img src="assets/icons/workspace.svg" alt="Workspace icon" width="48"> | Bring project pages, notes, checklists and information together. |
-
-Brightdesk-AI is internal development tooling, not an eleventh customer product. Brightdesk-Wiki is the separate online help resource, not a product inside the Suite. Outlook, OneDrive, Teams and other unapproved products are not part of Brightdesk.
-
-## Visual language
-
-The Brightdesk visual language is professional, clear, calm and recognisable across the Suite and all ten products.
-
-### Core colours
-
-| Colour | Hex value | Use |
-| --- | --- | --- |
-| Deep ink | `#16224A` | Logo tile (shaded from `#2C3C70` to `#0D1630`) |
-| Bright cyan | `#5AD3F0` | Large panel, shading to violet |
-| Violet | `#7868E8` | Large panel finish |
-| Soft violet | `#A899FF` | Top-right panel, shading to `#7C6AE6` |
-| Blue | `#63A6F7` | Bottom-left panel, shading to `#3F7BDB` |
-| Teal | `#56D0BC` | Bottom-right panel, shading to `#34A593` |
-| Ink | `#17233D` | Primary wordmark and heading colour |
-| Slate | `#63718B` | Secondary text |
-
-### Typography and layout
-
-- Use a clear sans-serif typeface with strong readability.
-- Keep the Brightdesk wordmark visually distinct from product names.
-- Use consistent spacing, alignment, corner radii and restrained shadows.
-- Give each product its own recognisable accent colour and original icon.
-- Keep layouts focused and uncluttered, with clear headings and readable controls.
-- Use the same approved visual system across Windows, macOS and Linux; adapt only operating-system conventions where needed.
-
-### Product identity
-
-Use each product's original SVG icon consistently in the Suite Home cards, product navigation, application windows and product artwork. Do not substitute emoji, generic symbols or another product's icon.
-
-Customer-facing product names use the full Brightdesk name and follow this exact order: **Brightdesk Pages, Brightdesk Sheets, Brightdesk Decks, Brightdesk Notes, Brightdesk Database, Brightdesk Forms, Brightdesk Lists, Brightdesk Planner, Brightdesk To Do and Brightdesk Workspace**. Use shorter labels only when a control is genuinely space-constrained; keep the full Brightdesk name in product headings, Home cards, app titles and installer identity.
-
-## Brand consistency
-
-Brightdesk is written as one word with a capital **B** in normal text. Keep the four-panel Suite mark, wordmark, colour palette, product names and original product icons consistent wherever Brightdesk is presented.
-
-Do not add products, alter approved product names, introduce unrelated visual marks, or place Suite branding inside the Home artwork. The Suite identity and the ten product identities work together as one original Brightdesk family.
-
-Only the logos and icons approved on 21 December 2026 are kept in this project. Pictures that showed the earlier logo, such as the old `assets/hero-showcase.png` mock-up, have been removed.
-
-
-## GitHub-only build and release automation
-
-Brightdesk development, tests, installer builds, artifact verification and release preparation run on GitHub-hosted GitHub Actions runners. The Suite release pipeline uses GitHub-hosted Linux for preparation and collection, plus GitHub-hosted Linux, Windows and macOS runners for their matching platform builds. It does not require the owner's MacBook, another personal computer, WSL or a self-hosted runner. The full build of the Suite and all ten products reads the public product repositories directly; the `BRIGHTDESK_PROJECT_TOKEN` Actions secret is needed only if one of them becomes private. Its platform steps all run in Bash, so a failed check stops the Windows build too. A product installer packs that product's `src` folder, plus any folder beside it that its window loads files from; Brightdesk Notes is the only product with one, `vendor-notecraft`. The product source check accepts files from that folder for Notes only. Each platform build may run for up to two hours, because the macOS build of all eleven installers takes about 50 minutes before its upload.
-
-The included GitHub Actions usage is the only approved compute budget. Do not enable paid usage, purchase runner minutes or fall back to a personal/self-hosted runner if capacity is unavailable. When GitHub-hosted capacity is exhausted or a job cannot be allocated, report the blocker and wait for included capacity to be available. Publishing remains a separate, explicit owner-approved action; the release workflow defaults to no publishing.
-
-The Suite lockfile also pins ExcelJS's nested archive reader to the patched `unzipper` **0.12.5** release. A regression test checks the exact production dependency entries; the release validation runs `npm audit --audit-level=high` before any platform build.
-
-ExcelJS's archive writer (`archiver` → `archiver-utils`) is overridden to the patched `glob` **15.0.5** release for GHSA-c6wh-w8c3-cv3g instead of downgrading ExcelJS; `tests/archiver-utils-glob.test.js` checks that both `archiver-utils` copies resolve a patched `glob` and that file expansion still works. A production-only `npm audit` reports no advisories; the remaining moderate advisories are in build-time packaging tools only.
-
-
-## Standalone product source repositories
-
-The ten root product-source directories are numbered `01-Brightdesk-Pages` through `10-Brightdesk-Workspace` so GitHub's alphabetical repository listing follows the approved product order. Each numbered directory is a Git submodule pinned to its matching standalone application repository; the original GitHub repository names and URLs are unchanged. Each follows that repository's `main` branch; the current pins are recorded in Git. The 15 December 2026 source refresh advances Pages to `290e979` and Notes to `72d4692`; the other eight product pins already matched their current standalone `main` commits. Notes now declares the same Node.js 26.14.0 LTS development runtime as the Suite. This records source revisions, not a new desktop release. Clone the Suite with `git clone --recurse-submodules`, or initialise the links in an existing checkout with `git submodule update --init --recursive`.
-
-The Suite window start-up was repaired on 16 December 2026. The product order is now applied after its helper is loaded, and the Export button, task count, welcome description and proofing-language status are back in the window. `tests/suite-startup.test.js` runs the real page and opens the Suite home plus all ten product workspaces, and fails on any script error. Focus mode in Pages also works again, and the Lists source link now points to its own start-up repair, `9be54cd`.
-
-On 17 December 2026 the Database, Forms, Planner, To Do and Workspace source links moved to their start-up repairs: `e561f5b`, `6528cd2`, `8366dce`, `2f108fe` and `940bbb5`. In those apps the Forms, Planner, Database and Workspace modules never loaded, because shared page scripts clashed and part of the Forms page was missing. Each repository now has `tests/page-startup.test.js` to catch this. Later that day Pages (`7d2f3ee`), Sheets (`0dc903f`), Decks (`c4a6dfa`) and Notes (`7d778b1`) moved to their own start-up repairs, and Database (`44c2c90`) and Forms (`3453f93`) to their Windows packaging fix. The other nine links then moved to the commits that stop the spell checker's background downloads, and Pages moved to `fe939a2` with the same fix. All ten links match each repository's `main`. The Suite and all ten apps open in a real Electron window on Linux without errors; Windows, macOS and the installers have not been tested this way.
-
-Brightdesk Notes and Brightdesk Lists remain private repositories, so developers need existing GitHub access to initialise those two source links. Their private source is not copied into or republished by the public Suite repository.
-
-Run `bash scripts/update-product-repositories.sh` to refresh all ten submodule pointers together. The script refuses to update a product checkout containing local edits and stages only the Suite's gitlink changes. Review and record those changes in Brightdesk-suite; the script does not write to the standalone repositories.
-
-Brightdesk Pages and Brightdesk Notes now point at their latest `main` revisions: Pages includes the shell-free installer build and the repaired maintenance workflow, and Notes now runs on Node.js **26.14.0** like every other Brightdesk product.
-
-The Suite does not run these sources. They are checked out to build each product's own installer; the programs themselves are installed and started separately.
-
-The Suite installer does not contain the ten products. Older copies of their screens remain in the Suite source, because the product installers built in this repository still use them; the Suite cannot open them. Each standalone app installer bundles only its own product renderer. The installer workflow checks out all ten submodules before building. Run `node scripts/verify-product-sources.js` before a local release build. Updating the submodule pins does not itself publish installers; releases still require successful artifact verification and the owner's separate approval.
-
-## Renderer service isolation
-
-The Suite loads its browser renderer files as classic scripts in a defined order. Database, Forms, Planner and Workspace service modules use private function scopes so their internal declarations cannot collide with other renderer scripts. Each module attaches only its named `Brightdesk…Service` API to the renderer window and retains its CommonJS export for tests and tooling.
-
-The renderer integration regression test evaluates the real script order in one browser realm and exercises the fictional screenshot-data setup for the complete ten-product Suite. Keep this test current whenever a renderer script is added, moved or renamed.
-
-The regression must remain part of the normal Node test suite; do not convert the renderer services back to unscoped classic-script declarations.
-
-
-## Build toolchains
-
-The integrated Suite uses Node.js **26.14.0 LTS**, Electron **45.8.2 stable** (bundled Node.js **24.24.0**) and electron-builder **26.18.1 stable**. The Suite Rust engine uses Rust **1.100.1**. These root toolchains are pinned or checked across the Suite package manifest, lockfile, local runtime selectors, developer container, contributor instructions and hosted workflows. The root Rust workflow validates the Suite engine and native Node-API addon. Each linked standalone product repository owns its own package manifest, lockfile, runtime pins, native implementation and CI results; a successful Suite check does not certify all ten independent product builds. Review the exact source repository's own checks before treating an app revision as release-ready.
-
-The Suite and the ten linked products all use Electron 45.8.2. The Linux `.deb` package names the same maintainer as the products.
-
-The Suite's Node-API module is generated from the root `rust/` workspace by `scripts/build-native.js` and written to `native/brightdesk_engine.node`. For macOS, the build combines the ARM64 and x64 Rust outputs into the universal module used by the Suite installer. Keep the Suite Rust source, Cargo manifests and lockfiles in version control, and regenerate native modules on the GitHub-hosted build runner rather than storing generated binaries in Git. Native engines in the independent product repositories are maintained and verified separately.
-
-`npm run check:node` (`scripts/check-node24.js`) reads the required Node.js version only from `package.json` `engines.node`, so a runtime update never needs a second edit there; a missing value is reported as an error. `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary instead of `npx` through a shell, so standalone app builds on Windows work from project folders whose paths contain spaces or shell characters. `tests/check-node-runtime.test.js` and `tests/build-app-invocation.test.js` cover both.
-
-The build tools depend on `semver` 7 and `plist`. `package.json` overrides pin them to the patched `semver` **7.8.6** and `plist` **5.2.2**, so `npm audit --audit-level=high` passes. Older `semver` 5 and 6 copies used by other build tools are left as they are. ExcelJS keeps the patched `unzipper` **0.12.5**; `tests/dependency-security.test.js` checks the copy ExcelJS actually loads, whether npm nests it or shares the top-level one.
-
-The automated screenshot capture and screenshot-evidence helpers remain in `src/` for GitHub CI and regression tests. They load only when the explicit screenshot-test environment flag is enabled and are excluded from customer installer packages.
-
-## Microsoft open-source reuse
-
-Brightdesk's portfolio-wide record of selected Microsoft-published source, product destinations, source provenance, runtime-integration boundaries and screened alternatives is maintained in [the Microsoft open-source reuse register](docs/MICROSOFT_OPEN_SOURCE_REUSE_REGISTER.md). Product-local source maps record the actual files preserved in each product. A source snapshot is not a completed or verified runtime feature.
-
-### Spelling dictionaries and the network
-
-On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. The automatic red underlines therefore no longer appear there. Spelling can be checked only with a dictionary installed through Brightdesk, and no Brightdesk dictionary pack has been released yet. macOS keeps its own spell checker.
-
-### Saved work after a sudden stop
-
-`src/storage-durability.js` writes saved work to disk every second. Before this, work shown as saved could be lost if the program was forced to stop within a few seconds. Changes from the last second or so can still be lost.
-
-### Language files after an update
-
-The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.
-
-
-### Mac microphone permission
-
-A signed Mac build blocks the microphone unless the installer declares it. `installer/entitlements.mac.plist` now does, so dictation and local voice conversion can ask for permission once the installers are signed. This has not been tested in a signed build, because signing credentials are not set up yet.
-
-## Local voice conversion
-
-Brightdesk Office Suite includes a dedicated Voice conversion entry in its launcher. It opens the same shared Brightdesk Voice manager used by the ten standalone apps. Compatible VFRM model bundles are imported locally, with model licence and source-voice permission confirmations recorded on this device. Microphone capture, voice conversion and speaker output stay in the native process; the renderer only receives control and status events. Dictation remains a separate speech-to-text feature.
-
-The Suite installer builds and packages the pinned CPU RVC native host with its matching oneDNN THREADPOOL runtime and legal notices. No voice weights are bundled. The standalone applications have their own manager entry and installer integration. See [Brightdesk Voice PR #68](https://github.com/conz20/Brightdesk-Voice/pull/68).
-
-**Rollout status:** part of the current source, not yet in a released installer. Automated checks build the installers with the Voice engine inside on Windows x64, macOS universal and Linux x64. Converting a real voice with a licensed model, microphone and speakers has not been tested yet.
+Brightdesk is an independent product with its own names, code, design and artwork. It is not affiliated with Microsoft, Adobe or ArtCraft. See the [full Brightdesk logo SVG](assets/brand/brightdesk-logo.svg).

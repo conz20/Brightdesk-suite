@@ -63,7 +63,7 @@ jobs:
           non_markdown_changed=false
 
           while IFS= read -r file; do
-            if [[ "$file" == "README.md" ]]; then
+            if [[ "$file" == "README.md" || "$file" == "docs/SUITE-GUIDE.md" || "$file" == "docs/BRAND-GUIDE.md" || "$file" == "docs/TECHNICAL-NOTES.md" ]]; then
               readme_changed=true
             fi
 
@@ -79,10 +79,10 @@ jobs:
           EOF
 
           if [[ "$non_markdown_changed" == "true" && "$readme_changed" != "true" ]]; then
-            echo "::error::This change includes code, tests, UI, assets, icons, configuration, dependencies, or build/release files but does not update the repository root README.md."
-            echo "Add an accurate README.md update in this same pull request or direct-push batch, including affected feature status, screenshots, visual references, icons, setup/build instructions, or platform support."
+            echo "::error::This change includes code, tests, UI, assets, icons, configuration, dependencies, or build/release files but does not update README.md or one of its guides (docs/SUITE-GUIDE.md, docs/BRAND-GUIDE.md, docs/TECHNICAL-NOTES.md)."
+            echo "Add an accurate update to the right one in this same pull request or direct-push batch, including affected feature status, screenshots, visual references, icons, setup/build instructions, or platform support."
             exit 1
           fi
 
           echo "README freshness check passed."
-          echo "This check verifies README.md is included; reviewers must still verify factual accuracy and current visuals."
+          echo "This check verifies README.md or one of its guides is included; reviewers must still verify factual accuracy and current visuals."

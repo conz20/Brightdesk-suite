@@ -103,8 +103,8 @@ test('Apps cards use the approved icon-first layout without concept preview imag
   assert.match(styles, /\.app-card\{[^}]*border-radius:16px/);
   assert.doesNotMatch(styles, /app-preview/);
 });
-test('README and visual standard explain the contextual product-switching rule', () => {
-  const readme = read('README.md');
+test('the Suite guide and visual standard explain the contextual product-switching rule', () => {
+  const readme = read('docs/SUITE-GUIDE.md');
   const standard = read('docs/BRIGHTDESK_VISUAL_STANDARD.md');
   const home = read('assets/product-experience/brightdesk-home.svg');
   assert.match(readme, /76 px rail/);
@@ -124,7 +124,7 @@ test('README and visual standard explain the contextual product-switching rule',
 test('production Home artwork matches the live desktop headings and card layout', () => {
   const html = read('src/index.html');
   const styles = read('src/styles.css');
-  const readme = read('README.md');
+  const readme = read('docs/SUITE-GUIDE.md');
   const guide = read('docs/BRIGHTDESK_VISUAL_STANDARD.md');
   const home = read('assets/product-experience/brightdesk-home.svg');
   assert.ok(html.includes('<h1 id="app-title">Your apps</h1>'));
@@ -162,7 +162,7 @@ test('Suite navigation rail hides sidebar extras and keeps the compact icon labe
   const html = read('src/index.html');
   const app = read('src/app.js');
   const styles = read('src/styles.css');
-  const readme = read('README.md');
+  const readme = read('docs/SUITE-GUIDE.md');
   assert.ok(html.includes('<small id="platform">Desktop</small>'));
   assert.ok(html.includes('<small id="version-label">Local-first · Your files stay here</small>'));
   const preload = read('src/preload.js');
@@ -181,7 +181,7 @@ test('Suite-level navigation uses a solid 76 px rail with vertically stacked ico
   const html = read('src/index.html');
   const app = read('src/app.js');
   const styles = read('src/styles.css');
-  const readme = read('README.md');
+  const readme = read('docs/SUITE-GUIDE.md');
   const guide = read('docs/BRIGHTDESK_VISUAL_STANDARD.md');
   for (const id of ['home-nav', 'app-centre-nav', 'files-nav']) {
     assert.match(html, new RegExp('id="' + id + '"'));
@@ -197,7 +197,7 @@ test('Suite-level navigation uses a solid 76 px rail with vertically stacked ico
 });
 test('Home product section uses one clear heading without the Apps eyebrow', () => {
   const styles = read('src/styles.css');
-  const readme = read('README.md');
+  const readme = read('docs/SUITE-GUIDE.md');
   const guide = read('docs/BRIGHTDESK_VISUAL_STANDARD.md');
   assert.ok(styles.includes('body.suite-home .app-manager.home-view .manager-hero .eyebrow { display: none; }'));
   assert.ok(readme.includes('redundant **MY APPS** label is hidden on Home'));
