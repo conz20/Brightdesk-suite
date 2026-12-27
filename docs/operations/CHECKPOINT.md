@@ -1,5 +1,26 @@
 # Brightdesk agent checkpoint
 
+## Latest run: 28 December 2026, morning Sydney (scheduled cloud run)
+
+**Read this first.** This file and issue #207 lag behind `main`: much work from 21–27 December (offline acceptance, fonts, 52 languages, colour and button names) is recorded only in the pull requests and in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`. The last next-task list below (18 December) is mostly done.
+
+**Task:** failing checks on `main`.
+
+- **Suite `main` `c5cb58a9` shows Suite CI and quality gate as failed. Not a code fault:** both macOS jobs ended with "The job was not acquired by Runner of type hosted even after multiple attempts" (GitHub macOS capacity). The Linux job with the full Suite tests passed. Not rerun: this run did not start it.
+- **Installer workflow defect (Lists, Planner, To Do, Workspace).** `desktop-installers.yml`, the workflow the owner starts by hand, runs `npm test` without `npm ci`. The owner's runs on 27 December failed with "Cannot find module 'jszip'" (Lists run 52101737417, Workspace run 52101746701), so no installer was built. Fix: an "Install locked dependencies" step (`npm ci --no-audit --no-fund`) after "Verify the runtime and lockfile", plus `tests/workflow-dependency-install.test.js` and a README paragraph.
+  - **Planner [#147](https://github.com/conz20/Brightdesk-Planner/pull/147)** (draft, head `8af7a0c5`): open. All its checks were still queued at the end of this run. Mark ready and merge only when every check on the newest commit has passed.
+  - **Lists, Workspace, To Do: not published.** The same change was made and tested here, but another chat merged "52 languages" into their `main` at 21:58 UTC, so they were left alone. Repeat the change there (the three files above) when their `main` has been quiet for an hour. Lists checks cannot run until its Actions allowance resets on 1 January 2027.
+- **Tests run here** (Linux x64, Node 22.24.0, Rust 1.100.1 stable; `npm ci`, `npm run rust:check`, then `BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test`): the new test failed 1 of 6 before the fix and passed 6 of 6 after, in all four. Full suites, 0 fail: Lists 463 run / 443 pass, Workspace 562/543, Planner 506/487, To Do 486/467 (rest skipped). Lists `verify:licenses` passed and `npm audit --audit-level=high` found 0. Before the fix, CI ran 439 tests in Lists with 7 failures.
+- **Not verified:** `check:node` and `release:preflight` (need Node 26.14.0, which cannot be downloaded here); a real owner dispatch with `build_installers=true`.
+- **For agents:** `rust-toolchain.toml` asks rustup for channel 1.100.1, whose download is blocked here. The installed `stable` is 1.100.1, so `RUSTUP_TOOLCHAIN=stable` works without changing any pin. Running the tests rewrites `THIRD_PARTY_NOTICES.md` locally; revert it before committing.
+- **Issue #207:** not commented in this run; this entry is the record.
+
+### Next tasks (in order)
+1. Merge Planner #147 once all its checks pass.
+2. The same `desktop-installers.yml` fix in Workspace and To Do, then Lists (checks from 1 January 2027).
+3. Bring this checkpoint and `REPOSITORY_FACTS.md` (rows from 17 December) up to date with `main`, and condense the old entries below.
+4. Then failing checks on `main` elsewhere, and the open items in the offline-first tracker.
+
 ## Suite languages — 20 December 2026 (interactive cloud session)
 
 The owner wants Brightdesk to cater for people who speak many languages.
