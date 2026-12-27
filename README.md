@@ -60,27 +60,36 @@ The **cogwheel** opens Settings: the appearance, the display language, the spell
 
 ### Languages
 
-The Suite's own screens are in 34 languages:
+The Suite's own screens are in 52 languages:
 
 | Language | | Language | |
 | --- | --- | --- | --- |
-| English (Australia) | English (Australia) | Japanese | 日本語 |
-| Amharic | አማርኛ | Korean | 한국어 |
-| Arabic | العربية | Malay | Bahasa Melayu |
-| Bengali | বাংলা | Persian | فارسی |
-| Chinese (Simplified) | 简体中文 | Polish | Polski |
-| Chinese (Traditional) | 繁體中文 | Portuguese (Brazil) | Português (Brasil) |
-| Czech | Čeština | Russian | Русский |
-| Dutch | Nederlands | Spanish (Spain) | Español (España) |
-| Filipino | Filipino | Swahili | Kiswahili |
-| French (France) | Français (France) | Swedish | Svenska |
-| German (Germany) | Deutsch (Deutschland) | Tamil | தமிழ் |
-| Greek | Ελληνικά | Thai | ไทย |
-| Hausa | Hausa | Turkish | Türkçe |
-| Hebrew | עברית | Ukrainian | Українська |
-| Hindi | हिन्दी | Urdu | اردو |
-| Indonesian | Bahasa Indonesia | Vietnamese | Tiếng Việt |
-| Italian | Italiano | Yoruba | Yorùbá |
+| English (Australia) | English (Australia) | Korean | 한국어 |
+| Amharic | አማርኛ | Malay | Bahasa Melayu |
+| Arabic | العربية | Malayalam | മലയാളം |
+| Bengali | বাংলা | Marathi | मराठी |
+| Burmese | မြန်မာ | Nepali | नेपाली |
+| Chinese (Simplified) | 简体中文 | Norwegian | Norsk bokmål |
+| Chinese (Traditional) | 繁體中文 | Persian | فارسی |
+| Czech | Čeština | Polish | Polski |
+| Danish | Dansk | Portuguese (Brazil) | Português (Brasil) |
+| Dutch | Nederlands | Punjabi | ਪੰਜਾਬੀ |
+| Filipino | Filipino | Romanian | Română |
+| Finnish | Suomi | Russian | Русский |
+| French (France) | Français (France) | Sinhala | සිංහල |
+| German (Germany) | Deutsch (Deutschland) | Slovak | Slovenčina |
+| Greek | Ελληνικά | Spanish (Spain) | Español (España) |
+| Gujarati | ગુજરાતી | Swahili | Kiswahili |
+| Hausa | Hausa | Swedish | Svenska |
+| Hebrew | עברית | Tamil | தமிழ் |
+| Hindi | हिन्दी | Telugu | తెలుగు |
+| Hungarian | Magyar | Thai | ไทย |
+| Igbo | Asụsụ Igbo | Turkish | Türkçe |
+| Indonesian | Bahasa Indonesia | Ukrainian | Українська |
+| Italian | Italiano | Urdu | اردو |
+| Japanese | 日本語 | Vietnamese | Tiếng Việt |
+| Kannada | ಕನ್ನಡ | Yoruba | Yorùbá |
+| Khmer | ខ្មែរ | Zulu | isiZulu |
 
 The first time it opens, the Suite uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen in Settings, works at once and needs no internet. Arabic, Hebrew, Persian and Urdu turn the whole window around to read from right to left.
 
