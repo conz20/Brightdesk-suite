@@ -11,7 +11,7 @@ Facts read from each repository's `main` branch on 17 December 2026 (Australia/S
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Brightdesk-suite | `d0bb37946136` | 26.14.0 | 45.6.1 | 26.18.1 | 1.100.1 | 0.1.0 | 65 | 9 |
 | Brightdesk-Pages | `7d2f3eeb84a9` | 26.14.0 | 45.6.0 | 26.18.1 | - | 0.1.0 | 89 | 15 |
-| Brightdesk-Sheets | `9287d1fe98d3` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 59 | 2 |
+| Brightdesk-Sheets | `79ddd442` (29 Dec) | 26.14.0 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 123 | 5 |
 | Brightdesk-Decks | `9f8674ec0136` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 64 | 4 |
 | Brightdesk-Notes | `a560415a9766` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 75 | 4 |
 | Brightdesk-Database | `8f40e46b9346` | 26.14.0 | 45.6.1 | 26.18.1 | - | 0.1.0 | 45 | 2 |
