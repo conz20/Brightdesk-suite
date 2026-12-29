@@ -10,7 +10,7 @@ The Sheets fix [#197](https://github.com/conz20/Brightdesk-Sheets/pull/197), whi
 | Forms | [#164](https://github.com/conz20/Brightdesk-Forms/pull/164) | Merged |
 | Planner | [#151](https://github.com/conz20/Brightdesk-Planner/pull/151) | Merged |
 | To Do | [#151](https://github.com/conz20/Brightdesk-To-Do/pull/151) | Merged |
-| Workspace | [#162](https://github.com/conz20/Brightdesk-Workspace/pull/162) | Open: every check passed except "Build win installer", which had waited over 90 minutes for a Windows machine. Merge when it passes. |
+| Workspace | [#162](https://github.com/conz20/Brightdesk-Workspace/pull/162) | Merged. Its first "Build win installer" failed with `fetch failed` when electron-builder downloaded its tools; one re-run passed. |
 
 - **Database and Forms** have the same script as Sheets, so they took #197 whole (including the `appIds` choice for the Pages check).
 - **Planner, To Do and Workspace** have an older copy of the script. They got only the exclusion of `rust/target` and `native/*.node` and a regression test; their Pages copy test is already skipped there.
@@ -36,7 +36,7 @@ The Sheets fix [#197](https://github.com/conz20/Brightdesk-Sheets/pull/197), whi
 
 ### Next tasks (in order)
 1. Planner #147: needs its macOS installer job to run (someone with the right to rerun it, or a new commit). Merge when every check passes.
-2. ~~The same seed-copy fix in Database and Forms, then Planner, To Do and Workspace~~ Done on 29 December except Workspace #162 (see the entry above). Lists after 1 January 2027.
+2. ~~The same seed-copy fix in Database and Forms, then Planner, To Do and Workspace~~ Done on 29 December (see the entry above). Lists after 1 January 2027.
 3. Bring this checkpoint and `REPOSITORY_FACTS.md` (most rows from 17 December) up to date with `main`, and condense the old entries below.
 4. Then failing checks on `main` elsewhere, and the open items in the offline-first tracker.
 
