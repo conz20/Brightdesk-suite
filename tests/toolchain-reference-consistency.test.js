@@ -40,7 +40,7 @@ test('integrated Suite manifest uses the approved stable and security-fixed depe
   assert.equal(manifest.overrides['cross-spawn'], '7.1.2');
   assert.equal(manifest.overrides.exceljs.uuid, '11.1.1');
   assert.equal(manifest.overrides['app-builder-lib'].minimatch, '11.0.10');
-  assert.equal(manifest.overrides.tar, '8.0.4');
+  assert.equal(manifest.overrides.tar, '8.1.6');
 });
 
 test('all ten standalone repositories are linked, without treating their independent lockfiles as Suite dependencies', () => {
@@ -66,7 +66,7 @@ test('integrated Suite lock uses the patched dependency versions', () => {
   assert.equal(packages['node_modules/cross-spawn']?.version, '7.1.2');
   assert.equal(packages['node_modules/fast-xml-parser']?.version, '5.12.1');
   assert.equal(packages['node_modules/uuid']?.version, '11.1.1');
-  assert.equal(packages['node_modules/tar']?.version, '8.0.4');
+  assert.equal(packages['node_modules/tar']?.version, '8.1.6');
   assert.equal(packages['node_modules/mammoth']?.version, '1.13.0');
   assert.ok(Object.entries(packages).some(([name, entry]) =>
     (name === 'node_modules/minimatch' || name.endsWith('/node_modules/minimatch')) &&
