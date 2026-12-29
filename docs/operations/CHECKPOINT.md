@@ -34,7 +34,11 @@ The owner asked for what is holding the launch back to be finished.
 - **Mac checks:** the owner approved running them once a day (14:00 to 17:00 UTC) and in every run started by hand, instead of on every change. In `main` of all ten apps. `tests/mac-daily-checks.test.js` guards it. The Suite is unchanged and still checks Mac on every change.
 - **Checked installers only:** checksums, and a publish job that waits for the Intel Mac check, are in `main` of all ten apps.
 - **Signing:** SignPath Foundation signs open-source Windows apps free, but its conditions ask for an existing release, so 0.1.0 would go out unsigned. `docs/INSTALLATION.md` explains the warnings.
-- **Not done:** no person has tried the installers on their own computer; OF-001 to OF-013 are not signed off; the changed Suite release workflow has not been run; no daily Mac run had started by 22:10 UTC on 28 December (GitHub has started this account's scheduled runs 1 to 16 hours late before).
+- **Suite release workflow:** built and checked the Suite's own installers for Windows, macOS and Linux on 29 December with publishing off ([run](https://github.com/conz20/Brightdesk-suite/actions/runs/52430031040)). Nothing was published.
+- **Daily Mac checks:** the first runs started about 9 hours late, on 28 December at 23:35 UTC. By 06:00 UTC, 41 Mac jobs had passed and 6 never got a machine ("not acquired by Runner"). The one failure was in Pages.
+- **Pages** ([#453](https://github.com/conz20/Brightdesk-Pages/pull/453)): the grammar check could stop Pages from answering, and the next copy then closed it, so unsaved words could be lost. It also did not start on Windows or in a folder with a space in its name. Both are fixed, and its offline checks pass on Windows, macOS and Linux.
+- **App links:** Pages, Notes and To Do moved to their `main` of 29 December, 06:20 UTC. The other seven were already current.
+- **Not done:** no person has tried the installers on their own computer; OF-001 to OF-013 are not signed off.
 - **For agents:** open pull requests made before this change still wait for Macs. Bring `main` into them to stop that.
 
 ## Suite languages — 20 December 2026 (interactive cloud session)
