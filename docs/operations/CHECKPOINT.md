@@ -26,6 +26,17 @@
 ### 28 December 2026 (condensed)
 - Suite `main` `c5cb58a9` CI failed only because macOS jobs got no runner. Planner #147 opened with the installer `npm ci` fix (see above). Tests then: Lists 463 run / 443 pass, Workspace 562/543, Planner 506/487, To Do 486/467, 0 fail. [Issue #207 comment](https://github.com/conz20/Brightdesk-suite/issues/207#issuecomment-8131521445).
 
+## Launch blockers — 28 and 29 December 2026 (interactive cloud session)
+
+The owner asked for what is holding the launch back to be finished.
+
+- **Suite release** ([#268](https://github.com/conz20/Brightdesk-suite/pull/268)): the app links were at 17 December commits, and the release would have published incomplete copies of the ten apps built from the Suite's own package list (no `sherpa-onnx`, for example). The links now point at current `main`, and the Suite release contains only the Suite. Apps are released from their own repositories.
+- **Mac checks:** the owner approved running them once a day (14:00 to 17:00 UTC) and in every run started by hand, instead of on every change. In `main` of all ten apps. `tests/mac-daily-checks.test.js` guards it. The Suite is unchanged and still checks Mac on every change.
+- **Checked installers only:** checksums, and a publish job that waits for the Intel Mac check, are in `main` of all ten apps.
+- **Signing:** SignPath Foundation signs open-source Windows apps free, but its conditions ask for an existing release, so 0.1.0 would go out unsigned. `docs/INSTALLATION.md` explains the warnings.
+- **Not done:** no person has tried the installers on their own computer; OF-001 to OF-013 are not signed off; the changed Suite release workflow has not been run; no daily Mac run had started by 22:10 UTC on 28 December (GitHub has started this account's scheduled runs 1 to 16 hours late before).
+- **For agents:** open pull requests made before this change still wait for Macs. Bring `main` into them to stop that.
+
 ## Suite languages — 20 December 2026 (interactive cloud session)
 
 The owner wants Brightdesk to cater for people who speak many languages.

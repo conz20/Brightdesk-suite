@@ -16,7 +16,19 @@ Use only the installer built for your operating system:
 - **Mac:** Brightdesk macOS installer (.dmg or .pkg)
 - **Linux:** Brightdesk AppImage or Debian package (.deb)
 
-Download the installer from the official Brightdesk release page. Open it and follow the installation steps shown by your operating system.
+Each app has its own installer on its own release page. The Suite is an optional launcher with a separate installer. In the Suite, **Install** opens the right page for you.
+
+Download only from the official pages under `github.com/conz20`. Open the installer and follow the steps shown by your operating system.
+
+## If your computer shows a warning
+
+Brightdesk installers are not signed with a paid developer certificate yet, so Windows and macOS cannot confirm who made them and may show a warning. The warning does not mean a problem was found, and it does not mean the file was checked. Continue only if you downloaded the file yourself from the official page. If you are unsure, do not install it.
+
+- **Windows:** if a blue "Windows protected your PC" window appears, choose **More info**, check the file name, then choose **Run anyway**.
+- **Mac:** try to open the installer once and close the warning. Then open **System Settings**, choose **Privacy & Security**, scroll to **Security** and choose **Open Anyway**. Apple shows this button for about an hour after you try to open the file. See [Apple's instructions](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac).
+- **A work or school computer** may not allow this. Ask the person who manages it.
+
+Never turn off your computer's security protection to install Brightdesk.
 
 ## Terms and Conditions
 
