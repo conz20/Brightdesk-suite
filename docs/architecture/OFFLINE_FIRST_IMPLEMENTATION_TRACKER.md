@@ -281,7 +281,7 @@ Pages cannot be marked **Verified** until these are also tested:
 
 - the same checks on the installed Windows, macOS and Linux builds;
 - the real update feed, once an official release exists;
-- interrupted-save recovery (OF-005);
+- interrupted-save recovery (OF-005) on a real computer. On 30 December 2026 [Brightdesk-Pages #458](https://github.com/conz20/Brightdesk-Pages/pull/458) (merged as `5a6bf47c`) made every save and export to a file replace the old file only with a complete, flushed new one; `tests/interrupted-save.test.js` stops a save at four points and passed on Linux here and in CI;
 - migration of existing documents (OF-012);
 - offline dictation with the bundled speech model;
 - the installed font and dictionary resources.
