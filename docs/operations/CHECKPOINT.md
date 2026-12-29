@@ -1,5 +1,22 @@
 # Brightdesk agent checkpoint
 
+## Product folder copy fix — 29 December 2026, evening Sydney (interactive cloud session)
+
+The Sheets fix [#197](https://github.com/conz20/Brightdesk-Sheets/pull/197), which stops the product folder tests copying `rust/target` (about 270 MB) ten times, is now in five more apps.
+
+| Product | Pull request | State |
+| --- | --- | --- |
+| Database | [#168](https://github.com/conz20/Brightdesk-Database/pull/168) | Merged |
+| Forms | [#164](https://github.com/conz20/Brightdesk-Forms/pull/164) | Merged |
+| Planner | [#151](https://github.com/conz20/Brightdesk-Planner/pull/151) | Merged |
+| To Do | [#151](https://github.com/conz20/Brightdesk-To-Do/pull/151) | Merged |
+| Workspace | [#162](https://github.com/conz20/Brightdesk-Workspace/pull/162) | Open: every check passed except "Build win installer", which had waited over 90 minutes for a Windows machine. Merge when it passes. |
+
+- **Database and Forms** have the same script as Sheets, so they took #197 whole (including the `appIds` choice for the Pages check).
+- **Planner, To Do and Workspace** have an older copy of the script. They got only the exclusion of `rust/target` and `native/*.node` and a regression test; their Pages copy test is already skipped there.
+- **Tests here** (Linux x64, Node 26.14.0, Rust 1.100.1 stable, after `npm run rust:check`): `BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test` had 0 failures in each. With the fix set aside, the new tests failed (4 of 8 in Database and Forms, 2 of 3 in the others).
+- **Lists:** not done; its free Actions minutes for December are used up. Do it after 1 January 2027.
+
 ## Latest run: 29 December 2026, morning Sydney (scheduled cloud run)
 
 **Read this first.** This file and issue #207 lag behind `main`; much of 21–27 December is recorded only in pull requests and in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`.
@@ -19,7 +36,7 @@
 
 ### Next tasks (in order)
 1. Planner #147: needs its macOS installer job to run (someone with the right to rerun it, or a new commit). Merge when every check passes.
-2. The same seed-copy fix in Database and Forms, then Planner, To Do and Workspace when their `main` is quiet and no open pull request covers it (Lists after 1 January 2027).
+2. ~~The same seed-copy fix in Database and Forms, then Planner, To Do and Workspace~~ Done on 29 December except Workspace #162 (see the entry above). Lists after 1 January 2027.
 3. Bring this checkpoint and `REPOSITORY_FACTS.md` (most rows from 17 December) up to date with `main`, and condense the old entries below.
 4. Then failing checks on `main` elsewhere, and the open items in the offline-first tracker.
 
