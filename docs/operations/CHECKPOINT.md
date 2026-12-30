@@ -43,6 +43,16 @@ The owner asked for what is holding the launch back to be finished.
 - **Not done:** no person has tried the installers on their own computer; OF-001 to OF-013 are not signed off.
 - **For agents:** open pull requests made before this change still wait for Macs. Bring `main` into them to stop that.
 
+## Checked downloads — 30 December 2026 (interactive cloud session)
+
+The owner approved connecting the Suite to Resource Delivery, switched off.
+
+- **Done:** `src/product-delivery.js` fetches the sealed list and one installer, checks both, asks, and opens the installer. `RELEASE_KEYS` in it is empty, so Install and Update still open the browser.
+- **Do not** put a key in `RELEASE_KEYS` without the owner. The real keys come shortly before the first release.
+- **To change `src/resource-delivery/`:** change Brightdesk-Resource-Delivery, copy the files again and update `SOURCE.json`. A test compares them.
+- **Next:** a picture of progress and Cancel for the owner to approve, then the words in all 16 languages.
+- **Not verified:** a real list and real installers; none has been published.
+
 ## Suite languages — 20 December 2026 (interactive cloud session)
 
 The owner wants Brightdesk to cater for people who speak many languages.

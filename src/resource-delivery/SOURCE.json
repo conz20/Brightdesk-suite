@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/conz20/Brightdesk-Resource-Delivery",
+  "commit": "0329101cb1bc3734b071483eddade025af773d5e",
+  "path": "src",
+  "files": {
+    "app-packages.mjs": "9b9080e4d0792aca58f1646f4162538060316ce9",
+    "resource-downloader.mjs": "e974c83e6416d88f883f16c46233a8bbaa6fd376",
+    "resource-manifest.mjs": "d9243d5d82a0eef584a46fcdcd040abd3bea8673",
+    "signed-manifest.mjs": "84d96310896198ea7c391c84d5aee9235db039d9"
+  },
+  "licence": "Written for Brightdesk by its owner. The source repository has no licence file of its own.",
+  "changes": "None. Change these files in Brightdesk-Resource-Delivery, then copy them here again."
+}

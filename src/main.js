@@ -42,6 +42,7 @@ const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
 const { readRecentWork } = require('./recent-work-store');
 const { MIN_SIZE, chooseBounds, normalizeAppearance, readState: readWindowState, writeState: writeWindowState } = require('./window-state');
 const { findInstalledProducts, findProductRelease, findRunningProducts, findSuiteRelease, findUpdates, uninstallProduct } = require('./product-manager');
+const { createProductDelivery } = require('./product-delivery');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -89,6 +90,8 @@ if (!hasSingleInstanceLock) {
 }
 
 const updateSettingsPath = path.join(app.getPath('userData'), 'update-settings.json');
+// Switched off while no release key is trusted. See src/product-delivery.js.
+const productDelivery = createProductDelivery({ folder: path.join(app.getPath('userData'), 'installers'), stateFile: path.join(app.getPath('userData'), 'accepted-app-list.json') });
 const defaultUpdateSettings = DEFAULT_UPDATE_SETTINGS;
 
 async function readUpdateSettings() {
@@ -310,7 +313,7 @@ ipcMain.handle('updates:find', async (event, reason) => {
   if (!['opened', 'timer', 'requested'].includes(reason)) throw new Error('Unknown reason for an update check.');
   // Both modes look when the Suite opens. Only Automatic keeps looking while it stays open.
   if (reason === 'timer' && (await readUpdateSettings()).mode !== 'automatic') return null;
-  const found = await findUpdates(app.getVersion());
+  const found = await findUpdates(app.getVersion(), productDelivery.isOn ? { findProductVersions: productDelivery.findVersions } : {});
   // While the Suite fetches its own update there is nothing to ask. It speaks up when the update is ready.
   const fetching = Boolean(autoUpdater && found.suite) && downloadedSuiteVersion !== found.suite
     && mayUpdateByItself(await readUpdateSettings(), found.suite);
@@ -337,7 +340,18 @@ ipcMain.handle('updates:get-suite', async event => {
   return { message: `Version ${release.version} is open in your browser. Download it and run the installer.` };
 });
 ipcMain.handle('products:get', async (event, productId) => {
-  requireSuiteProduct(event, productId);
+  const name = requireSuiteProduct(event, productId);
+  if (productDelivery.isOn) {
+    return productDelivery.install(productId, {
+      installedVersion: (await findInstalledProducts())[productId].version,
+      open: file => shell.openPath(file),
+      confirm: async version => (await dialog.showMessageBox(mainWindow, {
+        type: 'question', buttons: ['Later', 'Open installer'], defaultId: 1, cancelId: 0, noLink: true,
+        message: `Open the installer for ${name} ${version}?`,
+        detail: 'It came from the official Brightdesk release and passed its checks.'
+      })).response === 1
+    });
+  }
   const release = await findProductRelease(productId);
   if (!release.available) return { opened: false, reason: release.reason, message: release.message };
   const { installed, version } = (await findInstalledProducts())[productId];

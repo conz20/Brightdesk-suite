@@ -32,7 +32,7 @@ function findUpdatesHandler(changes) {
   const main = read('src/main.js');
   const start = main.indexOf("ipcMain.handle('updates:find', ") + "ipcMain.handle('updates:find', ".length;
   return vm.runInNewContext(`(${main.slice(start, main.indexOf('\n});', start) + 2)})`, {
-    applicationId: null, senderIsMain: () => true, app: { getVersion: () => '0.1.0' }, mayUpdateByItself,
+    applicationId: null, senderIsMain: () => true, app: { getVersion: () => '0.1.0' }, mayUpdateByItself, productDelivery: { isOn: false },
     findUpdates: async () => ({ suite: '0.2.0', products: { pages: '0.2.0' }, failed: 0 }),
     readUpdateSettings: async () => ({ mode: 'automatic', declinedSuiteVersion: null }), autoUpdater: {}, downloadedSuiteVersion: null, ...changes
   });
