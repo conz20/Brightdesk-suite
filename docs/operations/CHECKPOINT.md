@@ -15,14 +15,16 @@
 1. Merge Decks #215, Forms #171 and Suite #283 once every check on their newest commits passes; then record Decks and Forms OF-004 in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md` (the "not run" list there).
 2. After Planner #158 is merged: add the PDF through File > Export to its Save-window case (rebuild the change on `main`; the earlier local branch was not kept).
 3. The Print page PDF through the safe save in all ten apps (pass `writeFile` to `createPrintService` in `src/frame/desktop-frame.js`), once the open safe-save pull requests are merged.
-4. Lists after 1 January 2027 (free Actions minutes): the seed-copy fix (Lists #141, another chat), Voice #61, the safe save (#137) and the CSV export check.
-5. Then failing checks on `main`, and the other open items in the tracker. The "Not done" feature list under "Ten app windows" below is out of date (Sheets already has sheet protection and page breaks); check each app's README before choosing a feature.
+4. Two chats are doing the same OF-004 items at once (Planner #158 and Workspace #169 duplicated local work twice today). List open pull requests again right before pushing.
+5. Lists after 1 January 2027 (free Actions minutes): the seed-copy fix (Lists #141, another chat), Voice #61, the safe save (#137) and the CSV export check.
+6. Then failing checks on `main`, and the other open items in the tracker. The "Not done" feature list under "Ten app windows" below is out of date (Sheets already has sheet protection and page breaks); check each app's README before choosing a feature.
 
 ## 30 December 2026, about 10 pm Sydney (scheduled cloud run, condensed)
 - **Forms [#171](https://github.com/conz20/Brightdesk-Forms/pull/171)** (draft): the installed check answers the Open and Save windows through `--inspect`: New form > From a Word file…, and File > Export > Responses as CSV read back from disk. No product code changed. `npm test` 487 → 491 run, 0 fail; the new case failed with the CSV writer emptied, as it should.
 
 ## 30 December 2026, night Sydney (scheduled cloud run, 10:20 to 11:20 UTC, condensed)
 - Nothing published. Planner OF-004 export (CSV through `will-download`, PDF through `dialog.showSaveDialog`) was built and tested locally (`npm test` 562 → 565 run, 0 fail) but not pushed, because Planner #158 (another chat) has the same CSV change.
+- Extra run the owner asked for (9:21 pm Sydney): Workspace OF-004 backup through the Save and Open windows was built and tested locally (`npm test` 628 → 630 run, 0 fail) but not pushed, because Workspace #169 (another chat) does the same; Forms was covered by Forms #170.
 - Brightdesk-Assets "Project 4 10-minute monitor" failed 27 to 29 December; its newest run (30 December 03:04 UTC) passed. It needs the owner's tokens.
 
 ## 30 December 2026, evening Sydney (two runs, condensed)
