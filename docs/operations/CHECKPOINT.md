@@ -1,22 +1,29 @@
 # Brightdesk agent checkpoint
 
-## Latest run: 30 December 2026, about 10 pm Sydney (scheduled cloud run)
+## Latest run: 30 December 2026, about 10:20 pm Sydney (scheduled cloud run, from 11:17 UTC)
 
-**Task:** own pull requests first, then next-task 2 for Forms (OF-004 Save and Open windows on the installed program). Workspace `main` moved within the hour, so Forms was taken.
+**Result: no product change.** Every open item was already covered by an open pull request, and every app's `main` had moved within the hour.
 
-- **Own pull requests:** Decks [#215](https://github.com/conz20/Brightdesk-Decks/pull/215) (head `82b6e314`) and Suite [#283](https://github.com/conz20/Brightdesk-suite/pull/283) (this file): every check still **queued** at 11:00 UTC (GitHub had started none for 30 to 40 minutes, in most repositories). None failed or was cancelled, so nothing was rerun or merged. #283 had replaced the Decks #215 entry by mistake; this commit puts both evening entries back, condensed below.
-- **Forms [#171](https://github.com/conz20/Brightdesk-Forms/pull/171)** (draft, branch `test/of-004-save-open-windows-2026-12-30`): the installed-program check now answers the system's Open and Save windows in the program's main process (reached with `--inspect`, as in Decks #215). New form > From a Word file… opens a Word file made by Forms' own writer and makes a form of its questions; File > Export > Responses as CSV writes the CSV file, which is read back with every answer, without the deleted response and with no temporary file left. No product code changed. If the main process cannot be reached, the case says **Not run**.
-  - Tests here (Linux x64, Node 22.24.0): `npm test` before 487 run / 477 pass / 0 fail / 10 skipped; after 491 / 481 / 0 / 10. The whole check against Forms from source (xvfb): the new case **passed**; with the CSV writer made to write an empty file it **failed**, as it should. Dictation failed from source only because the speech files are not in a source copy ("The speech files are missing from this copy"); the installed builds have them.
-  - **Checks on GitHub:** not started when this entry was written. Not merged.
-- **Not verified:** the installed Windows and Linux programs (the pull request's installer jobs), macOS, and a real person using the windows.
-- **Seen, not acted on:** Node 26.15.1 pull requests by another chat (Suite #280, Decks #214, Forms #168, Workspace #167). Pins stay as they are unless the owner approves after a review.
+- **Own pull requests:** Decks [#215](https://github.com/conz20/Brightdesk-Decks/pull/215) (head `82b6e314`, queued since 10:16 UTC) and Forms [#171](https://github.com/conz20/Brightdesk-Forms/pull/171) (head `4a530fea`, queued since 11:16 UTC): every check still **queued**, none failed or cancelled, so nothing was rerun or merged. Suite [#283](https://github.com/conz20/Brightdesk-suite/pull/283) (this file) had a merge conflict with `main` (two runs wrote this file at once), so GitHub could start none of its checks; this commit merges `main` into it and keeps all the entries.
+- **Covered by others:** Workspace OF-004 Save and Open windows is in Workspace [#169](https://github.com/conz20/Brightdesk-Workspace/pull/169) (another chat, 11:15 UTC); Sheets export in Sheets #209; Notes in #222; Planner CSV in #158 (still open, so the PDF part waits).
+- **`main` checks:** the only failed run of the newest kind was Notes' Intel Mac installer check of 02:03 UTC ([run](https://github.com/conz20/Brightdesk-Notes/actions/runs/52659543169)): two backups in the same second, `ENOTEMPTY` on rename in `src/notes-backups.js`. Already fixed on `main` by `65b2e9f` (07:08 UTC, picks the next free second); the installer run that will show it (started 09:42 UTC) was still queued. The other failures were runs GitHub cancelled because a newer push replaced them.
+- **Security:** `npm audit --omit=dev` found 0 problems in Database, Sheets and Lists here.
+- **Seen, not acted on:** Common-Libs merged `chore/node-26.15.1` at 11:11 UTC (another chat); the Node 26.15.1 pull requests in the apps change the pin. Owner decision.
+- **Issue #207:** commented with this entry.
 
 ### Next tasks (in order)
 1. Merge Decks #215, Forms #171 and Suite #283 once every check on their newest commits passes; then record Decks and Forms OF-004 in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md` (the "not run" list there).
-2. The same Save and Open window answers for Workspace; Planner's export file is covered by Planner #158 (another chat). Lists' CSV export after 1 January 2027.
+2. After Planner #158 is merged: add the PDF through File > Export to its Save-window case (rebuild the change on `main`; the earlier local branch was not kept).
 3. The Print page PDF through the safe save in all ten apps (pass `writeFile` to `createPrintService` in `src/frame/desktop-frame.js`), once the open safe-save pull requests are merged.
-4. Lists after 1 January 2027 (free Actions minutes): the seed-copy fix (Sheets #197), Voice #61 and the safe save (#137).
-5. Then failing checks on `main`, and the other open items in the tracker.
+4. Lists after 1 January 2027 (free Actions minutes): the seed-copy fix (Lists #141, another chat), Voice #61, the safe save (#137) and the CSV export check.
+5. Then failing checks on `main`, and the other open items in the tracker. The "Not done" feature list under "Ten app windows" below is out of date (Sheets already has sheet protection and page breaks); check each app's README before choosing a feature.
+
+## 30 December 2026, about 10 pm Sydney (scheduled cloud run, condensed)
+- **Forms [#171](https://github.com/conz20/Brightdesk-Forms/pull/171)** (draft): the installed check answers the Open and Save windows through `--inspect`: New form > From a Word file…, and File > Export > Responses as CSV read back from disk. No product code changed. `npm test` 487 → 491 run, 0 fail; the new case failed with the CSV writer emptied, as it should.
+
+## 30 December 2026, night Sydney (scheduled cloud run, 10:20 to 11:20 UTC, condensed)
+- Nothing published. Planner OF-004 export (CSV through `will-download`, PDF through `dialog.showSaveDialog`) was built and tested locally (`npm test` 562 → 565 run, 0 fail) but not pushed, because Planner #158 (another chat) has the same CSV change.
+- Brightdesk-Assets "Project 4 10-minute monitor" failed 27 to 29 December; its newest run (30 December 03:04 UTC) passed. It needs the owner's tokens.
 
 ## 30 December 2026, evening Sydney (two runs, condensed)
 - **Sheets [#202](https://github.com/conz20/Brightdesk-Sheets/pull/202):** safe save (`writeFileSafely`) for every save and export, with `tests/interrupted-save.test.js`; 879 → 889 tests, 0 fail. Every check passed; **merged** as `8370c2ce`. The Print page PDF still writes directly in all ten apps.
