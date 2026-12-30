@@ -242,6 +242,15 @@
     "result.unreleased": "{name} ist noch nicht erschienen, daher gibt es nichts herunterzuladen.",
     "result.latest": "Version {version} ist die neueste.",
     "result.opened": "Version {version} ist in Ihrem Browser geöffnet. Laden Sie sie herunter und starten Sie den Installer.",
+    "action.openInstaller": "Installer öffnen",
+    "action.tryAgain": "Erneut versuchen",
+    "download.progress": "Wird heruntergeladen: {percent} %",
+    "download.ready": "Geprüft und bereit",
+    "result.stopped": "Der Download wurde abgebrochen. Es wurde nichts installiert.",
+    "result.offline": "Brightdesk konnte keine Internetverbindung herstellen. Die Apps auf diesem Computer funktionieren weiterhin. Versuchen Sie es erneut, wenn Sie verbunden sind.",
+    "result.refused": "Brightdesk konnte nicht bestätigen, dass dieser Download sicher ist. Deshalb wurde nichts installiert. Versuchen Sie es später erneut.",
+    "result.busy": "Ein anderer Download läuft noch. Versuchen Sie es erneut, wenn er fertig ist.",
+    "result.installerOpen": "Der Installer ist geöffnet. Folgen Sie den Schritten, um die Installation abzuschließen.",
     "footer.independent": "Unabhängige Software · Keine Verbindung zu Microsoft"
   }
 }

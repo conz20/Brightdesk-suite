@@ -1,7 +1,7 @@
 "use strict";
 
 // Gets the installer of a Brightdesk app through Resource Delivery: a sealed list says which file is
-// the right one, and the file is checked before the person is asked to open it.
+// the right one, and the file is checked before the person can open it.
 //
 // Switched off until RELEASE_KEYS holds the owner's public keys. While it is empty nothing here is
 // used or fetched, and Install and Update open the release page in the browser.
@@ -39,14 +39,20 @@ const MESSAGES = Object.freeze({
   offline:
     "Brightdesk could not reach the internet. The apps on this computer still work. Try again when you are connected.",
   refused:
-    "Brightdesk could not confirm that this download is safe, so nothing was downloaded. Try again later.",
-  stopped:
-    "The download did not finish or did not pass its check, so nothing was opened. Try again.",
+    "Brightdesk could not confirm that this download is safe, so nothing was installed. Try again later.",
+  stopped: "The download stopped. Nothing was installed.",
   busy: "Another download is still going. Try again when it is finished.",
-  later:
-    "The installer is saved. Choose Install or Update again when you are ready.",
-  opened: "The installer is open. Follow its steps to finish.",
+  installerOpen: "The installer is open. Follow its steps to finish.",
 });
+
+// The window has these words in every language and finds them by the reason.
+const answer = (reason, more = {}) => ({
+  opened: false,
+  reason,
+  message: MESSAGES[reason],
+  ...more,
+});
+const CANCELLED = Object.freeze({ cancelled: true, message: "" });
 
 const loadResourceDelivery = () =>
   import("./resource-delivery/app-packages.mjs");
@@ -95,6 +101,9 @@ function createProductDelivery({
     Boolean(format) &&
     (platform !== "linux" || arch === "x64");
   let busy = false;
+  let running = null;
+  // The checked installer that waits for the person: { id, list, item }.
+  let ready = null;
 
   // Remembering the last accepted list is what stops an older one from being passed off as new.
   async function readLastAccepted() {
@@ -156,7 +165,7 @@ function createProductDelivery({
     const options = {
       destination: folder,
       fetchImpl: request,
-      signal: signal ? AbortSignal.any([signal, quiet.signal]) : quiet.signal,
+      signal: AbortSignal.any([signal, quiet.signal]),
       onProgress: (progress) => {
         clearTimeout(timer);
         timer = listen();
@@ -177,27 +186,25 @@ function createProductDelivery({
     }
   }
 
-  // `confirm(version)` asks the person. `open(file)` opens the installer and answers with an error text or ''.
-  async function install(
-    id,
-    { installedVersion = null, confirm, open, signal, onProgress },
-  ) {
+  // Fetches and checks the installer. It opens nothing: that is what openInstaller is for.
+  async function install(id, { installedVersion = null, onProgress } = {}) {
     if (!Object.hasOwn(LIST_NAMES, id))
       throw new Error("Unsupported Brightdesk product.");
-    if (busy) return { opened: false, message: MESSAGES.busy };
+    if (busy) return answer("busy");
     busy = true;
+    ready = null;
+    running = new AbortController();
+    const { signal } = running;
     try {
       let list;
       try {
         list = await readList(signal);
       } catch (error) {
-        if (signal?.aborted) return { opened: false, message: "" };
+        if (signal.aborted) return CANCELLED;
         if (error.code === "LIST_NOT_PUBLISHED")
           return { opened: false, reason: "unreleased" };
-        if (error.code === "LIST_UNREACHABLE")
-          return { opened: false, message: MESSAGES.offline };
-        if (error.code === "LIST_REFUSED")
-          return { opened: false, message: MESSAGES.refused };
+        if (error.code === "LIST_UNREACHABLE") return answer("offline");
+        if (error.code === "LIST_REFUSED") return answer("refused");
         throw error;
       }
       const item = findPackage(list, id);
@@ -207,23 +214,52 @@ function createProductDelivery({
 
       let saved;
       try {
+        onProgress?.({ received: 0, total: item.size });
         saved = await download(list, item, { signal, onProgress });
       } catch (error) {
-        if (signal?.aborted) return { opened: false, message: "" };
+        if (signal.aborted) return CANCELLED;
         console.error(`The installer of ${item.fileName} was not used.`, error);
-        return { opened: false, message: MESSAGES.stopped };
+        return answer("stopped");
       }
       await mark(saved.path, { platform });
-      if (signal?.aborted) return { opened: false, message: "" };
-      if (!(await confirm(item.version)))
-        return {
-          opened: false,
-          version: item.version,
-          message: MESSAGES.later,
-        };
+      if (signal.aborted) return CANCELLED;
+      ready = { id, list, item };
+      return { ready: true, version: item.version, message: "" };
+    } finally {
+      busy = false;
+      running = null;
+    }
+  }
+
+  function cancel() {
+    running?.abort();
+  }
+
+  // Only for the installer that was just checked, after the person chose Open installer.
+  // `open(file)` answers with an error text or ''.
+  async function openInstaller(id, open) {
+    if (busy) return answer("busy");
+    if (ready?.id !== id) return answer("stopped");
+    const { list, item } = ready;
+    busy = true;
+    try {
+      const { downloadAppPackage } = await loadResourceDelivery();
+      let saved;
+      try {
+        // The file may have waited a while, so it is checked again. Nothing is fetched here.
+        saved = await downloadAppPackage(list, item.id, {
+          destination: folder,
+          fetchImpl: () => Promise.reject(new Error("The file is gone.")),
+        });
+      } catch (error) {
+        console.error(`The installer ${item.fileName} was not opened.`, error);
+        ready = null;
+        return answer("stopped");
+      }
       const problem = await open(saved.path);
       if (problem) throw new Error(problem);
-      return { opened: true, version: item.version, message: MESSAGES.opened };
+      ready = null;
+      return answer("installerOpen", { opened: true, version: item.version });
     } finally {
       busy = false;
     }
@@ -245,7 +281,7 @@ function createProductDelivery({
     );
   }
 
-  return Object.freeze({ isOn, install, findVersions });
+  return Object.freeze({ isOn, install, cancel, openInstaller, findVersions });
 }
 
 module.exports = {

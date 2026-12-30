@@ -109,6 +109,15 @@
     "result.unreleased": "Produkt {name} nie został jeszcze wydany, więc nie ma nic do pobrania.",
     "result.latest": "Wersja {version} jest najnowsza.",
     "result.opened": "Wersja {version} jest otwarta w przeglądarce. Pobierz ją i uruchom instalator.",
+    "action.openInstaller": "Otwórz instalator",
+    "action.tryAgain": "Spróbuj ponownie",
+    "download.progress": "Pobieranie: {percent}%",
+    "download.ready": "Sprawdzono, gotowe",
+    "result.stopped": "Pobieranie zostało przerwane. Nic nie zainstalowano.",
+    "result.offline": "Program Brightdesk nie mógł połączyć się z internetem. Aplikacje na tym komputerze nadal działają. Spróbuj ponownie po uzyskaniu połączenia.",
+    "result.refused": "Program Brightdesk nie mógł potwierdzić, że ten pobrany plik jest bezpieczny, więc nic nie zainstalowano. Spróbuj ponownie później.",
+    "result.busy": "Trwa jeszcze inne pobieranie. Spróbuj ponownie, gdy się zakończy.",
+    "result.installerOpen": "Instalator jest otwarty. Wykonaj jego kroki, aby zakończyć.",
     "footer.independent": "Niezależne oprogramowanie · Niepowiązane z firmą Microsoft"
   }
 }

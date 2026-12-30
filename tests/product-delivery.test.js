@@ -31,6 +31,11 @@ const trustedKeys = {
 const DAY = 24 * 60 * 60 * 1000;
 const RELEASES = `https://github.com/conz20/${LIST_REPOSITORY}/releases`;
 const STORAGE = "https://release-assets.githubusercontent.com";
+const problem = (reason) => ({
+  opened: false,
+  reason,
+  message: MESSAGES[reason],
+});
 const sha256 = (data) => crypto.createHash("sha256").update(data).digest("hex");
 
 /** A GitHub with one release of the list, and the installers that the list names. */
@@ -114,22 +119,15 @@ function computer(t, site, more = {}) {
       },
       ...more,
     });
-  const press = (delivery, id = "pages", options = {}) =>
-    delivery.install(id, {
-      confirm: async (version) => {
-        events.push(["ask", version]);
-        return true;
-      },
-      open: async (file) => {
-        events.push([
-          "open",
-          path.basename(file),
-          fs.readFileSync(file, "utf8"),
-        ]);
-        return "";
-      },
-      ...options,
-    });
+  const openFile = async (file) => {
+    events.push(["open", path.basename(file), fs.readFileSync(file, "utf8")]);
+    return "";
+  };
+  // Install, and Open installer when the installer is ready.
+  const press = async (delivery, id = "pages", options = {}) => {
+    const result = await delivery.install(id, options);
+    return result.ready ? delivery.openInstaller(id, openFile) : result;
+  };
   const saved = () => (fs.existsSync(folder) ? fs.readdirSync(folder) : []);
   return {
     home,
@@ -137,6 +135,7 @@ function computer(t, site, more = {}) {
     events,
     start,
     press,
+    openFile,
     saved,
     opened: () => events.filter(([what]) => what === "open").length,
   };
@@ -182,29 +181,32 @@ test("it is switched off: no key is trusted, and nothing is fetched or saved", (
   );
 });
 
-// Runs the real code behind Install and Update, with everything around it replaced.
-function pressInstall(productDelivery) {
+// Runs the real code behind the buttons of a card, with everything around it replaced.
+function pressButton(channel, productDelivery, event = {}) {
   const main = fs.readFileSync(path.join(root, "src/main.js"), "utf8");
-  const opening = "ipcMain.handle('products:get', ";
+  const opening = `ipcMain.handle('${channel}', `;
   const start = main.indexOf(opening) + opening.length;
   const browser = [];
   const handler = vm.runInNewContext(
     `(${main.slice(start, main.indexOf("\n});", start) + 2)})`,
     {
       productDelivery,
-      requireSuiteProduct: () => "Brightdesk Pages",
+      requireSuiteProduct: (sender) => {
+        if (sender.stranger) throw new Error("Invalid sender.");
+      },
       findInstalledProducts: async () => ({ pages: { installed: true, version: "0.1.0" } }),
       findProductRelease: async () => ({ available: true, version: "0.2.0", url: "https://github.com/page" }),
-      mainWindow: {},
-      dialog: { showMessageBox: async (_window, { message }) => ({ response: message === "Open the installer for Brightdesk Pages 0.2.0?" ? 1 : 0 }) },
       shell: { openExternal: async (url) => browser.push(url), openPath: async (file) => `opened ${file}` },
     },
   );
-  return handler({}, "pages").then((result) => ({ result, browser }));
+  return Promise.resolve(handler(event, "pages")).then((result) => ({
+    result,
+    browser,
+  }));
 }
 
 test("switched off, Install opens the release page in the browser as before", async () => {
-  const { result, browser } = await pressInstall({
+  const { result, browser } = await pressButton("products:get", {
     isOn: false,
     install: () => assert.fail("it is switched off"),
   });
@@ -212,16 +214,59 @@ test("switched off, Install opens the release page in the browser as before", as
   assert.equal(result.reason, "opened");
 });
 
-test("switched on, Install asks the person and never opens the browser", async () => {
-  let given;
-  const { browser } = await pressInstall({
-    isOn: true,
-    install: async (id, options) => {
-      given = { id, installedVersion: options.installedVersion, agreed: await options.confirm("0.2.0"), opened: await options.open("x.deb") };
+test("switched on, Install reports its progress and opens neither the browser nor the installer", async () => {
+  const sent = [];
+  const sender = {
+    closed: false,
+    isDestroyed: () => sender.closed,
+    send: (...message) => sent.push(message),
+  };
+  const { browser, result } = await pressButton(
+    "products:get",
+    {
+      isOn: true,
+      install: async (id, { installedVersion, onProgress, ...more }) => {
+        assert.deepEqual([id, installedVersion, more], ["pages", "0.1.0", {}]);
+        for (const received of [0, 1, 500, 501, 1000])
+          onProgress({ received, total: 1000 });
+        sender.closed = true;
+        onProgress({ received: 250, total: 1000 });
+        return "ready";
+      },
     },
-  });
-  assert.deepEqual(browser, []);
-  assert.deepEqual(given, { id: "pages", installedVersion: "0.1.0", agreed: true, opened: "opened x.deb" });
+    { sender },
+  );
+  assert.deepEqual([browser, result], [[], "ready"]);
+  assert.deepEqual(
+    sent.map(([channel, { id, percent, received }]) => [
+      channel,
+      id,
+      percent,
+      received,
+    ]),
+    [
+      ["products:progress", "pages", 0, 0],
+      ["products:progress", "pages", 50, 500],
+      ["products:progress", "pages", 100, 1000],
+    ],
+  );
+});
+
+test("Cancel and Open installer reach the download, and only from the Suite's own window", async () => {
+  const asked = [];
+  const delivery = {
+    cancel: () => asked.push("cancel"),
+    openInstaller: async (id, open) => asked.push([id, await open("x.deb")]),
+  };
+  await pressButton("products:cancel", delivery);
+  await pressButton("products:open-installer", delivery);
+  assert.deepEqual(asked, ["cancel", ["pages", "opened x.deb"]]);
+  for (const channel of ["products:cancel", "products:open-installer"])
+    assert.throws(
+      () => pressButton(channel, delivery, { stranger: true }),
+      /Invalid sender/,
+    );
+  assert.equal(asked.length, 2);
 });
 
 test("it can be on only where there is an installer for the computer", () => {
@@ -260,24 +305,30 @@ test("all ten apps, and nothing else, have a name in the list", async () => {
   );
 });
 
-test("Install fetches that one app, checks it, asks, and then opens its installer", async (t) => {
+test("Install fetches that one app and checks it, and only Open installer opens it", async (t) => {
   const site = await github();
-  const { events, start, press, saved } = computer(t, site);
+  const { events, start, openFile, saved } = computer(t, site);
   const seen = [];
-  const result = await press(start(), "pages", {
-    onProgress: (progress) => seen.push(progress),
-  });
-  assert.deepEqual(result, {
-    opened: true,
-    version: "0.1.0",
-    message: MESSAGES.opened,
-  });
+  const delivery = start();
   const name = "brightdesk-pages-0.1.0-amd64.deb";
+  assert.deepEqual(
+    await delivery.install("pages", {
+      onProgress: (progress) => seen.push(progress),
+    }),
+    { ready: true, version: "0.1.0", message: "" },
+  );
+  assert.deepEqual(events, [["mark", name]]);
+  assert.deepEqual(await delivery.openInstaller("pages", openFile), {
+    opened: true,
+    reason: "installerOpen",
+    version: "0.1.0",
+    message: MESSAGES.installerOpen,
+  });
   assert.deepEqual(events, [
     ["mark", name],
-    ["ask", "0.1.0"],
     ["open", name, `installer ${name}`],
   ]);
+  assert.equal(seen[0].received, 0);
   assert.deepEqual(saved(), [name]);
   assert.equal(
     site.asked.some((url) => url.includes("sheets")),
@@ -301,22 +352,45 @@ test("the file for Windows and the one for macOS are the right ones", async (t) 
   }
 });
 
-test("saying no opens nothing, and the saved file is checked and used the next time", async (t) => {
+test("an installer that waited is checked again, and is used the next time", async (t) => {
+  t.mock.method(console, "error", () => {});
   const site = await github();
-  const { start, press, opened, saved, folder } = computer(t, site);
+  const { start, press, openFile, opened, saved, folder } = computer(t, site);
   const delivery = start();
-  assert.deepEqual(
-    await press(delivery, "pages", { confirm: async () => false }),
-    { opened: false, version: "0.1.0", message: MESSAGES.later },
-  );
+  await delivery.install("pages");
   assert.equal(opened(), 0);
-  assert.equal((await press(delivery)).opened, true);
+  assert.equal((await press(start())).opened, true);
   assert.equal(site.installersFetched(), 1);
+
+  // Changed or removed while it waited: it is not opened, and Open installer fetches nothing.
+  const file = path.join(folder, saved()[0]);
+  for (const spoil of [
+    () => fs.writeFileSync(file, "damaged"),
+    () => fs.rmSync(file),
+  ]) {
+    await delivery.install("pages");
+    spoil();
+    const before = site.asked.length;
+    assert.deepEqual(
+      await delivery.openInstaller("pages", openFile),
+      problem("stopped"),
+    );
+    assert.deepEqual([opened(), site.asked.length], [1, before]);
+  }
+  // Without a checked installer there is nothing to open.
+  for (const id of ["pages", "sheets"])
+    assert.deepEqual(
+      await delivery.openInstaller(id, openFile),
+      problem("stopped"),
+    );
+  assert.equal(opened(), 1);
+  await press(delivery);
+  const fetched = site.installersFetched();
 
   // Damaged on the disk since then: it is fetched again and never opened as it is.
   fs.writeFileSync(path.join(folder, saved()[0]), "damaged");
   assert.equal((await press(delivery)).opened, true);
-  assert.equal(site.installersFetched(), 2);
+  assert.equal(site.installersFetched(), fetched + 1);
 });
 
 test("without internet nothing happens, and it works again without a restart", async (t) => {
@@ -324,10 +398,7 @@ test("without internet nothing happens, and it works again without a restart", a
   const { start, press, opened, saved } = computer(t, site);
   const delivery = start();
   site.online = false;
-  assert.deepEqual(await press(delivery), {
-    opened: false,
-    message: MESSAGES.offline,
-  });
+  assert.deepEqual(await press(delivery), problem("offline"));
   assert.equal(site.asked.length, 1, "it does not keep trying");
   assert.deepEqual([opened(), saved()], [0, []]);
   site.online = true;
@@ -362,10 +433,7 @@ test("a connection that drops or goes quiet halfway leaves nothing behind", asyn
     () => {},
   ]) {
     site.answer = half(end);
-    assert.deepEqual(await press(delivery), {
-      opened: false,
-      message: MESSAGES.stopped,
-    });
+    assert.deepEqual(await press(delivery), problem("stopped"));
     assert.deepEqual([opened(), saved()], [0, []]);
   }
   site.answer = null;
@@ -376,19 +444,20 @@ test("cancelling stops at once, says nothing and leaves nothing behind", async (
   const site = await github();
   const { start, press, opened, saved } = computer(t, site);
   const delivery = start();
-  const cancel = new AbortController();
+  const cancelled = { cancelled: true, message: "" };
+  delivery.cancel();
+  // While it downloads, and while the list is still being read.
   assert.deepEqual(
     await press(delivery, "pages", {
-      signal: cancel.signal,
-      onProgress: () => cancel.abort(),
+      onProgress: ({ received }) => received && delivery.cancel(),
     }),
-    { opened: false, message: "" },
+    cancelled,
   );
   assert.deepEqual([opened(), saved()], [0, []]);
-  assert.deepEqual(
-    await press(delivery, "pages", { signal: AbortSignal.abort() }),
-    { opened: false, message: "" },
-  );
+  const early = press(delivery);
+  delivery.cancel();
+  assert.deepEqual(await early, cancelled);
+  assert.deepEqual([opened(), saved()], [0, []]);
   assert.equal((await press(delivery)).opened, true);
 });
 
@@ -400,10 +469,7 @@ test("a changed installer or a changed list is never opened", async (t) => {
   const name = "brightdesk-pages-0.1.0-amd64.deb";
   const good = site.files.get(name);
   site.files.set(name, Buffer.from("X".repeat(good.length)));
-  assert.deepEqual(await press(delivery), {
-    opened: false,
-    message: MESSAGES.stopped,
-  });
+  assert.deepEqual(await press(delivery), problem("stopped"));
   site.files.set(name, good);
 
   const list = site.files.get("brightdesk-list.json");
@@ -412,10 +478,7 @@ test("a changed installer or a changed list is never opened", async (t) => {
     Buffer.from(list.toString().replaceAll("0.1.0", "0.1.1")),
   );
   const before = site.installersFetched();
-  assert.deepEqual(await press(delivery), {
-    opened: false,
-    message: MESSAGES.refused,
-  });
+  assert.deepEqual(await press(delivery), problem("refused"));
   assert.deepEqual(
     [opened(), saved(), site.installersFetched()],
     [0, [], before],
@@ -436,10 +499,7 @@ test("an older list is refused, also after the Suite was closed", async (t) => {
     arch: "x64",
     fetch: older.fetch,
   });
-  assert.deepEqual(await press(later), {
-    opened: false,
-    message: MESSAGES.refused,
-  });
+  assert.deepEqual(await press(later), problem("refused"));
 });
 
 test("it offers an app only when there is something newer", async (t) => {
@@ -468,27 +528,50 @@ test("it offers an app only when there is something newer", async (t) => {
 
 test("one download at a time, and only the newest installer is kept", async (t) => {
   const site = await github();
-  const { start, press, saved } = computer(t, site);
+  const { start, press, openFile, saved } = computer(t, site);
   const delivery = start();
-  let second;
-  await press(delivery, "pages", {
-    confirm: async () => {
-      second = await press(delivery, "sheets");
-      return false;
-    },
-  });
-  assert.deepEqual(second, { opened: false, message: MESSAGES.busy });
+  const first = delivery.install("pages");
+  assert.deepEqual(await press(delivery, "sheets"), problem("busy"));
+  assert.deepEqual(
+    await delivery.openInstaller("pages", openFile),
+    problem("busy"),
+  );
+  assert.equal((await first).ready, true);
   assert.equal((await press(delivery, "sheets")).opened, true);
+  assert.deepEqual(
+    await delivery.openInstaller("pages", openFile),
+    problem("stopped"),
+  );
   assert.deepEqual(saved(), ["brightdesk-sheets-0.1.0-amd64.deb"]);
+});
+
+test("Open installer is only for the app that was asked for last", async (t) => {
+  const site = await github();
+  const { start, openFile, opened } = computer(t, site);
+  const delivery = start();
+  await delivery.install("pages");
+  assert.deepEqual(
+    await delivery.openInstaller("sheets", openFile),
+    problem("stopped"),
+  );
+  site.online = false;
+  assert.deepEqual(await delivery.install("sheets"), problem("offline"));
+  assert.deepEqual(
+    await delivery.openInstaller("pages", openFile),
+    problem("stopped"),
+  );
+  assert.equal(opened(), 0);
 });
 
 test("an installer that does not open is reported", async (t) => {
   const { start, press } = computer(t, await github());
   const delivery = start();
+  await delivery.install("pages");
   await assert.rejects(
-    press(delivery, "pages", {
-      open: async () => "No program can open this file.",
-    }),
+    delivery.openInstaller(
+      "pages",
+      async () => "No program can open this file.",
+    ),
     /No program can open/,
   );
   assert.equal((await press(delivery)).opened, true);

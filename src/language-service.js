@@ -66,7 +66,8 @@ const SUITE_TRANSLATION_KEYS = [
   'language.title', 'language.description', 'language.displayTitle', 'language.displayDescription', 'language.proofingTitle', 'language.proofingDescription', 'language.installedTitle', 'language.availableTitle', 'language.protected', 'language.defaultProtected', 'language.proofingNative', 'language.proofingSupported', 'language.proofingUnavailable', 'language.allInstalled', 'language.backToApps', 'language.packInstalled',
   'dictionary.title', 'dictionary.protected', 'dictionary.intro', 'dictionary.available', 'dictionary.search', 'dictionary.count', 'dictionary.later', 'dictionary.installed', 'dictionary.licence', 'dictionary.noMatch',
   'bell.title', 'bell.clear', 'bell.empty', 'bell.updates', 'bell.manual', 'bell.automatic', 'bell.manualDescription', 'bell.autoDescription', 'bell.check', 'bell.checking', 'bell.none', 'bell.failed',
-  'uninstall.question', 'uninstall.detail', 'uninstall.cancel', 'result.unreleased', 'result.latest', 'result.opened', 'footer.independent'
+  'uninstall.question', 'uninstall.detail', 'uninstall.cancel', 'result.unreleased', 'result.latest', 'result.opened',
+  'action.openInstaller', 'action.tryAgain', 'download.progress', 'download.ready', 'result.stopped', 'result.offline', 'result.refused', 'result.busy', 'result.installerOpen', 'footer.independent'
 ];
 
 const BASE_TRANSLATION_KEYS = [

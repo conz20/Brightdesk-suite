@@ -47,11 +47,12 @@ The owner asked for what is holding the launch back to be finished.
 
 The owner approved connecting the Suite to Resource Delivery, switched off.
 
-- **Done:** `src/product-delivery.js` fetches the sealed list and one installer, checks both, asks, and opens the installer. `RELEASE_KEYS` in it is empty, so Install and Update still open the browser.
+- **Done:** `src/product-delivery.js` fetches the sealed list and one installer and checks both. The card shows a bar, the percentage and Cancel, then Open installer, which checks the file again and opens it. `RELEASE_KEYS` in it is empty, so Install and Update still open the browser.
 - **Do not** put a key in `RELEASE_KEYS` without the owner. The real keys come shortly before the first release.
 - **To change `src/resource-delivery/`:** change Brightdesk-Resource-Delivery, copy the files again and update `SOURCE.json`. A test compares them.
-- **Next:** a picture of progress and Cancel for the owner to approve, then the words in all 16 languages.
-- **Not verified:** a real list and real installers; none has been published.
+- **How it looks:** the owner was shown six designs on 30 December 2026 and let the recommended one go ahead: the bar under the button. Do not restyle it without asking.
+- **Checked on Linux:** the real window with a practice key and a slow practice download, in light and dark: progress, Cancel, a dropped connection, Try again and Open installer.
+- **Not verified:** a real list and real installers, because none has been published; the window on Windows and macOS; the nine new sentences by people who speak the 51 other languages.
 
 ## Suite languages — 20 December 2026 (interactive cloud session)
 

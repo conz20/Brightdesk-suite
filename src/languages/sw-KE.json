@@ -109,6 +109,15 @@
     "result.unreleased": "{name} bado haijatolewa, kwa hiyo hakuna cha kupakua.",
     "result.latest": "Toleo {version} ndilo jipya zaidi.",
     "result.opened": "Toleo {version} limefunguliwa kwenye kivinjari chako. Lipakue kisha uendeshe kisakinishi.",
+    "action.openInstaller": "Fungua kisakinishi",
+    "action.tryAgain": "Jaribu tena",
+    "download.progress": "Inapakua {percent}%",
+    "download.ready": "Imekaguliwa na iko tayari",
+    "result.stopped": "Upakuaji umesimama. Hakuna kilichosakinishwa.",
+    "result.offline": "Brightdesk haikuweza kufikia intaneti. Programu zilizo kwenye kompyuta hii bado zinafanya kazi. Jaribu tena ukiwa umeunganishwa.",
+    "result.refused": "Brightdesk haikuweza kuthibitisha kuwa upakuaji huu ni salama, kwa hiyo hakuna kilichosakinishwa. Jaribu tena baadaye.",
+    "result.busy": "Upakuaji mwingine bado unaendelea. Jaribu tena utakapokamilika.",
+    "result.installerOpen": "Kisakinishi kimefunguliwa. Fuata hatua zake ili kumaliza.",
     "footer.independent": "Programu huru · Haihusiani na Microsoft"
   }
 }

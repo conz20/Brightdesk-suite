@@ -109,6 +109,15 @@
     "result.unreleased": "A kò tíì gbé {name} jáde síbẹ̀, nítorí náà kò sí nǹkan láti gbà sílẹ̀.",
     "result.latest": "Ẹ̀yà {version} ni èyí tó jẹ́ tuntun jù.",
     "result.opened": "Ẹ̀yà {version} ti ṣí sílẹ̀ nínú aṣàwákiri yín. Ẹ gbà á sílẹ̀ kí ẹ sì ṣí olùfisórí.",
+    "action.openInstaller": "Ṣí olùfisórí",
+    "action.tryAgain": "Tún gbìyànjú",
+    "download.progress": "Ó ń gbà á sílẹ̀ {percent}%",
+    "download.ready": "A ti yẹ̀ ẹ́ wò, ó ti ṣetán",
+    "result.stopped": "Ìgbàsílẹ̀ náà ti dúró. A kò fi nǹkan kan sórí ẹ̀rọ.",
+    "result.offline": "Brightdesk kò lè sopọ̀ mọ́ íńtánẹ́ẹ̀tì. Àwọn áàpù tó wà lórí kọ̀ǹpútà yìí ṣì ń ṣiṣẹ́. Ẹ tún gbìyànjú nígbà tí ẹ bá ti sopọ̀.",
+    "result.refused": "Brightdesk kò lè fìdí rẹ̀ múlẹ̀ pé ìgbàsílẹ̀ yìí wà láìléwu, nítorí náà a kò fi nǹkan kan sórí ẹ̀rọ. Ẹ tún gbìyànjú nígbà tó bá yá.",
+    "result.busy": "Ìgbàsílẹ̀ mìíràn ṣì ń lọ lọ́wọ́. Ẹ tún gbìyànjú nígbà tó bá parí.",
+    "result.installerOpen": "Olùfisórí ti ṣí sílẹ̀. Ẹ tẹ̀lé àwọn ìgbésẹ̀ rẹ̀ láti parí.",
     "footer.independent": "Sọ́fítíwọ̀ olómìnira · Kò ní àjọṣe pẹ̀lú Microsoft"
   }
 }

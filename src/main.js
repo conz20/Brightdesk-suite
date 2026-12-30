@@ -340,16 +340,17 @@ ipcMain.handle('updates:get-suite', async event => {
   return { message: `Version ${release.version} is open in your browser. Download it and run the installer.` };
 });
 ipcMain.handle('products:get', async (event, productId) => {
-  const name = requireSuiteProduct(event, productId);
+  requireSuiteProduct(event, productId);
   if (productDelivery.isOn) {
+    let shown = -1;
     return productDelivery.install(productId, {
       installedVersion: (await findInstalledProducts())[productId].version,
-      open: file => shell.openPath(file),
-      confirm: async version => (await dialog.showMessageBox(mainWindow, {
-        type: 'question', buttons: ['Later', 'Open installer'], defaultId: 1, cancelId: 0, noLink: true,
-        message: `Open the installer for ${name} ${version}?`,
-        detail: 'It came from the official Brightdesk release and passed its checks.'
-      })).response === 1
+      onProgress: ({ received, total }) => {
+        const percent = Math.floor(received / total * 100);
+        if (percent === shown || event.sender.isDestroyed()) return;
+        shown = percent;
+        event.sender.send('products:progress', { id: productId, percent, received, total });
+      }
     });
   }
   const release = await findProductRelease(productId);
@@ -358,6 +359,14 @@ ipcMain.handle('products:get', async (event, productId) => {
   if (installed && version === release.version) return { opened: false, reason: 'latest', version, message: `Version ${version} is the latest.` };
   await shell.openExternal(release.url);
   return { opened: true, reason: 'opened', version: release.version, message: `Version ${release.version} is open in your browser. Download it and run the installer.` };
+});
+ipcMain.handle('products:cancel', (event, productId) => {
+  requireSuiteProduct(event, productId);
+  productDelivery.cancel();
+});
+ipcMain.handle('products:open-installer', (event, productId) => {
+  requireSuiteProduct(event, productId);
+  return productDelivery.openInstaller(productId, file => shell.openPath(file));
 });
 ipcMain.handle('products:uninstall', async (event, productId, language) => {
   const name = requireSuiteProduct(event, productId);
