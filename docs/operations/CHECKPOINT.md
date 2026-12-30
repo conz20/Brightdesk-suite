@@ -11,7 +11,7 @@
 - **Issue #207:** commented with this entry.
 
 ### Next tasks (in order)
-1. The same safe save in the other nine apps (`src/file-service.js` `put`, and direct `fs.writeFile` for exports and PDF), one app per pull request, Sheets first.
+1. **Taken, do not start again:** the same safe save in the other nine apps. All nine wrote straight over the old file. Sheets is [#202](https://github.com/conz20/Brightdesk-Sheets/pull/202) (another chat). The other eight were opened on 30 December, evening Sydney, by the interactive launch session: [Decks #211](https://github.com/conz20/Brightdesk-Decks/pull/211), [Notes #216](https://github.com/conz20/Brightdesk-Notes/pull/216), [Database #171](https://github.com/conz20/Brightdesk-Database/pull/171), [Forms #166](https://github.com/conz20/Brightdesk-Forms/pull/166), [Lists #137](https://github.com/conz20/Brightdesk-Lists/pull/137), [Planner #154](https://github.com/conz20/Brightdesk-Planner/pull/154), [To Do #154](https://github.com/conz20/Brightdesk-To-Do/pull/154), [Workspace #165](https://github.com/conz20/Brightdesk-Workspace/pull/165). That session merges its eight when every check passed, Mac included.
 2. Lists after 1 January 2027 (free Actions minutes): the seed-copy fix (Sheets #197) and Voice #61.
 3. Then failing checks on `main`, and the open items in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`.
 
