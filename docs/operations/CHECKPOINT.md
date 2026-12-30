@@ -1,6 +1,23 @@
 # Brightdesk agent checkpoint
 
-## Latest run: 30 December 2026, morning Sydney (scheduled cloud run)
+## Latest run: 30 December 2026, evening Sydney (scheduled cloud run, plus an extra run the owner asked for)
+
+**Task:** next-task 1 (safe save in the other nine apps) was already open from another chat in all nine (`fix/safe-save-2026-12-30`: Sheets #202, Decks #211, Notes #216, Database #171, Forms #166, Lists #137, Planner #154, To Do #154, Workspace #165), together with a `tar` 8.2.3 update in each. So this run took the next open item in the offline tracker, in product order: Decks OF-004 on the installed program.
+
+- **Extra run (owner, 8:50 pm Sydney):** asked for the safe save in Decks, then Notes. Both are already covered by the other chat's open Decks #211 and Notes #216, so no second copy was made. Those pull requests are not this run's and were not touched.
+- **Decks [#215](https://github.com/conz20/Brightdesk-Decks/pull/215)** (draft, head `82b6e31`): the installed-program check (`scripts/verify-installed-acceptance.js`) used to record saving a PowerPoint file or PDF, and opening a file, as **not run**, because nobody can click the system's Save and Open windows in an unattended test. It now starts the program with `--inspect` and answers those windows in its main process with files it chose. In Decks' own window it saves through File > Export (PowerPoint file and PDF), reads the PowerPoint file back, and opens it again through File > Open > This computer. No product code changed. If the main process cannot be reached, the case says **Not run**.
+  - Tests here (Linux x64, Node 22.24.0): `npm test` before 802 run / 793 pass / 0 fail / 9 skipped; after 805 / 796 / 0 / 9. The whole check run against Decks from source passed every case. With the export write removed from `src/main.js`, the new case failed, as it should.
+  - **Checks on GitHub:** queued when this entry was written. Not merged.
+- **Not verified:** the installed Windows and Linux programs (#215's installer jobs), macOS, and a real person using the windows. A template's Import button and saving pictures or video are still not run.
+- **Seen, not acted on:** Suite #280 (`chore/node-26.15.1`, another chat) changes the Node pin. The owner's rule for these runs is never to change a pin without a documented review; left for the owner.
+
+### Next tasks (in order)
+1. Decks #215: merge once every check on its newest commit passes; then record the installed-program result in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md` (Decks OF-004).
+2. The same Save and Open window answers for Forms and Workspace (the other "OF-004 Save and Open windows" gaps), then Lists' CSV export and Planner's export file. Lists only after 1 January 2027 (free Actions minutes).
+3. Lists after 1 January 2027: the seed-copy fix (Sheets #197) and Voice #61.
+4. Then failing checks on `main`, and the other open items in the tracker.
+
+## 30 December 2026, morning Sydney (scheduled cloud run)
 
 **Task:** own pull request first (Planner #147), then OF-005 interrupted-save recovery in Pages (the first product in the offline-first tracker's open items). `main` of all ten apps and the Suite was green except Mac jobs GitHub never started ("The job was not acquired by Runner", Suite runs 52592673451 and 52584209651); not rerun, not started by this run.
 
@@ -10,7 +27,7 @@
 - **This file** was condensed from 501 to about 130 lines: entries before 19 December are now one short section; the full text is in git history.
 - **Issue #207:** commented with this entry.
 
-### Next tasks (in order)
+### Next tasks then (superseded)
 1. The same safe save in the other nine apps (`src/file-service.js` `put`, and direct `fs.writeFile` for exports and PDF), one app per pull request, Sheets first.
 2. Lists after 1 January 2027 (free Actions minutes): the seed-copy fix (Sheets #197) and Voice #61.
 3. Then failing checks on `main`, and the open items in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`.
