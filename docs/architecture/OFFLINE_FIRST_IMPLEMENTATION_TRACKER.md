@@ -22,6 +22,47 @@ No application is marked complete by this tracker. The canonical contract, test 
 | Brightdesk To Do | [Brightdesk-To-Do](https://github.com/conz20/Brightdesk-To-Do) | [#67](https://github.com/conz20/Brightdesk-To-Do/pull/67) | In progress | Passed from source and installed build | Passed from source; reminders outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/50970862650/job/157386595098); [installed build passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/51191524668/job/158112357881) | [Source run passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/50970862650/job/157386510870); [installed build passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/51191524668/job/158112357724) | [Source run passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/50970862650/job/157386513048); [installed build passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/51191524668/job/158112357723) |
 | Brightdesk Workspace | [Brightdesk-Workspace](https://github.com/conz20/Brightdesk-Workspace) | [#72](https://github.com/conz20/Brightdesk-Workspace/pull/72) | In progress | Passed from source and installed build | Passed from source; business workspaces, checklists and backup outstanding | Passed from source; real update feed outstanding | Passed from source (0 attempts) | [Source run passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50971097990/job/157356424852); [installed build passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/51191529101/job/158237949654) | [Source run passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50971097990/job/157424341748); [installed build passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/51191529101/job/158237886273) | [Source run passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/50971097990/job/157356424832); [installed build passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/51191529101/job/158237938108) |
 
+## Offline cases on the installed programs — 30 December 2026
+
+Each installer build now runs `scripts/verify-installed-acceptance.js` against the installed program: the Windows installer, the Linux `.deb` and the Linux AppImage. It works in the product's own window with a stand-in for the internet that records every request. No case failed and none is recorded as a gap.
+
+| Product | Pull request | Tested commit | Windows installer | Linux `.deb` and AppImage | macOS |
+| --- | --- | --- | --- | --- | --- |
+| Brightdesk Pages | [#455](https://github.com/conz20/Brightdesk-Pages/pull/455) | `c6d8f65d` | [Passed](https://github.com/conz20/Brightdesk-Pages/actions/runs/52538871009/job/162586035026) | [Passed](https://github.com/conz20/Brightdesk-Pages/actions/runs/52538871009/job/162586035013) | [Passed from source](https://github.com/conz20/Brightdesk-Pages/actions/runs/52539049191/job/162551775684) |
+| Brightdesk Sheets | [#199](https://github.com/conz20/Brightdesk-Sheets/pull/199) | `b8964718` | [Passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/52560885212/job/162642814001) | [Passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/52560885212/job/162642813946) | [Passed from source](https://github.com/conz20/Brightdesk-Sheets/actions/runs/52571947540/job/162666082271) |
+| Brightdesk Decks | [#207](https://github.com/conz20/Brightdesk-Decks/pull/207) | `38f8f7c4` | [Passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/52538894232/job/162578604031) | [Passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/52538894232/job/162578604011) | [Passed from source](https://github.com/conz20/Brightdesk-Decks/actions/runs/52563624157/job/162660267736) |
+| Brightdesk Notes | [#211](https://github.com/conz20/Brightdesk-Notes/pull/211) | `cfc3035c` | [Passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/52538908063/job/162664581097) | [Passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/52538908063/job/162664581015) | [Passed from source](https://github.com/conz20/Brightdesk-Notes/actions/runs/52539040147/job/162719950135) |
+| Brightdesk Database | [#167](https://github.com/conz20/Brightdesk-Database/pull/167) | `cca9400f` | [Passed](https://github.com/conz20/Brightdesk-Database/actions/runs/52538921900/job/162579231842) | [Passed](https://github.com/conz20/Brightdesk-Database/actions/runs/52538921900/job/162579231744) | [Passed from source](https://github.com/conz20/Brightdesk-Database/actions/runs/52577191842/job/162684399962) |
+| Brightdesk Forms | [#163](https://github.com/conz20/Brightdesk-Forms/pull/163) | `794ebdbb` | [Passed](https://github.com/conz20/Brightdesk-Forms/actions/runs/52538931883/job/162586390709) | [Passed](https://github.com/conz20/Brightdesk-Forms/actions/runs/52538931883/job/162586390430) | [Passed from source](https://github.com/conz20/Brightdesk-Forms/actions/runs/52539044550/job/162551761273) |
+| Brightdesk Lists | [#135](https://github.com/conz20/Brightdesk-Lists/pull/135) | `32bf2ab2` | [Passed](https://github.com/conz20/Brightdesk-Lists/actions/runs/52577659060/job/162689993687) | [Passed](https://github.com/conz20/Brightdesk-Lists/actions/runs/52577659060/job/162689993775) | [Passed from source](https://github.com/conz20/Brightdesk-Lists/actions/runs/52577785901/job/162686466145) |
+| Brightdesk Planner | [#150](https://github.com/conz20/Brightdesk-Planner/pull/150) | `9867b592` | [Passed](https://github.com/conz20/Brightdesk-Planner/actions/runs/52538959467/job/162597677345) | [Passed](https://github.com/conz20/Brightdesk-Planner/actions/runs/52538959467/job/162597677525) | [Passed from source](https://github.com/conz20/Brightdesk-Planner/actions/runs/52569654849/job/162694268574) |
+| Brightdesk To Do | [#150](https://github.com/conz20/Brightdesk-To-Do/pull/150) | `0d4bd09a` | [Passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/52538967868/job/162601011847) | [Passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/52538967868/job/162601011948) | [Passed from source](https://github.com/conz20/Brightdesk-To-Do/actions/runs/52569651488/job/162736399322) |
+| Brightdesk Workspace | [#160](https://github.com/conz20/Brightdesk-Workspace/pull/160) | `a25fa0c1` | [Passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/52538981898/job/162638211780) | [Passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/52538981898/job/162638211831) | [Passed from source](https://github.com/conz20/Brightdesk-Workspace/actions/runs/52561014178/job/162719963720) |
+
+Windows was Windows Server 2025 (x64) and Linux was Ubuntu (x64), both on GitHub's computers. The commits are the pull request heads, which GitHub tested together with `main` of that moment.
+
+Covered on Windows and Linux for every product: OF-002, OF-003, OF-004, OF-005, OF-007, OF-008, OF-010 and OF-011, and OF-012 where the list below does not say otherwise.
+
+**English spelling (OF-011)** used to be a gap on Windows and Linux. Pages now checks English with Harper, which it already used for grammar. The other nine come with the English word lists Electron publishes, and use Windows' own list where there is one. macOS uses its own checker in those nine; it checks all languages of the computer at once, so a mistake that is a word in another language is not marked.
+
+Recorded as **not run**, with the reason the check gives:
+
+- Database, OF-012: Brightdesk Database keeps one storage format (brightdesk-database-v1); there is no earlier format to move from, so there is no migration to test.
+- Forms, OF-012 migration: Forms keeps one storage format and has no migration code, so there is no earlier schema to move or interrupt.
+- Lists, OF-004 export: the CSV text was made, but writing the file opens the system's Save window, which an unattended test cannot answer.
+- Planner, parts of OF-004, OF-007 and OF-012: writing an export file, opening a Project `.mpp` file, an update check against a real feed, downloading a language resource, and a migration that is interrupted.
+- Decks, Forms and Workspace, parts of OF-004: choosing a file in the system's Open window and writing one through its Save window.
+
+Still outstanding for every product:
+
+- these cases on the installed macOS versions with English spelling. The macOS column above is the check from source, which includes spelling;
+- a person using the installed programs on their own computer, with the network switched off;
+- dictation with a real microphone, and files written or opened through the system's Save and Open windows;
+- the real update feed, once an official release exists;
+- "add to dictionary", and word lists for languages other than English.
+
+No product is **Verified** on this evidence.
+
 ## Installed offline acceptance cases on every product — merged 29 December 2026
 
 Each product's installer check now runs the offline-first matrix cases on the **installed** program (`scripts/verify-installed-acceptance.js`, called by `scripts/verify-installer.js` after each install): OF-002/OF-003 reopen, OF-003 product work and dictation start, OF-004 import, OF-005 interrupted save, OF-007 optional downloads and update check offline, OF-008 reconnect, OF-010 content-marker non-egress, OF-011 installed fonts and language packs, OF-012 earlier-format files. The work was merged on 29 December 2026 through the pull requests below, which brought the original pull requests up to date with `main`. Results come from the job logs, read line by line; every listed job ended with "No offline acceptance case failed".
@@ -309,7 +350,7 @@ Pages cannot be marked **Verified** until these are also tested:
 
 - the same checks on the installed Windows, macOS and Linux builds;
 - the real update feed, once an official release exists;
-- interrupted-save recovery (OF-005);
+- interrupted-save recovery (OF-005) on a real computer. On 30 December 2026 [Brightdesk-Pages #458](https://github.com/conz20/Brightdesk-Pages/pull/458) (merged as `5a6bf47c`) made every save and export to a file replace the old file only with a complete, flushed new one; `tests/interrupted-save.test.js` stops a save at four points and passed on Linux here and in CI;
 - migration of existing documents (OF-012);
 - offline dictation with the bundled speech model;
 - the installed font and dictionary resources.
