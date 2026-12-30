@@ -1,38 +1,27 @@
 # Brightdesk agent checkpoint
 
-## Latest run: 30 December 2026, evening Sydney (scheduled cloud run, plus an extra run the owner asked for)
+## Latest run: 30 December 2026, evening Sydney (scheduled cloud run)
 
-**Task:** next-task 1 (safe save in the other nine apps) was already open from another chat in all nine (`fix/safe-save-2026-12-30`: Sheets #202, Decks #211, Notes #216, Database #171, Forms #166, Lists #137, Planner #154, To Do #154, Workspace #165), together with a `tar` 8.2.3 update in each. So this run took the next open item in the offline tracker, in product order: Decks OF-004 on the installed program.
+**Task:** next-task 1, the safe save in Sheets. No earlier pull request of this agent was open (Planner #147 and Pages #458 were merged by the morning run).
 
-- **Extra run (owner, 8:50 pm Sydney):** asked for the safe save in Decks, then Notes. Both are already covered by the other chat's open Decks #211 and Notes #216, so no second copy was made. Those pull requests are not this run's and were not touched.
-- **Decks [#215](https://github.com/conz20/Brightdesk-Decks/pull/215)** (draft, head `82b6e31`): the installed-program check (`scripts/verify-installed-acceptance.js`) used to record saving a PowerPoint file or PDF, and opening a file, as **not run**, because nobody can click the system's Save and Open windows in an unattended test. It now starts the program with `--inspect` and answers those windows in its main process with files it chose. In Decks' own window it saves through File > Export (PowerPoint file and PDF), reads the PowerPoint file back, and opens it again through File > Open > This computer. No product code changed. If the main process cannot be reached, the case says **Not run**.
-  - Tests here (Linux x64, Node 22.24.0): `npm test` before 802 run / 793 pass / 0 fail / 9 skipped; after 805 / 796 / 0 / 9. The whole check run against Decks from source passed every case. With the export write removed from `src/main.js`, the new case failed, as it should.
-  - **Checks on GitHub:** queued when this entry was written. Not merged.
-- **Not verified:** the installed Windows and Linux programs (#215's installer jobs), macOS, and a real person using the windows. A template's Import button and saving pictures or video are still not run.
-- **Seen, not acted on:** Suite #280 (`chore/node-26.15.1`, another chat) changes the Node pin. The owner's rule for these runs is never to change a pin without a documented review; left for the owner.
-
-### Next tasks (in order)
-1. Decks #215: merge once every check on its newest commit passes; then record the installed-program result in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md` (Decks OF-004).
-2. The same Save and Open window answers for Forms and Workspace (the other "OF-004 Save and Open windows" gaps), then Lists' CSV export and Planner's export file. Lists only after 1 January 2027 (free Actions minutes).
-3. Lists after 1 January 2027: the seed-copy fix (Sheets #197) and Voice #61.
-4. Then failing checks on `main`, and the other open items in the tracker.
-
-## 30 December 2026, morning Sydney (scheduled cloud run)
-
-**Task:** own pull request first (Planner #147), then OF-005 interrupted-save recovery in Pages (the first product in the offline-first tracker's open items). `main` of all ten apps and the Suite was green except Mac jobs GitHub never started ("The job was not acquired by Runner", Suite runs 52592673451 and 52584209651); not rerun, not started by this run.
-
-- **Planner [#147](https://github.com/conz20/Brightdesk-Planner/pull/147)** (installer `npm ci` fix, opened 28 December). Its Mac build had been cancelled for want of a machine. Instead of re-running that job, `main` was merged into the branch (head `bb3ff038`), so it follows the daily-Mac rule now on `main`. Tests here: 534 run / 514 pass / 0 fail / 20 skipped. Every check on that commit passed (Windows and Linux installers, tests, fonts, README; Mac and release jobs skipped by design). **Merged** as `2e158a42` (confirmed on remote `main`).
-- **Pages [#458](https://github.com/conz20/Brightdesk-Pages/pull/458)** (head `26ce7007`): every save and export to a file goes through one safe save (`writeFileSafely` in `src/file-service.js`): new file beside the old one, flushed, then renamed. Web page, CSV, text and PDF exports used to write straight over the old file; the other saves renamed an unflushed file under a fixed temporary name. New `tests/interrupted-save.test.js` stops a save at open, half-way write, flush and rename. With the old direct writes put back, 6 of its 10 tests fail. Tests here (Linux x64, Node 22.24.0, `npm ci --engine-strict=false`): before 1143 run / 1131 pass / 0 fail / 12 skipped; after 1153 / 1141 / 0 / 12. Every check on that commit passed (14 passed, 3 skipped by design, including offline acceptance on Windows and Linux and the Windows and Linux installers). **Merged** as `5a6bf47c` (confirmed on remote `main`).
-- **Not verified:** Windows and macOS by hand, a real power cut, `check:node` (needs Node 26.14.0). The other nine apps have the same `put` helper in `src/file-service.js` and probably the same direct writes; not checked or changed.
-- **This file** was condensed from 501 to about 130 lines: entries before 19 December are now one short section; the full text is in git history.
+- **Sheets [#202](https://github.com/conz20/Brightdesk-Sheets/pull/202)** (head `a89ba802`): every save and export to a file (Brightdesk, Excel, CSV, Word, PowerPoint, web page, text, and the PDF from File) goes through `writeFileSafely` in `src/file-service.js`, the same code as Pages. Before, all of them wrote straight over the old file. New `tests/interrupted-save.test.js` (10 tests); 9 fail against the old code. Tests here (Linux x64, Node 22.24.0): before 879 run / 866 pass / 0 fail / 13 skipped; after 889 / 876 / 0 / 13. Every check of the pull request's own runs passed (tests, README, fonts, offline acceptance Windows and Linux, voice runtime Windows and Linux, Windows and Linux installers; Mac and release jobs skipped by design). **Merged** as `8370c2ce` (confirmed on remote `main`).
+- **Decision:** a hand-started offline-acceptance run on that commit (run 52725559475, started by someone else at 09:55 UTC) had its macOS job still waiting for a machine; its Windows and Linux jobs passed. It is not a check of the pull request, so the merge did not wait for it. Not cancelled or rerun.
+- **Not changed:** the PDF made from the Print page still writes directly in all ten apps (`src/vendor/brightdesk-printing/desktop/print-service.js` takes a `writeFile` option; `src/frame/desktop-frame.js` does not pass one). Change it in all ten together.
+- **Not verified:** Windows and macOS by hand, a real power cut, `check:node` (needs Node 26.14.0).
 - **Issue #207:** commented with this entry.
 
-### Next tasks then (superseded)
-1. The same safe save in the other nine apps (`src/file-service.js` `put`, and direct `fs.writeFile` for exports and PDF), one app per pull request, Sheets first.
-2. Lists after 1 January 2027 (free Actions minutes): the seed-copy fix (Sheets #197) and Voice #61.
-3. Then failing checks on `main`, and the open items in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`.
+### Next tasks (in order)
+1. The same safe save in the other eight apps, one per pull request: Decks, Notes, Database, Forms, Planner, To Do, Workspace (`src/file-service.js` and the PDF in `src/main.js`); Lists after 1 January 2027.
+2. The Print page PDF through the safe save in all ten apps (pass `writeFile` to `createPrintService` in `src/frame/desktop-frame.js`).
+3. Lists after 1 January 2027 (free Actions minutes): the seed-copy fix (Sheets #197) and Voice #61.
+4. Then failing checks on `main`, and the open items in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`.
 
-### 29 December 2026 (condensed)
+## 30 December 2026, morning Sydney (condensed)
+- Planner #147 (installer `npm ci` fix) merged as `2e158a42` after `main` was merged into it.
+- Pages [#458](https://github.com/conz20/Brightdesk-Pages/pull/458): safe save for every save and export, with `tests/interrupted-save.test.js`. Merged as `5a6bf47c`. Tests 1153 / 1141 / 0 / 12.
+- This file was condensed from 501 to about 130 lines; the full text is in git history.
+
+## 29 December 2026 (condensed)
 - Sheets `main` test job timed out because the product-folder tests copied `rust/target` (about 270 MB) ten times. Fixed by Sheets [#197](https://github.com/conz20/Brightdesk-Sheets/pull/197) (`79ddd442`), then in Database #168, Forms #164, Planner #151, To Do #151 and Workspace #162 (all merged). Lists waits for 1 January.
 - Another chat owns the installer `npm ci` fix in Workspace [#157](https://github.com/conz20/Brightdesk-Workspace/pull/157), To Do [#147](https://github.com/conz20/Brightdesk-To-Do/pull/147) and Lists [#132](https://github.com/conz20/Brightdesk-Lists/pull/132).
 - `REPOSITORY_FACTS.md` was brought up to date with `main` in Suite #272.
