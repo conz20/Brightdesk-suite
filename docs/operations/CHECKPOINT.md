@@ -12,10 +12,12 @@
 - **Owner decision, seen again:** `chore/node-26.15.1` in the Suite (#280) and every app (another chat) changes the Node pin. These runs never change a pin without a documented review.
 - **Issue #207:** commented with this entry.
 
+- **Extra run (owner, 9:21 pm Sydney):** asked for the Save and Open window answers in Forms, then Workspace. Forms was already covered by [Forms #170](https://github.com/conz20/Brightdesk-Forms/pull/170) (another chat, 11:08 UTC). Workspace was built and tested here on `test/of-004-backup-save-open-windows-2026-12-30` (commit `99b9eb7`, **not pushed**): with the internet off, Home > Back up saves through the Save window, the file is read back from disk, and Home > Restore a backup adds copies through the Open window, with the earlier workspaces unchanged. Tests here: `npm test` before 628 / 604 / 0 / 24, after 630 / 606 / 0 / 24; the whole check from source passed every case except dictation (no speech files in this copy); with the backup's rename removed from `src/main.js`, the new case failed. **Not published** because [Workspace #169](https://github.com/conz20/Brightdesk-Workspace/pull/169) (another chat, 11:15 UTC) does the same. Decks #215 checks were still queued at 11:14 UTC.
+
 ### Next tasks (in order)
 1. Decks #215: merge once every check on its newest commit passes; then record Decks OF-004 in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`.
 2. After Planner #158 is merged: add the PDF through File > Export to its Save-window case (branch above, rebuilt on `main`).
-3. Workspace OF-004 Save and Open windows, if no pull request covers it by then.
+3. Two chats are doing the same OF-004 items at once (Planner #158, Workspace #169 duplicated this run's work). Before building, list open pull requests again right before pushing.
 4. Lists after 1 January 2027 (free Actions minutes): the seed-copy fix (Lists #141 is now open from another chat), Voice #61, and the CSV export check.
 5. Then failing checks on `main`, and the other open items in the tracker.
 
