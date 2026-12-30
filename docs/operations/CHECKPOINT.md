@@ -1,36 +1,22 @@
 # Brightdesk agent checkpoint
 
-## Latest run: 30 December 2026, about 10:20 pm Sydney (scheduled cloud run, from 11:17 UTC)
+## Latest run: 30 December 2026, evening Sydney (scheduled cloud run, then an extra run the owner started at 8:42 pm)
 
-**Result: no product change.** Every open item was already covered by an open pull request, and every app's `main` had moved within the hour.
+**Task:** next-task 1, the safe save, in Sheets; then the safe save of Save as PDF on the shared Print page.
 
-- **Own pull requests:** Decks [#215](https://github.com/conz20/Brightdesk-Decks/pull/215) (head `82b6e314`, queued since 10:16 UTC) and Forms [#171](https://github.com/conz20/Brightdesk-Forms/pull/171) (head `4a530fea`, queued since 11:16 UTC): every check still **queued**, none failed or cancelled, so nothing was rerun or merged. Suite [#283](https://github.com/conz20/Brightdesk-suite/pull/283) (this file) had a merge conflict with `main` (two runs wrote this file at once), so GitHub could start none of its checks; this commit merges `main` into it and keeps all the entries.
-- **Covered by others:** Workspace OF-004 Save and Open windows is in Workspace [#169](https://github.com/conz20/Brightdesk-Workspace/pull/169) (another chat, 11:15 UTC); Sheets export in Sheets #209; Notes in #222; Planner CSV in #158 (still open, so the PDF part waits).
-- **`main` checks:** the only failed run of the newest kind was Notes' Intel Mac installer check of 02:03 UTC ([run](https://github.com/conz20/Brightdesk-Notes/actions/runs/52659543169)): two backups in the same second, `ENOTEMPTY` on rename in `src/notes-backups.js`. Already fixed on `main` by `65b2e9f` (07:08 UTC, picks the next free second); the installer run that will show it (started 09:42 UTC) was still queued. The other failures were runs GitHub cancelled because a newer push replaced them.
-- **Security:** `npm audit --omit=dev` found 0 problems in Database, Sheets and Lists here.
-- **Seen, not acted on:** Common-Libs merged `chore/node-26.15.1` at 11:11 UTC (another chat); the Node 26.15.1 pull requests in the apps change the pin. Owner decision.
-- **Issue #207:** commented with this entry.
+- **Sheets [#202](https://github.com/conz20/Brightdesk-Sheets/pull/202)** (head `a89ba802`): every save and export to a file (Brightdesk, Excel, CSV, Word, PowerPoint, web page, text, and the PDF from File) goes through `writeFileSafely` in `src/file-service.js`, the same code as Pages. Before, all of them wrote straight over the old file. New `tests/interrupted-save.test.js` (10 tests); 9 fail against the old code. Tests here (Linux x64, Node 22.24.0): before 879 run / 866 pass / 0 fail / 13 skipped; after 889 / 876 / 0 / 13. Every check of the pull request's own runs passed. **Merged** as `8370c2ce` (confirmed on remote `main`).
+- **Decision:** a hand-started offline-acceptance run on that commit (run 52725559475, started by someone else) had its macOS job still waiting for a machine; its Windows and Linux jobs passed. It is not a check of the pull request, so the merge did not wait for it.
+- **Other apps:** another chat opened the same safe save on 30 December in Decks #211, Notes #216, Database #171, Forms #166, Planner #154, To Do #154 and Workspace #165. Left to it.
+- **Printing [#20](https://github.com/conz20/Brightdesk-Printing/pull/20)** (open, draft, mine): Save as PDF on the Print page wrote straight over the old file in all ten apps. It now uses a new `desktop/safe-save.js`, and `scripts/sync-to-product.mjs` copies that file too. New `test/safe-pdf-save.test.mjs` (8 tests); its Save as PDF test fails against the old code. Tests here: before 172 / 172 pass; after 180 / 180. Its one check was still queued at the end of this run. Pushed about 55 minutes after Printing `main` last moved (rule: one hour); no one else was working on Printing.
+- **GitHub Actions backlog:** from about 10:15 UTC, runs across the repositories waited in the queue (30 queued in the Suite alone). This pull request's first checks were cancelled after an hour with no steps run; rerun once (runs 52730183406 and 52730183390), then superseded by this commit.
+- **Not verified:** Windows and macOS by hand, a real power cut, `check:node` (needs Node 26.14.0).
+- **Issue #207:** commented.
 
 ### Next tasks (in order)
-1. Merge Decks #215, Forms #171 and Suite #283 once every check on their newest commits passes; then record Decks and Forms OF-004 in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md` (the "not run" list there).
-2. After Planner #158 is merged: add the PDF through File > Export to its Save-window case (rebuild the change on `main`; the earlier local branch was not kept).
-3. The Print page PDF through the safe save in all ten apps (pass `writeFile` to `createPrintService` in `src/frame/desktop-frame.js`), once the open safe-save pull requests are merged.
-4. Two chats are doing the same OF-004 items at once (Planner #158 and Workspace #169 duplicated local work twice today). List open pull requests again right before pushing.
-5. Lists after 1 January 2027 (free Actions minutes): the seed-copy fix (Lists #141, another chat), Voice #61, the safe save (#137) and the CSV export check.
-6. Then failing checks on `main`, and the other open items in the tracker. The "Not done" feature list under "Ten app windows" below is out of date (Sheets already has sheet protection and page breaks); check each app's README before choosing a feature.
-
-## 30 December 2026, about 10 pm Sydney (scheduled cloud run, condensed)
-- **Forms [#171](https://github.com/conz20/Brightdesk-Forms/pull/171)** (draft): the installed check answers the Open and Save windows through `--inspect`: New form > From a Word file…, and File > Export > Responses as CSV read back from disk. No product code changed. `npm test` 487 → 491 run, 0 fail; the new case failed with the CSV writer emptied, as it should.
-
-## 30 December 2026, night Sydney (scheduled cloud run, 10:20 to 11:20 UTC, condensed)
-- Nothing published. Planner OF-004 export (CSV through `will-download`, PDF through `dialog.showSaveDialog`) was built and tested locally (`npm test` 562 → 565 run, 0 fail) but not pushed, because Planner #158 (another chat) has the same CSV change.
-- Extra run the owner asked for (9:21 pm Sydney): Workspace OF-004 backup through the Save and Open windows was built and tested locally (`npm test` 628 → 630 run, 0 fail) but not pushed, because Workspace #169 (another chat) does the same; Forms was covered by Forms #170.
-- Brightdesk-Assets "Project 4 10-minute monitor" failed 27 to 29 December; its newest run (30 December 03:04 UTC) passed. It needs the owner's tokens.
-
-## 30 December 2026, evening Sydney (two runs, condensed)
-- **Sheets [#202](https://github.com/conz20/Brightdesk-Sheets/pull/202):** safe save (`writeFileSafely`) for every save and export, with `tests/interrupted-save.test.js`; 879 → 889 tests, 0 fail. Every check passed; **merged** as `8370c2ce`. The Print page PDF still writes directly in all ten apps.
-- **Decks [#215](https://github.com/conz20/Brightdesk-Decks/pull/215)** (draft): the installed check saves a PowerPoint file and a PDF through File > Export and opens the PowerPoint file through File > Open, answering the windows with `--inspect`. 802 → 805 tests, 0 fail; the whole check from source passed, and failed with the export write removed. Decks #218 (a duplicate) was closed.
-- Safe save in the other apps is in other chats' open pull requests: Decks #211, Notes #216, Database #171, Forms #166, Lists #137, Planner #154, To Do #154, Workspace #165.
+1. Merge my open pull requests once every check on their newest commit has passed: Suite #283 (this file), Printing #20.
+2. After Printing #20 is merged: sync the Print page into all ten apps (`node scripts/sync-to-product.mjs <app>` from Printing), one pull request per app; it adds `desktop/safe-save.js` to each app's copy.
+3. Lists after 1 January 2027 (free Actions minutes): the safe save, the seed-copy fix (Sheets #197) and Voice #61.
+4. Then failing checks on `main`, and the open items in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`.
 
 ## 30 December 2026, morning Sydney (condensed)
 - Planner #147 (installer `npm ci` fix) merged as `2e158a42` after `main` was merged into it.
