@@ -43,7 +43,7 @@ Node is `engines.node` in `package.json`. Electron is the locked version from `p
 
 ## Differences from the recorded toolchain
 
-The baseline in the Suite's `AGENTS.md` (23 December 2026) is Node.js 26.14.0, Electron 45.8.2, electron-builder 26.18.1 and Rust 1.100.1.
+The baseline in the Suite's `AGENTS.md` (23 December 2026) is Node.js 26.15.1, Electron 45.8.2, electron-builder 26.18.1 and Rust 1.100.1.
 
 | Finding | Detail | Action |
 | --- | --- | --- |
@@ -51,4 +51,4 @@ The baseline in the Suite's `AGENTS.md` (23 December 2026) is Node.js 26.14.0, E
 | electron-builder | The Suite and all ten products declare 26.18.1. | Done. |
 | Rust | Every repository with a toolchain file uses 1.100.1. Among the ten products, Pages, Decks and Notes have no Rust toolchain file. | None. |
 | Node.js | Release-Tools still declares 26.13.1. | Release-Tools [PR #10](https://github.com/conz20/Brightdesk-Release-Tools/pull/10) covers this and is still open. |
-| Node.js | Assets declares 26.15.1, set in Assets #91 on 19 December 2026. Every other repository declares 26.14.0. | Not changed here. Confirm whether 26.15.1 is an official LTS release and either move the portfolio to it or bring Assets back to 26.14.0. |
+| Node.js | Assets declares 26.15.1, set in Assets #91 on 19 December 2026. Every other repository declares 26.15.1. | Not changed here. Confirm whether 26.15.1 is an official LTS release and either move the portfolio to it or bring Assets back to 26.15.1. |
