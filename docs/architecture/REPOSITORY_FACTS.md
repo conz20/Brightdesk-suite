@@ -1,6 +1,6 @@
 # Brightdesk repository facts
 
-Facts read from each repository's `main` branch through the GitHub API on 29 December 2026, about 4:30 am Australia/Sydney (17:30 UTC); the Pages and Planner rows on 30 December 2026, about 9:30 am Sydney. Responsibilities and boundaries are in [REPOSITORY_HANDOFF_MAP.md](REPOSITORY_HANDOFF_MAP.md); this page holds only values that were read from files.
+Facts read from each repository's `main` branch through the GitHub API on 29 December 2026, about 4:30 am Australia/Sydney (17:30 UTC); the Pages and Planner rows on 30 December 2026, about 9:30 am Sydney; the Sheets row on 30 December 2026, about 9:30 pm Sydney. Responsibilities and boundaries are in [REPOSITORY_HANDOFF_MAP.md](REPOSITORY_HANDOFF_MAP.md); this page holds only values that were read from files.
 
 - **Verified:** every value in the table, at the commit shown.
 - **Unknown:** whether each repository builds, installs or runs. Nothing here is test or installer evidence.
@@ -11,7 +11,7 @@ Facts read from each repository's `main` branch through the GitHub API on 29 Dec
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Brightdesk-suite | `6d8fd2f0b585` | 26.14.0 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 75 | 10 |
 | Brightdesk-Pages | `5a6bf47cd52e` | 26.14.0 | 45.8.2 | 26.18.1 | - | 0.1.0 | 162 | 19 |
-| Brightdesk-Sheets | `09db95b524df` | 26.14.0 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 130 | 5 |
+| Brightdesk-Sheets | `8370c2ceac25` | 26.14.0 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 135 | 5 |
 | Brightdesk-Decks | `b0432b0bb257` | 26.14.0 | 45.8.2 | 26.18.1 | - | 0.1.0 | 135 | 7 |
 | Brightdesk-Notes | `7498d73d83f4` | 26.14.0 | 45.8.2 | 26.18.1 | - | 0.1.0 | 122 | 7 |
 | Brightdesk-Database | `485f5e03dd61` | 26.14.0 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 95 | 5 |

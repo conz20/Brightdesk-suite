@@ -7,13 +7,23 @@
 - **Own pull requests, not merged, not rerun** (all checks still queued, none failed or cancelled): Decks [#215](https://github.com/conz20/Brightdesk-Decks/pull/215) (head `82b6e31`), Forms [#171](https://github.com/conz20/Brightdesk-Forms/pull/171) (head `4a530fe`). Suite [#283](https://github.com/conz20/Brightdesk-suite/pull/283) now conflicts with `main` (this file moved on) and was being changed by another run at 11:16 UTC, so it was left alone; what it records is in this file and issue #207.
 - **New: Lists [#142](https://github.com/conz20/Brightdesk-Lists/pull/142)** (draft, head `20c8036`): the installed check answers the Save window in the main process (`--inspect`, as in Decks #215 and Planner #158), and the new case **OF-004 export file** writes the list's CSV through the Export button and reads it back from disk. No product code changed. Tests here (Linux x64, Node 22.24.0, Electron 45.8.2 from `node_modules`, `xvfb-run`): `npm test` before 523 run / 498 pass / 0 fail / 25 skipped, after 527 / 502 / 0 / 25. Whole check from source: all cases passed except dictation (this copy has no speech files); with the CSV emptied in `src/frame/frame-window.js`, both OF-004 export cases failed, as they should. Its checks will not start before 1 January 2027 (Lists' free Actions minutes are used up).
 - **Covered by others, so not taken:** Workspace OF-004 is [Workspace #169](https://github.com/conz20/Brightdesk-Workspace/pull/169) (opened 11:15 UTC); Sheets #209, Notes #222, To Do #157/#158, Planner #158/#159.
+- **Owner's extra run (9:53 pm Sydney), new: To Do [#159](https://github.com/conz20/Brightdesk-To-Do/pull/159)** (draft, head `891fd656`): the installed check turns on "Also remind me when To Do is closed", closes the window, and requires To Do to keep running, show the reminder (moved to "shown" in `reminders.json`, no request) and mark it as reminded in the window that opens when To Do is started again; then it turns the setting off and, on Linux, checks the sign-in entry is gone. No product code changed. `npm test` 553 → 554 run, 0 fail; the whole check from source passed (reminder 119 s after closing); with `staysOpen` made false it failed. To Do #157/#158 (another chat) change the same script elsewhere.
 - **Owner decision, still open:** `chore/node-26.15.1` (Suite #280 and every app) changes the Node pin.
 
 ### Next tasks (in order)
 1. Merge Decks #215 and Forms #171 once every check on their newest commit passes; record Decks and Forms OF-004 in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`. Close nothing of another chat's.
-2. After 1 January 2027: Lists #142 (merge when green), then Voice #61; Lists #141 (seed copy) belongs to another chat.
-3. After Planner #158 is merged: add the PDF through File > Export to its Save-window case (locally built earlier as `7051630`, never pushed; rebuild on `main`).
-4. Then failing checks on `main`, and the other open items in the tracker.
+2. Merge To Do #159 once every check passes; record "reminders while closed" in the tracker (To Do's outstanding list).
+3. After 1 January 2027: Lists #142 (merge when green), then Voice #61; Lists #141 (seed copy) belongs to another chat.
+4. After Planner #158 is merged: add the PDF through File > Export to its Save-window case (locally built earlier as `7051630`, never pushed; rebuild on `main`).
+5. Merge Printing [#20](https://github.com/conz20/Brightdesk-Printing/pull/20) (safe Save as PDF) once its check passes; then sync the Print page into all ten apps (`node scripts/sync-to-product.mjs <app>` from Printing), one pull request per app, which adds `desktop/safe-save.js`.
+6. Then failing checks on `main`, and the other open items in the tracker.
+
+## 30 December 2026, evening Sydney: Sheets safe save and Printing (scheduled run and the owner's 8:42 pm extra run)
+
+- **Sheets [#202](https://github.com/conz20/Brightdesk-Sheets/pull/202):** every save and export to a file goes through `writeFileSafely`, as in Pages #458. New `tests/interrupted-save.test.js` (10 tests; 9 fail against the old code). Tests 879 / 866 / 0 / 13 before, 889 / 876 / 0 / 13 after. All of the pull request's own checks passed. **Merged** as `8370c2ce` (confirmed on remote `main`). A hand-started offline-acceptance run by someone else (52725559475) still had its macOS job waiting; not a check of the pull request, so not waited for.
+- **Printing [#20](https://github.com/conz20/Brightdesk-Printing/pull/20)** (open, mine): Save as PDF on the Print page wrote straight over the old file in all ten apps. New `desktop/safe-save.js`, used by default in `print-service.js` and copied by `sync-to-product.mjs`. New `test/safe-pdf-save.test.mjs` (8 tests; the Save as PDF one fails against the old code). Tests 172 / 172 before, 180 / 180 after. Its check was queued at the end of the run (Actions backlog). Pushed about 55 minutes after Printing `main` last moved.
+- **Suite #283:** this entry. Its first checks were cancelled after an hour with no steps run and rerun once (runs 52730183406, 52730183390); then `main` was merged into it to clear the conflict.
+- **Not verified:** Windows and macOS by hand, a real power cut.
 
 ## 30 December 2026, night Sydney (scheduled cloud run, 10:20 to 11:20 UTC)
 
