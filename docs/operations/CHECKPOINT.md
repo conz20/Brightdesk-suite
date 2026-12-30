@@ -34,6 +34,10 @@ The owner asked for what is holding the launch back to be finished.
 - **Daily Mac checks:** the first runs started about 9 hours late, on 28 December at 23:35 UTC. By 06:00 UTC, 41 Mac jobs had passed and 6 never got a machine ("not acquired by Runner"). The one failure was in Pages.
 - **Pages** ([#453](https://github.com/conz20/Brightdesk-Pages/pull/453)): the grammar check could stop Pages from answering, and the next copy then closed it, so unsaved words could be lost. It also did not start on Windows or in a folder with a space in its name. Both are fixed, and its offline checks pass on Windows, macOS and Linux.
 - **App links:** Pages, Notes and To Do moved to their `main` of 29 December, 06:20 UTC. The other seven were already current.
+- **Installed programs, 30 December:** the offline cases pass on the installed Windows and Linux versions of all ten apps, with no failure and no gap. Results and links are in the [tracker](../architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md#offline-cases-on-the-installed-programs--30-december-2026).
+- **English spelling, 30 December:** in `main` of all ten apps, with corrections on a right click. Before this there was none on Windows and Linux.
+- **App links, 30 December:** all ten moved to their `main` of that morning.
+- **Test word:** use "recieved", not "sentense". macOS takes "sentense" for a word of another language.
 - **Not done:** no person has tried the installers on their own computer; OF-001 to OF-013 are not signed off.
 - **For agents:** open pull requests made before this change still wait for Macs. Bring `main` into them to stop that.
 
