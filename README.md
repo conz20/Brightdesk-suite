@@ -260,7 +260,7 @@ The regression must remain part of the normal Node test suite; do not convert th
 
 ## Build toolchains
 
-The integrated Suite uses Node.js **26.14.0 LTS**, Electron **45.8.2 stable** (bundled Node.js **24.24.0**) and electron-builder **26.18.1 stable**. The Suite Rust engine uses Rust **1.100.1**. These root toolchains are pinned or checked across the Suite package manifest, lockfile, local runtime selectors, developer container, contributor instructions and hosted workflows. The root Rust workflow validates the Suite engine and native Node-API addon. Each linked standalone product repository owns its own package manifest, lockfile, runtime pins, native implementation and CI results; a successful Suite check does not certify all ten independent product builds. Review the exact source repository's own checks before treating an app revision as release-ready.
+The integrated Suite uses Node.js **26.15.1 LTS**, Electron **45.8.2 stable** (bundled Node.js **24.24.0**) and electron-builder **26.18.1 stable**. The Suite Rust engine uses Rust **1.100.1**. These root toolchains are pinned or checked across the Suite package manifest, lockfile, local runtime selectors, developer container, contributor instructions and hosted workflows. The root Rust workflow validates the Suite engine and native Node-API addon. Each linked standalone product repository owns its own package manifest, lockfile, runtime pins, native implementation and CI results; a successful Suite check does not certify all ten independent product builds. Review the exact source repository's own checks before treating an app revision as release-ready.
 
 The Suite and the ten linked products all use Electron 45.8.2. The Linux `.deb` package names the same maintainer as the products.
 

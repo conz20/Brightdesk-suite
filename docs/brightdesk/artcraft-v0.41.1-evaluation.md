@@ -242,7 +242,7 @@ The Suite's own branding, icons, fonts, assets and visual design must remain Bri
 - Workspaces include the ten app directories (with Workspace represented in the build scripts) and `packages/*`.
 - Electron dependency: `45.6.1`
 - electron-builder dependency: `26.18.1`
-- Node engine declared by the manifest: `26.14.0`
+- Node engine declared by the manifest: `26.15.1`
 - Root scripts include build, start, typecheck, tests, licence verification, native build, release preflight, artifact verification, and per-product distribution commands.
 
 **Rust native engine**
@@ -606,7 +606,7 @@ Two additional Brightdesk-owned, framework-neutral utilities have now been commi
 - **Shape geometry:** `src/shape-geometry.mjs` creates bounded SVG path geometry and point data for rectangles, ellipses, regular polygons and stars. The 14-test suite passes against the exact committed source. It replaces the upstream Canvas/Path2D and UI parameter model with pure SVG output. The complete selected MIT notice remains in `licenses/UPSTREAM-CODE-MIT.txt` and provenance is recorded in `THIRD_PARTY_NOTICES.md`.
 - **Motion curves:** `src/motion-curves.mjs` evaluates cubic-Bezier coordinates, default tangent handles, bounded time-to-progress solving, scalar step/linear/Bezier segments and exact two-dimensional de Casteljau curve subdivision. The original 14 motion tests and four subdivision tests pass locally against the committed implementation. It deliberately excludes the upstream editor's timeline, WASM media-time layer, keyframe CRUD, playback UI and hosted services.
 
-Both additions are published in the Common-Libs package exports and documented with API guides. Local tests used the available Node.js 22.16.0 runtime; the Common-Libs package pins Node.js 26.14.0, so a successful exact-target full GitHub Actions run is still outstanding. No customer application is claimed as an integrated consumer of either utility yet.
+Both additions are published in the Common-Libs package exports and documented with API guides. Local tests used the available Node.js 22.16.0 runtime; the Common-Libs package pins Node.js 26.15.1, so a successful exact-target full GitHub Actions run is still outstanding. No customer application is claimed as an integrated consumer of either utility yet.
 
 Brightdesk Decks received `docs/MOTION_CURVES_INTEGRATION.md` and a README note explaining that the shared scalar math is only a foundation. Decks still does not claim slide-object keyframes, an animation timeline, animation controls, animated playback or animated export.
 
@@ -716,7 +716,7 @@ ArtCraft's video-editor timeline includes a pure audio-display module that maps 
 
 - `src/audio-levels.mjs` provides `decibelsToLinearGain`, `linearGainToDecibels`, `decibelsToSliderPosition`, `sliderPositionToDecibels` and `outputAmplitudeToBarFraction`.
 - The default dB limits and curve exponents are configurable. Input values are validated, and pathological dB ranges that overflow linear-gain arithmetic are rejected.
-- Nine focused tests pass against the exact source/test blobs under Node.js 22.16.0. The Common-Libs pinned target remains Node.js 26.14.0; exact-target CI has not yet appeared. This code is in PR #28, not on `main`.
+- Nine focused tests pass against the exact source/test blobs under Node.js 22.16.0. The Common-Libs pinned target remains Node.js 26.15.1; exact-target CI has not yet appeared. This code is in PR #28, not on `main`.
 - A -60 dB floor produces 0.001 linear gain, not guaranteed silence; explicit mute state remains caller-owned. The helper does not read or play audio, access devices, measure peaks/RMS, decode media, or implement a waveform UI.
 - No video-editor timeline, playback engine, branded UI or remote service code is included.
 
@@ -732,7 +732,7 @@ The ArtCraft video-editor selection hit-testing module includes pure rectangle n
 
 - `rectangleFromPoints(startPoint, endPoint)` normalizes the two pointer coordinates, supports reverse drag direction and returns a frozen rectangle.
 - `rectanglesIntersect(first, second)` returns true for overlap, containment and edge/corner contact. Zero-width/height rectangles are allowed; non-finite or inverted rectangles are rejected.
-- Nine focused tests pass against the exact branch source/test blobs under Node.js 22.16.0; `node --check` passes. The package pins Node.js 26.14.0, and exact-target CI has not yet run.
+- Nine focused tests pass against the exact branch source/test blobs under Node.js 22.16.0; `node --check` passes. The package pins Node.js 26.15.1, and exact-target CI has not yet run.
 - This is only a pure geometry foundation. DOM measurements, scroll correction, timeline time/track mapping, object selection, drag/drop and product state remain outside the shared helper. No ArtCraft timeline or UI is copied.
 
 
