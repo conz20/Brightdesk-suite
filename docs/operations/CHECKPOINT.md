@@ -1,20 +1,27 @@
 # Brightdesk agent checkpoint
 
-## Latest run: 30 December 2026, evening Sydney (scheduled cloud run)
+## Latest run: 30 December 2026, about 10 pm Sydney (scheduled cloud run)
 
-**Task:** next-task 1, the safe save in Sheets. No earlier pull request of this agent was open (Planner #147 and Pages #458 were merged by the morning run).
+**Task:** own pull requests first, then next-task 2 for Forms (OF-004 Save and Open windows on the installed program). Workspace `main` moved within the hour, so Forms was taken.
 
-- **Sheets [#202](https://github.com/conz20/Brightdesk-Sheets/pull/202)** (head `a89ba802`): every save and export to a file (Brightdesk, Excel, CSV, Word, PowerPoint, web page, text, and the PDF from File) goes through `writeFileSafely` in `src/file-service.js`, the same code as Pages. Before, all of them wrote straight over the old file. New `tests/interrupted-save.test.js` (10 tests); 9 fail against the old code. Tests here (Linux x64, Node 22.24.0): before 879 run / 866 pass / 0 fail / 13 skipped; after 889 / 876 / 0 / 13. Every check of the pull request's own runs passed (tests, README, fonts, offline acceptance Windows and Linux, voice runtime Windows and Linux, Windows and Linux installers; Mac and release jobs skipped by design). **Merged** as `8370c2ce` (confirmed on remote `main`).
-- **Decision:** a hand-started offline-acceptance run on that commit (run 52725559475, started by someone else at 09:55 UTC) had its macOS job still waiting for a machine; its Windows and Linux jobs passed. It is not a check of the pull request, so the merge did not wait for it. Not cancelled or rerun.
-- **Not changed:** the PDF made from the Print page still writes directly in all ten apps (`src/vendor/brightdesk-printing/desktop/print-service.js` takes a `writeFile` option; `src/frame/desktop-frame.js` does not pass one). Change it in all ten together.
-- **Not verified:** Windows and macOS by hand, a real power cut, `check:node` (needs Node 26.14.0).
-- **Issue #207:** commented with this entry.
+- **Own pull requests:** Decks [#215](https://github.com/conz20/Brightdesk-Decks/pull/215) (head `82b6e314`) and Suite [#283](https://github.com/conz20/Brightdesk-suite/pull/283) (this file): every check still **queued** at 11:00 UTC (GitHub had started none for 30 to 40 minutes, in most repositories). None failed or was cancelled, so nothing was rerun or merged. #283 had replaced the Decks #215 entry by mistake; this commit puts both evening entries back, condensed below.
+- **Forms [#171](https://github.com/conz20/Brightdesk-Forms/pull/171)** (draft, branch `test/of-004-save-open-windows-2026-12-30`): the installed-program check now answers the system's Open and Save windows in the program's main process (reached with `--inspect`, as in Decks #215). New form > From a Word file… opens a Word file made by Forms' own writer and makes a form of its questions; File > Export > Responses as CSV writes the CSV file, which is read back with every answer, without the deleted response and with no temporary file left. No product code changed. If the main process cannot be reached, the case says **Not run**.
+  - Tests here (Linux x64, Node 22.24.0): `npm test` before 487 run / 477 pass / 0 fail / 10 skipped; after 491 / 481 / 0 / 10. The whole check against Forms from source (xvfb): the new case **passed**; with the CSV writer made to write an empty file it **failed**, as it should. Dictation failed from source only because the speech files are not in a source copy ("The speech files are missing from this copy"); the installed builds have them.
+  - **Checks on GitHub:** not started when this entry was written. Not merged.
+- **Not verified:** the installed Windows and Linux programs (the pull request's installer jobs), macOS, and a real person using the windows.
+- **Seen, not acted on:** Node 26.15.1 pull requests by another chat (Suite #280, Decks #214, Forms #168, Workspace #167). Pins stay as they are unless the owner approves after a review.
 
 ### Next tasks (in order)
-1. The same safe save in the other eight apps, one per pull request: Decks, Notes, Database, Forms, Planner, To Do, Workspace (`src/file-service.js` and the PDF in `src/main.js`); Lists after 1 January 2027.
-2. The Print page PDF through the safe save in all ten apps (pass `writeFile` to `createPrintService` in `src/frame/desktop-frame.js`).
-3. Lists after 1 January 2027 (free Actions minutes): the seed-copy fix (Sheets #197) and Voice #61.
-4. Then failing checks on `main`, and the open items in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`.
+1. Merge Decks #215, Forms #171 and Suite #283 once every check on their newest commits passes; then record Decks and Forms OF-004 in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md` (the "not run" list there).
+2. The same Save and Open window answers for Workspace; Planner's export file is covered by Planner #158 (another chat). Lists' CSV export after 1 January 2027.
+3. The Print page PDF through the safe save in all ten apps (pass `writeFile` to `createPrintService` in `src/frame/desktop-frame.js`), once the open safe-save pull requests are merged.
+4. Lists after 1 January 2027 (free Actions minutes): the seed-copy fix (Sheets #197), Voice #61 and the safe save (#137).
+5. Then failing checks on `main`, and the other open items in the tracker.
+
+## 30 December 2026, evening Sydney (two runs, condensed)
+- **Sheets [#202](https://github.com/conz20/Brightdesk-Sheets/pull/202):** safe save (`writeFileSafely`) for every save and export, with `tests/interrupted-save.test.js`; 879 → 889 tests, 0 fail. Every check passed; **merged** as `8370c2ce`. The Print page PDF still writes directly in all ten apps.
+- **Decks [#215](https://github.com/conz20/Brightdesk-Decks/pull/215)** (draft): the installed check saves a PowerPoint file and a PDF through File > Export and opens the PowerPoint file through File > Open, answering the windows with `--inspect`. 802 → 805 tests, 0 fail; the whole check from source passed, and failed with the export write removed. Decks #218 (a duplicate) was closed.
+- Safe save in the other apps is in other chats' open pull requests: Decks #211, Notes #216, Database #171, Forms #166, Lists #137, Planner #154, To Do #154, Workspace #165.
 
 ## 30 December 2026, morning Sydney (condensed)
 - Planner #147 (installer `npm ci` fix) merged as `2e158a42` after `main` was merged into it.
