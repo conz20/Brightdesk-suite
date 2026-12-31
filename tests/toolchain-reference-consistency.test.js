@@ -34,7 +34,7 @@ const folders = [
 
 test('integrated Suite manifest uses the approved stable and security-fixed dependencies', () => {
   const manifest = JSON.parse(read('package.json'));
-  assert.equal(manifest.engines.node, '26.14.0');
+  assert.equal(manifest.engines.node, '26.15.1');
   assert.equal(manifest.dependencies['fast-xml-parser'], '5.12.1');
   assert.equal(manifest.dependencies.mammoth, '1.13.0');
   assert.equal(manifest.overrides['cross-spawn'], '7.1.2');
@@ -80,14 +80,14 @@ test('integrated Suite lock uses the patched dependency versions', () => {
 });
 
 test('integrated Suite Node.js and Rust pins are consistent across CI and setup documentation', () => {
-  assert.equal(read('.nvmrc').trim(), '26.14.0');
-  assert.equal(read('.node-version').trim(), '26.14.0');
-  assert.match(read('scripts/setup/bootstrap-dev.js'), /26\.14\.0/);
-  assert.match(read('AGENTS.md'), /exactly Node\.js \*\*26\.14\.0 LTS\*\*/);
+  assert.equal(read('.nvmrc').trim(), '26.15.1');
+  assert.equal(read('.node-version').trim(), '26.15.1');
+  assert.match(read('scripts/setup/bootstrap-dev.js'), /26\.15\.1/);
+  assert.match(read('AGENTS.md'), /exactly Node\.js \*\*26\.15\.1 LTS\*\*/);
   assert.match(read('docs/RUST_ENGINE_INTEGRATION.md'), /1\.100\.1/);
   const workflowFiles = fs.readdirSync(path.join(root, '.github', 'workflows'))
     .filter(file => /\.ya?ml$/i.test(file))
     .map(file => read('.github/workflows/' + file));
-  assert.ok(workflowFiles.some(source => /node-version:\s*['"]?26\.14\.0/.test(source)));
+  assert.ok(workflowFiles.some(source => /node-version:\s*['"]?26\.15\.1/.test(source)));
   assert.ok(workflowFiles.some(source => /toolchain:\s*1\.100\.1/.test(source)));
 });

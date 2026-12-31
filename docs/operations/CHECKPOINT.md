@@ -1,6 +1,34 @@
 # Brightdesk agent checkpoint
 
-## Latest run: 30 December 2026, morning Sydney (scheduled cloud run)
+## Latest run: 30 December 2026, late night Sydney (scheduled cloud run, from 11:17 UTC)
+
+**Result: one new draft pull request; nothing merged.** GitHub Actions had started almost nothing for over an hour: every check on `main` of all ten apps and the Suite was still queued (Decks had 45 runs waiting).
+
+- **Own pull requests, not merged, not rerun** (all checks still queued, none failed or cancelled): Decks [#215](https://github.com/conz20/Brightdesk-Decks/pull/215) (head `82b6e31`), Forms [#171](https://github.com/conz20/Brightdesk-Forms/pull/171) (head `4a530fe`). Suite [#283](https://github.com/conz20/Brightdesk-suite/pull/283) now conflicts with `main` (this file moved on) and was being changed by another run at 11:16 UTC, so it was left alone; what it records is in this file and issue #207.
+- **New: Lists [#142](https://github.com/conz20/Brightdesk-Lists/pull/142)** (draft, head `20c8036`): the installed check answers the Save window in the main process (`--inspect`, as in Decks #215 and Planner #158), and the new case **OF-004 export file** writes the list's CSV through the Export button and reads it back from disk. No product code changed. Tests here (Linux x64, Node 22.24.0, Electron 45.8.2 from `node_modules`, `xvfb-run`): `npm test` before 523 run / 498 pass / 0 fail / 25 skipped, after 527 / 502 / 0 / 25. Whole check from source: all cases passed except dictation (this copy has no speech files); with the CSV emptied in `src/frame/frame-window.js`, both OF-004 export cases failed, as they should. Its checks will not start before 1 January 2027 (Lists' free Actions minutes are used up).
+- **Extra run (owner, about 10:15 pm Sydney):** every item on the list above had an open pull request or was waiting, so the Lists Open-window gap was added to this run's own Lists #142 (new head `bef5412`): the Import button reads a real Excel file through the system's Open window, answered in the main process. Tests here: `npm test` 529 run / 504 pass / 0 fail / 25 skipped; whole check from source passed every case except dictation (no speech files here); with the Open-window answer ignored in `src/main.js`, the new case failed. Suite #283 (other run's checkpoint) still had every check queued.
+- **Covered by others, so not taken:** Workspace OF-004 is [Workspace #169](https://github.com/conz20/Brightdesk-Workspace/pull/169) (opened 11:15 UTC); Sheets #209, Notes #222, To Do #157/#158, Planner #158/#159.
+- **Owner decision, still open:** `chore/node-26.15.1` (Suite #280 and every app) changes the Node pin.
+
+### Next tasks (in order)
+1. Merge Decks #215 and Forms #171 once every check on their newest commit passes; record Decks and Forms OF-004 in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`. Close nothing of another chat's.
+2. After 1 January 2027: Lists #142 (Save and Open windows; merge when green, then record Lists OF-004 in the tracker), then Voice #61; Lists #141 (seed copy) belongs to another chat.
+3. After Planner #158 is merged: add the PDF through File > Export to its Save-window case (locally built earlier as `7051630`, never pushed; rebuild on `main`).
+4. Then failing checks on `main`, and the other open items in the tracker.
+
+## 30 December 2026, night Sydney (scheduled cloud run, 10:20 to 11:20 UTC)
+
+- Nothing merged: all checks queued; every app's `main` moved between 10:14 and 10:41 UTC, so no new work was started. Planner OF-004 export (CSV and PDF) was built locally (`7051630`, not pushed) because another chat opened Planner #158 with the CSV part.
+- Extra run (owner, 9:21 pm Sydney): Forms and Workspace Save and Open windows were already covered by Forms #170 and Workspace #169 (another chat); the Workspace version built here (`99b9eb7`, tests 628 → 630, 0 fail) was not pushed. Lesson: two chats do the same OF-004 items at once, so list open pull requests again right before pushing.
+- Brightdesk-Assets' "Project 4 10-minute monitor" failed 27 to 29 December; its 30 December run passed. Needs the owner's tokens.
+
+## 30 December 2026, evening Sydney (scheduled cloud run, plus an extra run the owner asked for)
+
+- Safe save in the other nine apps was already open from another chat (`fix/safe-save-2026-12-30`); the owner's extra request for Decks and Notes was covered by Decks #211 and Notes #216, so no copy was made.
+- Opened **Decks [#215](https://github.com/conz20/Brightdesk-Decks/pull/215)** (draft, head `82b6e31`): the installed-program check answers the system's Save and Open windows in the main process (`--inspect`), saves a PowerPoint file and a PDF through File > Export and opens the file again. No product code changed. Tests 805 / 796 / 0 / 9 (before 802 / 793 / 0 / 9).
+- Seen, not acted on: Suite #280 and `chore/node-26.15.1` in every app (another chat) change the Node pin; owner decision.
+
+## 30 December 2026, morning Sydney (scheduled cloud run)
 
 **Task:** own pull request first (Planner #147), then OF-005 interrupted-save recovery in Pages (the first product in the offline-first tracker's open items). `main` of all ten apps and the Suite was green except Mac jobs GitHub never started ("The job was not acquired by Runner", Suite runs 52592673451 and 52584209651); not rerun, not started by this run.
 
@@ -10,7 +38,7 @@
 - **This file** was condensed from 501 to about 130 lines: entries before 19 December are now one short section; the full text is in git history.
 - **Issue #207:** commented with this entry.
 
-### Next tasks (in order)
+### Next tasks then (superseded)
 1. The same safe save in the other nine apps (`src/file-service.js` `put`, and direct `fs.writeFile` for exports and PDF), one app per pull request, Sheets first.
 2. Lists after 1 January 2027 (free Actions minutes): the seed-copy fix (Sheets #197) and Voice #61.
 3. Then failing checks on `main`, and the open items in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`.
