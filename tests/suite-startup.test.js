@@ -69,6 +69,22 @@ test('the Suite window starts without script errors and shows the app manager on
   }
 });
 
+test('the Suite side bar shows Home, Apps and Files on every page, and never Voice', async () => {
+  const { dom, problems } = await startSuite(null);
+  const { document } = dom.window;
+  try {
+    for (const page of ['home-nav', 'app-centre-nav', 'files-nav']) {
+      document.getElementById(page).click();
+      await new Promise(resolve => setTimeout(resolve, 30));
+      const shown = [...document.querySelectorAll('.sidebar .suite-nav, .sidebar .manager-nav')].filter(item => !item.closest('[hidden]')).map(item => item.id);
+      assert.deepEqual(shown, ['home-nav', 'app-centre-nav', 'files-nav'], page);
+    }
+    assert.deepEqual(problems, []);
+  } finally {
+    dom.window.close();
+  }
+});
+
 for (const [productId, workspaceId] of Object.entries(PRODUCT_WORKSPACES)) {
   test(`the ${productId} workspace opens without script errors`, async () => {
     const { dom, problems } = await startSuite(productId);

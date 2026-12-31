@@ -49,3 +49,5 @@ The agreement step is designed to produce the same consent outcome on all three 
 - Only use release files that have passed the Brightdesk release verification checks.
 
 If an installer for your operating system is not listed on the official release page yet, that installer has not been published.
+
+If you were invited to try Brightdesk before its release, follow the [steps for testers](TESTING_BRIGHTDESK.md).

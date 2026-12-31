@@ -27,7 +27,7 @@ The Suite is the front door to the ten Brightdesk programs. It opens them, shows
 
 <p align="center"><img src="assets/product-experience/brightdesk-home.svg" alt="Brightdesk Suite Home with the navy side bar and all ten product cards" width="100%"></p>
 
-The picture above is the refreshed Home screen design reference. The top bar reads **Your apps**. The products are headed **Your products**, with the line **Ten focused tools, connected by one Brightdesk experience.** The redundant **MY APPS** label is hidden on Home, so the section has one clear heading.
+The picture above is the refreshed Home screen design reference. Like the Suite itself, the side bar in these pictures has Home, Apps and Files; Voice is not shown. The top bar reads **Your apps**. The products are headed **Your products**, with the line **Ten focused tools, connected by one Brightdesk experience.** The redundant **MY APPS** label is hidden on Home, so the section has one clear heading.
 
 - **The cards always keep the same order:** Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do, then Workspace. Five sit side by side in a normal window, fewer in a smaller one.
 - **Each card has one colour**, the same as that product's logo and window. Names, text, lines and buttons line up from card to card.
@@ -60,7 +60,7 @@ The **cogwheel** opens Settings: the appearance, the display language, the spell
 
 ### Languages
 
-The Suite's own screens are in 52 languages:
+The Suite's own screens are in 59 languages. Besides the 52 below, there is English for the United States, the United Kingdom, Canada, New Zealand, Ireland, South Africa and India (the same words, with each country's spelling, such as color and organize in American English):
 
 | Language | | Language | |
 | --- | --- | --- | --- |
@@ -102,7 +102,7 @@ To add a language, add its file to `src/languages/` and its line to `src/languag
 
 ### The side bar
 
-The side bar is 76 px wide. This 76 px rail stays in view while a page scrolls. Every destination has its own icon above its name: **Home**, **Apps**, **Files** and **Voice**. Home, Apps, Files and Settings all use the same 76 px solid-navy rail and the same page frame, so nothing jumps when moving between them. Voice opens the [voice conversion](#local-voice-conversion) window. The Suite logo is not repeated here; it belongs to the installed program and its window.
+The side bar is 76 px wide. This 76 px rail stays in view while a page scrolls. Every destination has its own icon above its name: **Home**, **Apps** and **Files**. Home, Apps, Files and Settings all use the same 76 px solid-navy rail and the same page frame, so nothing jumps when moving between them. [Voice conversion](#local-voice-conversion) is not shown in the Suite; each product has its own. The Suite logo is not repeated here; it belongs to the installed program and its window.
 
 ### Keyboard
 
@@ -231,6 +231,8 @@ The Suite lockfile also pins ExcelJS's nested archive reader to the patched `unz
 
 ExcelJS's archive writer (`archiver` → `archiver-utils`) is overridden to the patched `glob` **15.0.5** release for GHSA-c6wh-w8c3-cv3g instead of downgrading ExcelJS; `tests/archiver-utils-glob.test.js` checks that both `archiver-utils` copies resolve a patched `glob` and that file expansion still works. A production-only `npm audit` reports no advisories; the remaining moderate advisories are in build-time packaging tools only.
 
+electron-builder's YAML reader is overridden to the patched `js-yaml` **4.3.3** release for GHSA-2xrw-5p2q-h55j (high), so `npm audit --audit-level=high` passes again; `tests/dependency-security.test.js` checks that every `js-yaml` copy is 4.3.3 and that it still reads YAML.
+
 
 ## Standalone product source repositories
 
@@ -296,7 +298,7 @@ A signed Mac build blocks the microphone unless the installer declares it. `inst
 
 ## Local voice conversion
 
-Brightdesk Office Suite includes a dedicated Voice conversion entry in its launcher. It opens the same shared Brightdesk Voice manager used by the ten standalone apps. Compatible VFRM model bundles are imported locally, with model licence and source-voice permission confirmations recorded on this device. Microphone capture, voice conversion and speaker output stay in the native process; the renderer only receives control and status events. Dictation remains a separate speech-to-text feature.
+The Voice conversion button is hidden in the Suite's side bar. The shared Brightdesk Voice manager behind it is still included, and the ten products keep their own Voice conversion and Dictate buttons. Compatible VFRM model bundles are imported locally, with model licence and source-voice permission confirmations recorded on this device. Microphone capture, voice conversion and speaker output stay in the native process; the renderer only receives control and status events. Dictation remains a separate speech-to-text feature.
 
 The Suite installer builds and packages the pinned CPU RVC native host with its matching oneDNN THREADPOOL runtime and legal notices. No voice weights are bundled. The standalone applications have their own manager entry and installer integration. See [Brightdesk Voice PR #68](https://github.com/conz20/Brightdesk-Voice/pull/68).
 

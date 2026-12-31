@@ -1056,7 +1056,8 @@ function render() {
   $('home-nav').hidden = !suitePage || Boolean(launchAppId);
   $('app-centre-nav').hidden = !suitePage || Boolean(launchAppId);
   $('files-nav').hidden = !suitePage || Boolean(launchAppId);
-  $('voice-conversion-nav').hidden = !suitePage || Boolean(launchAppId);
+  // The Suite does not show Voice. Each product keeps its own Voice and Dictate buttons.
+  $('voice-conversion-nav').hidden = true;
   $('home-nav').classList.toggle('active', home);
   $('app-centre-nav').classList.toggle('active', manager);
   $('files-nav').classList.toggle('active', files);

@@ -15,6 +15,13 @@ test("language catalogue contains English plus additional installable languages"
     BUILTIN_LANGUAGES.map((language) => language.code),
     [
       "en-AU",
+      "en-US",
+      "en-GB",
+      "en-CA",
+      "en-NZ",
+      "en-IE",
+      "en-ZA",
+      "en-IN",
       "fr-FR",
       "de-DE",
       "es-ES",
@@ -88,7 +95,7 @@ test("bundled language packs validate and include the core display labels", () =
       `${language.code} must have every word of the Suite`,
     );
     // The older product screens were only ever translated into the first four languages.
-    if (["en-AU", "fr-FR", "de-DE", "es-ES"].includes(language.code))
+    if ((language.code.startsWith("en-") || ["fr-FR", "de-DE", "es-ES"].includes(language.code)))
       assert.deepEqual(
         BASE_TRANSLATION_KEYS.filter(
           (key) => typeof pack.translations[key] !== "string",
@@ -160,7 +167,8 @@ test("every language keeps the blanks that are filled in, such as a name or a ve
 test("whole sentences are really translated, and Arabic, Hebrew, Persian and Urdu are written from right to left", () => {
   const english = readPack("en-AU").translations;
   const rightToLeft = ["ar-SA", "fa-IR", "he-IL", "ur-PK"];
-  for (const { code } of BUILTIN_LANGUAGES.slice(1)) {
+  // English variants are English on purpose; english-variants.test.js checks them word for word.
+  for (const { code } of BUILTIN_LANGUAGES.filter((language) => !language.code.startsWith("en-"))) {
     const pack = readPack(code);
     const same = SUITE_TRANSLATION_KEYS.filter(
       (key) =>
