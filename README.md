@@ -230,6 +230,8 @@ The Suite lockfile also pins ExcelJS's nested archive reader to the patched `unz
 
 ExcelJS's archive writer (`archiver` → `archiver-utils`) is overridden to the patched `glob` **15.0.5** release for GHSA-c6wh-w8c3-cv3g instead of downgrading ExcelJS; `tests/archiver-utils-glob.test.js` checks that both `archiver-utils` copies resolve a patched `glob` and that file expansion still works. A production-only `npm audit` reports no advisories; the remaining moderate advisories are in build-time packaging tools only.
 
+electron-builder's YAML reader is overridden to the patched `js-yaml` **4.3.3** release for GHSA-2xrw-5p2q-h55j (high), so `npm audit --audit-level=high` passes again; `tests/dependency-security.test.js` checks that every `js-yaml` copy is 4.3.3 and that it still reads YAML.
+
 
 ## Standalone product source repositories
 
