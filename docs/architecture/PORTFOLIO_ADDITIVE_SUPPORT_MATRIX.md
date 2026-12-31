@@ -2,7 +2,7 @@
 
 **Reviewed:** 31 December 2026  
 **Status:** Repository-by-repository gap-closure plan. This is not a claim that proposed tools have been installed or workflows have passed.  
-**Scope:** Exactly the 29 approved Brightdesk repositories. The separate Hide Gemini / AI-Feature-Hider repository is outside this portfolio.
+**Scope:** Exactly the 29 approved Brightdesk portfolio repositories. The separate Hide Gemini / AI-Feature-Hider repository is outside this portfolio. The private `Brightdesk-Archives-Copy` repository is only a secondary recovery destination; it is not a 30th portfolio repository.
 
 ## 1. Purpose and non-negotiable change rule
 
