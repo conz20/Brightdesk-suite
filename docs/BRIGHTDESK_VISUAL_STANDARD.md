@@ -15,7 +15,7 @@ The owner asked for the same launcher with a more professional finish. The layou
 
 - Home, Apps, Files and Settings share one page frame: the same heading, the same left edge and the same round buttons at the right.
 - Every product card uses that product's one colour from [One colour for the logo and the window](#one-colour-for-the-logo-and-the-window). The parts of neighbouring cards line up.
-- The side bar holds Home, Apps, Files and Voice, and stays in view while a page scrolls.
+- The side bar holds Home, Apps and Files, and stays in view while a page scrolls.
 - Readable text is at least 11 px and has a contrast of at least 4.5 to 1, in light and in dark.
 - Settings offers Light, Dark and Match my computer. Light is the starting choice.
 - Languages and dictionaries are short rows, not tall boxes.

@@ -102,7 +102,7 @@ To add a language, add its file to `src/languages/` and its line to `src/languag
 
 ### The side bar
 
-The side bar is 76 px wide. This 76 px rail stays in view while a page scrolls. Every destination has its own icon above its name: **Home**, **Apps**, **Files** and **Voice**. Home, Apps, Files and Settings all use the same 76 px solid-navy rail and the same page frame, so nothing jumps when moving between them. Voice opens the [voice conversion](#local-voice-conversion) window. The Suite logo is not repeated here; it belongs to the installed program and its window.
+The side bar is 76 px wide. This 76 px rail stays in view while a page scrolls. Every destination has its own icon above its name: **Home**, **Apps** and **Files**. Home, Apps, Files and Settings all use the same 76 px solid-navy rail and the same page frame, so nothing jumps when moving between them. [Voice conversion](#local-voice-conversion) is not shown in the Suite; each product has its own. The Suite logo is not repeated here; it belongs to the installed program and its window.
 
 ### Keyboard
 
@@ -295,7 +295,7 @@ A signed Mac build blocks the microphone unless the installer declares it. `inst
 
 ## Local voice conversion
 
-Brightdesk Office Suite includes a dedicated Voice conversion entry in its launcher. It opens the same shared Brightdesk Voice manager used by the ten standalone apps. Compatible VFRM model bundles are imported locally, with model licence and source-voice permission confirmations recorded on this device. Microphone capture, voice conversion and speaker output stay in the native process; the renderer only receives control and status events. Dictation remains a separate speech-to-text feature.
+The Voice conversion button is hidden in the Suite's side bar. The shared Brightdesk Voice manager behind it is still included, and the ten products keep their own Voice conversion and Dictate buttons. Compatible VFRM model bundles are imported locally, with model licence and source-voice permission confirmations recorded on this device. Microphone capture, voice conversion and speaker output stay in the native process; the renderer only receives control and status events. Dictation remains a separate speech-to-text feature.
 
 The Suite installer builds and packages the pinned CPU RVC native host with its matching oneDNN THREADPOOL runtime and legal notices. No voice weights are bundled. The standalone applications have their own manager entry and installer integration. See [Brightdesk Voice PR #68](https://github.com/conz20/Brightdesk-Voice/pull/68).
 
