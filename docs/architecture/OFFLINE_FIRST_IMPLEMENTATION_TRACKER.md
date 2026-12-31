@@ -51,7 +51,15 @@ Recorded as **not run**, with the reason the check gives:
 - Forms, OF-012 migration: Forms keeps one storage format and has no migration code, so there is no earlier schema to move or interrupt.
 - Lists, OF-004 export: the CSV text was made, but writing the file opens the system's Save window, which an unattended test cannot answer.
 - Planner, parts of OF-004, OF-007 and OF-012: writing an export file, opening a Project `.mpp` file, an update check against a real feed, downloading a language resource, and a migration that is interrupted.
-- Decks, Forms and Workspace, parts of OF-004: choosing a file in the system's Open window and writing one through its Save window.
+- Decks, parts of OF-004: choosing a file in the system's Open window and writing one through its Save window.
+
+**OF-004 through the system's Save and Open windows.** These installed-program cases answer the real Save and Open windows inside the program's main process (reached with `--inspect`; nothing in the product is changed for the test) and check the file on disk or on screen. Each passed on the Linux deb package, the Linux AppImage and the Windows installer on GitHub's computers (Windows Server 2025 x64, Ubuntu x64):
+
+- Forms [#170](https://github.com/conz20/Brightdesk-Forms/pull/170) (`a7fe8638`): a Word file brought in through the Open window becomes a form, and responses are written as CSV through the Save window. [Windows](https://github.com/conz20/Brightdesk-Forms/actions/runs/52737369135/job/163293162066), [Linux](https://github.com/conz20/Brightdesk-Forms/actions/runs/52737369135/job/163293161931).
+- Workspace [#169](https://github.com/conz20/Brightdesk-Workspace/pull/169) (`2c08be5e`): a backup is written through the Save window and restored on another profile through the Open window. [Windows](https://github.com/conz20/Brightdesk-Workspace/actions/runs/52738438312/job/163296521387), [Linux](https://github.com/conz20/Brightdesk-Workspace/actions/runs/52738438312/job/163296521466).
+- Database [#177](https://github.com/conz20/Brightdesk-Database/pull/177) (`2125a87a`): a CSV file brought in through External Data and the Open window becomes a new table with all its records. [Windows](https://github.com/conz20/Brightdesk-Database/actions/runs/52955697378/job/163960348069), [Linux](https://github.com/conz20/Brightdesk-Database/actions/runs/52955697378/job/163960347962).
+
+macOS and a person using a real computer with the network switched off are still outstanding for these cases, and no product status changes here.
 
 Still outstanding for every product:
 
