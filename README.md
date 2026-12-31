@@ -27,7 +27,7 @@ The Suite is the front door to the ten Brightdesk programs. It opens them, shows
 
 <p align="center"><img src="assets/product-experience/brightdesk-home.svg" alt="Brightdesk Suite Home with the navy side bar and all ten product cards" width="100%"></p>
 
-The picture above is the refreshed Home screen design reference. The top bar reads **Your apps**. The products are headed **Your products**, with the line **Ten focused tools, connected by one Brightdesk experience.** The redundant **MY APPS** label is hidden on Home, so the section has one clear heading.
+The picture above is the refreshed Home screen design reference. Like the Suite itself, the side bar in these pictures has Home, Apps and Files; Voice is not shown. The top bar reads **Your apps**. The products are headed **Your products**, with the line **Ten focused tools, connected by one Brightdesk experience.** The redundant **MY APPS** label is hidden on Home, so the section has one clear heading.
 
 - **The cards always keep the same order:** Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do, then Workspace. Five sit side by side in a normal window, fewer in a smaller one.
 - **Each card has one colour**, the same as that product's logo and window. Names, text, lines and buttons line up from card to card.
