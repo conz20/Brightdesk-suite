@@ -1,0 +1,119 @@
+name: Suite installer checks
+
+# Installs the real Suite installers, uses them without internet, installs them again and uninstalls them.
+# Nothing here publishes anything.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "installer/**"
+      - "src/**"
+      - "rust/**"
+      - "scripts/**"
+      - ".github/workflows/installer-checks.yml"
+  schedule:
+    - cron: '12 16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-suite-installer-checks-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: Install, use and uninstall the ${{ matrix.platform }} Suite
+    strategy:
+      fail-fast: false
+      matrix:
+        # Mac machines are scarce on the free plan, so Mac runs once a day and before a release, not on every change.
+        include: >-
+          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+          && '[{"platform":"win","runner":"windows-latest"},{"platform":"mac","runner":"macos-latest"},{"platform":"linux","runner":"ubuntu-latest"}]'
+          || '[{"platform":"win","runner":"windows-latest"},{"platform":"linux","runner":"ubuntu-latest"}]') }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out Brightdesk with the ten product sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+
+      - name: Set up required Node.js version
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+
+      - name: Set up the pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned action revision
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Linux audio build headers
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends pkg-config libasound2-dev
+
+      - name: Build the Suite installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm run dist:${{ matrix.platform }}
+          npm run release:prepare -- ${{ matrix.platform }}
+          npm run release:verify:${{ matrix.platform }}
+
+      - name: Install it, use it without internet, install it again and uninstall it
+        timeout-minutes: 30
+        run: ${{ matrix.platform == 'linux' && 'xvfb-run -a' || '' }} node scripts/verify-installer.js ${{ matrix.platform }} release
+
+      - name: Keep the Mac installers for the Intel Mac check
+        if: matrix.platform == 'mac'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brightdesk-suite-checked-mac
+          path: |
+            release/*.dmg
+            release/*.pkg
+          if-no-files-found: error
+          retention-days: 3
+
+  intel-mac:
+    name: Install, use and uninstall the Suite on an Intel Mac
+    if: github.event_name != 'pull_request'
+    needs: install
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - name: Check out Brightdesk
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up required Node.js version
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+
+      - name: Get the Mac installers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: brightdesk-suite-checked-mac
+          path: release
+
+      - name: Install it, use it without internet, install it again and uninstall it on an Intel Mac
+        run: |
+          test "$(uname -m)" = x86_64
+          node scripts/verify-installer.js mac release
