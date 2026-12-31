@@ -9,6 +9,8 @@ on:
       - "tests/dependency-security.test.js"
       - "scripts/prepare-release-assets.js"
       - "scripts/verify-release-artifacts.js"
+      - "scripts/verify-installer.js"
+      - "scripts/verify-installed-suite.js"
       - ".github/workflows/verify-macos-installer.yml"
 
 permissions:
@@ -76,3 +78,8 @@ jobs:
       - name: Verify installer files and generate SHA-256 checksums
         if: steps.product-sources.outputs.ready == 'true'
         run: npm run release:verify:mac
+
+      - name: Install the Suite, use it without internet, install it again and uninstall it
+        if: steps.product-sources.outputs.ready == 'true'
+        timeout-minutes: 30
+        run: node scripts/verify-installer.js mac release

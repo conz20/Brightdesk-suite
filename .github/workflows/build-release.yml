@@ -176,6 +176,10 @@ jobs:
         if: matrix.platform == 'macOS'
         run: npm run release:verify:mac
 
+      - name: Install the Suite, use it without internet, install it again and uninstall it
+        timeout-minutes: 30
+        run: ${{ matrix.script == 'linux' && 'xvfb-run -a' || '' }} node scripts/verify-installer.js ${{ matrix.script }} release
+
       - name: Place verified files in platform folder
         shell: bash
         env:
@@ -192,9 +196,36 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  intel-mac:
+    name: Check the macOS Suite installer on an Intel Mac
+    needs: build
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - name: Check out Brightdesk
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up required Node.js version
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+
+      - name: Get the macOS installers that will be released
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: brightdesk-macOS
+          path: release
+
+      - name: Install the Suite, use it without internet, install it again and uninstall it on an Intel Mac
+        run: |
+          test "$(uname -m)" = x86_64
+          node scripts/verify-installer.js mac release
+
   collect:
     name: Collect verified installers
-    needs: [prepare, build]
+    needs: [prepare, build, intel-mac]
     # Collect artifacts on GitHub-hosted Linux; no local runner is required.
     runs-on: ubuntu-latest
     timeout-minutes: 30

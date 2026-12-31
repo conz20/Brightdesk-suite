@@ -168,7 +168,8 @@
       "license": "TERMS_AND_CONDITIONS.txt",
       "welcome": "installer/mac-welcome.txt",
       "conclusion": "installer/mac-conclusion.txt",
-      "installLocation": "/Applications"
+      "installLocation": "/Applications",
+      "isRelocatable": false
     },
     "linux": {
       "target": [

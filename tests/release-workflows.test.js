@@ -555,7 +555,9 @@ test("release workflow uses ephemeral hosted runners without self-hosted cleanup
   assert.ok(
     !workflow.includes("run: node scripts/cleanup-runner-workspace.js"),
   );
-  assert.equal((workflow.match(/persist-credentials: false/g) || []).length, 3);
+  // One for each checkout: prepare, build, the Intel Mac check and collect.
+  assert.equal((workflow.match(/uses: actions\/checkout@/g) || []).length, 4);
+  assert.equal((workflow.match(/persist-credentials: false/g) || []).length, 4);
   assert.doesNotMatch(workflow, /cache: npm/);
   assert.ok(workflow.includes("node-version: 26.15.1"));
 });
