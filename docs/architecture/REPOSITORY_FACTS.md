@@ -1,6 +1,6 @@
 # Brightdesk repository facts
 
-Facts read from each repository's `main` branch through the GitHub API on 29 December 2026, about 4:30 am Australia/Sydney (17:30 UTC); the Pages and Planner rows on 30 December 2026, about 9:30 am Sydney. Responsibilities and boundaries are in [REPOSITORY_HANDOFF_MAP.md](REPOSITORY_HANDOFF_MAP.md); this page holds only values that were read from files.
+Facts read from each repository's `main` branch through the GitHub API on 31 December 2026, about 10:35 pm Australia/Sydney (11:35 UTC), after the move to Node.js 26.15.1. Responsibilities and boundaries are in [REPOSITORY_HANDOFF_MAP.md](REPOSITORY_HANDOFF_MAP.md); this page holds only values that were read from files.
 
 - **Verified:** every value in the table, at the commit shown.
 - **Unknown:** whether each repository builds, installs or runs. Nothing here is test or installer evidence.
@@ -9,35 +9,35 @@ Facts read from each repository's `main` branch through the GitHub API on 29 Dec
 
 | Repository | Commit | Node | Electron | electron-builder | Rust | Version | Test files | Workflows |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Brightdesk-suite | `6d8fd2f0b585` | 26.14.0 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 75 | 10 |
-| Brightdesk-Pages | `5a6bf47cd52e` | 26.14.0 | 45.8.2 | 26.18.1 | - | 0.1.0 | 162 | 19 |
-| Brightdesk-Sheets | `09db95b524df` | 26.14.0 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 130 | 5 |
-| Brightdesk-Decks | `b0432b0bb257` | 26.14.0 | 45.8.2 | 26.18.1 | - | 0.1.0 | 135 | 7 |
-| Brightdesk-Notes | `7498d73d83f4` | 26.14.0 | 45.8.2 | 26.18.1 | - | 0.1.0 | 122 | 7 |
-| Brightdesk-Database | `485f5e03dd61` | 26.14.0 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 95 | 5 |
-| Brightdesk-Forms | `a4241e3896d8` | 26.14.0 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 94 | 5 |
-| Brightdesk-AI | `9e865ff0cd54` | 26.14.0 | - | - | 1.100.1 | - | 14 | 6 |
-| Brightdesk-Lists | `7565463c24bd` | 26.14.0 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 93 | 7 |
-| Brightdesk-Planner | `2e158a42ca9f` | 26.14.0 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 100 | 7 |
-| Brightdesk-To-Do | `ed5f03b13bb0` | 26.14.0 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 98 | 7 |
-| Brightdesk-Workspace | `043c9e90a887` | 26.14.0 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 99 | 7 |
-| Brightdesk-Fonts | `2d6d412f40bc` | 26.14.0 | - | - | - | 0.1.0 | 21 | 5 |
-| Brightdesk-Localization | `d8bf9a908f1a` | 26.14.0 | - | - | - | 0.1.0 | 9 | 2 |
-| Brightdesk-Engine | `35acba8a3fb4` | - | - | - | 1.100.1 | - | 5 | 2 |
-| Brightdesk-Design-System | `9f48464a63ad` | 26.14.0 | - | - | - | 0.1.0 | 9 | 2 |
-| Brightdesk-Common-Libs | `215ec46f5ebf` | 26.14.0 | - | - | - | 0.1.0 | 10 | 1 |
-| Brightdesk-Common-Actions | `94055fc48cbd` | 26.14.0 | - | - | - | 0.1.0 | 2 | 2 |
-| Brightdesk-Developer-Tools | `ab5e6ffe2dad` | 26.14.0 | - | - | - | 0.1.0 | 31 | 2 |
-| Brightdesk-Extensions | `eb4791b9d4a7` | 26.14.0 | - | - | - | 0.1.0 | 3 | 1 |
-| Brightdesk-Wiki | `dd6cf9747d9a` | 26.14.0 | - | - | - | 0.1.0 | 10 | 1 |
-| Brightdesk-Release-Tools | `1d609cd590d6` | 26.13.1 | - | - | - | 0.1.0 | 6 | 1 |
-| Brightdesk-Services | `b20f7b640f41` | 26.14.0 | - | - | - | 0.1.0 | 3 | 1 |
-| Brightdesk-Type-Preview | `d56232e6689d` | 26.14.0 | - | - | - | 0.1.0 | 12 | 5 |
-| Brightdesk-Assets | `7f1cf94e1de6` | 26.15.1 | - | - | - | 0.1.0 | 28 | 12 |
-| Brightdesk-Printing | `dc5b2a9942b0` | 26.14.0 | - | - | - | 0.1.0 | 13 | 1 |
-| Brightdesk-Voice | `0ad86897f247` | 26.14.0 | - | - | 1.100.1 | 0.1.0 | 30 | 7 |
-| Brightdesk-Archives | `afd7f9ff9610` | - | - | - | - | - | 2 | 4 |
-| Brightdesk-Resource-Delivery | `fd6d74cd364f` | 26.14.0 | - | - | - | 0.1.0 | 18 | 1 |
+| Brightdesk-suite | `1a26776b007a` | 26.15.1 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 75 | 10 |
+| Brightdesk-Pages | `fab1fbe1865f` | 26.14.0 | 45.8.2 | 26.18.1 | - | 0.1.0 | 172 | 19 |
+| Brightdesk-Sheets | `261d2ecdda4c` | 26.15.1 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 138 | 5 |
+| Brightdesk-Decks | `65106425bf5c` | 26.15.1 | 45.8.2 | 26.18.1 | - | 0.1.0 | 145 | 7 |
+| Brightdesk-Notes | `f5b91ffa4fbe` | 26.15.1 | 45.8.2 | 26.18.1 | - | 0.1.0 | 129 | 7 |
+| Brightdesk-Database | `0b02cd258c6b` | 26.15.1 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 103 | 5 |
+| Brightdesk-Forms | `8967e21f7cf3` | 26.15.1 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 98 | 5 |
+| Brightdesk-AI | `edfd0df03fa3` | 26.14.0 | - | - | 1.100.1 | - | 14 | 6 |
+| Brightdesk-Lists | `a9e23b09db30` | 26.15.1 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 98 | 7 |
+| Brightdesk-Planner | `50a4c3e9ac76` | 26.15.1 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 105 | 7 |
+| Brightdesk-To-Do | `43886ed39235` | 26.15.1 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 103 | 7 |
+| Brightdesk-Workspace | `3ddcc69dc383` | 26.15.1 | 45.8.2 | 26.18.1 | 1.100.1 | 0.1.0 | 106 | 7 |
+| Brightdesk-Fonts | `3e3e20618b6c` | 26.15.1 | - | - | - | 0.1.0 | 21 | 5 |
+| Brightdesk-Localization | `5a3b3e7af6d7` | 26.15.1 | - | - | - | 0.1.0 | 9 | 2 |
+| Brightdesk-Engine | `45f38b6576b7` | - | - | - | 1.100.1 | - | 6 | 3 |
+| Brightdesk-Design-System | `bd517ddaa431` | 26.15.1 | - | - | - | 0.1.0 | 9 | 2 |
+| Brightdesk-Common-Libs | `0fe86ce6a89d` | 26.15.1 | - | - | - | 0.1.0 | 11 | 1 |
+| Brightdesk-Common-Actions | `e4d5b2fadcef` | 26.15.1 | - | - | - | 0.1.0 | 3 | 2 |
+| Brightdesk-Developer-Tools | `408b29237c5e` | 26.15.1 | - | - | - | 0.1.0 | 31 | 2 |
+| Brightdesk-Extensions | `4e4b2cd7dfcd` | 26.15.1 | - | - | - | 0.1.0 | 3 | 1 |
+| Brightdesk-Wiki | `3e5486545430` | 26.14.0 | - | - | - | 0.1.0 | 10 | 1 |
+| Brightdesk-Release-Tools | `ef918cff5fce` | 26.15.1 | - | - | - | 0.1.0 | 7 | 1 |
+| Brightdesk-Services | `3475dbe4b0ed` | 26.15.1 | - | - | - | 0.1.0 | 5 | 1 |
+| Brightdesk-Type-Preview | `d9517ec5a950` | 26.15.1 | - | - | - | 0.1.0 | 12 | 5 |
+| Brightdesk-Assets | `a2b149b9ed53` | 26.15.1 | - | - | - | 0.1.0 | 29 | 13 |
+| Brightdesk-Printing | `72241965157c` | 26.15.1 | - | - | - | 0.1.0 | 14 | 1 |
+| Brightdesk-Voice | `807174286dfa` | 26.15.1 | - | - | 1.100.1 | 0.1.0 | 31 | 8 |
+| Brightdesk-Archives | `6c97f923eac0` | - | - | - | - | - | 2 | 4 |
+| Brightdesk-Resource-Delivery | `127b3879fe9c` | 26.15.1 | - | - | - | 0.1.0 | 19 | 1 |
 
 Node is `engines.node` in `package.json`. Electron is the locked version from `package-lock.json`. Rust is the channel in `rust-toolchain.toml` (at the root or in `rust/`). Test files are those named `*.test.*` outside `node_modules`; Rust tests are not counted. Workflows are the files in `.github/workflows`.
 
@@ -50,5 +50,5 @@ The baseline in the Suite's `AGENTS.md` (23 December 2026) is Node.js 26.15.1, E
 | Electron | The Suite and all ten products now lock 45.8.2. | Done. The 17 December gap (45.6.0 and 45.6.1) is closed. |
 | electron-builder | The Suite and all ten products declare 26.18.1. | Done. |
 | Rust | Every repository with a toolchain file uses 1.100.1. Among the ten products, Pages, Decks and Notes have no Rust toolchain file. | None. |
-| Node.js | Release-Tools still declares 26.13.1. | Release-Tools [PR #10](https://github.com/conz20/Brightdesk-Release-Tools/pull/10) covers this and is still open. |
-| Node.js | Assets declares 26.15.1, set in Assets #91 on 19 December 2026. Every other repository declares 26.15.1. | Not changed here. Confirm whether 26.15.1 is an official LTS release and either move the portfolio to it or bring Assets back to 26.15.1. |
+| Node.js | The owner approved moving every repository to 26.15.1. 24 repositories now declare it in `package.json`, including Release-Tools (was 26.13.1). Engine and Archives have no `package.json`. | Done for these. Release-Tools #10 (the older 26.14.0 change) was closed. |
+| Node.js | Pages, AI and Wiki still declare 26.14.0 on `main`. Their changes are open: [Pages #464](https://github.com/conz20/Brightdesk-Pages/pull/464) (cross-product checks re-running), [AI #83](https://github.com/conz20/Brightdesk-AI/pull/83) (waits for private Actions minutes on 1 January) and [Wiki #50](https://github.com/conz20/Brightdesk-Wiki/pull/50) (the Cloudflare preview needs its `NODE_VERSION` setting changed). | Merge each when its checks pass. |
