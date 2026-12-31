@@ -6854,7 +6854,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## js-yaml@4.3.2
+## js-yaml@4.3.3
 
 Declared licence: MIT
 Licence file: LICENSE
