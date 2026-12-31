@@ -2,13 +2,13 @@
 
 ## 1 January 2027, early morning Sydney (chat with the owner)
 
-- **Merged by the owner's account, before its checks ran:** Suite #295 (try out the Suite's installers). It still needs its first passing run on Windows, Linux and both kinds of Mac.
-- **Branches pushed, pull requests not opened yet** (the connector may not open them, and the owner's Chrome was offline):
-  - Sheets and Decks `feat/open-from-computer-2027-01-01`: files open by double-click, plus the items of the next line. Decks builds on Decks #237, so #237 goes in first.
-  - The other eight products `feat/installer-looks-2027-01-01`, and the Suite `feat/suite-installer-looks-2027-01-01`: Mac install window with the product's own icon (the owner approved the background), and details for Linux software centres. Lists is now linked to its own Linux menu entry, as the others were.
+- **Merged by the owner's account, before its checks ran:** Suite #295 (try out the Suite's installers). Its checks have since passed on Windows and Linux. The Mac is not proven: the Intel job was skipped.
+- **Pull requests open, waiting for their checks:** Sheets #231, Decks #243 (after Decks #237), Notes #239, Database #197, Forms #187, Lists #159, Planner #178, To Do #177, Workspace #186, Pages #504, Suite #297. All eleven: Mac install window with the product's own icon (the owner approved the background) and details for Linux software centres. Sheets and Decks also open files by double-click. Lists is now linked to its own Linux menu entry.
+- **Notes #240** (after Notes #233): File > Open replaced every notebook without a question. A text file is now a new page, and a project is opened only after a backup.
+- **Download page** for the Suite and the ten products in `website/download/`. Not online; it can go online once 0.1.0 is released.
 - **Tests here (Linux x64, Node 26.15.1):** full suites without failures in every repository except Pages, where `tests/english-variants.test.js` also fails on `main`; Pages #497 fixes that. The finished Sheets installers, with the voice engine, passed `scripts/verify-installer.js linux`.
-- **Not switched on:** opening files by double-click in To Do, Lists, Planner, Forms, Workspace and Notes. `importProject` replaces all open work there, so a stray double-click could lose it. It needs a safe design first. Database and Pages have not been checked for this.
-- **Still open:** the look of the Mac window on a real Mac, one download page for all products, and everything on Windows and macOS.
+- **Double-click in the other eight:** To Do, Lists, Planner, Forms and Workspace have no Open command, so there is nothing to switch on. Pages and Database put open work aside first. Pages already opens its own files by double-click. Database and Notes do not have it.
+- **Still open:** the look of the Mac window on a real Mac, and everything on Windows and macOS.
 
 ## Latest run: 30 December 2026, late night Sydney (scheduled cloud run, from 11:17 UTC)
 
