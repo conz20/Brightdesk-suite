@@ -65,7 +65,7 @@ The owner asked for what is holding the launch back to be finished.
 - **Installed programs, 30 December:** the offline cases pass on the installed Windows and Linux versions of all ten apps, with no failure and no gap. Results and links are in the [tracker](../architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md#offline-cases-on-the-installed-programs--30-december-2026).
 - **English spelling, 30 December:** in `main` of all ten apps, with corrections on a right click. Before this there was none on Windows and Linux.
 - **App links, 30 December:** all ten moved to their `main` of that morning, and again in the afternoon after the two fixes below.
-- **App links, 1 January 2027:** all ten moved to their `main` of that morning. Nine of them now have the fix for the plain Save button in Save as; the same fix in Pages is [Pages #467](https://github.com/conz20/Brightdesk-Pages/pull/467), still open when this was written.
+- **App links, 1 January 2027:** all ten moved to their `main` of that morning. All ten now have the fix for the plain Save button in Save as.
 - **Lost words in Pages, 30 December:** words typed the moment a Word document opened could be missing from the saved Word file, without a warning. Fixed in [Pages #460](https://github.com/conz20/Brightdesk-Pages/pull/460), with a test that types at that moment.
 - **`tar` 8.1.6, 30 December:** new security notices stopped the daily installer builds of 29 December in nine apps. All ten apps and the Suite now use the fixed version. The next daily run has to show that the installers build again.
 - **Test word:** use "recieved", not "sentense". macOS takes "sentense" for a word of another language.
