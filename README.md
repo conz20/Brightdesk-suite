@@ -293,6 +293,12 @@ On Windows and Linux, Electron's built-in spell checker used to download diction
 The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.
 
 
+### Mac install window and Linux software centres
+
+The `.dmg` opens a window in the colours of the Suite icon, with the steps for opening it the first time. `scripts/make-mac-window.js` draws only the background, from `installer/mac-window/layout.js`; the icon in the window is the Suite's own. The window still needs to be looked at on a real Mac.
+
+`installer/linux/org.brightdesk.suite.metainfo.xml` is what Linux software centres show about the Suite. The `.deb` puts it in place. The menu entry on Linux is `org.brightdesk.suite.desktop`, and the open window belongs to it. Screenshots and the release date are added when the first version is published.
+
 ### Mac microphone permission
 
 A signed Mac build blocks the microphone unless the installer declares it. `installer/entitlements.mac.plist` now does, so dictation and local voice conversion can ask for permission once the installers are signed. This has not been tested in a signed build, because signing credentials are not set up yet.

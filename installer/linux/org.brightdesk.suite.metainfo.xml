@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What Linux software centres show about the Brightdesk Office Suite. Check changes with: appstreamcli validate -->
+<component type="desktop-application">
+  <id>org.brightdesk.suite</id>
+  <name>Brightdesk Office Suite</name>
+  <summary>Open and look after your Brightdesk programs</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="org.brightdesk">
+    <name>Brightdesk</name>
+  </developer>
+  <description>
+    <p>The Brightdesk Office Suite is one place to open, update and uninstall the Brightdesk programs on this computer. Each program is installed separately and also opens without the Suite.</p>
+    <ul>
+      <li>Open Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace</li>
+      <li>See what you worked on last</li>
+    </ul>
+    <p>Your files stay on your computer. There are no accounts and no advertisements, and nothing is recorded about how you use it.</p>
+  </description>
+  <launchable type="desktop-id">org.brightdesk.suite.desktop</launchable>
+  <categories>
+    <category>Office</category>
+  </categories>
+  <url type="homepage">https://github.com/conz20/Brightdesk-suite</url>
+  <url type="bugtracker">https://github.com/conz20/Brightdesk-suite/issues</url>
+  <url type="vcs-browser">https://github.com/conz20/Brightdesk-suite</url>
+  <branding>
+    <color type="primary" scheme_preference="light">#2c3c70</color>
+    <color type="primary" scheme_preference="dark">#16224a</color>
+  </branding>
+  <content_rating type="oars-1.1"/>
+</component>

@@ -109,6 +109,7 @@
     "pptxgenjs": "4.0.1",
     "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d"
   },
+  "desktopName": "org.brightdesk.suite.desktop",
   "build": {
     "appId": "org.brightdesk.suite",
     "productName": "Brightdesk Office Suite",
@@ -162,7 +163,26 @@
     },
     "dmg": {
       "sign": false,
-      "license": "TERMS_AND_CONDITIONS.txt"
+      "license": "TERMS_AND_CONDITIONS.txt",
+      "background": "installer/mac-window/background.png",
+      "iconSize": 120,
+      "contents": [
+        {
+          "x": 180,
+          "y": 202
+        },
+        {
+          "x": 480,
+          "y": 202,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "deb": {
+      "fpm": [
+        "installer/linux/org.brightdesk.suite.metainfo.xml=/usr/share/metainfo/org.brightdesk.suite.metainfo.xml"
+      ]
     },
     "pkg": {
       "license": "TERMS_AND_CONDITIONS.txt",
@@ -178,7 +198,8 @@
       ],
       "category": "Office",
       "artifactName": "brightdesk-office-suite-${version}-${arch}.${ext}",
-      "icon": "suite.svg"
+      "icon": "suite.svg",
+      "syncDesktopName": true
     },
     "appImage": {
       "artifactName": "Brightdesk-Office-Suite-${version}-${arch}.${ext}"
