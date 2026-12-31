@@ -109,6 +109,15 @@
     "result.unreleased": "{name} er ikke utgitt ennå, så det er ingenting å laste ned.",
     "result.latest": "Versjon {version} er den nyeste.",
     "result.opened": "Versjon {version} er åpen i nettleseren. Last den ned, og kjør installasjonsprogrammet.",
+    "action.openInstaller": "Åpne installasjonsprogrammet",
+    "action.tryAgain": "Prøv igjen",
+    "download.progress": "Laster ned {percent} %",
+    "download.ready": "Kontrollert og klar",
+    "result.stopped": "Nedlastingen stoppet. Ingenting ble installert.",
+    "result.offline": "Brightdesk fikk ikke kontakt med internett. Appene på denne datamaskinen virker fortsatt. Prøv igjen når du er tilkoblet.",
+    "result.refused": "Brightdesk kunne ikke bekrefte at denne nedlastingen er trygg, så ingenting ble installert. Prøv igjen senere.",
+    "result.busy": "En annen nedlasting pågår fortsatt. Prøv igjen når den er ferdig.",
+    "result.installerOpen": "Installasjonsprogrammet er åpent. Følg trinnene for å fullføre.",
     "footer.independent": "Uavhengig programvare · Ikke tilknyttet Microsoft"
   }
 }

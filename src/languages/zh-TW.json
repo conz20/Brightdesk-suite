@@ -109,6 +109,15 @@
     "result.unreleased": "{name} 尚未發行，因此沒有可下載的內容。",
     "result.latest": "版本 {version} 已是最新。",
     "result.opened": "版本 {version} 已在瀏覽器中開啟。請下載並執行安裝程式。",
+    "action.openInstaller": "開啟安裝程式",
+    "action.tryAgain": "再試一次",
+    "download.progress": "正在下載 {percent}%",
+    "download.ready": "已檢查，可以安裝",
+    "result.stopped": "下載已停止。未安裝任何內容。",
+    "result.offline": "Brightdesk 無法連上網際網路。這部電腦上的應用程式仍可使用。請在連線後再試一次。",
+    "result.refused": "Brightdesk 無法確認這項下載是否安全，因此未安裝任何內容。請稍後再試一次。",
+    "result.busy": "另一項下載仍在進行。請在完成後再試一次。",
+    "result.installerOpen": "安裝程式已開啟。請依照其步驟完成安裝。",
     "footer.independent": "獨立軟體 · 與 Microsoft 無關聯"
   }
 }

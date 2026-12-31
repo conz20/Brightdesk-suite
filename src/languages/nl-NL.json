@@ -109,6 +109,15 @@
     "result.unreleased": "{name} is nog niet uitgebracht, dus er is niets te downloaden.",
     "result.latest": "Versie {version} is de nieuwste.",
     "result.opened": "Versie {version} is geopend in je browser. Download deze en voer het installatieprogramma uit.",
+    "action.openInstaller": "Installatieprogramma openen",
+    "action.tryAgain": "Opnieuw proberen",
+    "download.progress": "Downloaden: {percent}%",
+    "download.ready": "Gecontroleerd en klaar",
+    "result.stopped": "De download is gestopt. Er is niets geïnstalleerd.",
+    "result.offline": "Brightdesk kon geen verbinding maken met internet. De apps op deze computer werken nog steeds. Probeer het opnieuw als je verbinding hebt.",
+    "result.refused": "Brightdesk kon niet bevestigen dat deze download veilig is, dus er is niets geïnstalleerd. Probeer het later opnieuw.",
+    "result.busy": "Er is nog een andere download bezig. Probeer het opnieuw als die klaar is.",
+    "result.installerOpen": "Het installatieprogramma is geopend. Volg de stappen om het af te ronden.",
     "footer.independent": "Onafhankelijke software · Niet verbonden aan Microsoft"
   }
 }

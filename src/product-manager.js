@@ -220,9 +220,12 @@ async function findUpdates(suiteVersion, options = {}) {
     const release = await search;
     return release.available && isNewerVersion(release.version, version) ? release.version : null;
   };
+  // With Resource Delivery one sealed list has the versions of all the apps.
+  const versions = options.findProductVersions && installed.length ? options.findProductVersions() : null;
+  const findRelease = id => versions ? versions.then(all => ({ available: Boolean(all[id]), version: all[id] })) : findProductRelease(id, options);
   const [suite, ...products] = await Promise.allSettled([
     newer(findSuiteRelease(options), suiteVersion),
-    ...installed.map(([id, { version }]) => newer(findProductRelease(id, options), version))
+    ...installed.map(([id, { version }]) => newer(findRelease(id), version))
   ]);
   return {
     suite: suite.value ?? null,

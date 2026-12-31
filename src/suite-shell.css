@@ -156,6 +156,20 @@ body.suite-navigation .app-card .primary:hover { filter: brightness(.92); }
 body.suite-navigation .app-status-chip { border-color: var(--shell-chip-line); background: var(--shell-chip); color: var(--shell-chip-ink); font-size: 11px; }
 body.suite-navigation .app-status-chip.installed { border-color: var(--shell-good-line); background: var(--shell-good-tint); color: var(--shell-good); }
 body.suite-navigation .app-status-chip.checking { border-color: var(--shell-line); background: none; color: var(--shell-quiet); }
+/* A download, under the button of its own card. */
+body.suite-navigation #app-manager .app-download { display: grid; align-content: start; gap: 8px; }
+body.suite-navigation .app-download-track { height: 6px; overflow: hidden; border-radius: 3px; background: var(--app-card-tint); }
+body.suite-navigation .app-download-bar { width: 0; height: 100%; border-radius: 3px; background: var(--app-card-accent); transition: width .2s linear; }
+body.suite-navigation .app-download-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; color: var(--shell-text); font-size: 12px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+body.suite-navigation .app-download-line b { color: var(--shell-ink); font-weight: 600; }
+body.suite-navigation .app-download.ready .app-download-bar { width: 100%; background: var(--shell-good); }
+body.suite-navigation #app-manager .app-download.ready p { display: flex; align-items: baseline; gap: 8px; color: var(--shell-good); font-size: 12px; font-weight: 600; }
+body.suite-navigation .app-download.ready p::before { content: ""; flex: none; margin-inline: 2px 1px; width: 4px; height: 8px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+body.suite-navigation #app-manager .app-card-message.alert { color: var(--shell-alert); }
+body.suite-navigation #app-manager .app-download-action { grid-column: 1 / -1; }
+@media (prefers-color-scheme: dark) {
+  body.suite-navigation .app-download-bar { background: color-mix(in srgb, var(--app-card-accent) 40%, #fff); }
+}
 body.suite-navigation .app-card-menu-trigger:hover,
 body.suite-navigation .app-card-menu-trigger[aria-expanded="true"] { border-color: var(--shell-line); background: var(--shell-hover); }
 body.suite-navigation .app-card-menu { border-color: var(--shell-line); background: var(--shell-raised); box-shadow: var(--shell-shadow-up); }

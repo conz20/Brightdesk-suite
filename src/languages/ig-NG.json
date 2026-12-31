@@ -109,6 +109,15 @@
     "result.unreleased": "E wepụtabeghị {name}, ya mere ọ nweghị ihe a ga-ebudata.",
     "result.latest": "Ụdị {version} bụ nke kachasị ọhụrụ.",
     "result.opened": "Ụdị {version} meghere na ihe nchọgharị gị. Budata ya ma mee ihe ntinye ahụ.",
+    "action.openInstaller": "Mepee ihe ntinye",
+    "action.tryAgain": "Nwaa ọzọ",
+    "download.progress": "Na-ebudata {percent}%",
+    "download.ready": "Enyochala ya, ọ dịla njikere",
+    "result.stopped": "Nbudata ahụ kwụsịrị. Ọ nweghị ihe etinyere.",
+    "result.offline": "Brightdesk enweghị ike ijikọ na ịntanetị. Ngwa ndị dị na kọmputa a ka na-arụ ọrụ. Nwaa ọzọ mgbe ejikọrọ gị.",
+    "result.refused": "Brightdesk enweghị ike ikwenye na nbudata a dị nchebe, ya mere ọ nweghị ihe etinyere. Nwaa ọzọ ma emechaa.",
+    "result.busy": "Nbudata ọzọ ka na-aga n’ihu. Nwaa ọzọ mgbe ọ gwụchara.",
+    "result.installerOpen": "Ihe ntinye ahụ meghere. Soro usoro ya ka ị mechaa.",
     "footer.independent": "Sọftụwia kwụụrụ onwe ya · Ọ nweghị njikọ na Microsoft"
   }
 }
