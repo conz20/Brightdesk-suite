@@ -60,7 +60,7 @@ The **cogwheel** opens Settings: the appearance, the display language, the spell
 
 ### Languages
 
-The Suite's own screens are in 52 languages:
+The Suite's own screens are in 59 languages. Besides the 52 below, there is English for the United States, the United Kingdom, Canada, New Zealand, Ireland, South Africa and India (the same words, with each country's spelling, such as color and organize in American English):
 
 | Language | | Language | |
 | --- | --- | --- | --- |
