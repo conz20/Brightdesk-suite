@@ -232,3 +232,21 @@ test('ExcelJS uses patched unzipper 0.12.5 in its production lock tree', () => {
   assert.equal(packages[resolve(unzipper, 'fs-extra')].version, '11.3.1');
   assert.equal(packages[resolve(unzipper, 'node-int64')].version, '0.4.0');
 });
+
+test('electron-builder uses patched js-yaml 4.3.3 (GHSA-2xrw-5p2q-h55j) and still reads YAML', () => {
+  const manifest = require('../package.json');
+  const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package-lock.json'), 'utf8'));
+  const copies = Object.entries(lock.packages || {}).filter(([key]) => key.endsWith('node_modules/js-yaml'));
+
+  assert.equal(manifest.overrides['js-yaml@^4.0.0'], '4.3.3');
+  assert.ok(copies.length > 0, 'the lock tree must contain js-yaml');
+  for (const [key, entry] of copies) assert.equal(entry.version, '4.3.3', key);
+
+  const builderEntry = require.resolve('app-builder-lib', { paths: [path.dirname(require.resolve('electron-builder'))] });
+  const yamlEntry = require.resolve('js-yaml', { paths: [path.dirname(builderEntry)] });
+  assert.equal(packageAt(yamlEntry).version, '4.3.3');
+  assert.deepEqual(require(yamlEntry).load('appId: org.brightdesk.suite\nfiles:\n  - dist\n'), {
+    appId: 'org.brightdesk.suite',
+    files: ['dist']
+  });
+});

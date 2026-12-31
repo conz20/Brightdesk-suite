@@ -102,7 +102,7 @@ To add a language, add its file to `src/languages/` and its line to `src/languag
 
 ### The side bar
 
-The side bar is 76 px wide. This 76 px rail stays in view while a page scrolls. Every destination has its own icon above its name: **Home**, **Apps**, **Files** and **Voice**. Home, Apps, Files and Settings all use the same 76 px solid-navy rail and the same page frame, so nothing jumps when moving between them. Voice opens the [voice conversion](#local-voice-conversion) window. The Suite logo is not repeated here; it belongs to the installed program and its window.
+The side bar is 76 px wide. This 76 px rail stays in view while a page scrolls. Every destination has its own icon above its name: **Home**, **Apps** and **Files**. Home, Apps, Files and Settings all use the same 76 px solid-navy rail and the same page frame, so nothing jumps when moving between them. [Voice conversion](#local-voice-conversion) is not shown in the Suite; each product has its own. The Suite logo is not repeated here; it belongs to the installed program and its window.
 
 ### Keyboard
 
@@ -230,6 +230,8 @@ The Suite lockfile also pins ExcelJS's nested archive reader to the patched `unz
 
 ExcelJS's archive writer (`archiver` → `archiver-utils`) is overridden to the patched `glob` **15.0.5** release for GHSA-c6wh-w8c3-cv3g instead of downgrading ExcelJS; `tests/archiver-utils-glob.test.js` checks that both `archiver-utils` copies resolve a patched `glob` and that file expansion still works. A production-only `npm audit` reports no advisories; the remaining moderate advisories are in build-time packaging tools only.
 
+electron-builder's YAML reader is overridden to the patched `js-yaml` **4.3.3** release for GHSA-2xrw-5p2q-h55j (high), so `npm audit --audit-level=high` passes again; `tests/dependency-security.test.js` checks that every `js-yaml` copy is 4.3.3 and that it still reads YAML.
+
 
 ## Standalone product source repositories
 
@@ -268,7 +270,7 @@ The Suite's Node-API module is generated from the root `rust/` workspace by `scr
 
 `npm run check:node` (`scripts/check-node24.js`) reads the required Node.js version only from `package.json` `engines.node`, so a runtime update never needs a second edit there; a missing value is reported as an error. `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary instead of `npx` through a shell, so standalone app builds on Windows work from project folders whose paths contain spaces or shell characters. `tests/check-node-runtime.test.js` and `tests/build-app-invocation.test.js` cover both.
 
-The build tools depend on `semver` 7 and `plist`. `package.json` overrides pin them to the patched `semver` **7.8.6** and `plist` **5.2.2**, so `npm audit --audit-level=high` passes. Older `semver` 5 and 6 copies used by other build tools are left as they are. ExcelJS keeps the patched `unzipper` **0.12.5**; `tests/dependency-security.test.js` checks the copy ExcelJS actually loads, whether npm nests it or shares the top-level one.
+The build tools depend on `semver` 7 and `plist`. `package.json` overrides pin them to the patched `semver` **7.8.6** and `plist` **5.2.2**, so `npm audit --audit-level=high` passes. Older `semver` 5 and 6 copies used by other build tools are left as they are. ExcelJS keeps the patched `unzipper` **0.12.5**; `tests/dependency-security.test.js` checks the copy ExcelJS actually loads, whether npm nests it or shares the top-level one. The root lockfile also pins the patched transitive `js-yaml` **4.3.3** to address GHSA-2xrw-5p2q-h55j; this does not change the customer-facing runtime or any application feature.
 
 The automated screenshot capture and screenshot-evidence helpers remain in `src/` for GitHub CI and regression tests. They load only when the explicit screenshot-test environment flag is enabled and are excluded from customer installer packages.
 
@@ -295,7 +297,7 @@ A signed Mac build blocks the microphone unless the installer declares it. `inst
 
 ## Local voice conversion
 
-Brightdesk Office Suite includes a dedicated Voice conversion entry in its launcher. It opens the same shared Brightdesk Voice manager used by the ten standalone apps. Compatible VFRM model bundles are imported locally, with model licence and source-voice permission confirmations recorded on this device. Microphone capture, voice conversion and speaker output stay in the native process; the renderer only receives control and status events. Dictation remains a separate speech-to-text feature.
+The Voice conversion button is hidden in the Suite's side bar. The shared Brightdesk Voice manager behind it is still included, and the ten products keep their own Voice conversion and Dictate buttons. Compatible VFRM model bundles are imported locally, with model licence and source-voice permission confirmations recorded on this device. Microphone capture, voice conversion and speaker output stay in the native process; the renderer only receives control and status events. Dictation remains a separate speech-to-text feature.
 
 The Suite installer builds and packages the pinned CPU RVC native host with its matching oneDNN THREADPOOL runtime and legal notices. No voice weights are bundled. The standalone applications have their own manager entry and installer integration. See [Brightdesk Voice PR #68](https://github.com/conz20/Brightdesk-Voice/pull/68).
 
