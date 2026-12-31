@@ -5,11 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { buildDownloadPage } = require("../scripts/build-download-page");
-const {
-  computerOf,
-  installersIn,
-  latestRelease,
-} = require("../website/download/download");
+const { computerOf, installersIn, latestRelease, offersFor } = require("../website/download/download");
 
 const root = path.join(__dirname, "..");
 const PRODUCTS = [
@@ -56,7 +52,7 @@ test("the page has the Suite and exactly the ten products, each with its own unc
   }
 });
 
-test("the built page is one file and asks only GitHub", () => {
+test("the built page is one file and names only GitHub and the Microsoft Store", () => {
   const page = buildDownloadPage();
   assert.doesNotMatch(
     page,
@@ -65,46 +61,67 @@ test("the built page is one file and asks only GitHub", () => {
   const addresses = new Set(
     [...page.matchAll(/https?:\/\/([a-z0-9.-]+)/g)].map((found) => found[1]),
   );
-  assert.deepEqual([...addresses].sort(), ["api.github.com", "github.com"]);
+  assert.deepEqual([...addresses].sort(), ["api.github.com", "apps.microsoft.com", "github.com"]);
 });
 
-test("each computer is offered its own installers", () => {
-  const release = {
-    assets: [
-      "Brightdesk-Setup-0.1.0-x64.exe",
-      "Brightdesk-Setup-0.1.0-x64.exe.blockmap",
-      "Brightdesk-0.1.0-universal.dmg",
-      "Brightdesk-0.1.0-universal.pkg",
-      "brightdesk-0.1.0-amd64.deb",
-      "brightdesk-0.1.0-x86_64.AppImage",
-      "SHA256SUMS.txt",
-    ].map((name) => file(name)),
-  };
-  const names = (computer) =>
-    installersIn(release, "Brightdesk-Sheets", computer).map((item) =>
-      item.url.split("/").pop(),
-    );
-  assert.deepEqual(names("windows"), ["Brightdesk-Setup-0.1.0-x64.exe"]);
-  assert.deepEqual(names("mac"), [
+const release = {
+  assets: [
+    "Brightdesk-Setup-0.1.0-x64.exe",
     "Brightdesk-0.1.0-universal.dmg",
     "Brightdesk-0.1.0-universal.pkg",
+    "brightdesk-0.1.0-amd64.deb",
+    "brightdesk-0.1.0-x86_64.AppImage",
+    "SHA256SUMS.txt",
+  ].map((name) => file(name)),
+};
+const offered = (computer, more = {}, signed) =>
+  offersFor(
+    { repository: "Brightdesk-Sheets", release, ...more },
+    computer,
+    signed,
+  ).map((offer) => offer.url.split("/").pop());
+
+test("Windows is offered from the Microsoft Store only, never as an unsigned file", () => {
+  assert.deepEqual(offered("windows"), []);
+  assert.deepEqual(offered("windows", { store: "9NBLGGH4NNS1" }), [
+    "9NBLGGH4NNS1",
   ]);
-  assert.deepEqual(names("linux"), [
+  assert.deepEqual(offered("windows", { store: "../elsewhere" }), []);
+});
+
+test("the Mac installer is offered only when it is signed", () => {
+  assert.deepEqual(offered("mac", {}, false), []);
+  // Until the owner has an Apple membership this must stay off.
+  assert.deepEqual(offered("mac"), []);
+  assert.deepEqual(offered("mac", {}, true), [
+    "Brightdesk-0.1.0-universal.dmg",
+  ]);
+});
+
+test("Linux is offered the release's own files", () => {
+  assert.deepEqual(offered("linux"), [
     "brightdesk-0.1.0-amd64.deb",
     "brightdesk-0.1.0-x86_64.AppImage",
   ]);
 });
 
+test("the page never tells anyone to get past a security warning", () => {
+  assert.doesNotMatch(
+    buildDownloadPage(),
+    /open anyway|run anyway|more info|privacy (?:&amp;|and) security|system settings|quarantine|terminal/i,
+  );
+});
+
 test("a file kept anywhere else is never offered", () => {
   const elsewhere = {
-    ...file("a.exe"),
-    browser_download_url: "https://example.com/a.exe",
+    ...file("a.deb"),
+    browser_download_url: "https://example.com/a.deb",
   };
   assert.deepEqual(
     installersIn(
-      { assets: [elsewhere, file("a.exe", "Brightdesk-Decks")] },
+      { assets: [elsewhere, file("a.deb", "Brightdesk-Decks")] },
       "Brightdesk-Sheets",
-      "windows",
+      "linux",
     ),
     [],
   );

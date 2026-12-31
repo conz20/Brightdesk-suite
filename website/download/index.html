@@ -224,7 +224,7 @@
         padding: 32px 0 8px;
         border-top: 1px solid var(--line-strong);
       }
-      .help > div > * + * {
+      .help > * + * {
         margin-top: 14px;
       }
       .help ol {
@@ -234,9 +234,6 @@
       }
       .help li + li {
         margin-top: 8px;
-      }
-      .help h3 {
-        padding-top: 28px;
       }
       strong {
         color: var(--ink);
@@ -330,7 +327,7 @@
       <section
         class="suite"
         data-repository="Brightdesk-suite"
-        data-name="Brightdesk Office Suite"
+        data-name="Brightdesk Office Suite" data-store=""
       >
         <img src="../../src/assets/brand/brightdesk-suite-mark.svg" alt="" />
         <div>
@@ -349,7 +346,7 @@
         <li
           class="product"
           data-repository="Brightdesk-Pages"
-          data-name="Brightdesk Pages"
+          data-name="Brightdesk Pages" data-store=""
         >
           <img src="../../assets/icons/pages.svg" alt="" />
           <div>
@@ -361,7 +358,7 @@
         <li
           class="product"
           data-repository="Brightdesk-Sheets"
-          data-name="Brightdesk Sheets"
+          data-name="Brightdesk Sheets" data-store=""
         >
           <img src="../../assets/icons/sheets.svg" alt="" />
           <div>
@@ -373,7 +370,7 @@
         <li
           class="product"
           data-repository="Brightdesk-Decks"
-          data-name="Brightdesk Decks"
+          data-name="Brightdesk Decks" data-store=""
         >
           <img src="../../assets/icons/decks.svg" alt="" />
           <div>
@@ -385,7 +382,7 @@
         <li
           class="product"
           data-repository="Brightdesk-Notes"
-          data-name="Brightdesk Notes"
+          data-name="Brightdesk Notes" data-store=""
         >
           <img src="../../assets/icons/notes.svg" alt="" />
           <div>
@@ -397,7 +394,7 @@
         <li
           class="product"
           data-repository="Brightdesk-Database"
-          data-name="Brightdesk Database"
+          data-name="Brightdesk Database" data-store=""
         >
           <img src="../../assets/icons/database.svg" alt="" />
           <div>
@@ -409,7 +406,7 @@
         <li
           class="product"
           data-repository="Brightdesk-Forms"
-          data-name="Brightdesk Forms"
+          data-name="Brightdesk Forms" data-store=""
         >
           <img src="../../assets/icons/forms.svg" alt="" />
           <div>
@@ -421,7 +418,7 @@
         <li
           class="product"
           data-repository="Brightdesk-Lists"
-          data-name="Brightdesk Lists"
+          data-name="Brightdesk Lists" data-store=""
         >
           <img src="../../assets/icons/lists.svg" alt="" />
           <div>
@@ -433,7 +430,7 @@
         <li
           class="product"
           data-repository="Brightdesk-Planner"
-          data-name="Brightdesk Planner"
+          data-name="Brightdesk Planner" data-store=""
         >
           <img src="../../assets/icons/planner.svg" alt="" />
           <div>
@@ -445,7 +442,7 @@
         <li
           class="product"
           data-repository="Brightdesk-To-Do"
-          data-name="Brightdesk To Do"
+          data-name="Brightdesk To Do" data-store=""
         >
           <img src="../../assets/icons/to-do.svg" alt="" />
           <div>
@@ -457,7 +454,7 @@
         <li
           class="product"
           data-repository="Brightdesk-Workspace"
-          data-name="Brightdesk Workspace"
+          data-name="Brightdesk Workspace" data-store=""
         >
           <img src="../../assets/icons/workspace.svg" alt="" />
           <div>
@@ -468,85 +465,28 @@
         </li>
       </ul>
 
-      <section class="help">
-        <div data-for="windows">
-          <h2>Installing on Windows</h2>
-          <p>
-            Brightdesk is not signed with a paid Windows certificate yet, so
-            Windows may show a message that says “Windows protected your PC”. It
-            means Windows does not know the file yet.
-          </p>
-          <ol>
-            <li>Open the file you downloaded.</li>
-            <li>If the message appears, click <strong>More info</strong>.</li>
-            <li>
-              Click <strong>Run anyway</strong>, then follow the installer.
-            </li>
-          </ol>
-          <p>You need 64-bit Windows 10 or later.</p>
-        </div>
-        <div data-for="mac" hidden>
-          <h2>Installing on a Mac</h2>
-          <p>
-            Brightdesk is not signed with a paid Apple certificate yet, so your
-            Mac stops it the first time and says it cannot check it.
-          </p>
-          <ol>
-            <li>
-              Open the file you downloaded and drag Brightdesk onto the
-              <strong>Applications</strong> folder.
-            </li>
-            <li>
-              Open it from Applications. When your Mac stops it, close the
-              message.
-            </li>
-            <li>
-              Open <strong>System Settings</strong>, then
-              <strong>Privacy &amp; Security</strong>, and scroll down to
-              <strong>Security</strong>.
-            </li>
-            <li>
-              Click <strong>Open Anyway</strong>. The button is there for about
-              an hour after you tried to open Brightdesk.
-            </li>
-            <li>
-              Click <strong>Open Anyway</strong> again and enter your Mac
-              password. After this it opens normally.
-            </li>
-          </ol>
-          <p>
-            You need macOS 13 or later. It runs on Apple-chip and Intel Macs.
-          </p>
-        </div>
-        <div data-for="linux" hidden>
-          <h2>Installing on Linux</h2>
-          <p>
-            On Ubuntu, Debian and systems like them, use the .deb file. On
-            others, use the AppImage.
-          </p>
-          <ol>
-            <li>
-              <strong>.deb:</strong> open it with your software centre. Or, in a
-              terminal in your downloads folder, type
-              <code>sudo apt install ./</code> followed by the name of the file.
-            </li>
-            <li>
-              <strong>AppImage:</strong> open its properties, allow it to run as
-              a program, then double-click it.
-            </li>
-          </ol>
-          <p>You need a 64-bit Intel or AMD computer.</p>
-        </div>
-        <div>
-          <h3>Is the file really from Brightdesk?</h3>
-          <p>
-            Only go past these warnings for a file you downloaded from this page
-            or from
-            <a href="https://github.com/conz20">Brightdesk on GitHub</a>. Each
-            release there has a <code>SHA256SUMS.txt</code> file for checking
-            that your download is complete and unchanged.
-          </p>
-        </div>
+      <section class="help" data-for="windows" hidden>
+        <h2>Installing on Windows</h2>
+        <ol>
+          <li>Click <strong>Download</strong>. The Microsoft Store opens.</li>
+          <li>Click <strong>Install</strong>.</li>
+        </ol>
+      </section>
+      <section class="help" data-for="mac" hidden>
+        <h2>Installing on a Mac</h2>
+        <ol>
+          <li>Click <strong>Download</strong> and open the file.</li>
+          <li>Drag Brightdesk onto <strong>Applications</strong>, then open it.</li>
+        </ol>
+        <p>You need macOS 13 or later. It runs on Apple-chip and Intel Macs.</p>
+      </section>
+      <section class="help" data-for="linux" hidden>
+        <h2>Installing on Linux</h2>
+        <p>
+          On Ubuntu, Debian and systems like them, click
+          <strong>Download</strong>, open the file and choose Install. On other
+          systems, use the AppImage. You need a 64-bit Intel or AMD computer.
+        </p>
       </section>
     </main>
     <footer>Brightdesk is an independent product.</footer>

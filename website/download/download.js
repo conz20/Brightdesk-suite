@@ -1,20 +1,20 @@
 "use strict";
-// The Brightdesk download page. It asks GitHub for the latest official release of each product and offers the
-// installer for the visitor's computer. Before a release exists it says so, and offers nothing.
+// The Brightdesk download page. It only offers a download that opens normally, with no warning to get past:
+// Windows from the Microsoft Store, which signs it; Mac once Apple has checked it; Linux from GitHub.
+// Anything else says "Coming soon".
 ((root) => {
   const OWNER = "https://github.com/conz20/";
+  // Turn this on only when the Mac installers are signed and notarised by Apple and open cleanly on a real Mac.
+  const MAC_IS_SIGNED = false;
   // The first kind is the one most people want. The rest are offered beside it.
   const KINDS = {
-    windows: [[".exe", "Download"]],
-    mac: [
-      [".dmg", "Download"],
-      [".pkg", "Package (.pkg)"],
-    ],
+    mac: [[".dmg", "Download"]],
     linux: [
-      [".deb", "Download .deb"],
+      [".deb", "Download"],
       [".AppImage", "AppImage"],
     ],
   };
+  const STORE = "https://apps.microsoft.com/detail/";
 
   function computerOf({
     userAgent = "",
@@ -52,6 +52,20 @@
     });
   }
 
+  // Everything a customer can be offered for one product on one kind of computer.
+  function offersFor(
+    { store = "", repository, release },
+    computer,
+    macIsSigned = MAC_IS_SIGNED,
+  ) {
+    if (computer === "windows")
+      return /^[A-Z0-9]{12}$/i.test(store)
+        ? [{ words: "Download", url: STORE + store }]
+        : [];
+    if (computer === "mac" && !macIsSigned) return [];
+    return installersIn(release, repository, computer);
+  }
+
   const versionOf = (release) =>
     /^v?(\d+\.\d+\.\d+)$/.exec(release?.tag_name || "")?.[1] || null;
 
@@ -77,7 +91,14 @@
   }
 
   if (typeof module === "object") {
-    module.exports = { computerOf, installersIn, versionOf, latestRelease };
+    module.exports = {
+      computerOf,
+      installersIn,
+      latestRelease,
+      offersFor,
+      versionOf,
+      MAC_IS_SIGNED,
+    };
     return;
   }
 
@@ -93,44 +114,40 @@
     return made;
   };
 
+  const quiet = (words) =>
+    Object.assign(document.createElement("span"), {
+      className: "quiet",
+      textContent: words,
+    });
+
+  // Shows what one product offers, and answers whether there is anything to download.
   function showProduct(product) {
     const place = product.querySelector(".get");
-    const { repository, name } = product.dataset;
+    const { repository, name, store } = product.dataset;
     const answer = answers.get(repository);
-    if (!answer) return;
-    if (answer.state === "unreleased")
+    const offers = offersFor(
+      { store, repository, release: answer?.release },
+      computer,
+    );
+    if (offers.length)
       place.replaceChildren(
-        Object.assign(document.createElement("span"), {
-          className: "quiet",
-          textContent: "Not released yet",
+        ...offers.map((offer, at) => {
+          const made = link(offer.url, offer.words, at ? "other" : "main");
+          const size = offer.size ? `, ${offer.size}` : "";
+          made.setAttribute(
+            "aria-label",
+            `${offer.words}: ${name} for ${NAMES[computer]}${size}`,
+          );
+          return made;
         }),
       );
-    else if (answer.state === "unknown")
+    else if (computer === "linux" && !answer) place.replaceChildren();
+    else if (computer === "linux" && answer.state === "unknown")
       place.replaceChildren(
         link(`${OWNER}${repository}/releases`, "See on GitHub", "other"),
       );
-    else {
-      const files = installersIn(answer.release, repository, computer);
-      if (!files.length)
-        place.replaceChildren(
-          Object.assign(document.createElement("span"), {
-            className: "quiet",
-            textContent: `Not available for ${NAMES[computer]} yet`,
-          }),
-        );
-      else
-        place.replaceChildren(
-          ...files.map((file, at) => {
-            const made = link(file.url, file.words, at ? "other" : "main");
-            made.setAttribute(
-              "aria-label",
-              `${file.words}: ${name} ${versionOf(answer.release)} for ${NAMES[computer]}, ${file.size}`,
-            );
-            made.title = `Version ${versionOf(answer.release)}, ${file.size}`;
-            return made;
-          }),
-        );
-    }
+    else place.replaceChildren(quiet("Coming soon"));
+    return offers.length > 0;
   }
 
   function show() {
@@ -139,18 +156,20 @@
         "aria-pressed",
         String(button.dataset.computer === computer),
       );
+    const ready = products.map(showProduct).includes(true);
+    // The steps are only useful when there is something to install.
     for (const part of document.querySelectorAll("[data-for]"))
-      part.hidden = part.dataset.for !== computer;
-    products.forEach(showProduct);
-    const states = [...answers.values()].map((answer) => answer.state);
+      part.hidden = !ready || part.dataset.for !== computer;
+    const waiting = computer === "linux" && answers.size < products.length;
+    const lost =
+      computer === "linux" &&
+      [...answers.values()].some((answer) => answer.state === "unknown");
     const note = document.getElementById("note");
-    if (states.length < products.length) return;
-    if (states.every((state) => state === "unreleased"))
-      note.textContent =
-        "Brightdesk has not been released yet. Downloads appear here once it is.";
-    else if (states.includes("unknown"))
+    if (lost)
       note.textContent =
         "GitHub could not be reached for every product. Try again in a while, or use the links to GitHub.";
+    else if (!ready && !waiting)
+      note.textContent = `Brightdesk for ${NAMES[computer]} is coming soon.`;
     else note.textContent = "";
     note.hidden = !note.textContent;
   }
