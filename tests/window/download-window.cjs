@@ -198,11 +198,27 @@ async function press(label) {
   assert.ok(pressed, `The ${label} button is there to press`);
 }
 
+// On a computer without a graphics card the first picture can fail while the drawing process is still starting.
+// Only taking a picture is tried again. The checks of the buttons never are.
+async function capture() {
+  for (let tries = 1; ; tries += 1) {
+    try {
+      const image = await window.webContents.capturePage();
+      if (!image.isEmpty()) return image;
+      throw new Error("The picture is empty.");
+    } catch (error) {
+      if (tries === 20) throw error;
+      console.log(`The picture is tried again: ${error.message}`);
+      await pause(500);
+    }
+  }
+}
+
 async function picture(name) {
   for (const theme of ["light", "dark"]) {
     nativeTheme.themeSource = theme;
     await pause(400);
-    const image = await window.webContents.capturePage();
+    const image = await capture();
     fs.writeFileSync(
       path.join(pictures, `${process.platform}-${name}-${theme}.png`),
       image.toPNG(),
