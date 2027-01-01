@@ -155,6 +155,8 @@ Automatic updates of the Suite itself need a published release. Until then the S
 
 The Suite reads what is installed from the operating system when it starts and whenever its window is used again (`src/product-manager.js`). It keeps no list of its own.
 
+Nothing is drawn while the Suite starts (`src/first-drawing.css`), so an unfinished page is never seen when its window opens.
+
 ## The ten Brightdesk products
 
 These are the only products in the approved suite. The ten-product lineup is complete.

@@ -69,6 +69,26 @@ test('the Suite window starts without script errors and shows the app manager on
   }
 });
 
+// The page has buttons for documents that the Suite itself never shows. They must not be seen while it opens.
+test('the Suite draws nothing until its first real page is ready', async () => {
+  let answer;
+  const version = new Promise(resolve => { answer = resolve; });
+  const { dom, problems } = await startSuite(null, { changes: { getVersion: version } });
+  const { document } = dom.window;
+  const shown = () => dom.window.getComputedStyle(document.body).visibility !== 'hidden';
+  try {
+    assert.equal(document.getElementById('save-project').hidden, false, 'the old buttons are still on the page here');
+    assert.equal(shown(), false, 'so the page must not be drawn yet');
+    answer('0.1.0');
+    await new Promise(resolve => setTimeout(resolve, 50));
+    assert.equal(shown(), true);
+    assert.equal(document.getElementById('save-project').hidden, true);
+    assert.deepEqual(problems, []);
+  } finally {
+    dom.window.close();
+  }
+});
+
 test('the Suite side bar shows Home, Apps and Files on every page, and never Voice', async () => {
   const { dom, problems } = await startSuite(null);
   const { document } = dom.window;

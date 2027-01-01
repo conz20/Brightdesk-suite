@@ -1039,6 +1039,8 @@ async function changeProofingLanguage(code) {
 }
 
 function render() {
+  // First, so that the window can never stay empty. Nothing is drawn before this function ends.
+  document.documentElement.classList.add('suite-started');
   window.BrightdeskI18n.localizeStaticElements();
   document.querySelectorAll('.nav[data-app]').forEach(btn => {
     const appId = btn.dataset.app;
