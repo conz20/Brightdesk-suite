@@ -1,5 +1,6 @@
 const { app, BrowserWindow, Menu, ipcMain, dialog, nativeTheme, Notification, screen, shell } = require('electron');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
+const { setSpellingLanguage } = require('./suite-spelling');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
 
@@ -598,10 +599,9 @@ ipcMain.handle('languages:set-proofing', async (event, code) => {
   if (process.platform === 'darwin') return { ok: true, usesNativeMacSpellChecker: true, supported: true };
   const session = event.sender.session;
   const proofingCode = pack.proofingCode || pack.code;
-  const available = session.availableSpellCheckerLanguages || [];
-  if (!available.includes(proofingCode)) return { ok: false, supported: false, available };
-  session.setSpellCheckerLanguages([proofingCode]);
-  return { ok: true, supported: true, code: proofingCode };
+  const chosen = setSpellingLanguage({ session, proofingCode, userData: app.getPath('userData') });
+  if (!chosen) return { ok: false, supported: false, available: session.availableSpellCheckerLanguages || [] };
+  return { ok: true, supported: true, code: chosen };
 });
 
 ipcMain.handle('dictionaries:list', async event => {

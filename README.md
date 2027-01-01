@@ -90,7 +90,7 @@ The first time it opens, the Suite uses the language of the computer when it is 
 - **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
 - **Still in English:** product names, some update and error messages, the Terms, the Voice window, and the names in the spelling list.
 - **The ten apps are separate.** Their own screens are not covered by this list.
-- **Spelling** is separate too. No Brightdesk spelling dictionary has been released yet.
+- **Spelling** is separate too. 31 of the 60 languages have a word list on Windows and Linux: the nine kinds of English, and the 22 named under Spelling dictionaries and the network. Settings says when the chosen language has none.
 
 To add a language, add its file to `src/languages/` and its line to `src/language-service.js`. The tests fail when a word, or a blank such as `{name}`, is missing.
 
@@ -279,7 +279,7 @@ Brightdesk's portfolio-wide record of selected Microsoft-published source, produ
 
 ### Spelling dictionaries and the network
 
-On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. The automatic red underlines therefore no longer appear there. Spelling can be checked only with a dictionary installed through Brightdesk, and no Brightdesk dictionary pack has been released yet. macOS keeps its own spell checker.
+On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. Word lists come with the Suite in `src/spelling/` instead, and `src/suite-spelling.js` puts one where the checker looks when its language is chosen under Settings, Spelling language. There are lists for English (Australia, Canada, United Kingdom and United States; the other kinds of English use the nearest one), French, German, Spanish, Italian, Russian, Turkish, Dutch, Swedish, Greek, Persian, Hebrew, Romanian, Danish, Czech, Indonesian, Korean, Norwegian, Polish, Brazilian Portuguese, Slovak, Ukrainian and Vietnamese. A language without a list is not checked on Linux, and on Windows only where Windows has one. They are the lists of the ten products, with their licences beside them. macOS keeps its own spell checker.
 
 ### Saved work after a sudden stop
 
