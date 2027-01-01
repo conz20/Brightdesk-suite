@@ -178,6 +178,41 @@ body.suite-navigation .app-card-menu-item:hover:not(:disabled) { background: var
 body.suite-navigation .app-empty { border-color: var(--shell-line-strong); color: var(--shell-text); }
 body.suite-navigation .manager-bottom p { color: var(--shell-quiet); font-size: 12.5px; }
 
+/* ---------- Grid or List, and the version of the Suite ---------- */
+body.suite-navigation #app-manager .manager-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
+body.suite-navigation .manager-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+body.suite-navigation .suite-version { color: var(--shell-quiet); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+body.suite-navigation .view-switch { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--shell-line-strong); border-radius: 11px; background: var(--shell-surface); }
+body.suite-navigation .view-switch button { display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--shell-text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+body.suite-navigation .view-switch button:hover { background: var(--shell-hover); }
+body.suite-navigation .view-switch button[aria-pressed="true"] { background: var(--shell-accent-tint); color: var(--shell-accent-ink); }
+body.suite-navigation .view-switch svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+/* The list shows the same cards as rows, so every button, menu and message works the same in both. */
+body.suite-navigation #app-manager .manager-grid.list-view { display: block; border: 1px solid var(--shell-line); border-radius: 14px; background: var(--shell-surface); box-shadow: var(--shell-shadow); }
+body.suite-navigation #app-manager .list-view .app-card {
+  display: grid; grid-row: auto; grid-template-rows: 1fr 1fr auto; align-items: center; gap: 0 16px; min-height: 66px; padding: 9px 12px 9px 16px;
+  grid-template-columns: 46px minmax(150px, 1fr) minmax(0, 1.6fr) minmax(112px, max-content) 250px 34px;
+  grid-template-areas: "icon name about status actions menu" "icon kind about status actions menu" ". note note note note note";
+  border: 0; border-radius: 0; background: none; box-shadow: none; transform: none;
+}
+body.suite-navigation #app-manager .list-view .app-card + .app-card { border-top: 1px solid var(--shell-line); }
+body.suite-navigation #app-manager .list-view .app-card:first-child { border-radius: 13px 13px 0 0; }
+body.suite-navigation #app-manager .list-view .app-card:last-child { border-radius: 0 0 13px 13px; }
+body.suite-navigation #app-manager .list-view .app-card:hover { background: var(--shell-hover); }
+body.suite-navigation #app-manager .list-view :is(.app-card-header, .app-card-heading) { display: contents; }
+body.suite-navigation #app-manager .list-view .app-card-app-icon { grid-area: icon; width: 46px; height: 46px; padding: 4px; border-radius: 13px; filter: none; }
+body.suite-navigation #app-manager .list-view .app-card-heading b { grid-area: name; align-self: end; }
+body.suite-navigation #app-manager .list-view .app-card-heading small { grid-area: kind; align-self: start; margin: 1px 0 0; }
+body.suite-navigation #app-manager .list-view .app-status-chip { grid-area: status; margin: 0; }
+body.suite-navigation #app-manager .list-view .app-card > p:not(.app-card-message) { grid-area: about; }
+body.suite-navigation #app-manager .list-view .app-card-footer { grid-area: actions; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 8px; padding: 0; border: 0; }
+body.suite-navigation #app-manager .list-view .module-version { flex: 1 1 100px; margin: 0; }
+body.suite-navigation #app-manager .list-view .app-install-action { flex: 0 1 auto; width: auto; min-width: 96px; }
+body.suite-navigation #app-manager .list-view .app-card-menu-wrap { grid-area: menu; position: relative; inset: auto; }
+/* An open menu lies over the rows below it. */
+body.suite-navigation #app-manager .list-view .app-card-menu-wrap:has([aria-expanded="true"]) { z-index: 30; }
+body.suite-navigation #app-manager .list-view .app-card-message { grid-area: note; margin-top: 6px; }
+
 /* ---------- Files ---------- */
 body.suite-navigation .recent-list { border-color: var(--shell-line); background: var(--shell-surface); box-shadow: var(--shell-shadow); }
 body.suite-navigation .recent-list li + li { border-color: var(--shell-line); }
@@ -268,6 +303,12 @@ body.suite-navigation :is(.app-card-heading, .app-card p) { overflow-wrap: anywh
 @media (max-width: 1100px) {
   body.suite-navigation .main,
   body.suite-navigation.suite-home .main { padding: 32px 24px 18px; }
+  /* The line under the name already says what the product is for. */
+  body.suite-navigation #app-manager .list-view .app-card {
+    grid-template-columns: 46px minmax(0, 1fr) minmax(112px, max-content) 250px 34px;
+    grid-template-areas: "icon name status actions menu" "icon kind status actions menu" ". note note note note";
+  }
+  body.suite-navigation #app-manager .list-view .app-card > p:not(.app-card-message) { display: none; }
 }
 @media (max-width: 700px) {
   body.suite-navigation .sidebar { position: static; height: auto; }

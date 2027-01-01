@@ -354,7 +354,14 @@
           <button class="secondary settings-action" id="manage-languages" type="button">Languages &amp; dictionaries</button>
         </div>
       </div>
-      <div class="manager-hero"><div><div class="eyebrow" data-i18n="manager.eyebrow">MY APPS</div><h2 id="manager-title">Choose the apps you need</h2><p id="manager-description">Manage the applications available on this computer.</p></div></div>
+      <div class="manager-hero"><div><div class="eyebrow" data-i18n="manager.eyebrow">MY APPS</div><h2 id="manager-title">Choose the apps you need</h2><p id="manager-description">Manage the applications available on this computer.</p></div>
+        <div class="manager-tools"><span class="suite-version" id="suite-version"></span>
+          <div class="view-switch" id="view-switch" role="group" aria-label="Show products as" data-i18n-aria-label="view.label">
+            <button type="button" data-product-view="grid" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg><span data-i18n="view.grid">Grid</span></button>
+            <button type="button" data-product-view="list" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2.5 4h.01M2.5 8h.01M2.5 12h.01M6 4h7.5M6 8h7.5M6 12h7.5"/></svg><span data-i18n="view.list">List</span></button>
+          </div>
+        </div>
+      </div>
       <div class="manager-grid" id="app-manager-grid"></div>
       <div class="manager-bottom"><p id="manager-note">Choose one or more apps. Your documents stay on this device, even if you remove an app from your workspace.</p><button class="primary" id="finish-app-setup" data-i18n="manager.done">Done</button></div>
     </section>

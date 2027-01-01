@@ -40,7 +40,7 @@ Brightdesk is an independent, local-first desktop productivity suite. It uses or
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>Your work stays with you</h3>Documents stay on your computer. There is no account to make.</td>
-    <td width="33%" valign="top"><h3>Light or dark</h3>Choose one, or let the Suite match your computer.</td>
+    <td width="33%" valign="top"><h3>Looks the way you like</h3>Choose light or dark, and see your products as a grid or a list.</td>
     <td width="33%" valign="top"><h3>Separate programs</h3>Each product also opens by itself, without the Suite.</td>
   </tr>
 </table>
@@ -71,6 +71,14 @@ The picture above is the refreshed Home screen design reference. Like the Suite 
 - **Each card has one colour**, the same as that product's logo and window. Names, text, lines and buttons line up from card to card.
 - **Each card says where it stands:** Checking, Not installed, Installed or In use.
 - **Top right:** 38 px circular Notifications and Settings controls.
+
+### Grid or List
+
+The **Grid** and **List** buttons above the products change how Home and Apps show them. The grid of cards is the normal view. The list shows the same products in the same order as rows, with the same status, version, buttons and three dots menu. The choice is remembered on this computer.
+
+Beside the buttons is the version of the Suite. An installed product shows its own version in both views, and says when a newer one is available. A product that is not installed has no version to show.
+
+The list is the same cards arranged by `src/suite-shell.css`, and `tests/product-view.test.js` checks both views. The pictures in this README were drawn before these buttons were added.
 
 ### Dark mode
 

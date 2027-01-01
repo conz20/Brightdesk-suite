@@ -67,7 +67,7 @@ const BUILTIN_LANGUAGES = [
 const SUITE_TRANSLATION_KEYS = [
   'sidebar.workspace', 'sidebar.home', 'sidebar.applications', 'sidebar.files', 'sidebar.voice', 'home.title', 'home.productsTitle', 'home.productsDescription',
   'apps.pagesSubtitle', 'apps.pagesDescription', 'apps.sheetsSubtitle', 'apps.sheetsDescription', 'apps.slidesSubtitle', 'apps.slidesDescription', 'apps.notesSubtitle', 'apps.notesDescription', 'apps.databaseSubtitle', 'apps.databaseDescription', 'apps.formsSubtitle', 'apps.formsDescription', 'apps.listsSubtitle', 'apps.listsDescription', 'apps.plannerSubtitle', 'apps.plannerDescription', 'apps.todoSubtitle', 'apps.todoDescription', 'apps.loopSubtitle', 'apps.loopDescription',
-  'status.checking', 'status.missing', 'status.installed', 'status.running', 'action.open', 'action.install', 'action.update', 'action.uninstall', 'action.hide', 'action.show', 'card.version', 'card.newer', 'card.more', 'card.working',
+  'status.checking', 'status.missing', 'status.installed', 'status.running', 'action.open', 'action.install', 'action.update', 'action.uninstall', 'action.hide', 'action.show', 'card.version', 'card.newer', 'view.label', 'view.grid', 'view.list', 'card.more', 'card.working',
   'installed.title', 'installed.description', 'installed.note', 'manager.done', 'installed.none', 'installed.seeAll',
   'files.recentTitle', 'files.recentDescription', 'files.empty', 'files.notInstalled', 'files.missing', 'files.justNow',
   'settings.title', 'appearance.title', 'appearance.description', 'appearance.light', 'appearance.dark', 'appearance.system',

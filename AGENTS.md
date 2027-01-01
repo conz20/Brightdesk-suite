@@ -28,6 +28,7 @@ Each of the ten is a separate program with its own installer, data and updates. 
 ### Owner-approved launcher and standalone-app direction (18 December 2026)
 
 - **Preserve the existing Suite launcher.** The owner likes its current appearance and layout. Do not redesign, replace, rearrange or restyle the launcher, Home, Apps grid, navigation or product cards as part of the icon and standalone-launch work.
+- **Grid stays the normal view (owner, 1 January 2027).** People can switch Home and Apps to a list. Keep both, and keep the version of the Suite and of each installed product in view.
 - The launcher is an optional way to open an application, not the only way. Every product must also be launchable directly from its own installed Windows shortcut, macOS application icon/Dock entry, or Linux desktop entry.
 - Selecting **Open** in the Suite launches or focuses the separately installed native application. It must not embed the app, replace the Suite renderer or require the Suite to remain open after the product starts.
 - Each product keeps its own native identity, process, window title, application/bundle ID and local document context. Direct launch and launcher launch must open the same installed product.
