@@ -7,6 +7,45 @@
 
 Brightdesk is an independent, local-first desktop productivity suite. It uses original product names, code, interface design and artwork. It is not affiliated with Microsoft, Adobe or ArtCraft.
 
+<p align="center">
+  <img src="https://img.shields.io/badge/runs%20on-Windows,%20macOS,%20Linux-navy" alt="Runs on Windows, macOS and Linux">
+  <img src="https://img.shields.io/badge/languages-60-blueviolet" alt="60 languages">
+  <img src="https://img.shields.io/badge/everyday%20work-offline-teal" alt="Everyday work is offline">
+  <img src="https://img.shields.io/badge/account-not%20needed-blue" alt="No account needed">
+  <img src="https://img.shields.io/badge/0.1.0-in%20preparation-slategray" alt="Version 0.1.0 is in preparation">
+  <br>
+  <a href="https://github.com/conz20/Brightdesk-suite/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/conz20/Brightdesk-suite/actions/workflows/ci.yml/badge.svg?branch=main" alt="Latest result of the Suite checks"></a>
+  <a href="https://github.com/conz20/Brightdesk-suite/actions/workflows/installer-checks.yml"><img src="https://github.com/conz20/Brightdesk-suite/actions/workflows/installer-checks.yml/badge.svg" alt="Latest result of the installer checks"></a>
+</p>
+
+<p align="center">
+  <a href="#at-a-glance">At a glance</a> ·
+  <a href="#the-ten-brightdesk-products">The ten products</a> ·
+  <a href="#installers">Installers</a> ·
+  <a href="#languages">Languages</a> ·
+  <a href="#build-from-source">Build from source</a> ·
+  <a href="#get-help-or-share-an-idea">Get help</a> ·
+  <a href="https://brightdesk-wiki.pages.dev/">Brightdesk Wiki</a>
+</p>
+
+> [!IMPORTANT]
+> **Brightdesk 0.1.0 is still being prepared, so there is nothing to download yet.** When it is ready, it will be on the [releases page](https://github.com/conz20/Brightdesk-suite/releases).
+
+## At a glance
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><h3>One front door</h3>See all ten products in one window, and open the ones you have installed.</td>
+    <td width="33%" valign="top"><h3>Your choice of updates</h3>The bell shows when something new is out. You decide when to update an app.</td>
+    <td width="33%" valign="top"><h3>Pick up where you left off</h3>Files lists your latest work from the Brightdesk apps, newest first.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>Your work stays with you</h3>Documents stay on your computer. There is no account to make.</td>
+    <td width="33%" valign="top"><h3>Light or dark</h3>Choose one, or let the Suite match your computer.</td>
+    <td width="33%" valign="top"><h3>Separate programs</h3>Each product also opens by itself, without the Suite.</td>
+  </tr>
+</table>
+
 ## Brightdesk identity
 
 Brightdesk has its own original visual identity: a geometric four-panel mark, a distinctive wordmark, a deep-navy foundation and a cyan-to-violet accent gradient. The identity is recognisable across the Suite and all ten products.
@@ -158,6 +197,33 @@ The Suite reads what is installed from the operating system when it starts and w
 
 Nothing is drawn while the Suite starts (`src/first-drawing.css`), so an unfinished page is never seen when its window opens.
 
+## Installers
+
+These are the files the Suite's first release will have. Each of the ten products has its own installer, on its own releases page.
+
+| Computer | File | What it is |
+| --- | --- | --- |
+| Windows, 64-bit Intel or AMD | `Brightdesk-Office-Suite-0.1.0-x64.exe` | Installer. Adds the Suite to the Start menu and the desktop. |
+| Mac, Apple silicon or Intel | `Brightdesk-Office-Suite-0.1.0-universal.dmg` | Disk image. Drag the Suite to Applications. |
+| Mac, Apple silicon or Intel | `Brightdesk-Office-Suite-0.1.0-universal.pkg` | Installer that puts the Suite in Applications for you. |
+| Linux, 64-bit Intel or AMD | `Brightdesk-Office-Suite-0.1.0-x86_64.AppImage` | One file that runs without installing. |
+| Debian, Ubuntu and similar, 64-bit Intel or AMD | `brightdesk-office-suite-0.1.0-amd64.deb` | Package. Adds the Suite to the applications menu. |
+
+A Mac `.zip` is also built, but the DMG or PKG is the one to use for a first installation. There are no installers for Windows or Linux on Arm.
+
+Each system also gets a list of SHA-256 checksums, such as `Brightdesk-SHA256SUMS-WIN.txt`, for checking that a download is complete and unchanged. The full steps are in [Installing Brightdesk](docs/INSTALLATION.md).
+
+### Where things are kept
+
+| Computer | The Suite | The Suite's settings |
+| --- | --- | --- |
+| Windows | The folder chosen in the installer | `%APPDATA%\brightdesk-suite` |
+| Mac | `/Applications/Brightdesk Office Suite.app` | `~/Library/Application Support/brightdesk-suite` |
+| Linux, DEB | Placed by the package manager | `~/.config/brightdesk-suite` |
+| Linux, AppImage | Wherever the file is saved | `~/.config/brightdesk-suite` |
+
+Uninstalling the Suite leaves its settings in place, so they are still there if it is installed again.
+
 ## The ten Brightdesk products
 
 These are the only products in the approved suite. The ten-product lineup is complete.
@@ -176,6 +242,23 @@ These are the only products in the approved suite. The ten-product lineup is com
 | **Brightdesk Workspace** | <img src="assets/icons/workspace.svg" alt="Workspace icon" width="48"> | Bring project pages, notes, checklists and information together. |
 
 Brightdesk-AI is internal development tooling, not an eleventh customer product. Brightdesk-Wiki is the separate online help resource, not a product inside the Suite. Outlook, OneDrive, Teams and other unapproved products are not part of Brightdesk.
+
+### Find each product
+
+Each product has its own home on GitHub. The releases pages stay empty until the first release. Guides for all ten are in the [Brightdesk Wiki](https://brightdesk-wiki.pages.dev/).
+
+| Product | Code | Downloads | Help |
+| --- | --- | --- | --- |
+| **Brightdesk Pages** | [Source](https://github.com/conz20/Brightdesk-Pages) | [Releases](https://github.com/conz20/Brightdesk-Pages/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Pages/issues) |
+| **Brightdesk Sheets** | [Source](https://github.com/conz20/Brightdesk-Sheets) | [Releases](https://github.com/conz20/Brightdesk-Sheets/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Sheets/issues) |
+| **Brightdesk Decks** | [Source](https://github.com/conz20/Brightdesk-Decks) | [Releases](https://github.com/conz20/Brightdesk-Decks/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Decks/issues) |
+| **Brightdesk Notes** | [Source](https://github.com/conz20/Brightdesk-Notes) | [Releases](https://github.com/conz20/Brightdesk-Notes/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Notes/issues) |
+| **Brightdesk Database** | [Source](https://github.com/conz20/Brightdesk-Database) | [Releases](https://github.com/conz20/Brightdesk-Database/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Database/issues) |
+| **Brightdesk Forms** | [Source](https://github.com/conz20/Brightdesk-Forms) | [Releases](https://github.com/conz20/Brightdesk-Forms/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Forms/issues) |
+| **Brightdesk Lists** | [Source](https://github.com/conz20/Brightdesk-Lists) | [Releases](https://github.com/conz20/Brightdesk-Lists/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Lists/issues) |
+| **Brightdesk Planner** | [Source](https://github.com/conz20/Brightdesk-Planner) | [Releases](https://github.com/conz20/Brightdesk-Planner/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Planner/issues) |
+| **Brightdesk To Do** | [Source](https://github.com/conz20/Brightdesk-To-Do) | [Releases](https://github.com/conz20/Brightdesk-To-Do/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-To-Do/issues) |
+| **Brightdesk Workspace** | [Source](https://github.com/conz20/Brightdesk-Workspace) | [Releases](https://github.com/conz20/Brightdesk-Workspace/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Workspace/issues) |
 
 ## Visual language
 
@@ -260,6 +343,29 @@ The renderer integration regression test evaluates the real script order in one 
 The regression must remain part of the normal Node test suite; do not convert the renderer services back to unscoped classic-script declarations.
 
 
+## Build from source
+
+This is for people who want to work on the code. Nobody needs it to use Brightdesk.
+
+You need Git, Node.js **26.15.1** exactly, and npm 11. npm 10 cannot install the locked packages.
+
+```sh
+git clone --recurse-submodules https://github.com/conz20/Brightdesk-suite.git
+cd Brightdesk-suite
+npm ci
+npm start
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Opens the Suite from source |
+| `npm test` | Runs the automatic tests |
+| `npm run check:node` | Checks the Node.js version |
+| `npm run typecheck` | Checks the TypeScript code |
+| `npm run dist:win`, `dist:mac` or `dist:linux` | Builds the installers. Run it on the matching system, with Rust **1.100.1** installed. It publishes nothing |
+
+New contributors and AI agents: start with [`AGENTS.md`](AGENTS.md).
+
 ## Build toolchains
 
 The integrated Suite uses Node.js **26.15.1 LTS**, Electron **45.8.2 stable** (bundled Node.js **24.24.0**) and electron-builder **26.18.1 stable**. The Suite Rust engine uses Rust **1.100.1**. These root toolchains are pinned or checked across the Suite package manifest, lockfile, local runtime selectors, developer container, contributor instructions and hosted workflows. The root Rust workflow validates the Suite engine and native Node-API addon. Each linked standalone product repository owns its own package manifest, lockfile, runtime pins, native implementation and CI results; a successful Suite check does not certify all ten independent product builds. Review the exact source repository's own checks before treating an app revision as release-ready.
@@ -302,3 +408,31 @@ The Voice conversion button is hidden in the Suite's side bar. The shared Bright
 The Suite installer builds and packages the pinned CPU RVC native host with its matching oneDNN THREADPOOL runtime and legal notices. No voice weights are bundled. The standalone applications have their own manager entry and installer integration. See [Brightdesk Voice PR #68](https://github.com/conz20/Brightdesk-Voice/pull/68).
 
 **Rollout status:** part of the current source, not yet in a released installer. Automated checks build the installers with the Voice engine inside on Windows x64, macOS universal and Linux x64. Converting a real voice with a licensed model, microphone and speakers has not been tested yet.
+
+## Get help or share an idea
+
+You do not need to write code to help. A clear problem report or a corrected translation is just as useful.
+
+| You want to | Where to go |
+| --- | --- |
+| Learn how something works | [Brightdesk Wiki](https://brightdesk-wiki.pages.dev/) |
+| Report a problem with the Suite, or suggest an idea | [Open an issue](https://github.com/conz20/Brightdesk-suite/issues) |
+| Report a problem with one product | Use its link in [Find each product](#find-each-product) |
+| Correct a translation | [Open an issue](https://github.com/conz20/Brightdesk-suite/issues) with the language, the words now and the words you suggest |
+| Try Brightdesk before its release | Follow the [steps for testers](docs/TESTING_BRIGHTDESK.md) |
+
+Please say what you did, what you expected, what happened instead, and which computer you use. Issues are public, so leave out passwords, personal details and private documents.
+
+## Thanks
+
+Brightdesk Suite is built with the work of many open-source projects. Thank you to the people behind them, including:
+
+| Project | What it does in the Suite |
+| --- | --- |
+| [Electron](https://www.electronjs.org/) | Runs the Suite as a desktop program |
+| [electron-builder](https://www.electron.build/) | Makes the installers and supports updates |
+| [Rust](https://www.rust-lang.org/) and [NAPI-RS](https://napi.rs/) | Power the native engine |
+| [ExcelJS](https://github.com/exceljs/exceljs) | Reads and writes Excel files |
+| [docx](https://github.com/dolanmiu/docx) and [Mammoth](https://github.com/mwilliamson/mammoth.js) | Write and read Word files |
+| [PptxGenJS](https://github.com/gitbrent/PptxGenJS) | Writes PowerPoint files |
+| [nspell](https://github.com/wooorm/nspell) | Checks spelling |
