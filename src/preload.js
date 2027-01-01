@@ -2,6 +2,28 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
+// The built-in checker marks wrong words itself. For the languages of src/own-spelling.js this asks that module.
+// A checker set here stays until the window closes, so afterwards it passes the words on to the built-in one.
+const { ipcRenderer: spellingBridge, webFrame } = require('electron');
+let ownSpelling = null;
+let passesWordsOn = false;
+let followsOwnSpelling = false;
+const followOwnSpelling = () => {
+  if (followsOwnSpelling) return;
+  followsOwnSpelling = true;
+  spellingBridge.on('spelling:own', (_event, language, builtIn) => {
+    ownSpelling = language;
+    if (!language && !passesWordsOn) return;
+    passesWordsOn = true;
+    webFrame.setSpellCheckProvider(language || builtIn, {
+      spellCheck(words, done) {
+        if (ownSpelling) spellingBridge.invoke('spelling:own-check', words).then(done, () => done([]));
+        else done(words.filter(word => webFrame.isWordMisspelled(word)));
+      }
+    });
+  });
+};
+
 const launchArgument = process.argv.find(argument => argument.startsWith('--brightdesk-app='));
 const launchAppId = launchArgument ? launchArgument.slice('--brightdesk-app='.length) : null;
 const suiteLaunchedProduct = process.argv.includes('--brightdesk-suite-window=1');
@@ -83,7 +105,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   onUpdateState: (callback) => ipcRenderer.on('updates:state', (_event, value) => callback(value)),
   listLanguagePacks: () => ipcRenderer.invoke('languages:list'),
   installLanguagePack: (code) => ipcRenderer.invoke('languages:install', code),
-  setProofingLanguage: (code) => ipcRenderer.invoke('languages:set-proofing', code),
+  setProofingLanguage: (code) => { followOwnSpelling(); return ipcRenderer.invoke('languages:set-proofing', code); },
   listDictionaries: () => ipcRenderer.invoke('dictionaries:list'),
   listDictionaryCatalogue: () => ipcRenderer.invoke('dictionaries:catalog'),
   installCatalogueDictionary: (id) => ipcRenderer.invoke('dictionaries:install-catalog', id),

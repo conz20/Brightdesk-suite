@@ -175,16 +175,32 @@ function start(program, profile, debugPort, proxyPort) {
   return child;
 }
 
-// Ends the Suite at once, like a power cut, so nothing gets a last chance to save.
-async function cutPower(child) {
-  if (child.exitCode !== null || child.signalCode !== null) return;
-  const ended = new Promise((resolve) => child.once("exit", resolve));
+function killTree(pid) {
   if (process.platform === "win32")
-    execFileSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+    execFileSync("taskkill", ["/PID", String(pid), "/T", "/F"], {
       stdio: "ignore",
     });
-  else process.kill(-child.pid, "SIGKILL");
-  await ended;
+  else process.kill(-pid, "SIGKILL");
+}
+
+// Ends the Suite at once, like a power cut, so nothing gets a last chance to save.
+// Windows also reports a failure when a part of the program ended by itself a moment earlier. What counts is that the
+// program is gone, so that is waited for, and only a program that stays open is an error.
+async function cutPower(child, { kill = killTree, seconds = 15 } = {}) {
+  const gone = () => child.exitCode !== null || child.signalCode !== null;
+  if (gone()) return;
+  let failure;
+  try {
+    kill(child.pid);
+  } catch (error) {
+    failure = error;
+  }
+  const end = Date.now() + seconds * 1000;
+  while (!gone() && Date.now() < end) await pause(50);
+  if (!gone())
+    throw new Error(
+      `The Suite did not end. ${failure?.message || ""}`.trim(),
+    );
   await pause(500);
 }
 
@@ -237,6 +253,7 @@ async function main() {
   const internet = await standInInternet();
   let child;
   let suite;
+  let problem;
   try {
     if (!reopenOnly) {
       const port = await freePort();
@@ -303,17 +320,28 @@ async function main() {
       `Verified the installed Suite ${version} on ${process.platform} ${process.arch} without internet: the customer's choice ${reopenOnly ? "is still there after installing again" : "survived a sudden stop"}. Only ${UPDATE_HOST} was asked for.`,
     );
   } catch (error) {
-    throw new Error(
+    problem = new Error(
       `${error.message}\nThe Suite said: ${child?.said.slice(-1500)}`,
     );
-  } finally {
-    suite?.close();
-    if (child) await cutPower(child);
-    internet.close();
   }
+  suite?.close();
+  // A problem while tidying up must not hide the one that was found first.
+  if (child)
+    await cutPower(child).catch((error) => {
+      if (problem) problem.message += `\nAfterwards: ${error.message}`;
+      else problem = error;
+    });
+  internet.close();
+  if (problem) throw problem;
 }
 
-module.exports = { UPDATE_HOST, unexpectedRequests, until, standInInternet };
+module.exports = {
+  UPDATE_HOST,
+  cutPower,
+  unexpectedRequests,
+  until,
+  standInInternet,
+};
 
 if (require.main === module) {
   main().then(

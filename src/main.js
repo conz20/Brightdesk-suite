@@ -1,5 +1,7 @@
 const { app, BrowserWindow, Menu, ipcMain, dialog, nativeTheme, Notification, screen, shell } = require('electron');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
+const { setSpellingLanguage } = require('./suite-spelling');
+const { connectOwnSpelling, useOwnSpelling } = require('./own-spelling');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
 
@@ -590,6 +592,7 @@ ipcMain.handle('languages:install', async (event, code) => {
   return { ok: true, code: pack.code };
 });
 
+connectOwnSpelling({ ipcMain, senderIsMain });
 ipcMain.handle('languages:set-proofing', async (event, code) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const packs = await readInstalledLanguagePacks();
@@ -598,10 +601,10 @@ ipcMain.handle('languages:set-proofing', async (event, code) => {
   if (process.platform === 'darwin') return { ok: true, usesNativeMacSpellChecker: true, supported: true };
   const session = event.sender.session;
   const proofingCode = pack.proofingCode || pack.code;
-  const available = session.availableSpellCheckerLanguages || [];
-  if (!available.includes(proofingCode)) return { ok: false, supported: false, available };
-  session.setSpellCheckerLanguages([proofingCode]);
-  return { ok: true, supported: true, code: proofingCode };
+  // Some languages are checked by src/own-spelling.js.
+  const chosen = (await useOwnSpelling(event.sender, proofingCode)) || setSpellingLanguage({ session, proofingCode, userData: app.getPath('userData') });
+  if (!chosen) return { ok: false, supported: false, available: session.availableSpellCheckerLanguages || [] };
+  return { ok: true, supported: true, code: chosen };
 });
 
 ipcMain.handle('dictionaries:list', async event => {
