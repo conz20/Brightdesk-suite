@@ -8,6 +8,10 @@ const DEFAULT_UPDATE_SETTINGS = Object.freeze({
   declinedSuiteVersion: null,
 });
 
+// The update library adds a lasting random number for each computer to every check. Brightdesk sends no identifiers,
+// so every computer sends the same word instead.
+const UPDATE_REQUEST_HEADERS = Object.freeze({ "x-user-staging-id": "none" });
+
 function normalizeUpdateSettings(settings) {
   // Earlier versions stored autoCheck, autoDownload and autoInstall. None of them was permission to
   // install by itself, so only a saved mode can switch automatic updates on.
@@ -32,6 +36,7 @@ function mayUpdateByItself(settings, version) {
 
 module.exports = {
   DEFAULT_UPDATE_SETTINGS,
+  UPDATE_REQUEST_HEADERS,
   normalizeUpdateSettings,
   mayUpdateByItself,
 };

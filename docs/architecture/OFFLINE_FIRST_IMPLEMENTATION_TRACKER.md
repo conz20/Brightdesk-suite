@@ -61,11 +61,31 @@ Recorded as **not run**, with the reason the check gives:
 - Lists [#142](https://github.com/conz20/Brightdesk-Lists/pull/142) (`bef5412c`): the Export button writes the list's CSV through the Save window and it is read back from disk, and the Import button reads an Excel file through the Open window. [Windows](https://github.com/conz20/Brightdesk-Lists/actions/runs/52740411031/job/163318557151), [Linux](https://github.com/conz20/Brightdesk-Lists/actions/runs/52740411031/job/163318557239).
 - Pages [#475](https://github.com/conz20/Brightdesk-Pages/pull/475) (`05fae0e6`): OpenDocument text, Rich Text, LaTeX, Markdown, plain text, PDF and a Brightdesk project file written through the Save window, each read back from disk, and a Word file opened again through File > Open > This computer and the Open window. [Windows](https://github.com/conz20/Brightdesk-Pages/actions/runs/52963972600/job/164070804791), [Linux](https://github.com/conz20/Brightdesk-Pages/actions/runs/52963972600/job/164070804780).
 
-macOS and a person using a real computer with the network switched off are still outstanding for these cases, and no product status changes here.
+On macOS they run in the nightly installer builds (next section), where the tested commit already had them. A person using a real computer with the network switched off is still outstanding for these cases, and no product status changes here.
+
+### The same cases on the installed macOS programs — 31 December 2026
+
+The nightly installer build also installs each product on a Mac, from the disk image and from the package, and runs the same cases on both. "Passed" means that no case failed on either, English spelling (OF-011) included. Apple silicon was macOS 26 and Intel was macOS 15, both on GitHub's computers.
+
+| Product | Tested commit | Apple silicon | Intel |
+| --- | --- | --- | --- |
+| Brightdesk Sheets | `675ab8df` | [Passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/53040242285/job/164348084881) | Not finished |
+| Brightdesk Decks | `c295f9cf` | [Passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/53040568280/job/164348092860) | Not finished |
+| Brightdesk Notes | `aa050326` | [Passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/53040902914/job/164348102668) | Not finished |
+| Brightdesk Database | `b7feab57` | [Passed](https://github.com/conz20/Brightdesk-Database/actions/runs/53040964636/job/164291063369) | [Passed](https://github.com/conz20/Brightdesk-Database/actions/runs/53040964636/job/164342430195) |
+| Brightdesk Forms | `54a9483a` | [Passed](https://github.com/conz20/Brightdesk-Forms/actions/runs/53041097715/job/164348108481) | [Passed](https://github.com/conz20/Brightdesk-Forms/actions/runs/53041097715/job/164348107274) |
+| Brightdesk Lists | `f972b332` | [Passed](https://github.com/conz20/Brightdesk-Lists/actions/runs/53041214452/job/164293769788) | [Passed](https://github.com/conz20/Brightdesk-Lists/actions/runs/53041214452/job/164343096489) |
+| Brightdesk Planner | `cd53fb20` | [Passed](https://github.com/conz20/Brightdesk-Planner/actions/runs/53041396933/job/164348110830) | Not finished |
+| Brightdesk To Do | `92377ec7` | [Passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/53041715893/job/164348123912) | [Passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/53041715893/job/164348122399) |
+| Brightdesk Workspace | `d98d97be` | [Passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/53041769763/job/164277514378) | [Passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/53041769763/job/164325968215) |
+
+- **Not finished** when this was written: Pages on Apple silicon; Pages, Sheets, Decks, Notes and Planner on Intel. The Pages build stopped at its source tests, before any installer was made.
+- Recorded as **not run**, because there is no earlier storage format to move from: Database: OF-012; Forms: OF-012 migration.
+- **To Do, spelling on Intel:** the first try of this commit failed, because a right click on a misspelled word offered no corrections for the whole session. The repeat in the table passed. The same happened with `35e559cd` the night before. The cause is not known; [To Do #186](https://github.com/conz20/Brightdesk-To-Do/pull/186) makes the check record more when it happens.
 
 Still outstanding for every product:
 
-- these cases on the installed macOS versions with English spelling. The macOS column above is the check from source, which includes spelling;
+- these cases on the installed macOS versions that the table above lists as not finished;
 - a person using the installed programs on their own computer, with the network switched off;
 - dictation with a real microphone, and files written or opened through the system's Save and Open windows;
 - the real update feed, once an official release exists;

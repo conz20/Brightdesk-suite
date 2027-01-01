@@ -7,6 +7,44 @@
 
 Brightdesk is an independent, local-first desktop productivity suite. It uses original product names, code, interface design and artwork. It is not affiliated with Microsoft, Adobe or ArtCraft.
 
+<p align="center">
+  <img src="https://img.shields.io/badge/runs%20on-Windows,%20macOS,%20Linux-navy" alt="Runs on Windows, macOS and Linux">
+  <img src="https://img.shields.io/badge/languages-60-blueviolet" alt="60 languages">
+  <img src="https://img.shields.io/badge/everyday%20work-offline-teal" alt="Everyday work is offline">
+  <img src="https://img.shields.io/badge/account-not%20needed-blue" alt="No account needed">
+  <img src="https://img.shields.io/badge/0.1.0-in%20preparation-slategray" alt="Version 0.1.0 is in preparation">
+  <br>
+  <a href="https://github.com/conz20/Brightdesk-suite/actions/workflows/installer-checks.yml"><img src="https://github.com/conz20/Brightdesk-suite/actions/workflows/installer-checks.yml/badge.svg" alt="Latest result of the installer checks"></a>
+</p>
+
+<p align="center">
+  <a href="#at-a-glance">At a glance</a> ·
+  <a href="#the-ten-brightdesk-products">The ten products</a> ·
+  <a href="#installers">Installers</a> ·
+  <a href="#languages">Languages</a> ·
+  <a href="#build-from-source">Build from source</a> ·
+  <a href="#get-help-or-share-an-idea">Get help</a> ·
+  <a href="https://brightdesk-wiki.pages.dev/">Brightdesk Wiki</a>
+</p>
+
+> [!IMPORTANT]
+> **Brightdesk 0.1.0 is still being prepared, so there is nothing to download yet.** When it is ready, it will be on the [releases page](https://github.com/conz20/Brightdesk-suite/releases).
+
+## At a glance
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><h3>One front door</h3>See all ten products in one window, and open the ones you have installed.</td>
+    <td width="33%" valign="top"><h3>Your choice of updates</h3>The bell shows when something new is out. You decide when to update an app.</td>
+    <td width="33%" valign="top"><h3>Pick up where you left off</h3>Files lists your latest work from the Brightdesk apps, newest first.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>Your work stays with you</h3>Documents stay on your computer. There is no account to make.</td>
+    <td width="33%" valign="top"><h3>Light or dark</h3>Choose one, or let the Suite match your computer.</td>
+    <td width="33%" valign="top"><h3>Separate programs</h3>Each product also opens by itself, without the Suite.</td>
+  </tr>
+</table>
+
 ## Brightdesk identity
 
 Brightdesk has its own original visual identity: a geometric four-panel mark, a distinctive wordmark, a deep-navy foundation and a cyan-to-violet accent gradient. The identity is recognisable across the Suite and all ten products.
@@ -136,9 +174,11 @@ The native launcher checks the registrations produced by both the Suite's combin
 
 Opening an app starts the program already installed on that computer. Each card has one main button, **Open** or **Install**. **Update** and **Uninstall** are in the three dots menu of an installed app:
 
+- **One download page for everything** is ready in `website/download/`: the Suite and the ten products, for Windows, Mac and Linux. It only offers what installs normally, so nobody has to get past a security warning: Windows once the installers are signed and open cleanly, Mac once Apple has notarised them, Linux from the release. Brightdesk is not in any app store. Everything else says "Coming soon". `node scripts/build-download-page.js` builds it as one file. It is not online.
 - **Install** and **Update** ask GitHub for the product's latest release and open its official page in the browser. The person downloads and runs the installer. The Suite never runs a downloaded file itself. No product has been released yet, so both currently say there is nothing to download.
 - **Checked downloads (switched off):** `src/product-delivery.js` can fetch an app's installer through Brightdesk Resource Delivery. It reads a sealed list from GitHub, and checks the seal and the file. The card shows a bar, the percentage and **Cancel** while it downloads, and then **Open installer**: the installer opens only when the person chooses that. Several apps can be asked for at once: one is fetched at a time, and the others show **Waiting for its turn** and can be cancelled. Before each download the Suite checks that the disk has room for it. After a lost connection, **Try again** goes on where the download stopped, and the whole file is still checked. It is used only when the Suite trusts a release key, and it trusts none yet, so nothing has changed for people using the Suite. The four files in `src/resource-delivery/` are exact copies; `SOURCE.json` there records where they come from. The words are in all 60 languages, nine of them kinds of English; people who speak the other 51 have not checked the translations. Still to do: the real keys, and tests with published installers on Windows, macOS and Linux.
 - **Installer names** follow the ones electron-builder makes. For Pages 0.1.0 these are `Brightdesk-Pages-0.1.0-x64.exe`, `Brightdesk-Pages-0.1.0-universal.dmg` and `brightdesk-pages-0.1.0-x86_64.AppImage`.
+- **Checking for updates** sends nothing about the person, their work or their computer. The update library would add a lasting number for each computer, so it is replaced by the same word for everyone (`tests/update-privacy.test.js`).
 - **Uninstall** asks first, then starts the program's own uninstaller on Windows, moves the program to the Trash on macOS, or removes its DEB package on Linux after the system asks for permission. Documents stay on the computer. An AppImage that was added by hand has to be removed by hand.
 
 **Updates** are in the bell. Every time the Suite opens, in both modes, it asks GitHub for the latest releases of the Suite and of the installed apps. Nothing about the person or their documents is sent. Without a connection the Suite stays quiet.
@@ -158,6 +198,33 @@ The Suite reads what is installed from the operating system when it starts and w
 
 Nothing is drawn while the Suite starts (`src/first-drawing.css`), so an unfinished page is never seen when its window opens.
 
+## Installers
+
+These are the files made for the Suite. The Windows and Mac ones will be offered once they are signed and open with no warning. Each of the ten products has its own installer, on its own releases page.
+
+| Computer | File | What it is |
+| --- | --- | --- |
+| Windows, 64-bit Intel or AMD | `Brightdesk-Office-Suite-0.1.0-x64.exe` | Installer. Adds the Suite to the Start menu and the desktop. |
+| Mac, Apple silicon or Intel | `Brightdesk-Office-Suite-0.1.0-universal.dmg` | Disk image. Drag the Suite to Applications. |
+| Mac, Apple silicon or Intel | `Brightdesk-Office-Suite-0.1.0-universal.pkg` | Installer that puts the Suite in Applications for you. |
+| Linux, 64-bit Intel or AMD | `Brightdesk-Office-Suite-0.1.0-x86_64.AppImage` | One file that runs without installing. |
+| Debian, Ubuntu and similar, 64-bit Intel or AMD | `brightdesk-office-suite-0.1.0-amd64.deb` | Package. Adds the Suite to the applications menu. |
+
+A Mac `.zip` is also built, but the DMG or PKG is the one to use for a first installation. There are no installers for Windows or Linux on Arm.
+
+Each system also gets a list of SHA-256 checksums, such as `Brightdesk-SHA256SUMS-WIN.txt`, for checking that a download is complete and unchanged. The full steps are in [Installing Brightdesk](docs/INSTALLATION.md).
+
+### Where things are kept
+
+| Computer | The Suite | The Suite's settings |
+| --- | --- | --- |
+| Windows | The folder chosen in the installer | `%APPDATA%\brightdesk-suite` |
+| Mac | `/Applications/Brightdesk Office Suite.app` | `~/Library/Application Support/brightdesk-suite` |
+| Linux, DEB | Placed by the package manager | `~/.config/brightdesk-suite` |
+| Linux, AppImage | Wherever the file is saved | `~/.config/brightdesk-suite` |
+
+Uninstalling the Suite leaves its settings in place, so they are still there if it is installed again.
+
 ## The ten Brightdesk products
 
 These are the only products in the approved suite. The ten-product lineup is complete.
@@ -176,6 +243,23 @@ These are the only products in the approved suite. The ten-product lineup is com
 | **Brightdesk Workspace** | <img src="assets/icons/workspace.svg" alt="Workspace icon" width="48"> | Bring project pages, notes, checklists and information together. |
 
 Brightdesk-AI is internal development tooling, not an eleventh customer product. Brightdesk-Wiki is the separate online help resource, not a product inside the Suite. Outlook, OneDrive, Teams and other unapproved products are not part of Brightdesk.
+
+### Find each product
+
+Each product has its own home on GitHub. The releases pages stay empty until the first release. Guides for all ten are in the [Brightdesk Wiki](https://brightdesk-wiki.pages.dev/).
+
+| Product | Code | Downloads | Help |
+| --- | --- | --- | --- |
+| **Brightdesk Pages** | [Source](https://github.com/conz20/Brightdesk-Pages) | [Releases](https://github.com/conz20/Brightdesk-Pages/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Pages/issues) |
+| **Brightdesk Sheets** | [Source](https://github.com/conz20/Brightdesk-Sheets) | [Releases](https://github.com/conz20/Brightdesk-Sheets/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Sheets/issues) |
+| **Brightdesk Decks** | [Source](https://github.com/conz20/Brightdesk-Decks) | [Releases](https://github.com/conz20/Brightdesk-Decks/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Decks/issues) |
+| **Brightdesk Notes** | [Source](https://github.com/conz20/Brightdesk-Notes) | [Releases](https://github.com/conz20/Brightdesk-Notes/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Notes/issues) |
+| **Brightdesk Database** | [Source](https://github.com/conz20/Brightdesk-Database) | [Releases](https://github.com/conz20/Brightdesk-Database/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Database/issues) |
+| **Brightdesk Forms** | [Source](https://github.com/conz20/Brightdesk-Forms) | [Releases](https://github.com/conz20/Brightdesk-Forms/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Forms/issues) |
+| **Brightdesk Lists** | [Source](https://github.com/conz20/Brightdesk-Lists) | [Releases](https://github.com/conz20/Brightdesk-Lists/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Lists/issues) |
+| **Brightdesk Planner** | [Source](https://github.com/conz20/Brightdesk-Planner) | [Releases](https://github.com/conz20/Brightdesk-Planner/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Planner/issues) |
+| **Brightdesk To Do** | [Source](https://github.com/conz20/Brightdesk-To-Do) | [Releases](https://github.com/conz20/Brightdesk-To-Do/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-To-Do/issues) |
+| **Brightdesk Workspace** | [Source](https://github.com/conz20/Brightdesk-Workspace) | [Releases](https://github.com/conz20/Brightdesk-Workspace/releases) | [Problems and ideas](https://github.com/conz20/Brightdesk-Workspace/issues) |
 
 ## Visual language
 
@@ -224,6 +308,8 @@ Brightdesk development, tests, installer builds, artifact verification and relea
 
 **The Suite's installers are tried out, not only built.** `node scripts/verify-installer.js <win|mac|linux> <folder>` installs the finished Suite, opens it with the internet cut off, chooses the dark appearance, stops the program without warning and opens it again. It then installs the Suite over the top, uninstalls it and installs it once more, and checks each time that the choice is still there. Only the update check may ask for anything online. The *Suite installer checks* workflow does this on Windows and Linux for every change to the program, and once a day on Apple and Intel Macs too. The release workflow does it on all of them before it collects any installer. Run it only on a test computer, because it installs and removes the Suite. The macOS package always installs into Applications, even when another copy is somewhere else on that Mac.
 
+**The download buttons are pressed, not only tested.** `npx electron tests/window/download-window.cjs` opens the real Suite window with a practice key and a pretend internet, and presses Install, Cancel, Try again and Open installer. It also tries a lost connection, no internet, a list sealed by someone else and a damaged installer. Nothing real is fetched or installed. The *Suite download window* workflow does this on Windows, macOS and Linux when the download window changes, and keeps pictures of it. On Linux without a screen, put `xvfb-run -a` in front.
+
 The included GitHub Actions usage is the only approved compute budget. Do not enable paid usage, purchase runner minutes or fall back to a personal/self-hosted runner if capacity is unavailable. When GitHub-hosted capacity is exhausted or a job cannot be allocated, report the blocker and wait for included capacity to be available. Publishing remains a separate, explicit owner-approved action; the release workflow defaults to no publishing.
 
 The Suite lockfile also pins ExcelJS's nested archive reader to the patched `unzipper` **0.12.5** release. A regression test checks the exact production dependency entries; the release validation runs `npm audit --audit-level=high` before any platform build.
@@ -260,6 +346,29 @@ The renderer integration regression test evaluates the real script order in one 
 The regression must remain part of the normal Node test suite; do not convert the renderer services back to unscoped classic-script declarations.
 
 
+## Build from source
+
+This is for people who want to work on the code. Nobody needs it to use Brightdesk.
+
+You need Git, Node.js **26.15.1** exactly, and npm 11. npm 10 cannot install the locked packages.
+
+```sh
+git clone --recurse-submodules https://github.com/conz20/Brightdesk-suite.git
+cd Brightdesk-suite
+npm ci
+npm start
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Opens the Suite from source |
+| `npm test` | Runs the automatic tests |
+| `npm run check:node` | Checks the Node.js version |
+| `npm run typecheck` | Checks the TypeScript code |
+| `npm run dist:win`, `dist:mac` or `dist:linux` | Builds the installers. Run it on the matching system, with Rust **1.100.1** installed. It publishes nothing |
+
+New contributors and AI agents: start with [`AGENTS.md`](AGENTS.md).
+
 ## Build toolchains
 
 The integrated Suite uses Node.js **26.15.1 LTS**, Electron **45.8.2 stable** (bundled Node.js **24.24.0**) and electron-builder **26.18.1 stable**. The Suite Rust engine uses Rust **1.100.1**. These root toolchains are pinned or checked across the Suite package manifest, lockfile, local runtime selectors, developer container, contributor instructions and hosted workflows. The root Rust workflow validates the Suite engine and native Node-API addon. Each linked standalone product repository owns its own package manifest, lockfile, runtime pins, native implementation and CI results; a successful Suite check does not certify all ten independent product builds. Review the exact source repository's own checks before treating an app revision as release-ready.
@@ -291,6 +400,12 @@ On Windows and Linux, Electron's built-in spell checker used to download diction
 The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.
 
 
+### Mac install window and Linux software centres
+
+The `.dmg` opens a window in the colours of the Suite icon, with the steps for opening it the first time. `scripts/make-mac-window.js` draws only the background, from `installer/mac-window/layout.js`; the icon in the window is the Suite's own. The window still needs to be looked at on a real Mac.
+
+`installer/linux/org.brightdesk.suite.metainfo.xml` is what Linux software centres show about the Suite. The `.deb` puts it in place. The menu entry on Linux is `org.brightdesk.suite.desktop`, and the open window belongs to it. Screenshots and the release date are added when the first version is published.
+
 ### Mac microphone permission
 
 A signed Mac build blocks the microphone unless the installer declares it. `installer/entitlements.mac.plist` now does, so dictation and local voice conversion can ask for permission once the installers are signed. This has not been tested in a signed build, because signing credentials are not set up yet.
@@ -302,3 +417,31 @@ The Voice conversion button is hidden in the Suite's side bar. The shared Bright
 The Suite installer builds and packages the pinned CPU RVC native host with its matching oneDNN THREADPOOL runtime and legal notices. No voice weights are bundled. The standalone applications have their own manager entry and installer integration. See [Brightdesk Voice PR #68](https://github.com/conz20/Brightdesk-Voice/pull/68).
 
 **Rollout status:** part of the current source, not yet in a released installer. Automated checks build the installers with the Voice engine inside on Windows x64, macOS universal and Linux x64. Converting a real voice with a licensed model, microphone and speakers has not been tested yet.
+
+## Get help or share an idea
+
+You do not need to write code to help. A clear problem report or a corrected translation is just as useful.
+
+| You want to | Where to go |
+| --- | --- |
+| Learn how something works | [Brightdesk Wiki](https://brightdesk-wiki.pages.dev/) |
+| Report a problem with the Suite, or suggest an idea | [Open an issue](https://github.com/conz20/Brightdesk-suite/issues) |
+| Report a problem with one product | Use its link in [Find each product](#find-each-product) |
+| Correct a translation | [Open an issue](https://github.com/conz20/Brightdesk-suite/issues) with the language, the words now and the words you suggest |
+| Try Brightdesk before its release | Follow the [steps for testers](docs/TESTING_BRIGHTDESK.md) |
+
+Please say what you did, what you expected, what happened instead, and which computer you use. Issues are public, so leave out passwords, personal details and private documents.
+
+## Thanks
+
+Brightdesk Suite is built with the work of many open-source projects. Thank you to the people behind them, including:
+
+| Project | What it does in the Suite |
+| --- | --- |
+| [Electron](https://www.electronjs.org/) | Runs the Suite as a desktop program |
+| [electron-builder](https://www.electron.build/) | Makes the installers and supports updates |
+| [Rust](https://www.rust-lang.org/) and [NAPI-RS](https://napi.rs/) | Power the native engine |
+| [ExcelJS](https://github.com/exceljs/exceljs) | Reads and writes Excel files |
+| [docx](https://github.com/dolanmiu/docx) and [Mammoth](https://github.com/mwilliamson/mammoth.js) | Write and read Word files |
+| [PptxGenJS](https://github.com/gitbrent/PptxGenJS) | Writes PowerPoint files |
+| [nspell](https://github.com/wooorm/nspell) | Checks spelling |
