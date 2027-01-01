@@ -13,7 +13,7 @@
 ### Next tasks (in order)
 1. Merge Decks #215 and Forms #171 once every check on their newest commit passes; record Decks and Forms OF-004 in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`. Close nothing of another chat's.
 2. After 1 January 2027: Lists #142 (Save and Open windows; merge when green, then record Lists OF-004 in the tracker), then Voice #61; Lists #141 (seed copy) belongs to another chat.
-3. After Planner #158 is merged: add the PDF through File > Export to its Save-window case (locally built earlier as `7051630`, never pushed; rebuild on `main`).
+3. Done on 1 January 2027: [Planner #185](https://github.com/conz20/Brightdesk-Planner/pull/185), merged as `26b3afd1`, adds "OF-004 export PDF" (File > Export > PDF document through the Save window). It passed on the Linux program built from the branch (Linux x64, `xvfb-run`), and it failed as it should when Planner was made to write an empty PDF. Still owed: the Windows and Linux installer jobs on GitHub ([run 53070804890](https://github.com/conz20/Brightdesk-Planner/actions/runs/53070804890), queued). Record Planner OF-004 export in the tracker when they pass.
 4. Then failing checks on `main`, and the other open items in the tracker.
 
 ## 30 December 2026, night Sydney (scheduled cloud run, 10:20 to 11:20 UTC)
