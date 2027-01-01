@@ -20,15 +20,11 @@ Each app has its own installer on its own release page. The Suite is an optional
 
 Download only from the official pages under `github.com/conz20`. Open the installer and follow the steps shown by your operating system.
 
-## If your computer shows a warning
+## No warnings to get past
 
-Brightdesk installers are not signed with a paid developer certificate yet, so Windows and macOS cannot confirm who made them and may show a warning. The warning does not mean a problem was found, and it does not mean the file was checked. Continue only if you downloaded the file yourself from the official page. If you are unsure, do not install it.
+The Windows and Mac installers are offered to customers once they are signed and one has opened with no warning on a real computer. Until then the download page says "Coming soon" for them.
 
-- **Windows:** if a blue "Windows protected your PC" window appears, choose **More info**, check the file name, then choose **Run anyway**.
-- **Mac:** try to open the installer once and close the warning. Then open **System Settings**, choose **Privacy & Security**, scroll to **Security** and choose **Open Anyway**. Apple shows this button for about an hour after you try to open the file. See [Apple's instructions](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac).
-- **A work or school computer** may not allow this. Ask the person who manages it.
-
-Never turn off your computer's security protection to install Brightdesk.
+If your computer warns you about a Brightdesk file, do not install it. It may not be ours. Delete it and download it again from the official page. Never turn off your computer's security protection to install Brightdesk.
 
 ## Terms and Conditions
 
@@ -41,6 +37,15 @@ The Brightdesk Terms and Conditions must be accepted before the product workspac
 Choose **Accept** or **Agree** to continue. Choose **Decline** or **Disagree** to cancel. Declining, or closing the blocking first-launch agreement without accepting, prevents the product workspace from opening. The application records acceptance against the current Terms text; changed terms require a fresh acceptance.
 
 The agreement step is designed to produce the same consent outcome on all three operating systems, but its presentation differs where the operating system's package format requires it.
+
+## Remove Brightdesk
+
+- **Windows:** open **Settings**, choose **Apps**, then **Installed apps**, find the Brightdesk program and choose **Uninstall**.
+- **Mac:** open **Applications** and drag the Brightdesk program to the Bin.
+- **Linux:** remove it in your software program, or delete the `.AppImage` file.
+
+The documents you saved yourself stay on your computer.
+
 ## Important
 
 - Do not install Node.js just to run Brightdesk.
