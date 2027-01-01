@@ -198,7 +198,7 @@ Nothing is drawn while the Suite starts (`src/first-drawing.css`), so an unfinis
 
 ## Installers
 
-These are the files the Suite's first release will have. Each of the ten products has its own installer, on its own releases page.
+These are the files made for the Suite. The Windows and Mac ones will be offered once they are signed and open with no warning. Each of the ten products has its own installer, on its own releases page.
 
 | Computer | File | What it is |
 | --- | --- | --- |
