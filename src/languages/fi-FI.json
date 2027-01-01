@@ -112,10 +112,12 @@
     "action.openInstaller": "Avaa asennusohjelma",
     "action.tryAgain": "Yritä uudelleen",
     "download.progress": "Ladataan {percent} %",
+    "download.waiting": "Odottaa vuoroaan",
     "download.ready": "Tarkistettu ja valmis",
     "result.stopped": "Lataus keskeytyi. Mitään ei asennettu.",
     "result.offline": "Brightdesk ei saanut yhteyttä internetiin. Tämän tietokoneen sovellukset toimivat edelleen. Yritä uudelleen, kun yhteys toimii.",
     "result.refused": "Brightdesk ei voinut varmistaa, että tämä lataus on turvallinen, joten mitään ei asennettu. Yritä myöhemmin uudelleen.",
+    "result.noSpace": "Tällä tietokoneella ei ole tarpeeksi vapaata tilaa latausta varten. Mitään ei asennettu. Vapauta tilaa ja yritä uudelleen.",
     "result.busy": "Toinen lataus on vielä kesken. Yritä uudelleen, kun se on valmis.",
     "result.installerOpen": "Asennusohjelma on avattu. Viimeistele asennus noudattamalla sen ohjeita.",
     "footer.independent": "Riippumaton ohjelmisto · Ei yhteydessä Microsoftiin"

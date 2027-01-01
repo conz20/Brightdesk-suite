@@ -344,6 +344,7 @@ ipcMain.handle('products:get', async (event, productId) => {
   if (productDelivery.isOn) {
     let shown = -1;
     return productDelivery.install(productId, {
+      onWaiting: () => { if (!event.sender.isDestroyed()) event.sender.send('products:progress', { id: productId, waiting: true }); },
       installedVersion: (await findInstalledProducts())[productId].version,
       onProgress: ({ received, total }) => {
         const percent = Math.floor(received / total * 100);
@@ -362,7 +363,7 @@ ipcMain.handle('products:get', async (event, productId) => {
 });
 ipcMain.handle('products:cancel', (event, productId) => {
   requireSuiteProduct(event, productId);
-  productDelivery.cancel();
+  productDelivery.cancel(productId);
 });
 ipcMain.handle('products:open-installer', (event, productId) => {
   requireSuiteProduct(event, productId);

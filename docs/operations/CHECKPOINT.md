@@ -77,11 +77,14 @@ The owner asked for what is holding the launch back to be finished.
 The owner approved connecting the Suite to Resource Delivery, switched off.
 
 - **Done:** `src/product-delivery.js` fetches the sealed list and one installer and checks both. The card shows a bar, the percentage and Cancel, then Open installer, which checks the file again and opens it. `RELEASE_KEYS` in it is empty, so Install and Update still open the browser.
+- **Added 1 January 2027, still switched off:** a queue and a free-space check. One app is fetched at a time; the others wait in order, and Cancel stops only its own app. Every finished installer waits with its own Open installer. An installer that was opened keeps its file until the next start of the Suite, because it may still be running. Too little space is found before the download, and a disk that fills up halfway is explained in the same way.
+- **ArtCraft Launcher** (`storytold/craft-launcher`, `bfa84a3`, MIT or Apache-2.0) was compared with this on 1 January 2027, as the owner asked. Its installer queue and its disk check were the idea for these two; no code, words or artwork were copied. Not used: its egui windows, its signing keys and its macOS checks, which refuse apps that Apple has not approved.
+- **Possible next step:** going on with a download that was cut off, instead of starting again. That belongs in Brightdesk-Resource-Delivery.
 - **Do not** put a key in `RELEASE_KEYS` without the owner. The real keys come shortly before the first release.
 - **To change `src/resource-delivery/`:** change Brightdesk-Resource-Delivery, copy the files again and update `SOURCE.json`. A test compares them.
 - **How it looks:** the owner was shown six designs on 30 December 2026 and let the recommended one go ahead: the bar under the button. Do not restyle it without asking.
 - **Checked on Linux:** the real window with a practice key and a slow practice download, in light and dark: progress, Cancel, a dropped connection, Try again and Open installer.
-- **Not verified:** a real list and real installers, because none has been published; the window on Windows and macOS; the nine new sentences by people who speak the 51 other languages.
+- **Not verified:** a real list and real installers, because none has been published; the window on Windows and macOS; the eleven new sentences by people who speak the 51 other languages.
 
 ## Suite languages — 20 December 2026 (interactive cloud session)
 

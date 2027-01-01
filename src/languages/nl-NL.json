@@ -112,10 +112,12 @@
     "action.openInstaller": "Installatieprogramma openen",
     "action.tryAgain": "Opnieuw proberen",
     "download.progress": "Downloaden: {percent}%",
+    "download.waiting": "Wacht op zijn beurt",
     "download.ready": "Gecontroleerd en klaar",
     "result.stopped": "De download is gestopt. Er is niets geïnstalleerd.",
     "result.offline": "Brightdesk kon geen verbinding maken met internet. De apps op deze computer werken nog steeds. Probeer het opnieuw als je verbinding hebt.",
     "result.refused": "Brightdesk kon niet bevestigen dat deze download veilig is, dus er is niets geïnstalleerd. Probeer het later opnieuw.",
+    "result.noSpace": "Er is niet genoeg vrije ruimte op deze computer voor de download. Er is niets geïnstalleerd. Maak ruimte vrij en probeer het opnieuw.",
     "result.busy": "Er is nog een andere download bezig. Probeer het opnieuw als die klaar is.",
     "result.installerOpen": "Het installatieprogramma is geopend. Volg de stappen om het af te ronden.",
     "footer.independent": "Onafhankelijke software · Niet verbonden aan Microsoft"

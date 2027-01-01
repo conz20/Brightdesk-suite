@@ -112,10 +112,12 @@
     "action.openInstaller": "Otevřít instalační program",
     "action.tryAgain": "Zkusit znovu",
     "download.progress": "Stahování {percent} %",
+    "download.waiting": "Čeká, až přijde na řadu",
     "download.ready": "Zkontrolováno a připraveno",
     "result.stopped": "Stahování se zastavilo. Nic nebylo nainstalováno.",
     "result.offline": "Brightdesk se nemohl připojit k internetu. Aplikace v tomto počítači stále fungují. Zkuste to znovu, až budete připojeni.",
     "result.refused": "Brightdesk nemohl potvrdit, že je tento stažený soubor bezpečný, proto se nic nenainstalovalo. Zkuste to znovu později.",
+    "result.noSpace": "V tomto počítači není pro stažení dost volného místa. Nic se nenainstalovalo. Uvolněte místo a zkuste to znovu.",
     "result.busy": "Ještě probíhá jiné stahování. Zkuste to znovu, až skončí.",
     "result.installerOpen": "Instalační program je otevřený. Dokončete instalaci podle jeho pokynů.",
     "footer.independent": "Nezávislý software · Bez vazby na společnost Microsoft"

@@ -245,10 +245,12 @@
     "action.openInstaller": "Ouvrir l’installateur",
     "action.tryAgain": "Réessayer",
     "download.progress": "Téléchargement : {percent} %",
+    "download.waiting": "En attente de son tour",
     "download.ready": "Vérifié et prêt",
     "result.stopped": "Le téléchargement s’est arrêté. Rien n’a été installé.",
     "result.offline": "Brightdesk n’a pas pu se connecter à Internet. Les applications de cet ordinateur fonctionnent toujours. Réessayez une fois connecté.",
     "result.refused": "Brightdesk n’a pas pu confirmer que ce téléchargement est sûr : rien n’a été installé. Réessayez plus tard.",
+    "result.noSpace": "Il n’y a pas assez d’espace libre sur cet ordinateur pour le téléchargement. Rien n’a été installé. Libérez de l’espace, puis réessayez.",
     "result.busy": "Un autre téléchargement est en cours. Réessayez quand il sera terminé.",
     "result.installerOpen": "L’installateur est ouvert. Suivez ses étapes pour terminer.",
     "footer.independent": "Logiciel indépendant · Non affilié à Microsoft"

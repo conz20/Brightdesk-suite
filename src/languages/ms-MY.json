@@ -112,10 +112,12 @@
     "action.openInstaller": "Buka pemasang",
     "action.tryAgain": "Cuba lagi",
     "download.progress": "Memuat turun {percent}%",
+    "download.waiting": "Menunggu giliran",
     "download.ready": "Sudah disemak dan sedia",
     "result.stopped": "Muat turun terhenti. Tiada apa-apa yang dipasang.",
     "result.offline": "Brightdesk tidak dapat menyambung ke internet. Aplikasi pada komputer ini masih berfungsi. Cuba lagi apabila anda bersambung.",
     "result.refused": "Brightdesk tidak dapat mengesahkan bahawa muat turun ini selamat, jadi tiada apa-apa yang dipasang. Cuba lagi kemudian.",
+    "result.noSpace": "Ruang kosong pada komputer ini tidak mencukupi untuk muat turun. Tiada apa-apa dipasang. Kosongkan sedikit ruang, kemudian cuba lagi.",
     "result.busy": "Satu lagi muat turun masih berjalan. Cuba lagi apabila ia selesai.",
     "result.installerOpen": "Pemasang sudah dibuka. Ikut langkah-langkahnya untuk selesai.",
     "footer.independent": "Perisian bebas · Tidak bergabung dengan Microsoft"

@@ -41,6 +41,8 @@ const MESSAGES = Object.freeze({
   refused:
     "Brightdesk could not confirm that this download is safe, so nothing was installed. Try again later.",
   stopped: "The download stopped. Nothing was installed.",
+  noSpace:
+    "There is not enough free space on this computer for the download. Nothing was installed. Free some space, then try again.",
   busy: "Another download is still going. Try again when it is finished.",
   installerOpen: "The installer is open. Follow its steps to finish.",
 });
@@ -83,6 +85,16 @@ async function markAsDownloaded(
   }
 }
 
+// The bytes that this person can still use on the disk of a folder, or null when the computer does not say.
+async function readFreeSpace(folder) {
+  try {
+    const { bavail, bsize } = await fs.statfs(folder);
+    return bavail * bsize;
+  } catch {
+    return null;
+  }
+}
+
 function createProductDelivery({
   folder,
   stateFile,
@@ -91,6 +103,7 @@ function createProductDelivery({
   arch = process.arch,
   fetch: request = (...args) => fetch(...args),
   mark = markAsDownloaded,
+  freeSpace = readFreeSpace,
   quietLimitMs = 30_000,
 }) {
   const format = INSTALLER_FORMATS[platform];
@@ -100,10 +113,14 @@ function createProductDelivery({
     keys.size > 0 &&
     Boolean(format) &&
     (platform !== "linux" || arch === "x64");
-  let busy = false;
-  let running = null;
-  // The checked installer that waits for the person: { id, list, item }.
-  let ready = null;
+  // One download at a time. The others wait for their turn in the order they were asked for.
+  const downloads = new Map(); // id: AbortController
+  let lastTurn = Promise.resolve();
+  // The checked installers that wait for the person. id: { list, item }
+  const ready = new Map();
+  const opening = new Set();
+  // Installers that were opened may still be running, so their files stay until the next start of the Suite.
+  const openedFiles = new Set();
 
   // Remembering the last accepted list is what stops an older one from being passed off as new.
   async function readLastAccepted() {
@@ -149,11 +166,24 @@ function createProductDelivery({
   async function download(list, item, { signal, onProgress }) {
     const { downloadAppPackage } = await loadResourceDelivery();
     await fs.mkdir(folder, { recursive: true });
-    // This folder belongs to the Suite and keeps one installer, so it cannot grow.
+    // This folder belongs to the Suite. It keeps only what is still wanted, so it cannot grow.
+    const wanted = new Set([
+      item.fileName,
+      ...openedFiles,
+      ...[...ready.values()].map((entry) => entry.item.fileName),
+    ]);
     for (const name of await fs.readdir(folder)) {
-      if (name !== item.fileName)
+      if (!wanted.has(name))
         await fs.rm(path.join(folder, name), { recursive: true, force: true });
     }
+    const alreadySaved = await fs
+      .stat(path.join(folder, item.fileName))
+      .catch(() => null);
+    const free = alreadySaved ? null : await freeSpace(folder);
+    if (free !== null && free < item.size)
+      throw Object.assign(new Error("Not enough free space."), {
+        code: "ENOSPC",
+      });
     // A connection that goes quiet has to end by itself.
     const quiet = new AbortController();
     const listen = () =>
@@ -187,15 +217,35 @@ function createProductDelivery({
   }
 
   // Fetches and checks the installer. It opens nothing: that is what openInstaller is for.
-  async function install(id, { installedVersion = null, onProgress } = {}) {
+  // `onWaiting` is called when another app is being fetched first.
+  async function install(
+    id,
+    { installedVersion = null, onProgress, onWaiting } = {},
+  ) {
     if (!Object.hasOwn(LIST_NAMES, id))
       throw new Error("Unsupported Brightdesk product.");
-    if (busy) return answer("busy");
-    busy = true;
-    ready = null;
-    running = new AbortController();
+    if (downloads.has(id) || opening.has(id)) return answer("busy");
+    const mustWait = downloads.size > 0;
+    const running = new AbortController();
     const { signal } = running;
+    downloads.set(id, running);
+    ready.delete(id);
+    const before = lastTurn;
+    let finished;
+    const turn = new Promise((resolve) => (finished = resolve));
+    // Someone who cancels while waiting must not let the next one start too early.
+    lastTurn = before.then(() => turn);
     try {
+      if (mustWait) {
+        onWaiting?.();
+        await Promise.race([
+          before,
+          new Promise((resolve) =>
+            signal.addEventListener("abort", resolve, { once: true }),
+          ),
+        ]);
+      }
+      if (signal.aborted) return CANCELLED;
       let list;
       try {
         list = await readList(signal);
@@ -219,29 +269,30 @@ function createProductDelivery({
       } catch (error) {
         if (signal.aborted) return CANCELLED;
         console.error(`The installer of ${item.fileName} was not used.`, error);
-        return answer("stopped");
+        return answer(error.code === "ENOSPC" ? "noSpace" : "stopped");
       }
       await mark(saved.path, { platform });
       if (signal.aborted) return CANCELLED;
-      ready = { id, list, item };
+      ready.set(id, { list, item });
       return { ready: true, version: item.version, message: "" };
     } finally {
-      busy = false;
-      running = null;
+      downloads.delete(id);
+      finished();
     }
   }
 
-  function cancel() {
-    running?.abort();
+  // Stops the download of this app, or takes it out of the queue. The others go on.
+  function cancel(id) {
+    downloads.get(id)?.abort();
   }
 
-  // Only for the installer that was just checked, after the person chose Open installer.
+  // Only for an installer that was checked, after the person chose Open installer.
   // `open(file)` answers with an error text or ''.
   async function openInstaller(id, open) {
-    if (busy) return answer("busy");
-    if (ready?.id !== id) return answer("stopped");
-    const { list, item } = ready;
-    busy = true;
+    if (downloads.has(id) || opening.has(id)) return answer("busy");
+    if (!ready.has(id)) return answer("stopped");
+    const { list, item } = ready.get(id);
+    opening.add(id);
     try {
       const { downloadAppPackage } = await loadResourceDelivery();
       let saved;
@@ -253,15 +304,16 @@ function createProductDelivery({
         });
       } catch (error) {
         console.error(`The installer ${item.fileName} was not opened.`, error);
-        ready = null;
+        ready.delete(id);
         return answer("stopped");
       }
       const problem = await open(saved.path);
       if (problem) throw new Error(problem);
-      ready = null;
+      openedFiles.add(item.fileName);
+      ready.delete(id);
       return answer("installerOpen", { opened: true, version: item.version });
     } finally {
-      busy = false;
+      opening.delete(id);
     }
   }
 

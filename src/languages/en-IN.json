@@ -258,10 +258,12 @@
     "action.openInstaller": "Open installer",
     "action.tryAgain": "Try again",
     "download.progress": "Downloading {percent}%",
+    "download.waiting": "Waiting for its turn",
     "download.ready": "Checked and ready",
     "result.stopped": "The download stopped. Nothing was installed.",
     "result.offline": "Brightdesk could not reach the internet. The apps on this computer still work. Try again when you are connected.",
     "result.refused": "Brightdesk could not confirm that this download is safe, so nothing was installed. Try again later.",
+    "result.noSpace": "There is not enough free space on this computer for the download. Nothing was installed. Free some space, then try again.",
     "result.busy": "Another download is still going. Try again when it is finished.",
     "result.installerOpen": "The installer is open. Follow its steps to finish.",
     "footer.independent": "Independent software · Not affiliated with Microsoft"

@@ -75,7 +75,7 @@ const SUITE_TRANSLATION_KEYS = [
   'dictionary.title', 'dictionary.protected', 'dictionary.intro', 'dictionary.available', 'dictionary.search', 'dictionary.count', 'dictionary.later', 'dictionary.installed', 'dictionary.licence', 'dictionary.noMatch',
   'bell.title', 'bell.clear', 'bell.empty', 'bell.updates', 'bell.manual', 'bell.automatic', 'bell.manualDescription', 'bell.autoDescription', 'bell.check', 'bell.checking', 'bell.none', 'bell.failed',
   'uninstall.question', 'uninstall.detail', 'uninstall.cancel', 'result.unreleased', 'result.latest', 'result.opened',
-  'action.openInstaller', 'action.tryAgain', 'download.progress', 'download.ready', 'result.stopped', 'result.offline', 'result.refused', 'result.busy', 'result.installerOpen', 'footer.independent'
+  'action.openInstaller', 'action.tryAgain', 'download.progress', 'download.waiting', 'download.ready', 'result.stopped', 'result.offline', 'result.refused', 'result.noSpace', 'result.busy', 'result.installerOpen', 'footer.independent'
 ];
 
 const BASE_TRANSLATION_KEYS = [

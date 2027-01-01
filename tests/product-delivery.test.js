@@ -225,8 +225,17 @@ test("switched on, Install reports its progress and opens neither the browser no
     "products:get",
     {
       isOn: true,
-      install: async (id, { installedVersion, onProgress, ...more }) => {
+      install: async (
+        id,
+        { installedVersion, onProgress, onWaiting, ...more },
+      ) => {
         assert.deepEqual([id, installedVersion, more], ["pages", "0.1.0", {}]);
+        onWaiting();
+        const [channel, { id: app, waiting }] = sent.pop();
+        assert.deepEqual(
+          [channel, app, waiting],
+          ["products:progress", "pages", true],
+        );
         for (const received of [0, 1, 500, 501, 1000])
           onProgress({ received, total: 1000 });
         sender.closed = true;
@@ -255,12 +264,12 @@ test("switched on, Install reports its progress and opens neither the browser no
 test("Cancel and Open installer reach the download, and only from the Suite's own window", async () => {
   const asked = [];
   const delivery = {
-    cancel: () => asked.push("cancel"),
+    cancel: (id) => asked.push(`cancel ${id}`),
     openInstaller: async (id, open) => asked.push([id, await open("x.deb")]),
   };
   await pressButton("products:cancel", delivery);
   await pressButton("products:open-installer", delivery);
-  assert.deepEqual(asked, ["cancel", ["pages", "opened x.deb"]]);
+  assert.deepEqual(asked, ["cancel pages", ["pages", "opened x.deb"]]);
   for (const channel of ["products:cancel", "products:open-installer"])
     assert.throws(
       () => pressButton(channel, delivery, { stranger: true }),
@@ -445,17 +454,17 @@ test("cancelling stops at once, says nothing and leaves nothing behind", async (
   const { start, press, opened, saved } = computer(t, site);
   const delivery = start();
   const cancelled = { cancelled: true, message: "" };
-  delivery.cancel();
+  delivery.cancel("pages");
   // While it downloads, and while the list is still being read.
   assert.deepEqual(
     await press(delivery, "pages", {
-      onProgress: ({ received }) => received && delivery.cancel(),
+      onProgress: ({ received }) => received && delivery.cancel("pages"),
     }),
     cancelled,
   );
   assert.deepEqual([opened(), saved()], [0, []]);
   const early = press(delivery);
-  delivery.cancel();
+  delivery.cancel("pages");
   assert.deepEqual(await early, cancelled);
   assert.deepEqual([opened(), saved()], [0, []]);
   assert.equal((await press(delivery)).opened, true);
@@ -526,26 +535,162 @@ test("it offers an app only when there is something newer", async (t) => {
   await assert.rejects(press(delivery, "outlook"), /Unsupported/);
 });
 
-test("one download at a time, and only the newest installer is kept", async (t) => {
-  const site = await github();
-  const { start, press, openFile, saved } = computer(t, site);
+/** Holds every installer back until the test lets it go. */
+function holdInstallers(site) {
+  const held = new Map();
+  site.answer = (name, { signal } = {}) => {
+    if (!name.endsWith(".deb")) return null;
+    return new Promise((resolve, reject) => {
+      held.set(name.split("-")[1], () =>
+        resolve(new Response(site.files.get(name))),
+      );
+      signal?.addEventListener("abort", () => reject(signal.reason));
+    });
+  };
+  const fetching = async (app) => {
+    for (let i = 0; i < 200 && !held.has(app); i += 1)
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.ok(held.has(app), `${app} is being fetched`);
+  };
+  return {
+    held,
+    fetching,
+    letGo: async (app) => {
+      await fetching(app);
+      held.get(app)();
+    },
+  };
+}
+
+test("apps asked for together are fetched one at a time, in that order", async (t) => {
+  const site = await github({ apps: ["pages", "sheets", "notes"] });
+  const { start, openFile, opened, saved } = computer(t, site);
+  const { held, fetching, letGo } = holdInstallers(site);
   const delivery = start();
-  const first = delivery.install("pages");
-  assert.deepEqual(await press(delivery, "sheets"), problem("busy"));
+  const waiting = [];
+  const ask = (id) =>
+    delivery.install(id, { onWaiting: () => waiting.push(id) });
+  const all = ["pages", "sheets", "notes"].map(ask);
+  await fetching("pages");
+  assert.deepEqual(waiting, ["sheets", "notes"]);
+  assert.deepEqual([...held.keys()], ["pages"], "only one is fetched");
+  assert.deepEqual(await ask("pages"), problem("busy"), "asked for twice");
+  assert.deepEqual(await ask("notes"), problem("busy"), "already waiting");
+
+  await letGo("pages");
+  assert.equal((await all[0]).ready, true);
+  await fetching("sheets");
+  assert.deepEqual([...held.keys()], ["pages", "sheets"]);
+  // A finished installer can be opened while the next one is on its way.
+  assert.equal((await delivery.openInstaller("pages", openFile)).opened, true);
+  await letGo("sheets");
+  await letGo("notes");
   assert.deepEqual(
-    await delivery.openInstaller("pages", openFile),
-    problem("busy"),
+    (await Promise.all(all)).map((result) => result.ready),
+    [true, true, true],
   );
-  assert.equal((await first).ready, true);
-  assert.equal((await press(delivery, "sheets")).opened, true);
-  assert.deepEqual(
-    await delivery.openInstaller("pages", openFile),
-    problem("stopped"),
+  // An installer that was opened may still be running, so its file has to stay.
+  assert.deepEqual(saved().sort(), [
+    "brightdesk-notes-0.1.0-amd64.deb",
+    "brightdesk-pages-0.1.0-amd64.deb",
+    "brightdesk-sheets-0.1.0-amd64.deb",
+  ]);
+  for (const id of ["notes", "sheets"])
+    assert.equal((await delivery.openInstaller(id, openFile)).opened, true);
+  assert.equal(opened(), 3);
+});
+
+test("Cancel stops only its own app, also while that app is waiting", async (t) => {
+  const site = await github({ apps: ["pages", "sheets", "notes"] });
+  const { start, saved } = computer(t, site);
+  const { held, fetching, letGo } = holdInstallers(site);
+  const delivery = start();
+  const [pages, sheets, notes] = ["pages", "sheets", "notes"].map((id) =>
+    delivery.install(id),
   );
+  await fetching("pages");
+  delivery.cancel("sheets");
+  assert.deepEqual(await sheets, { cancelled: true, message: "" });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.deepEqual([...held.keys()], ["pages"], "nobody jumps the queue");
+  delivery.cancel("database");
+  delivery.cancel("pages");
+  assert.deepEqual(await pages, { cancelled: true, message: "" });
+  await letGo("notes");
+  assert.equal((await notes).ready, true);
+  assert.equal(held.has("sheets"), false, "a cancelled app is never fetched");
+  assert.deepEqual(saved(), ["brightdesk-notes-0.1.0-amd64.deb"]);
+});
+
+test("an app that fails does not hold up the next one", async (t) => {
+  const site = await github();
+  const { start } = computer(t, site);
+  site.answer = (name) =>
+    name.includes("pages") ? new Response("damaged", { status: 200 }) : null;
+  const delivery = start();
+  const both = [delivery.install("pages"), delivery.install("sheets")];
+  assert.deepEqual(await both[0], problem("stopped"));
+  assert.equal((await both[1]).ready, true);
+});
+
+test("installers of an earlier start that nobody wants any more are removed", async (t) => {
+  const site = await github();
+  const { start, press, saved } = computer(t, site);
+  await press(start(), "pages");
+  assert.deepEqual(saved(), ["brightdesk-pages-0.1.0-amd64.deb"]);
+  await press(start(), "sheets");
   assert.deepEqual(saved(), ["brightdesk-sheets-0.1.0-amd64.deb"]);
 });
 
-test("Open installer is only for the app that was asked for last", async (t) => {
+test("a full disk is found before the download, and it works again once there is space", async (t) => {
+  const site = await github();
+  let free = 5;
+  const { start, press, saved } = computer(t, site, {
+    freeSpace: async () => free,
+  });
+  const delivery = start();
+  assert.deepEqual(await press(delivery), problem("noSpace"));
+  assert.equal(site.installersFetched(), 0, "nothing is fetched for nothing");
+  assert.deepEqual(saved(), []);
+  free = 1e9;
+  assert.equal((await delivery.install("pages")).ready, true);
+  free = 0;
+  // The checked copy is on the disk already, so it needs no more space.
+  assert.equal((await press(delivery)).opened, true);
+  // A computer that does not say how much is free is not refused.
+  free = null;
+  assert.equal((await press(delivery, "sheets")).opened, true);
+});
+
+test("a disk that fills up halfway is explained in the same way", async (t) => {
+  const site = await github();
+  site.answer = (name) =>
+    name.endsWith(".deb")
+      ? new Response(
+          new ReadableStream({
+            pull: (controller) =>
+              controller.error(
+                Object.assign(new Error("no space left on device"), {
+                  code: "ENOSPC",
+                }),
+              ),
+          }),
+        )
+      : null;
+  const { start, press, saved } = computer(t, site);
+  assert.deepEqual(await press(start()), problem("noSpace"));
+  assert.deepEqual(saved(), []);
+});
+
+test("the free space of a real folder is read from the computer", async (t) => {
+  const site = await github();
+  const { start, press } = computer(t, site);
+  const asked = t.mock.method(require("node:fs/promises"), "statfs");
+  assert.equal((await press(start())).opened, true);
+  assert.equal(asked.mock.callCount(), 1);
+});
+
+test("Open installer is only for an app whose installer was checked", async (t) => {
   const site = await github();
   const { start, openFile, opened } = computer(t, site);
   const delivery = start();
@@ -557,10 +702,16 @@ test("Open installer is only for the app that was asked for last", async (t) => 
   site.online = false;
   assert.deepEqual(await delivery.install("sheets"), problem("offline"));
   assert.deepEqual(
-    await delivery.openInstaller("pages", openFile),
+    await delivery.openInstaller("sheets", openFile),
     problem("stopped"),
   );
   assert.equal(opened(), 0);
+  assert.equal((await delivery.openInstaller("pages", openFile)).opened, true);
+  assert.deepEqual(
+    await delivery.openInstaller("pages", openFile),
+    problem("stopped"),
+    "an opened installer is not offered twice",
+  );
 });
 
 test("an installer that does not open is reported", async (t) => {

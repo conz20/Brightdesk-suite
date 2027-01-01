@@ -377,10 +377,10 @@ test('choosing Arabic installs it, turns the window around and translates the ca
 // A Suite with a download that the test controls.
 async function startDownloads(check, changes = {}) {
   const calls = [];
-  let report; let finish;
+  let report; const finishing = {};
   const bridge = {
     onProductProgress: callback => { report = callback; return () => {}; },
-    getProduct: id => { calls.push(['getProduct', id]); return new Promise(resolve => { finish = resolve; }); },
+    getProduct: id => { calls.push(['getProduct', id]); return new Promise(resolve => { finishing[id] = finishing.last = resolve; }); },
   };
   const { dom, problems } = await startSuite(null, { changes: { listProducts: installed('0.1.0', '0.1.0'), findUpdates: { suite: null, products: {}, failed: 0 }, ...changes }, calls, bridge });
   try {
@@ -389,11 +389,12 @@ async function startDownloads(check, changes = {}) {
     const card = id => document.querySelector(`[data-app-id="${id}"]`);
     const buttons = id => [...card(id).querySelectorAll('.app-install-action')];
     await check({
-      document, calls, card, settle,
+      document, calls, card, buttons, settle,
       labels: id => buttons(id).map(button => button.textContent),
       press: async (id, label) => { buttons(id).find(button => button.textContent === label).click(); await settle(); },
       report: (id, percent) => report({ id, percent, received: percent * 1.2e6, total: 1.2e8 }),
-      finish: async result => { finish(result); await settle(); },
+      reportWaiting: id => report({ id, waiting: true }),
+      finish: async (result, id = 'last') => { finishing[id](result); await settle(); },
       message: id => { const status = card(id).querySelector('p.app-card-message'); return status && !status.hidden ? status.textContent : ''; },
       bar: id => card(id).querySelector('[role="progressbar"]')
     });
@@ -443,7 +444,7 @@ test('Cancel stops the download and leaves the card as it was', async () => {
 
 test('a download that fails says why and offers Try again', async () => {
   await startDownloads(async ({ calls, card, labels, press, report, finish, message }) => {
-    for (const [reason, words] of [['stopped', /^The download stopped\. Nothing was installed\.$/], ['offline', /could not reach the internet.*still work/], ['refused', /could not confirm that this download is safe/]]) {
+    for (const [reason, words] of [['stopped', /^The download stopped\. Nothing was installed\.$/], ['offline', /could not reach the internet.*still work/], ['refused', /could not confirm that this download is safe/], ['noSpace', /not enough free space.*Nothing was installed/]]) {
       await press('sheets', labels('sheets')[0]);
       if (reason === 'stopped') report('sheets', 30);
       await finish({ opened: false, reason, message: 'x' });
@@ -451,19 +452,53 @@ test('a download that fails says why and offers Try again', async () => {
       assert.match(message('sheets'), words);
       assert.equal(card('sheets').querySelector('p.app-card-message').classList.contains('alert'), true);
     }
-    assert.equal(calls.filter(([name]) => name === 'getProduct').length, 3);
+    assert.equal(calls.filter(([name]) => name === 'getProduct').length, 4);
   });
 });
 
-test('a second app cannot disturb a download that is going', async () => {
-  await startDownloads(async ({ labels, press, report, finish, message, bar }) => {
+test('a second app waits for its turn, and every card keeps its own state', async () => {
+  const opened = { opened: true, reason: 'installerOpen', message: 'x' };
+  await startDownloads(async ({ calls, card, labels, press, report, reportWaiting, finish, message, bar }) => {
     await press('sheets', 'Install'); report('sheets', 30);
-    await press('database', 'Install');
-    await finish({ opened: false, reason: 'busy', message: 'x' });
-    assert.match(message('database'), /Another download is still going/);
-    assert.deepEqual([labels('sheets'), labels('database')], [['Cancel'], ['Install']]);
+    await press('database', 'Install'); reportWaiting('database');
+    await press('lists', 'Install'); reportWaiting('lists');
+    for (const id of ['database', 'lists']) {
+      assert.deepEqual([labels(id), message(id), bar(id)], [['Cancel'], 'Waiting for its turn', null]);
+      assert.equal(card(id).children.length, 4, 'the parts of the cards must stay in line');
+    }
+    assert.deepEqual(labels('sheets'), ['Cancel']);
     report('sheets', 31);
     assert.equal(bar('sheets').getAttribute('aria-valuenow'), '31');
+
+    await press('database', 'Cancel');
+    assert.deepEqual(calls.filter(([name]) => name === 'cancelProduct'), [['cancelProduct', 'database']]);
+    await finish({ cancelled: true, message: '' }, 'database');
+    assert.deepEqual([labels('database'), message('database')], [['Install'], '']);
+    assert.deepEqual([labels('sheets'), labels('lists')], [['Cancel'], ['Cancel']]);
+
+    await finish({ ready: true, version: '0.1.0', message: '' }, 'sheets');
+    report('lists', 5);
+    assert.deepEqual([labels('sheets'), message('sheets')], [['Open installer'], 'Checked and ready']);
+    assert.equal(bar('lists').getAttribute('aria-valuenow'), '5');
+    await press('sheets', 'Open installer');
+    assert.equal(message('sheets'), 'The installer is open. Follow its steps to finish.');
+    assert.equal(bar('lists').getAttribute('aria-valuenow'), '5');
+    await finish({ opened: false, reason: 'stopped', message: 'x' }, 'lists');
+    await press('database', 'Install');
+    assert.deepEqual([labels('lists'), message('lists')], [['Try again'], 'The download stopped. Nothing was installed.'], 'another app does not hide why this one stopped');
+  }, { openInstaller: opened });
+});
+
+test('a download whose turn comes does not take the person to another page or move the keyboard', async () => {
+  await startDownloads(async ({ document, buttons, press, report, reportWaiting, finish }) => {
+    await press('sheets', 'Install'); report('sheets', 30);
+    await press('lists', 'Install'); reportWaiting('lists');
+    buttons('lists')[0].focus();
+    await finish({ ready: true, version: '0.1.0', message: '' }, 'sheets');
+    assert.equal(document.activeElement, buttons('lists')[0], 'the keyboard stays on the card in use');
+    document.getElementById('files-nav').click();
+    report('lists', 1);
+    assert.equal(document.getElementById('files-nav').getAttribute('aria-current'), 'page');
   });
 });
 
