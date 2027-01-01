@@ -84,10 +84,10 @@ test('integrated Suite Node.js and Rust pins are consistent across CI and setup 
   assert.equal(read('.node-version').trim(), '26.15.1');
   assert.match(read('scripts/setup/bootstrap-dev.js'), /26\.15\.1/);
   assert.match(read('AGENTS.md'), /exactly Node\.js \*\*26\.15\.1 LTS\*\*/);
-  assert.match(read('docs/RUST_ENGINE_INTEGRATION.md'), /1\.100\.1/);
+  assert.match(read('docs/RUST_ENGINE_INTEGRATION.md'), /1\.101\.0/);
   const workflowFiles = fs.readdirSync(path.join(root, '.github', 'workflows'))
     .filter(file => /\.ya?ml$/i.test(file))
     .map(file => read('.github/workflows/' + file));
   assert.ok(workflowFiles.some(source => /node-version:\s*['"]?26\.15\.1/.test(source)));
-  assert.ok(workflowFiles.some(source => /toolchain:\s*1\.100\.1/.test(source)));
+  assert.ok(workflowFiles.some(source => /toolchain:\s*1\.101\.0/.test(source)));
 });

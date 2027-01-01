@@ -55,7 +55,7 @@ A repository existing is not the same as a package being implemented, published 
 2. The Suite owns the desktop shell, product catalogue, integrated navigation, first-run experience and combined installer orchestration. It must not become a duplicate source of truth for product internals.
 3. Brightdesk-AI remains a private engineering control plane. It may assist audits and approved development work, but is never a customer runtime dependency and is excluded from customer packages.
 4. Shared libraries do not depend on product repositories. Products consume versioned interfaces only after contract tests pass.
-5. Respect the approved current toolchain targets (Node.js 26.15.1 LTS and Rust 1.100.1) while updating each repository's own pins, lockfiles and workflows through reviewed changes. Preserve Rust and all other existing languages; do not describe a target as adopted until the repository's main branch confirms it.
+5. Respect the approved current toolchain targets (Node.js 26.15.1 LTS and Rust 1.101.0) while updating each repository's own pins, lockfiles and workflows through reviewed changes. Preserve Rust and all other existing languages; do not describe a target as adopted until the repository's main branch confirms it.
 6. No new paid services, paid runners, metered model APIs or subscription dependencies.
 7. Use local-first data handling and explicit import/export boundaries.
 8. A product is not "up and running" until its tests pass and its packaged build has been installed and exercised on the target operating system.

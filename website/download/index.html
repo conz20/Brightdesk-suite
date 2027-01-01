@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Download Brightdesk</title>
+    <meta
+      name="description"
+      content="Download Brightdesk for Windows, Mac and Linux. Ten free programs that work without internet."
+    />
+    <link rel="icon" href="../../src/assets/brand/brightdesk-suite-mark.svg" />
+    <style>
+      /* The colours are those of the Suite's own window (src/suite-shell.css). */
+      :root {
+        color-scheme: light dark;
+        --canvas: #f4f6fa;
+        --surface: #ffffff;
+        --line: #e0e6ef;
+        --line-strong: #cdd6e4;
+        --ink: #1b2941;
+        --text: #4d5d75;
+        --accent: #5b57d9;
+        --accent-hover: #4642b8;
+        --tint: #efeefe;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --canvas: #1b1b1e;
+          --surface: #27272b;
+          --line: #38383e;
+          --line-strong: #55555e;
+          --ink: #f3f3f6;
+          --text: #b9bac4;
+          --accent: #625ee0;
+          --accent-hover: #5450cc;
+          --tint: #302f4d;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--text);
+        font:
+          16px/1.55 "Segoe UI Variable Text",
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      main,
+      header,
+      footer {
+        width: min(1040px, 100% - 40px);
+        margin-inline: auto;
+      }
+      header { display: flex; align-items: center; gap: 12px; padding: 28px 0 0; color: var(--ink); font-size: 1.2rem; font-weight: 650; }
+      header img { width: 40px; height: 40px; }
+      h1,
+      h2,
+      h3 {
+        color: var(--ink);
+        line-height: 1.2;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(2rem, 5vw, 2.9rem);
+        font-weight: 650;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        font-size: 1.35rem;
+        font-weight: 650;
+      }
+      h3 {
+        font-size: 1rem;
+        font-weight: 600;
+      }
+      p {
+        margin: 0;
+        max-width: 62ch;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 48px 0 28px;
+      }
+      .top p {
+        margin-top: 12px;
+        font-size: 1.08rem;
+      }
+      .computers {
+        display: inline-flex;
+        padding: 4px;
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        background: var(--surface);
+      }
+      .computers button {
+        min-height: 44px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: var(--text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .computers button:hover {
+        color: var(--ink);
+      }
+      .computers button[aria-pressed="true"] {
+        background: var(--accent);
+        color: #fff;
+      }
+      #note {
+        max-width: none;
+        padding: 14px 18px;
+        margin-bottom: 20px;
+        border-radius: 12px;
+        background: var(--tint);
+        color: var(--ink);
+      }
+
+      .suite,
+      .product {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 16px;
+      }
+      .suite {
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--surface);
+      }
+      .suite > img {
+        width: 64px;
+        height: 64px;
+      }
+      .suite p {
+        margin-top: 4px;
+      }
+      .each {
+        margin: 44px 0 6px;
+      }
+      .products {
+        list-style: none;
+        margin: 14px 0 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+        column-gap: 40px;
+      }
+      .product {
+        padding: 16px 0;
+        border-top: 1px solid var(--line);
+        min-height: 81px;
+      }
+      .product > img {
+        width: 48px;
+        height: 48px;
+      }
+      .product p {
+        font-size: 0.94rem;
+      }
+      .get {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: end;
+      }
+      .get a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 16px;
+        border-radius: 9px;
+        font-weight: 600;
+        font-size: 0.94rem;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .main {
+        background: var(--accent);
+        color: #fff;
+      }
+      .main:hover {
+        background: var(--accent-hover);
+      }
+      .other {
+        border: 1px solid var(--line-strong);
+        color: var(--ink);
+      }
+      .other:hover {
+        border-color: var(--accent);
+      }
+      .quiet {
+        font-size: 0.9rem;
+        white-space: nowrap;
+      }
+
+      .help {
+        margin-top: 56px;
+        padding: 32px 0 8px;
+        border-top: 1px solid var(--line-strong);
+      }
+      .help > * + * {
+        margin-top: 14px;
+      }
+      .help ol {
+        margin-bottom: 0;
+        padding-left: 1.4em;
+        max-width: 62ch;
+      }
+      .help li + li {
+        margin-top: 8px;
+      }
+      strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      code {
+        font:
+          0.9em ui-monospace,
+          "Cascadia Code",
+          Menlo,
+          monospace;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 2px 6px;
+        overflow-wrap: anywhere;
+      }
+      footer {
+        padding: 40px 0 56px;
+        font-size: 0.92rem;
+      }
+
+      @media (max-width: 560px) {
+        .top {
+          padding-top: 36px;
+        }
+        .computers {
+          width: 100%;
+        }
+        .computers button {
+          flex: 1;
+          padding: 0 8px;
+        }
+        .suite {
+          grid-template-columns: auto 1fr;
+        }
+        .suite .get {
+          grid-column: 1 / -1;
+          justify-content: start;
+        }
+        .product {
+          gap: 12px;
+        }
+        .product .get {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .product .get a {
+          justify-content: center;
+        }
+        .product .quiet {
+          white-space: normal;
+          text-align: right;
+          max-width: 6.5em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header><img src="../../src/assets/brand/brightdesk-suite-mark.svg" alt="" />Brightdesk</header>
+    <main>
+      <div class="top">
+        <div>
+          <h1>Download Brightdesk</h1>
+          <p>
+            Ten free programs for your computer. They work without internet, and
+            your work stays with you.
+          </p>
+        </div>
+        <div class="computers" role="group" aria-label="Your computer">
+          <button type="button" data-computer="windows" aria-pressed="true">
+            Windows
+          </button>
+          <button type="button" data-computer="mac" aria-pressed="false">
+            Mac
+          </button>
+          <button type="button" data-computer="linux" aria-pressed="false">
+            Linux
+          </button>
+        </div>
+      </div>
+      <p id="note" role="status" hidden></p>
+      <noscript
+        ><p>
+          This page needs JavaScript to find the newest installers. You can also
+          look for them on
+          <a href="https://github.com/conz20">Brightdesk on GitHub</a>.
+        </p></noscript
+      >
+
+      <section
+        class="suite"
+        data-repository="Brightdesk-suite"
+        data-name="Brightdesk Office Suite"
+      >
+        <img src="../../src/assets/brand/brightdesk-suite-mark.svg" alt="" />
+        <div>
+          <h2>Brightdesk Office Suite</h2>
+          <p>
+            One place to open and update the ten programs. You install each
+            program you want separately.
+          </p>
+        </div>
+        <div class="get"></div>
+      </section>
+
+      <h2 class="each">Or choose just the ones you need</h2>
+      <p>Each one works by itself, without the Suite.</p>
+      <ul class="products">
+        <li
+          class="product"
+          data-repository="Brightdesk-Pages"
+          data-name="Brightdesk Pages"
+        >
+          <img src="../../assets/icons/pages.svg" alt="" />
+          <div>
+            <h3>Pages</h3>
+            <p>Write and format documents</p>
+          </div>
+          <div class="get"></div>
+        </li>
+        <li
+          class="product"
+          data-repository="Brightdesk-Sheets"
+          data-name="Brightdesk Sheets"
+        >
+          <img src="../../assets/icons/sheets.svg" alt="" />
+          <div>
+            <h3>Sheets</h3>
+            <p>Create and edit spreadsheets</p>
+          </div>
+          <div class="get"></div>
+        </li>
+        <li
+          class="product"
+          data-repository="Brightdesk-Decks"
+          data-name="Brightdesk Decks"
+        >
+          <img src="../../assets/icons/decks.svg" alt="" />
+          <div>
+            <h3>Decks</h3>
+            <p>Create and show presentations</p>
+          </div>
+          <div class="get"></div>
+        </li>
+        <li
+          class="product"
+          data-repository="Brightdesk-Notes"
+          data-name="Brightdesk Notes"
+        >
+          <img src="../../assets/icons/notes.svg" alt="" />
+          <div>
+            <h3>Notes</h3>
+            <p>Keep notes in notebooks</p>
+          </div>
+          <div class="get"></div>
+        </li>
+        <li
+          class="product"
+          data-repository="Brightdesk-Database"
+          data-name="Brightdesk Database"
+        >
+          <img src="../../assets/icons/database.svg" alt="" />
+          <div>
+            <h3>Database</h3>
+            <p>Build and search databases</p>
+          </div>
+          <div class="get"></div>
+        </li>
+        <li
+          class="product"
+          data-repository="Brightdesk-Forms"
+          data-name="Brightdesk Forms"
+        >
+          <img src="../../assets/icons/forms.svg" alt="" />
+          <div>
+            <h3>Forms</h3>
+            <p>Build forms and collect answers</p>
+          </div>
+          <div class="get"></div>
+        </li>
+        <li
+          class="product"
+          data-repository="Brightdesk-Lists"
+          data-name="Brightdesk Lists"
+        >
+          <img src="../../assets/icons/lists.svg" alt="" />
+          <div>
+            <h3>Lists</h3>
+            <p>Keep track of things in lists</p>
+          </div>
+          <div class="get"></div>
+        </li>
+        <li
+          class="product"
+          data-repository="Brightdesk-Planner"
+          data-name="Brightdesk Planner"
+        >
+          <img src="../../assets/icons/planner.svg" alt="" />
+          <div>
+            <h3>Planner</h3>
+            <p>Plan projects and schedules</p>
+          </div>
+          <div class="get"></div>
+        </li>
+        <li
+          class="product"
+          data-repository="Brightdesk-To-Do"
+          data-name="Brightdesk To Do"
+        >
+          <img src="../../assets/icons/to-do.svg" alt="" />
+          <div>
+            <h3>To Do</h3>
+            <p>Organise tasks and due dates</p>
+          </div>
+          <div class="get"></div>
+        </li>
+        <li
+          class="product"
+          data-repository="Brightdesk-Workspace"
+          data-name="Brightdesk Workspace"
+        >
+          <img src="../../assets/icons/workspace.svg" alt="" />
+          <div>
+            <h3>Workspace</h3>
+            <p>Keep projects and notes together</p>
+          </div>
+          <div class="get"></div>
+        </li>
+      </ul>
+
+      <section class="help" data-for="windows" hidden>
+        <h2>Installing on Windows</h2>
+        <ol>
+          <li>Click <strong>Download</strong> and open the file.</li>
+          <li>Follow the installer.</li>
+        </ol>
+        <p>You need 64-bit Windows 10 or later.</p>
+      </section>
+      <section class="help" data-for="mac" hidden>
+        <h2>Installing on a Mac</h2>
+        <ol>
+          <li>Click <strong>Download</strong> and open the file.</li>
+          <li>Drag Brightdesk onto <strong>Applications</strong>, then open it.</li>
+        </ol>
+        <p>You need macOS 13 or later. It runs on Apple-chip and Intel Macs.</p>
+      </section>
+      <section class="help" data-for="linux" hidden>
+        <h2>Installing on Linux</h2>
+        <p>
+          On Ubuntu, Debian and systems like them, click
+          <strong>Download</strong>, open the file and choose Install. On other
+          systems, use the AppImage. You need a 64-bit Intel or AMD computer.
+        </p>
+      </section>
+    </main>
+    <footer>
+      Brightdesk is an independent product.
+      <a href="https://github.com/conz20/Brightdesk-suite/blob/main/docs/PRIVACY.md">Privacy</a> ·
+      <a href="https://github.com/conz20/Brightdesk-suite/blob/main/docs/CODE_SIGNING_POLICY.md">Code signing policy</a>
+    </footer>
+    <script src="download.js"></script>
+  </body>
+</html>

@@ -1,5 +1,18 @@
 # Brightdesk agent checkpoint
 
+## 1 January 2027, early morning Sydney (chat with the owner)
+
+- **Merged by the owner's account, before its checks ran:** Suite #295 (try out the Suite's installers). Its checks have since passed on Windows and Linux. The Mac is not proven: the Intel job was skipped.
+- **Pull requests open, waiting for their checks:** Sheets #231, Decks #243 (after Decks #237), Notes #239, Database #197, Forms #187, Lists #159, Planner #178, To Do #177, Workspace #186, Pages #504, Suite #297. All eleven: Mac install window with the product's own icon (the owner approved the background) and details for Linux software centres. Sheets and Decks also open files by double-click. Lists is now linked to its own Linux menu entry.
+- **Notes #240** (after Notes #233): File > Open replaced every notebook without a question. A text file is now a new page, and a project is opened only after a backup.
+- **Download page** for the Suite and the ten products in `website/download/`. Not online; it can go online once 0.1.0 is released.
+- **Tests here (Linux x64, Node 26.15.1):** full suites without failures in every repository except Pages, where `tests/english-variants.test.js` also fails on `main`; Pages #497 fixes that. The finished Sheets installers, with the voice engine, passed `scripts/verify-installer.js linux`.
+- **Double-click in the other eight:** To Do, Lists, Planner, Forms and Workspace have no Open command, so there is nothing to switch on. Pages and Database put open work aside first. Pages already opens its own files by double-click. Database and Notes do not have it.
+- **Still open:** the look of the Mac window on a real Mac, and everything on Windows and macOS.
+- **Found and fixed in the same pull requests (afternoon):** the update library sent a lasting number for each computer with every update check, in all eleven programs. Every computer now sends the same word. The steps for getting past a security warning are gone from the Mac windows, the installers' last screens and the customer guides; only the testers' guide keeps them.
+- **Decks #255:** PowerPoint sections and some slide titles were lost in installed copies, because of the Rust helper the source tests run without.
+- **Signing:** `docs/CODE_SIGNING_POLICY.md` and `docs/PRIVACY.md` are ready for SignPath Foundation. Nothing has been applied for.
+
 ## Latest run: 30 December 2026, late night Sydney (scheduled cloud run, from 11:17 UTC)
 
 **Result: one new draft pull request; nothing merged.** GitHub Actions had started almost nothing for over an hour: every check on `main` of all ten apps and the Suite was still queued (Decks had 45 runs waiting).
@@ -11,9 +24,9 @@
 - **Owner decision, still open:** `chore/node-26.15.1` (Suite #280 and every app) changes the Node pin.
 
 ### Next tasks (in order)
-1. Merge Decks #215 and Forms #171 once every check on their newest commit passes; record Decks and Forms OF-004 in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`. Close nothing of another chat's.
-2. After 1 January 2027: Lists #142 (Save and Open windows; merge when green, then record Lists OF-004 in the tracker), then Voice #61; Lists #141 (seed copy) belongs to another chat.
-3. Done on 1 January 2027: [Planner #185](https://github.com/conz20/Brightdesk-Planner/pull/185), merged as `26b3afd1`, adds "OF-004 export PDF" (File > Export > PDF document through the Save window). It passed on the Linux program built from the branch (Linux x64, `xvfb-run`), and it failed as it should when Planner was made to write an empty PDF. Still owed: the Windows and Linux installer jobs on GitHub ([run 53070804890](https://github.com/conz20/Brightdesk-Planner/actions/runs/53070804890), queued). Record Planner OF-004 export in the tracker when they pass.
+1. Done: Decks #215 merged and is in the tracker. Forms #171 was closed unmerged; the same Save and Open window checks came in through Forms #170, which is in the tracker.
+2. Done: Lists #142 merged and is in the tracker; Voice #61 merged. Lists #141 (seed copy) belongs to another chat.
+3. Done on 1 January 2027: [Planner #185](https://github.com/conz20/Brightdesk-Planner/pull/185), merged as `26b3afd1`, adds "OF-004 export PDF" (File > Export > PDF document through the Save window). It passed on the Linux program built from the branch (Linux x64, `xvfb-run`), and it failed as it should when Planner was made to write an empty PDF. Still owed: the Windows and Linux installer jobs on GitHub. A push to `main` only runs the tests; the installers and the installed-program check are built by the nightly scheduled run (cron `37 15 * * *`, 15:37 UTC), which never publishes. Record Planner OF-004 export in the tracker when that run passes.
 4. Then failing checks on `main`, and the other open items in the tracker.
 
 ## 30 December 2026, night Sydney (scheduled cloud run, 10:20 to 11:20 UTC)
@@ -81,7 +94,9 @@ The owner approved connecting the Suite to Resource Delivery, switched off.
 - **To change `src/resource-delivery/`:** change Brightdesk-Resource-Delivery, copy the files again and update `SOURCE.json`. A test compares them.
 - **How it looks:** the owner was shown six designs on 30 December 2026 and let the recommended one go ahead: the bar under the button. Do not restyle it without asking.
 - **Checked on Linux:** the real window with a practice key and a slow practice download, in light and dark: progress, Cancel, a dropped connection, Try again and Open installer.
-- **Not verified:** a real list and real installers, because none has been published; the window on Windows and macOS; the nine new sentences by people who speak the 51 other languages.
+- **Merged, 1 January 2027:** [#281](https://github.com/conz20/Brightdesk-suite/pull/281), with #277 in it.
+- **Window check, 1 January 2027:** `tests/window/download-window.cjs` presses the buttons of the real window. The *Suite download window* workflow runs it on Windows, macOS and Linux and keeps the pictures. Read its run for the result on each system.
+- **Not verified:** a real list and real installers, because none has been published; the window by hand on Windows and macOS; the nine new sentences by people who speak the 51 other languages.
 
 ## Suite languages — 20 December 2026 (interactive cloud session)
 

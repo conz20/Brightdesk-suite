@@ -1,6 +1,6 @@
 # Brightdesk project memory
 
-The current stable baseline is Node.js 26.15.1 LTS, Rust 1.100.1 stable, Electron 45.8.2 stable (bundled Node.js 24.24.0) and electron-builder 26.18.1 stable. The owner has granted standing permission to move Brightdesk to newer official stable, non-prerelease versions across the portfolio without version-by-version approval. Verify official release sources, then align manifests, lockfiles, runtime selectors, bootstrap scripts, CI, tests and documentation together.
+The current stable baseline is Node.js 26.15.1 LTS, Rust 1.101.0 stable, Electron 45.8.3 stable (bundled Node.js 24.24.0) and electron-builder 26.18.1 stable. The owner has granted standing permission to move Brightdesk to newer official stable, non-prerelease versions across the portfolio without version-by-version approval. Verify official release sources, then align manifests, lockfiles, runtime selectors, bootstrap scripts, CI, tests and documentation together.
 
 The approved product scope is fixed at ten apps:
 - Pages
@@ -36,3 +36,10 @@ Do not use a copyright mark as a substitute for the original Brightdesk Suite id
 The owner has directed a **non-MIT Brightdesk Freeware Licence** as the future target for eligible Brightdesk-owned customer software: free of charge, personal and internal-business use, no subscriptions/trials/accounts/activation, and no resale, sublicensing, redistribution or modified proprietary copies without permission. This direction supersedes the previous recommendation to retain MIT as the future target.
 
 This does **not** remove or narrow any existing MIT grants. The current Suite and ten customer-product repositories still contain MIT notices/package declarations, and third-party rights remain separate. Do not replace existing LICENSE files or claim the new licence is active until contributor/rights-holder clearance, written permissions where needed, file-level third-party review, clear version/file boundaries and qualified legal review are complete. The detailed decision and non-operative draft are held in the private Brightdesk-Archives repository.
+
+## Where customers get Brightdesk — owner decision, 1 January 2027
+
+- Brightdesk is never published in the Microsoft Store or the Apple App Store. Do not propose either again.
+- It is a normal program: the customer downloads the installer, installs it and uses it. Do not publish instructions for getting past a security warning, and do not ask a customer to change a security setting.
+- The owner does not want to pay for signing. Nothing has been bought.
+- The free route for Windows is SignPath Foundation. It needs Brightdesk to stay open source, which the freeware licence above would end. The owner has not chosen between them yet, so nothing has been applied for. What is still needed is in `docs/CODE_SIGNING_POLICY.md`.
