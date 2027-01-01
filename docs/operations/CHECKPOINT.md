@@ -94,7 +94,9 @@ The owner approved connecting the Suite to Resource Delivery, switched off.
 - **To change `src/resource-delivery/`:** change Brightdesk-Resource-Delivery, copy the files again and update `SOURCE.json`. A test compares them.
 - **How it looks:** the owner was shown six designs on 30 December 2026 and let the recommended one go ahead: the bar under the button. Do not restyle it without asking.
 - **Checked on Linux:** the real window with a practice key and a slow practice download, in light and dark: progress, Cancel, a dropped connection, Try again and Open installer.
-- **Not verified:** a real list and real installers, because none has been published; the window on Windows and macOS; the nine new sentences by people who speak the 51 other languages.
+- **Merged, 1 January 2027:** [#281](https://github.com/conz20/Brightdesk-suite/pull/281), with #277 in it.
+- **Window check, 1 January 2027:** `tests/window/download-window.cjs` presses the buttons of the real window. The *Suite download window* workflow runs it on Windows, macOS and Linux and keeps the pictures. Read its run for the result on each system.
+- **Not verified:** a real list and real installers, because none has been published; the window by hand on Windows and macOS; the nine new sentences by people who speak the 51 other languages.
 
 ## Suite languages — 20 December 2026 (interactive cloud session)
 

@@ -1,0 +1,71 @@
+name: Suite download window
+
+# Opens the real Suite window and presses its download buttons, with a practice key and a pretend internet.
+# Nothing real is fetched, installed, opened or published.
+on:
+  pull_request:
+    branches: [main]
+    # Only what the download window is made of, because Mac machines are scarce on the free plan.
+    paths:
+      - ".github/workflows/download-window.yml"
+      - "package-lock.json"
+      - "src/app.js"
+      - "src/main.js"
+      - "src/preload.js"
+      - "src/product-delivery.js"
+      - "src/resource-delivery/**"
+      - "src/suite-shell.css"
+      - "tests/window/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer commit on a pull request replaces its older run.
+concurrency:
+  group: brightdesk-suite-download-window-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  window:
+    name: Press the download buttons on ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: Windows
+            runner: windows-latest
+          - system: macOS
+            runner: macos-latest
+          - system: Linux
+            runner: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out Brightdesk
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up required Node.js version
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Press Install, Cancel, Try again and Open installer
+        run: ${{ matrix.system == 'Linux' && 'xvfb-run -a' || '' }} npx --no-install electron ${{ matrix.system == 'Linux' && '--no-sandbox' || '' }} tests/window/download-window.cjs --pictures=download-window-pictures
+
+      - name: Keep the pictures of the window
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Brightdesk-Suite-download-window-${{ matrix.system }}
+          path: download-window-pictures/*.png
+          if-no-files-found: error
+          retention-days: 14
