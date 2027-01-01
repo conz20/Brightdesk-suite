@@ -121,6 +121,8 @@ function createProductDelivery({
   const opening = new Set();
   // Installers that were opened may still be running, so their files stay until the next start of the Suite.
   const openedFiles = new Set();
+  // Downloads that were cut off. Their first part stays, so Try again goes on from there. id: file name
+  const unfinished = new Map();
 
   // Remembering the last accepted list is what stops an older one from being passed off as new.
   async function readLastAccepted() {
@@ -163,12 +165,16 @@ function createProductDelivery({
       (item) => item.target === LIST_NAMES[id] && item.format === format,
     );
 
-  async function download(list, item, { signal, onProgress }) {
-    const { downloadAppPackage } = await loadResourceDelivery();
+  async function download(id, list, item, { signal, onProgress }) {
+    const { downloadAppPackage, partialDownloadName } =
+      await loadResourceDelivery();
     await fs.mkdir(folder, { recursive: true });
+    const firstPart = partialDownloadName(item.sha256);
     // This folder belongs to the Suite. It keeps only what is still wanted, so it cannot grow.
     const wanted = new Set([
       item.fileName,
+      firstPart,
+      ...[...unfinished].filter(([other]) => other !== id).map(([, name]) => name),
       ...openedFiles,
       ...[...ready.values()].map((entry) => entry.item.fileName),
     ]);
@@ -176,11 +182,10 @@ function createProductDelivery({
       if (!wanted.has(name))
         await fs.rm(path.join(folder, name), { recursive: true, force: true });
     }
-    const alreadySaved = await fs
-      .stat(path.join(folder, item.fileName))
-      .catch(() => null);
-    const free = alreadySaved ? null : await freeSpace(folder);
-    if (free !== null && free < item.size)
+    const sizeOf = async (name) =>
+      (await fs.stat(path.join(folder, name)).catch(() => null))?.size ?? 0;
+    const free = (await sizeOf(item.fileName)) ? null : await freeSpace(folder);
+    if (free !== null && free < item.size - (await sizeOf(firstPart)))
       throw Object.assign(new Error("Not enough free space."), {
         code: "ENOSPC",
       });
@@ -195,6 +200,7 @@ function createProductDelivery({
     const options = {
       destination: folder,
       fetchImpl: request,
+      resume: true,
       signal: AbortSignal.any([signal, quiet.signal]),
       onProgress: (progress) => {
         clearTimeout(timer);
@@ -203,8 +209,15 @@ function createProductDelivery({
       },
     };
     try {
-      return await downloadAppPackage(list, item.id, options);
+      const saved = await downloadAppPackage(list, item.id, options);
+      unfinished.delete(id);
+      return saved;
     } catch (error) {
+      // Someone who cancels does not want it any more.
+      if (signal.aborted) {
+        unfinished.delete(id);
+        await fs.rm(path.join(folder, firstPart), { force: true });
+      } else unfinished.set(id, firstPart);
       const saved = path.join(folder, item.fileName);
       if (options.signal.aborted || !(await fs.stat(saved).catch(() => null)))
         throw error;
@@ -265,7 +278,7 @@ function createProductDelivery({
       let saved;
       try {
         onProgress?.({ received: 0, total: item.size });
-        saved = await download(list, item, { signal, onProgress });
+        saved = await download(id, list, item, { signal, onProgress });
       } catch (error) {
         if (signal.aborted) return CANCELLED;
         console.error(`The installer of ${item.fileName} was not used.`, error);

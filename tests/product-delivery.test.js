@@ -414,7 +414,7 @@ test("without internet nothing happens, and it works again without a restart", a
   assert.equal((await press(delivery)).opened, true);
 });
 
-test("a connection that drops or goes quiet halfway leaves nothing behind", async (t) => {
+test("a connection that drops or goes quiet halfway leaves only the first part, and never an installer", async (t) => {
   t.mock.method(console, "error", () => {});
   const site = await github();
   const { start, press, opened, saved } = computer(t, site, {
@@ -443,10 +443,14 @@ test("a connection that drops or goes quiet halfway leaves nothing behind", asyn
   ]) {
     site.answer = half(end);
     assert.deepEqual(await press(delivery), problem("stopped"));
-    assert.deepEqual([opened(), saved()], [0, []]);
+    assert.equal(opened(), 0);
+    assert.equal(saved().length, 1);
+    assert.match(saved()[0], /^\.[0-9a-f]{64}\.partial$/);
   }
+  // This server always sends the whole file, so it starts again.
   site.answer = null;
   assert.equal((await press(delivery)).opened, true);
+  assert.deepEqual(saved(), ["brightdesk-pages-0.1.0-amd64.deb"]);
 });
 
 test("cancelling stops at once, says nothing and leaves nothing behind", async (t) => {
@@ -468,6 +472,102 @@ test("cancelling stops at once, says nothing and leaves nothing behind", async (
   assert.deepEqual(await early, cancelled);
   assert.deepEqual([opened(), saved()], [0, []]);
   assert.equal((await press(delivery)).opened, true);
+});
+
+/** Loses the connection of an app after the first bytes, and then sends only what is asked for. */
+function loseConnection(site, app) {
+  const ranges = [];
+  site.lost = true;
+  site.answer = (name, { headers } = {}) => {
+    if (!name.endsWith(".deb") || !name.includes(app)) return null;
+    ranges.push(headers.Range);
+    const all = site.files.get(name);
+    if (!site.lost) {
+      const from = Number(headers.Range?.match(/\d+/)[0] || 0);
+      return new Response(all.subarray(from), {
+        status: from ? 206 : 200,
+        headers: from
+          ? { "content-range": `bytes ${from}-${all.length - 1}/${all.length}` }
+          : {},
+      });
+    }
+    let sent = false;
+    return new Response(
+      new ReadableStream({
+        pull(controller) {
+          if (sent) return controller.error(new Error("connection lost"));
+          sent = true;
+          controller.enqueue(all.subarray(0, 4));
+        },
+      }),
+    );
+  };
+  return ranges;
+}
+
+test("after a lost connection, Try again goes on where the download stopped", async (t) => {
+  const site = await github();
+  let free = 1e9;
+  const { start, press, openFile, opened, saved } = computer(t, site, {
+    freeSpace: async () => free,
+  });
+  const delivery = start();
+  const ranges = loseConnection(site, "pages");
+  assert.deepEqual(await press(delivery), problem("stopped"));
+  assert.equal(saved().length, 1);
+  assert.match(saved()[0], /^\.[0-9a-f]{64}\.partial$/);
+
+  // Another app in between does not throw the first part away.
+  assert.equal((await delivery.install("sheets")).ready, true);
+  site.lost = false;
+  // Only the rest has to fit on the disk.
+  free = site.files.get("brightdesk-pages-0.1.0-amd64.deb").length - 4;
+  assert.equal((await delivery.install("pages")).ready, true);
+  assert.deepEqual(ranges, [undefined, "bytes=4-"]);
+  assert.equal((await delivery.openInstaller("pages", openFile)).opened, true);
+  assert.equal(opened(), 1);
+  assert.deepEqual(saved().sort(), [
+    "brightdesk-pages-0.1.0-amd64.deb",
+    "brightdesk-sheets-0.1.0-amd64.deb",
+  ]);
+});
+
+test("one byte too little space for the rest is found as well", async (t) => {
+  const site = await github();
+  let free = 1e9;
+  const { start, press } = computer(t, site, { freeSpace: async () => free });
+  const delivery = start();
+  const ranges = loseConnection(site, "pages");
+  assert.deepEqual(await press(delivery), problem("stopped"));
+  site.lost = false;
+  free = site.files.get("brightdesk-pages-0.1.0-amd64.deb").length - 5;
+  assert.deepEqual(await press(delivery), problem("noSpace"));
+  free += 1;
+  assert.equal((await press(delivery)).opened, true);
+  assert.equal(ranges.at(-1), "bytes=4-");
+});
+
+test("the first part is still used after the Suite was closed", async (t) => {
+  const site = await github();
+  const { start, press } = computer(t, site);
+  const ranges = loseConnection(site, "pages");
+  assert.deepEqual(await press(start()), problem("stopped"));
+  site.lost = false;
+  assert.equal((await press(start())).opened, true);
+  assert.equal(ranges.at(-1), "bytes=4-");
+});
+
+test("Cancel after a lost connection leaves nothing behind", async (t) => {
+  const site = await github();
+  const { start, press, saved } = computer(t, site);
+  const delivery = start();
+  loseConnection(site, "pages");
+  assert.deepEqual(await press(delivery), problem("stopped"));
+  const again = await press(delivery, "pages", {
+    onProgress: ({ received }) => received && delivery.cancel("pages"),
+  });
+  assert.deepEqual(again, { cancelled: true, message: "" });
+  assert.deepEqual(saved(), []);
 });
 
 test("a changed installer or a changed list is never opened", async (t) => {

@@ -1,10 +1,10 @@
 {
   "repository": "https://github.com/conz20/Brightdesk-Resource-Delivery",
-  "commit": "0329101cb1bc3734b071483eddade025af773d5e",
+  "commit": "14133d15aa3f751bffd0f5bbff78de42f63c72b8",
   "path": "src",
   "files": {
-    "app-packages.mjs": "9b9080e4d0792aca58f1646f4162538060316ce9",
-    "resource-downloader.mjs": "e974c83e6416d88f883f16c46233a8bbaa6fd376",
+    "app-packages.mjs": "01db86ded2e40ce4ce0afd4a3390261ef0a06881",
+    "resource-downloader.mjs": "e61c53c227a53c31be99b53e63e82cd8c15480ce",
     "resource-manifest.mjs": "d9243d5d82a0eef584a46fcdcd040abd3bea8673",
     "signed-manifest.mjs": "84d96310896198ea7c391c84d5aee9235db039d9"
   },
