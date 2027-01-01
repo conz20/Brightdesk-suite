@@ -100,14 +100,15 @@ The side bar is 76 px wide. This 76 px rail stays in view while a page scrolls. 
 
 ### Keyboard
 
-| Keys | What they do |
-| --- | --- |
-| Ctrl+1, Ctrl+2, Ctrl+3 | Home, Apps, Files |
-| Ctrl+, (comma) | Settings |
-| Up, Down, Home, End | Move inside a three dots menu |
-| Esc | Close a menu or the bell |
-
-On a Mac, use Cmd instead of Ctrl.
+| What it does | Mac | Windows | Linux |
+| --- | --- | --- | --- |
+| Go to Home | Cmd+1 | Ctrl+1 | Ctrl+1 |
+| Go to Apps | Cmd+2 | Ctrl+2 | Ctrl+2 |
+| Go to Files | Cmd+3 | Ctrl+3 | Ctrl+3 |
+| Open Settings | Cmd+, (comma) | Ctrl+, (comma) | Ctrl+, (comma) |
+| Move up or down in a three dots menu | Up or Down | Up or Down | Up or Down |
+| Go to the first or last item in a three dots menu | Fn+Left or Fn+Right | Home or End | Home or End |
+| Close a menu or the bell | Esc | Esc | Esc |
 
 ### The window
 
