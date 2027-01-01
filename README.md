@@ -14,7 +14,6 @@ Brightdesk is an independent, local-first desktop productivity suite. It uses or
   <img src="https://img.shields.io/badge/account-not%20needed-blue" alt="No account needed">
   <img src="https://img.shields.io/badge/0.1.0-in%20preparation-slategray" alt="Version 0.1.0 is in preparation">
   <br>
-  <a href="https://github.com/conz20/Brightdesk-suite/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/conz20/Brightdesk-suite/actions/workflows/ci.yml/badge.svg?branch=main" alt="Latest result of the Suite checks"></a>
   <a href="https://github.com/conz20/Brightdesk-suite/actions/workflows/installer-checks.yml"><img src="https://github.com/conz20/Brightdesk-suite/actions/workflows/installer-checks.yml/badge.svg" alt="Latest result of the installer checks"></a>
 </p>
 
