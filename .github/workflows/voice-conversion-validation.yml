@@ -22,6 +22,11 @@ on:
 permissions:
   contents: read
 
+# A newer commit on a pull request replaces its older run.
+concurrency:
+  group: brightdesk-suite-voice-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   platform-native-voice:
     name: Build and verify ${{ matrix.platform_label }} Brightdesk Suite native voice runtime

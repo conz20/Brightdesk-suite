@@ -23,8 +23,8 @@ concurrency:
 jobs:
   quality:
     name: Validate Brightdesk Office Suite
-    # GitHub-hosted macOS keeps CI independent of the owner's MacBook.
-    runs-on: macos-latest
+    # Linux machines are quick to get. ci.yml runs the same full test suite on macOS.
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - name: Check out Brightdesk
