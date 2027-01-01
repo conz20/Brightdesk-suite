@@ -86,7 +86,7 @@ The following 17 repositories complete the non-customer engineering and support 
 
 Preserve the programming languages already present in each repository. Do not remove, replace or rewrite an existing language merely to standardise the ecosystem. Rust remains a supported implementation language and part of the native foundations.
 
-The approved current portfolio toolchain targets include Node.js 26.15.1 LTS and Rust 1.100.1. Each repository's actual pin remains authoritative for that repository until an accepted change updates its manifests, lockfiles, workflows and tests. Do not describe a proposed version as adopted by main.
+The approved current portfolio toolchain targets include Node.js 26.15.1 LTS and Rust 1.101.0. Each repository's actual pin remains authoritative for that repository until an accepted change updates its manifests, lockfiles, workflows and tests. Do not describe a proposed version as adopted by main.
 
 Native interfaces must have explicit compatibility tests, bounded resource use and safe fallback behaviour where supported. Product UI, product records, persistence migrations and user-facing recovery remain product-owned.
 
