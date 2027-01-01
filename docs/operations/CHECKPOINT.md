@@ -23,7 +23,7 @@
 ### Next tasks (in order)
 1. Merge Decks #215 and Forms #171 once every check on their newest commit passes; record Decks and Forms OF-004 in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`. Close nothing of another chat's.
 2. After 1 January 2027: Lists #142 (Save and Open windows; merge when green, then record Lists OF-004 in the tracker), then Voice #61; Lists #141 (seed copy) belongs to another chat.
-3. After Planner #158 is merged: add the PDF through File > Export to its Save-window case (locally built earlier as `7051630`, never pushed; rebuild on `main`).
+3. Done on 1 January 2027: [Planner #185](https://github.com/conz20/Brightdesk-Planner/pull/185), merged as `26b3afd1`, adds "OF-004 export PDF" (File > Export > PDF document through the Save window). It passed on the Linux program built from the branch (Linux x64, `xvfb-run`), and it failed as it should when Planner was made to write an empty PDF. Still owed: the Windows and Linux installer jobs on GitHub ([run 53070804890](https://github.com/conz20/Brightdesk-Planner/actions/runs/53070804890), queued). Record Planner OF-004 export in the tracker when they pass.
 4. Then failing checks on `main`, and the other open items in the tracker.
 
 ## 30 December 2026, night Sydney (scheduled cloud run, 10:20 to 11:20 UTC)
@@ -75,11 +75,23 @@ The owner asked for what is holding the launch back to be finished.
 - **Installed programs, 30 December:** the offline cases pass on the installed Windows and Linux versions of all ten apps, with no failure and no gap. Results and links are in the [tracker](../architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md#offline-cases-on-the-installed-programs--30-december-2026).
 - **English spelling, 30 December:** in `main` of all ten apps, with corrections on a right click. Before this there was none on Windows and Linux.
 - **App links, 30 December:** all ten moved to their `main` of that morning, and again in the afternoon after the two fixes below.
+- **App links, 1 January 2027:** all ten moved to their `main` of that morning. All ten now have the fix for the plain Save button in Save as.
 - **Lost words in Pages, 30 December:** words typed the moment a Word document opened could be missing from the saved Word file, without a warning. Fixed in [Pages #460](https://github.com/conz20/Brightdesk-Pages/pull/460), with a test that types at that moment.
 - **`tar` 8.1.6, 30 December:** new security notices stopped the daily installer builds of 29 December in nine apps. All ten apps and the Suite now use the fixed version. The next daily run has to show that the installers build again.
 - **Test word:** use "recieved", not "sentense". macOS takes "sentense" for a word of another language.
 - **Not done:** no person has tried the installers on their own computer; OF-001 to OF-013 are not signed off.
 - **For agents:** open pull requests made before this change still wait for Macs. Bring `main` into them to stop that.
+
+## Checked downloads — 30 December 2026 (interactive cloud session)
+
+The owner approved connecting the Suite to Resource Delivery, switched off.
+
+- **Done:** `src/product-delivery.js` fetches the sealed list and one installer and checks both. The card shows a bar, the percentage and Cancel, then Open installer, which checks the file again and opens it. `RELEASE_KEYS` in it is empty, so Install and Update still open the browser.
+- **Do not** put a key in `RELEASE_KEYS` without the owner. The real keys come shortly before the first release.
+- **To change `src/resource-delivery/`:** change Brightdesk-Resource-Delivery, copy the files again and update `SOURCE.json`. A test compares them.
+- **How it looks:** the owner was shown six designs on 30 December 2026 and let the recommended one go ahead: the bar under the button. Do not restyle it without asking.
+- **Checked on Linux:** the real window with a practice key and a slow practice download, in light and dark: progress, Cancel, a dropped connection, Try again and Open installer.
+- **Not verified:** a real list and real installers, because none has been published; the window on Windows and macOS; the nine new sentences by people who speak the 51 other languages.
 
 ## Suite languages — 20 December 2026 (interactive cloud session)
 

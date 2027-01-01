@@ -18,11 +18,11 @@ test("Dependabot checks npm, Cargo and GitHub Actions weekly", () => {
   assert.equal((workflow.match(/interval: weekly/g) || []).length, 3);
 });
 
-test("one consolidated quality gate uses GitHub-hosted macOS and verifies the committed dependency lock", () => {
+test("one consolidated quality gate uses GitHub-hosted Linux and verifies the committed dependency lock", () => {
   const workflow = read(".github/workflows/quality.yml");
   assert.match(workflow, /pull_request:\s*\n\s*branches: \[main\]/);
   assert.match(workflow, /cron:/);
-  assert.match(workflow, /runs-on: macos-latest/);
+  assert.match(workflow, /runs-on: ubuntu-latest/);
   assert.match(workflow, /node-version: 26\.15\.1/);
   for (const command of [
     "npm run check:node",
@@ -571,6 +571,34 @@ test("Suite CI uses GitHub-hosted macOS and does not depend on local runners", (
   assert.ok(!workflow.includes("runs-on: self-hosted"));
 });
 
+test("Suite CI runs the full test suite on macOS for every pull request and push to main", () => {
+  const workflow = read(".github/workflows/ci.yml");
+  assert.match(workflow, /push:\s*\n\s*branches: \[main\]/);
+  assert.match(workflow, /pull_request:\s*\n\s*branches: \[main\]/);
+  const job = workflow.split("  build:\n")[1].split("  linux-native:")[0];
+  assert.match(job, /runs-on: macos-latest/);
+  assert.match(job, /run: npm test\n/);
+});
+
+test("only pull requests drop outdated README and voice runs", () => {
+  const readme = read(".github/workflows/readme-freshness.yml");
+  assert.ok(
+    readme.includes(
+      "group: brightdesk-suite-readme-${{ github.event.pull_request.number || github.sha }}",
+    ),
+    "each push to main keeps its own README check",
+  );
+  assert.match(readme, /cancel-in-progress: true/);
+  const voice = read(".github/workflows/voice-conversion-validation.yml");
+  assert.ok(
+    voice.includes(
+      "group: brightdesk-suite-voice-${{ github.event.pull_request.number }}",
+    ),
+  );
+  assert.match(voice, /cancel-in-progress: true/);
+  assert.doesNotMatch(voice, /^  push:/m);
+});
+
 test("Linux CI builds and tests the native engine on GitHub-hosted Ubuntu", () => {
   const workflow = read(".github/workflows/ci.yml");
   const job = workflow.split("  linux-native:")[1] ?? "";
@@ -600,7 +628,7 @@ test("release collector checkout uses one valid with block and preserves the exa
 test("all active Suite workflows use GitHub-hosted runners", () => {
   const hosted = [
     [".github/workflows/ci.yml", "macos-latest"],
-    [".github/workflows/quality.yml", "macos-latest"],
+    [".github/workflows/quality.yml", "ubuntu-latest"],
     [".github/workflows/rust-engine.yml", "macos-latest"],
     [".github/workflows/verify-macos-installer.yml", "macos-latest"],
     [".github/workflows/readme-freshness.yml", "ubuntu-slim"],

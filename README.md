@@ -60,36 +60,30 @@ The **cogwheel** opens Settings: the appearance, the display language, the spell
 
 ### Languages
 
-The Suite's own screens are in 59 languages. Besides the 52 below, there is English for the United States, the United Kingdom, Canada, New Zealand, Ireland, South Africa and India (the same words, with each country's spelling, such as color and organize in American English):
+The Suite's own screens are in 60 languages. The nine kinds of English differ only in spelling.
 
-| Language | | Language | |
-| --- | --- | --- | --- |
-| English (Australia) | English (Australia) | Korean | 한국어 |
-| Amharic | አማርኛ | Malay | Bahasa Melayu |
-| Arabic | العربية | Malayalam | മലയാളം |
-| Bengali | বাংলা | Marathi | मराठी |
-| Burmese | မြန်မာ | Nepali | नेपाली |
-| Chinese (Simplified) | 简体中文 | Norwegian | Norsk bokmål |
-| Chinese (Traditional) | 繁體中文 | Persian | فارسی |
-| Czech | Čeština | Polish | Polski |
-| Danish | Dansk | Portuguese (Brazil) | Português (Brasil) |
-| Dutch | Nederlands | Punjabi | ਪੰਜਾਬੀ |
-| Filipino | Filipino | Romanian | Română |
-| Finnish | Suomi | Russian | Русский |
-| French (France) | Français (France) | Sinhala | සිංහල |
-| German (Germany) | Deutsch (Deutschland) | Slovak | Slovenčina |
-| Greek | Ελληνικά | Spanish (Spain) | Español (España) |
-| Gujarati | ગુજરાતી | Swahili | Kiswahili |
-| Hausa | Hausa | Swedish | Svenska |
-| Hebrew | עברית | Tamil | தமிழ் |
-| Hindi | हिन्दी | Telugu | తెలుగు |
-| Hungarian | Magyar | Thai | ไทย |
-| Igbo | Asụsụ Igbo | Turkish | Türkçe |
-| Indonesian | Bahasa Indonesia | Ukrainian | Українська |
-| Italian | Italiano | Urdu | اردو |
-| Japanese | 日本語 | Vietnamese | Tiếng Việt |
-| Kannada | ಕನ್ನಡ | Yoruba | Yorùbá |
-| Khmer | ខ្មែរ | Zulu | isiZulu |
+| No. | Language | No. | Language | No. | Language |
+| ---: | --- | ---: | --- | ---: | --- |
+| 1 | English (Australia) | 21 | French (France): Français (France) | 41 | Persian: فارسی |
+| 2 | English (United States) | 22 | German (Germany): Deutsch (Deutschland) | 42 | Polish: Polski |
+| 3 | English (United Kingdom) | 23 | Greek: Ελληνικά | 43 | Portuguese (Brazil): Português (Brasil) |
+| 4 | English (Canada) | 24 | Gujarati: ગુજરાતી | 44 | Punjabi: ਪੰਜਾਬੀ |
+| 5 | English (New Zealand) | 25 | Hausa | 45 | Romanian: Română |
+| 6 | English (Ireland) | 26 | Hebrew: עברית | 46 | Russian: Русский |
+| 7 | English (South Africa) | 27 | Hindi: हिन्दी | 47 | Sinhala: සිංහල |
+| 8 | English (India) | 28 | Hungarian: Magyar | 48 | Slovak: Slovenčina |
+| 9 | English (Singapore) | 29 | Igbo: Asụsụ Igbo | 49 | Spanish (Spain): Español (España) |
+| 10 | Amharic: አማርኛ | 30 | Indonesian: Bahasa Indonesia | 50 | Swahili: Kiswahili |
+| 11 | Arabic: العربية | 31 | Italian: Italiano | 51 | Swedish: Svenska |
+| 12 | Bengali: বাংলা | 32 | Japanese: 日本語 | 52 | Tamil: தமிழ் |
+| 13 | Burmese: မြန်မာ | 33 | Kannada: ಕನ್ನಡ | 53 | Telugu: తెలుగు |
+| 14 | Chinese (Simplified): 简体中文 | 34 | Khmer: ខ្មែរ | 54 | Thai: ไทย |
+| 15 | Chinese (Traditional): 繁體中文 | 35 | Korean: 한국어 | 55 | Turkish: Türkçe |
+| 16 | Czech: Čeština | 36 | Malay: Bahasa Melayu | 56 | Ukrainian: Українська |
+| 17 | Danish: Dansk | 37 | Malayalam: മലയാളം | 57 | Urdu: اردو |
+| 18 | Dutch: Nederlands | 38 | Marathi: मराठी | 58 | Vietnamese: Tiếng Việt |
+| 19 | Filipino | 39 | Nepali: नेपाली | 59 | Yoruba: Yorùbá |
+| 20 | Finnish: Suomi | 40 | Norwegian: Norsk bokmål | 60 | Zulu: isiZulu |
 
 The first time it opens, the Suite uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen in Settings, works at once and needs no internet. Arabic, Hebrew, Persian and Urdu turn the whole window around to read from right to left.
 
@@ -142,6 +136,7 @@ The native launcher checks the registrations produced by both the Suite's combin
 Opening an app starts the program already installed on that computer. Each card has one main button, **Open** or **Install**. **Update** and **Uninstall** are in the three dots menu of an installed app:
 
 - **Install** and **Update** ask GitHub for the product's latest release and open its official page in the browser. The person downloads and runs the installer. The Suite never runs a downloaded file itself. No product has been released yet, so both currently say there is nothing to download.
+- **Checked downloads (switched off):** `src/product-delivery.js` can fetch an app's installer through Brightdesk Resource Delivery. It reads a sealed list from GitHub, and checks the seal and the file. The card shows a bar, the percentage and **Cancel** while it downloads, and then **Open installer**: the installer opens only when the person chooses that. It is used only when the Suite trusts a release key, and it trusts none yet, so nothing has changed for people using the Suite. The four files in `src/resource-delivery/` are exact copies; `SOURCE.json` there records where they come from. The words are in all 59 languages, eight of them kinds of English; people who speak the other 51 have not checked the translations. Still to do: the real keys, and tests with published installers on Windows, macOS and Linux.
 - **Installer names** follow the ones electron-builder makes. For Pages 0.1.0 these are `Brightdesk-Pages-0.1.0-x64.exe`, `Brightdesk-Pages-0.1.0-universal.dmg` and `brightdesk-pages-0.1.0-x86_64.AppImage`.
 - **Uninstall** asks first, then starts the program's own uninstaller on Windows, moves the program to the Trash on macOS, or removes its DEB package on Linux after the system asks for permission. Documents stay on the computer. An AppImage that was added by hand has to be removed by hand.
 
@@ -159,6 +154,8 @@ Opening an app starts the program already installed on that computer. Each card 
 Automatic updates of the Suite itself need a published release. Until then the Suite says that updates are not available for this build. A Suite installed from the DEB package is updated by installing the newer DEB.
 
 The Suite reads what is installed from the operating system when it starts and whenever its window is used again (`src/product-manager.js`). It keeps no list of its own.
+
+Nothing is drawn while the Suite starts (`src/first-drawing.css`), so an unfinished page is never seen when its window opens.
 
 ## The ten Brightdesk products
 
@@ -249,7 +246,7 @@ Run `bash scripts/update-product-repositories.sh` to refresh all ten submodule p
 
 Brightdesk Pages and Brightdesk Notes now point at their latest `main` revisions: Pages includes the shell-free installer build and the repaired maintenance workflow, and Notes now runs on Node.js **26.14.0** like every other Brightdesk product.
 
-The Suite does not run these sources. They are checked out to check each product's source and for development builds; the programs themselves are built and released by their own repositories, and are installed and started separately. On 28 December 2026 all ten links moved from their 17 December commits to each repository's current `main`. On 29 December Pages, Notes and To Do moved again. On 30 December all ten moved twice, the second time to pick up the `tar` security fix in every app and the fix for words lost when saving to Word in Pages.
+The Suite does not run these sources. They are checked out to check each product's source and for development builds; the programs themselves are built and released by their own repositories, and are installed and started separately. On 28 December 2026 all ten links moved from their 17 December commits to each repository's current `main`. On 29 December Pages, Notes and To Do moved again. On 30 December all ten moved twice, the second time to pick up the `tar` security fix in every app and the fix for words lost when saving to Word in Pages. On 1 January 2027 all ten moved again.
 
 The Suite installer does not contain the ten products. Older copies of their screens remain in the Suite source, because the product installers built in this repository still use them; the Suite cannot open them. Each standalone app installer bundles only its own product renderer. The installer workflow checks out all ten submodules before building. Run `node scripts/verify-product-sources.js` before a local release build. Updating the submodule pins does not itself publish installers; releases still require successful artifact verification and the owner's separate approval.
 

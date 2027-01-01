@@ -28,6 +28,14 @@ contextBridge.exposeInMainWorld('brightdesk', {
   declineSuiteUpdate: (version) => ipcRenderer.invoke('updates:decline-suite', version),
   getSuiteUpdate: () => ipcRenderer.invoke('updates:get-suite'),
   getProduct: (applicationId) => ipcRenderer.invoke('products:get', applicationId),
+  cancelProduct: (applicationId) => ipcRenderer.invoke('products:cancel', applicationId),
+  openInstaller: (applicationId) => ipcRenderer.invoke('products:open-installer', applicationId),
+  onProductProgress(callback) {
+    if (typeof callback !== 'function') throw new TypeError('A progress callback is required.');
+    const listener = (_event, progress) => callback(progress);
+    ipcRenderer.on('products:progress', listener);
+    return () => ipcRenderer.removeListener('products:progress', listener);
+  },
   uninstallProduct: (applicationId, language) => ipcRenderer.invoke('products:uninstall', applicationId, language),
   platform: process.platform,
   appearance: ipcRenderer.sendSync('appearance:current'),

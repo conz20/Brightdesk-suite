@@ -109,6 +109,15 @@
     "result.unreleased": "{name} እስካሁን አልተለቀቀም፤ ስለዚህ የሚወርድ ነገር የለም።",
     "result.latest": "ስሪት {version} የቅርብ ጊዜው ነው።",
     "result.opened": "ስሪት {version} በአሳሽዎ ውስጥ ተከፍቷል። ያውርዱት እና ጫኚውን ያሂዱ።",
+    "action.openInstaller": "ጫኚውን ክፈት",
+    "action.tryAgain": "እንደገና ሞክር",
+    "download.progress": "በማውረድ ላይ {percent}%",
+    "download.ready": "ተፈትሿል፤ ዝግጁ ነው",
+    "result.stopped": "ማውረዱ ቆሟል። ምንም አልተጫነም።",
+    "result.offline": "Brightdesk ከበይነመረብ ጋር መገናኘት አልቻለም። በዚህ ኮምፒውተር ላይ ያሉ መተግበሪያዎች አሁንም ይሰራሉ። ሲገናኙ እንደገና ይሞክሩ።",
+    "result.refused": "Brightdesk ይህ ማውረድ ደህንነቱ የተጠበቀ መሆኑን ማረጋገጥ አልቻለም፤ ስለዚህ ምንም አልተጫነም። ቆይተው እንደገና ይሞክሩ።",
+    "result.busy": "ሌላ ማውረድ አሁንም በመካሄድ ላይ ነው። ሲጨርስ እንደገና ይሞክሩ።",
+    "result.installerOpen": "ጫኚው ተከፍቷል። ለመጨረስ ደረጃዎቹን ይከተሉ።",
     "footer.independent": "ገለልተኛ ሶፍትዌር · ከ Microsoft ጋር ግንኙነት የለውም"
   }
 }

@@ -492,6 +492,7 @@ function renderAppManager() {
     const canInstall = item.availability === 'available';
     const selected = state.firstRunSelection.has(item.id);
     const isInstalled = !checking && installedApp(item.id);
+    const download = state.productDownload?.id === item.id ? state.productDownload : null;
     const card = document.createElement('article'); card.className = 'app-card'; card.dataset.appId = item.id;
     const header = document.createElement('div'); header.className = 'app-card-header';
     const icon = document.createElement('img'); icon.className = 'app-icon-image app-card-app-icon'; icon.src = appIconPath(item); icon.alt = `${item.name} icon`; icon.width = 48; icon.height = 48;
@@ -518,7 +519,7 @@ function renderAppManager() {
       button.setAttribute('role', 'menuitem'); button.textContent = label;
       button.addEventListener('click', () => manageProduct(item.id, run)); menu.append(button);
     };
-    addMenuAction(t('action.update'), window.brightdesk.getProduct);
+    addMenuAction(t('action.update'), fetchProduct);
     menu.append(visibilityAction);
     addMenuAction(t('action.uninstall'), id => window.brightdesk.uninstallProduct(id, state.displayLanguage));
     // Everything in this menu is about an installed program.
@@ -556,22 +557,94 @@ function renderAppManager() {
       label.append(check, document.createTextNode(` ${t('manager.includeApp')}`)); footer.append(label);
     } else {
       if (isInstalled) {
-        const open = document.createElement('button'); open.className = 'primary small-action app-install-action';
+        const open = document.createElement('button'); open.className = `${download?.stage === 'ready' ? 'secondary app-download-action' : 'primary'} small-action app-install-action`;
         open.textContent = t('action.open'); open.setAttribute('aria-label', `${t('action.open')} ${item.name}`);
         open.addEventListener('click', () => manageProduct(item.id, window.brightdesk.openApplication)); footer.append(open);
       }
-      const addAction = (label, style, run) => {
+      const addAction = (label, style, run, press = () => manageProduct(item.id, run)) => {
         const button = document.createElement('button'); button.type = 'button'; button.className = `${style} small-action app-install-action`;
         button.textContent = label; button.setAttribute('aria-label', `${label} ${item.name}`);
-        button.addEventListener('click', () => manageProduct(item.id, run)); footer.append(button);
+        button.addEventListener('click', press); footer.append(button);
       };
-      if (!isInstalled) addAction(t('action.install'), 'primary', window.brightdesk.getProduct);
+      if (download?.stage === 'downloading') addAction(t('uninstall.cancel'), 'secondary app-download-action', null, event => { event.currentTarget.disabled = true; window.brightdesk.cancelProduct(item.id); });
+      else if (download?.stage === 'ready') addAction(t('action.openInstaller'), 'primary', openProductInstaller);
+      else if (download) addAction(t('action.tryAgain'), 'primary', fetchProduct);
+      else if (!isInstalled) addAction(t('action.install'), 'primary', fetchProduct);
       if (checking) footer.querySelector('button').disabled = true;
     }
     const message = document.createElement('p'); message.className = 'app-card-message'; message.setAttribute('role', 'status');
     message.textContent = state.productMessages?.[item.id] || ''; message.hidden = !message.textContent;
+    message.classList.toggle('alert', download?.stage === 'stopped');
     card.append(header, description, footer, message); grid.append(card);
+    // The progress takes the place of the message, so every card keeps its four parts.
+    if (['downloading', 'ready'].includes(download?.stage)) card.append(downloadStatus(item, download, message));
   });
+}
+// One app is fetched at a time: { id, stage: 'downloading' | 'ready' | 'stopped', percent, received, total }.
+function downloadStatus(item, download, message) {
+  const status = document.createElement('div'); status.className = `app-card-message app-download ${download.stage}`;
+  const track = document.createElement('div'); track.className = 'app-download-track';
+  const bar = document.createElement('div'); bar.className = 'app-download-bar'; track.append(bar);
+  status.append(track);
+  if (download.stage === 'downloading') {
+    track.setAttribute('role', 'progressbar'); track.setAttribute('aria-label', item.name); track.setAttribute('aria-valuemin', '0'); track.setAttribute('aria-valuemax', '100');
+    const line = document.createElement('div'); line.className = 'app-download-line';
+    const words = document.createElement('b'); const size = document.createElement('span'); size.dir = 'ltr';
+    line.append(words, size); status.append(line);
+    message.remove(); paintDownload(status, download);
+  } else {
+    message.textContent = message.textContent || t('download.ready'); message.hidden = false; status.append(message);
+  }
+  return status;
+}
+function paintDownload(status, { percent, received, total }) {
+  const megabytes = bytes => (bytes / 1e6).toFixed(total < 1e7 ? 1 : 0);
+  const words = t('download.progress', { percent });
+  status.querySelector('.app-download-bar').style.width = `${percent}%`;
+  status.querySelector('.app-download-track').setAttribute('aria-valuenow', String(percent));
+  status.querySelector('.app-download-track').setAttribute('aria-valuetext', words);
+  status.querySelector('b').textContent = words;
+  status.querySelector('span').textContent = `${megabytes(received)} / ${megabytes(total)} MB`;
+}
+// Drawing the cards again replaces the button that was pressed, so the keyboard goes to the one in its place.
+function renderCard(id) {
+  const focused = document.activeElement;
+  const keepPlace = focused === document.body || Boolean(focused?.closest(`#app-manager-grid [data-app-id="${id}"]`));
+  render();
+  if (keepPlace) $('app-manager-grid').querySelector(`[data-app-id="${id}"] .app-install-action:last-of-type`)?.focus({ preventScroll: true });
+}
+window.brightdesk.onProductProgress?.(({ id, percent, received, total }) => {
+  const known = state.productDownload;
+  state.productDownload = { id, stage: 'downloading', percent, received, total };
+  const status = known?.id === id && known.stage === 'downloading' && $('app-manager-grid').querySelector(`[data-app-id="${id}"] .app-download`);
+  if (status) { paintDownload(status, state.productDownload); return; }
+  // An update can start in the bell. Its progress and Cancel are on the card of the app.
+  closeNotifications();
+  if (!['home', 'manager'].includes(state.view)) state.view = 'manager';
+  state.productMessages = {};
+  renderCard(id);
+});
+async function fetchProduct(id) {
+  if (state.productDownload?.stage !== 'downloading') state.productDownload = null;
+  let result = null;
+  try { result = await window.brightdesk.getProduct(id); return result; }
+  finally {
+    // "Busy" is about the other app, whose download goes on.
+    if (result?.reason !== 'busy') {
+      const before = state.productDownload;
+      const stage = result?.ready ? 'ready' : (['stopped', 'offline', 'refused'].includes(result?.reason) ? 'stopped' : null);
+      state.productDownload = stage && { id, stage };
+      if (before || stage) { state.productMessages = stage === 'stopped' ? { [id]: t(`result.${result.reason}`) } : {}; renderCard(id); }
+    }
+  }
+}
+async function openProductInstaller(id) {
+  const waiting = state.productDownload;
+  state.productDownload = { id, stage: 'stopped' };
+  const result = await window.brightdesk.openInstaller(id);
+  if (result?.opened) state.productDownload = null;
+  else if (result?.reason === 'busy') state.productDownload = waiting;
+  return result;
 }
 // What is installed comes from the computer, never from a saved list in the Suite.
 async function refreshProducts() {
@@ -669,7 +742,7 @@ function addUpdateActions(host, updates, { popUp = false } = {}) {
   };
   const apps = Object.keys(updates?.products || {});
   if (updates?.suite) add(updates.ready === updates.suite ? 'Restart and update' : 'Update Suite', 'primary', () => updateSuite(updates));
-  if (apps.length === 1) add(`Update ${catalog.find(item => item.id === apps[0]).name.replace('Brightdesk ', '')}`, updates.suite ? 'secondary' : 'primary', () => runUpdate(() => window.brightdesk.getProduct(apps[0])));
+  if (apps.length === 1) add(`Update ${catalog.find(item => item.id === apps[0]).name.replace('Brightdesk ', '')}`, updates.suite ? 'secondary' : 'primary', () => runUpdate(() => fetchProduct(apps[0])));
   if (apps.length > 1) add('See apps', updates.suite ? 'secondary' : 'primary', () => { closeNotifications(); state.view = 'manager'; render(); });
   if (popUp) add('Later', 'secondary', () => postponeUpdates({ keepVersion: true }));
 }
@@ -679,6 +752,7 @@ function reportUpdateCheck(error) {
 }
 window.addEventListener('brightdesk-check-updates', () => { checkUpdates('requested').catch(reportUpdateCheck); });
 async function manageProduct(id, action) {
+  if (state.productDownload?.stage === 'stopped') state.productDownload = null;
   state.productMessages = { [id]: t('card.working') };
   renderAppManager();
   let message = '';
@@ -689,7 +763,7 @@ async function manageProduct(id, action) {
   catch (error) { message = error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); }
   state.productMessages = { [id]: message };
   try { await refreshProducts(); } catch (error) { console.error('Installed products could not be read.', error); }
-  render();
+  renderCard(id);
   // A program needs a moment to start before the computer lists it as running.
   if (action === window.brightdesk.openApplication) setTimeout(refreshAfterChange, 3000);
 }
@@ -965,6 +1039,8 @@ async function changeProofingLanguage(code) {
 }
 
 function render() {
+  // First, so that the window can never stay empty. Nothing is drawn before this function ends.
+  document.documentElement.classList.add('suite-started');
   window.BrightdeskI18n.localizeStaticElements();
   document.querySelectorAll('.nav[data-app]').forEach(btn => {
     const appId = btn.dataset.app;

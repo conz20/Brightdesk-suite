@@ -42,6 +42,7 @@ const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
 const { readRecentWork } = require('./recent-work-store');
 const { MIN_SIZE, chooseBounds, normalizeAppearance, readState: readWindowState, writeState: writeWindowState } = require('./window-state');
 const { findInstalledProducts, findProductRelease, findRunningProducts, findSuiteRelease, findUpdates, uninstallProduct } = require('./product-manager');
+const { createProductDelivery } = require('./product-delivery');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -89,6 +90,8 @@ if (!hasSingleInstanceLock) {
 }
 
 const updateSettingsPath = path.join(app.getPath('userData'), 'update-settings.json');
+// Switched off while no release key is trusted. See src/product-delivery.js.
+const productDelivery = createProductDelivery({ folder: path.join(app.getPath('userData'), 'installers'), stateFile: path.join(app.getPath('userData'), 'accepted-app-list.json') });
 const defaultUpdateSettings = DEFAULT_UPDATE_SETTINGS;
 
 async function readUpdateSettings() {
@@ -310,7 +313,7 @@ ipcMain.handle('updates:find', async (event, reason) => {
   if (!['opened', 'timer', 'requested'].includes(reason)) throw new Error('Unknown reason for an update check.');
   // Both modes look when the Suite opens. Only Automatic keeps looking while it stays open.
   if (reason === 'timer' && (await readUpdateSettings()).mode !== 'automatic') return null;
-  const found = await findUpdates(app.getVersion());
+  const found = await findUpdates(app.getVersion(), productDelivery.isOn ? { findProductVersions: productDelivery.findVersions } : {});
   // While the Suite fetches its own update there is nothing to ask. It speaks up when the update is ready.
   const fetching = Boolean(autoUpdater && found.suite) && downloadedSuiteVersion !== found.suite
     && mayUpdateByItself(await readUpdateSettings(), found.suite);
@@ -338,12 +341,32 @@ ipcMain.handle('updates:get-suite', async event => {
 });
 ipcMain.handle('products:get', async (event, productId) => {
   requireSuiteProduct(event, productId);
+  if (productDelivery.isOn) {
+    let shown = -1;
+    return productDelivery.install(productId, {
+      installedVersion: (await findInstalledProducts())[productId].version,
+      onProgress: ({ received, total }) => {
+        const percent = Math.floor(received / total * 100);
+        if (percent === shown || event.sender.isDestroyed()) return;
+        shown = percent;
+        event.sender.send('products:progress', { id: productId, percent, received, total });
+      }
+    });
+  }
   const release = await findProductRelease(productId);
   if (!release.available) return { opened: false, reason: release.reason, message: release.message };
   const { installed, version } = (await findInstalledProducts())[productId];
   if (installed && version === release.version) return { opened: false, reason: 'latest', version, message: `Version ${version} is the latest.` };
   await shell.openExternal(release.url);
   return { opened: true, reason: 'opened', version: release.version, message: `Version ${release.version} is open in your browser. Download it and run the installer.` };
+});
+ipcMain.handle('products:cancel', (event, productId) => {
+  requireSuiteProduct(event, productId);
+  productDelivery.cancel();
+});
+ipcMain.handle('products:open-installer', (event, productId) => {
+  requireSuiteProduct(event, productId);
+  return productDelivery.openInstaller(productId, file => shell.openPath(file));
 });
 ipcMain.handle('products:uninstall', async (event, productId, language) => {
   const name = requireSuiteProduct(event, productId);

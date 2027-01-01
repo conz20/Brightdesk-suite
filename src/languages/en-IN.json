@@ -255,6 +255,15 @@
     "result.unreleased": "{name} has not been released yet, so there is nothing to download.",
     "result.latest": "Version {version} is the latest.",
     "result.opened": "Version {version} is open in your browser. Download it and run the installer.",
+    "action.openInstaller": "Open installer",
+    "action.tryAgain": "Try again",
+    "download.progress": "Downloading {percent}%",
+    "download.ready": "Checked and ready",
+    "result.stopped": "The download stopped. Nothing was installed.",
+    "result.offline": "Brightdesk could not reach the internet. The apps on this computer still work. Try again when you are connected.",
+    "result.refused": "Brightdesk could not confirm that this download is safe, so nothing was installed. Try again later.",
+    "result.busy": "Another download is still going. Try again when it is finished.",
+    "result.installerOpen": "The installer is open. Follow its steps to finish.",
     "footer.independent": "Independent software · Not affiliated with Microsoft"
   }
 }

@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+# A newer commit on a pull request replaces its older run. Every push to main keeps its own run,
+# because each one only checks the changes since the push before it.
+concurrency:
+  group: brightdesk-suite-readme-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   readme-freshness:
     name: Require README updates for product changes

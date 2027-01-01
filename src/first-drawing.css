@@ -1,0 +1,3 @@
+/* Nothing is drawn until the Suite's first page is ready. Otherwise buttons for documents, which the
+   Suite never uses, show for a moment each time the window opens. render() in app.js adds the class. */
+html:not(.suite-started) body { visibility: hidden; }

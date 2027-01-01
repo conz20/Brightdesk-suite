@@ -109,6 +109,15 @@
     "result.unreleased": "{name} belum dikeluarkan, jadi tiada apa-apa untuk dimuat turun.",
     "result.latest": "Versi {version} ialah yang terkini.",
     "result.opened": "Versi {version} dibuka dalam pelayar anda. Muat turun dan jalankan pemasang.",
+    "action.openInstaller": "Buka pemasang",
+    "action.tryAgain": "Cuba lagi",
+    "download.progress": "Memuat turun {percent}%",
+    "download.ready": "Sudah disemak dan sedia",
+    "result.stopped": "Muat turun terhenti. Tiada apa-apa yang dipasang.",
+    "result.offline": "Brightdesk tidak dapat menyambung ke internet. Aplikasi pada komputer ini masih berfungsi. Cuba lagi apabila anda bersambung.",
+    "result.refused": "Brightdesk tidak dapat mengesahkan bahawa muat turun ini selamat, jadi tiada apa-apa yang dipasang. Cuba lagi kemudian.",
+    "result.busy": "Satu lagi muat turun masih berjalan. Cuba lagi apabila ia selesai.",
+    "result.installerOpen": "Pemasang sudah dibuka. Ikut langkah-langkahnya untuk selesai.",
     "footer.independent": "Perisian bebas · Tidak bergabung dengan Microsoft"
   }
 }

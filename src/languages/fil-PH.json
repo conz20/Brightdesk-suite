@@ -109,6 +109,15 @@
     "result.unreleased": "Hindi pa nailalabas ang {name}, kaya wala pang mada-download.",
     "result.latest": "Ang bersiyon {version} ang pinakabago.",
     "result.opened": "Nakabukas sa iyong browser ang bersiyon {version}. I-download ito at patakbuhin ang installer.",
+    "action.openInstaller": "Buksan ang installer",
+    "action.tryAgain": "Subukang muli",
+    "download.progress": "Dina-download {percent}%",
+    "download.ready": "Nasuri at handa na",
+    "result.stopped": "Huminto ang pag-download. Walang na-install.",
+    "result.offline": "Hindi makakonekta ang Brightdesk sa internet. Gumagana pa rin ang mga app sa computer na ito. Subukang muli kapag nakakonekta ka na.",
+    "result.refused": "Hindi makumpirma ng Brightdesk na ligtas ang download na ito, kaya walang na-install. Subukang muli mamaya.",
+    "result.busy": "May iba pang dina-download. Subukang muli kapag tapos na ito.",
+    "result.installerOpen": "Nakabukas ang installer. Sundin ang mga hakbang nito para matapos.",
     "footer.independent": "Independiyenteng software · Hindi kaugnay ng Microsoft"
   }
 }
