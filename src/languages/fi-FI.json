@@ -109,6 +109,15 @@
     "result.unreleased": "{name} ei ole vielä julkaistu, joten ladattavaa ei ole.",
     "result.latest": "Versio {version} on uusin.",
     "result.opened": "Versio {version} on avattu selaimessasi. Lataa se ja suorita asennusohjelma.",
+    "action.openInstaller": "Avaa asennusohjelma",
+    "action.tryAgain": "Yritä uudelleen",
+    "download.progress": "Ladataan {percent} %",
+    "download.ready": "Tarkistettu ja valmis",
+    "result.stopped": "Lataus keskeytyi. Mitään ei asennettu.",
+    "result.offline": "Brightdesk ei saanut yhteyttä internetiin. Tämän tietokoneen sovellukset toimivat edelleen. Yritä uudelleen, kun yhteys toimii.",
+    "result.refused": "Brightdesk ei voinut varmistaa, että tämä lataus on turvallinen, joten mitään ei asennettu. Yritä myöhemmin uudelleen.",
+    "result.busy": "Toinen lataus on vielä kesken. Yritä uudelleen, kun se on valmis.",
+    "result.installerOpen": "Asennusohjelma on avattu. Viimeistele asennus noudattamalla sen ohjeita.",
     "footer.independent": "Riippumaton ohjelmisto · Ei yhteydessä Microsoftiin"
   }
 }

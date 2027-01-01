@@ -109,6 +109,15 @@
     "result.unreleased": "U-{name} akakakhishwa okwamanje, ngakho akukho okungalandwa.",
     "result.latest": "Inguqulo {version} yiyona yakamuva.",
     "result.opened": "Inguqulo {version} ivulekile kusiphequluli sakho. Yilande bese usebenzisa isifaki.",
+    "action.openInstaller": "Vula isifaki",
+    "action.tryAgain": "Zama futhi",
+    "download.progress": "Kuyalandwa {percent}%",
+    "download.ready": "Kuhloliwe futhi kulungile",
+    "result.stopped": "Ukulanda kumile. Akukho okufakiwe.",
+    "result.offline": "I-Brightdesk ayikwazanga ukuxhuma ku-inthanethi. Izinhlelo zokusebenza ezikule khompyutha zisasebenza. Zama futhi lapho usuxhunyiwe.",
+    "result.refused": "I-Brightdesk ayikwazanga ukuqinisekisa ukuthi lokhu kulanda kuphephile, ngakho akukho okufakiwe. Zama futhi kamuva.",
+    "result.busy": "Okunye ukulanda kusaqhubeka. Zama futhi lapho sekuqediwe.",
+    "result.installerOpen": "Isifaki sivuliwe. Landela izinyathelo zaso ukuze uqede.",
     "footer.independent": "Isofthiwe ezimele · Ayihlangene ne-Microsoft"
   }
 }

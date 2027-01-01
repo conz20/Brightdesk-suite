@@ -242,6 +242,15 @@
     "result.unreleased": "{name} n’est pas encore sorti : il n’y a rien à télécharger.",
     "result.latest": "La version {version} est la plus récente.",
     "result.opened": "La version {version} est ouverte dans votre navigateur. Téléchargez-la et lancez l’installateur.",
+    "action.openInstaller": "Ouvrir l’installateur",
+    "action.tryAgain": "Réessayer",
+    "download.progress": "Téléchargement : {percent} %",
+    "download.ready": "Vérifié et prêt",
+    "result.stopped": "Le téléchargement s’est arrêté. Rien n’a été installé.",
+    "result.offline": "Brightdesk n’a pas pu se connecter à Internet. Les applications de cet ordinateur fonctionnent toujours. Réessayez une fois connecté.",
+    "result.refused": "Brightdesk n’a pas pu confirmer que ce téléchargement est sûr : rien n’a été installé. Réessayez plus tard.",
+    "result.busy": "Un autre téléchargement est en cours. Réessayez quand il sera terminé.",
+    "result.installerOpen": "L’installateur est ouvert. Suivez ses étapes pour terminer.",
     "footer.independent": "Logiciel indépendant · Non affilié à Microsoft"
   }
 }

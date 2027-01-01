@@ -109,6 +109,15 @@
     "result.unreleased": "Ba a fitar da {name} ba tukuna, don haka babu abin saukewa.",
     "result.latest": "Siga {version} ita ce sabuwa.",
     "result.opened": "Siga {version} tana buɗe a burauzarku. Sauke ta kuma gudanar da mai shigarwa.",
+    "action.openInstaller": "Buɗe mai shigarwa",
+    "action.tryAgain": "Sake gwadawa",
+    "download.progress": "Ana saukewa {percent}%",
+    "download.ready": "An duba kuma a shirye yake",
+    "result.stopped": "Saukewa ta tsaya. Ba a shigar da komai ba.",
+    "result.offline": "Brightdesk ba ta iya haɗuwa da intanet ba. Manhajojin da ke wannan kwamfuta har yanzu suna aiki. Sake gwadawa idan kun haɗu.",
+    "result.refused": "Brightdesk ba ta iya tabbatar da cewa wannan saukewar tana da aminci ba, don haka ba a shigar da komai ba. Sake gwadawa daga baya.",
+    "result.busy": "Har yanzu ana wata saukewar. Sake gwadawa idan ta gama.",
+    "result.installerOpen": "Mai shigarwa a buɗe yake. Bi matakansa don kammalawa.",
     "footer.independent": "Manhaja mai zaman kanta · Ba ta da alaƙa da Microsoft"
   }
 }

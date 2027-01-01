@@ -109,6 +109,15 @@
     "result.unreleased": "{name} ešte nebolo vydané, preto nie je čo stiahnuť.",
     "result.latest": "Verzia {version} je najnovšia.",
     "result.opened": "Verzia {version} je otvorená v prehliadači. Stiahnite ju a spustite inštalátor.",
+    "action.openInstaller": "Otvoriť inštalátor",
+    "action.tryAgain": "Skúsiť znova",
+    "download.progress": "Sťahuje sa {percent} %",
+    "download.ready": "Skontrolované a pripravené",
+    "result.stopped": "Sťahovanie sa zastavilo. Nič sa nenainštalovalo.",
+    "result.offline": "Brightdesk sa nemohol pripojiť na internet. Aplikácie v tomto počítači stále fungujú. Skúste to znova, keď budete pripojení.",
+    "result.refused": "Brightdesk nemohol potvrdiť, že je tento stiahnutý súbor bezpečný, preto sa nič nenainštalovalo. Skúste to znova neskôr.",
+    "result.busy": "Ešte prebieha iné sťahovanie. Skúste to znova, keď sa skončí.",
+    "result.installerOpen": "Inštalátor je otvorený. Dokončite inštaláciu podľa jeho krokov.",
     "footer.independent": "Nezávislý softvér · Bez prepojenia so spoločnosťou Microsoft"
   }
 }

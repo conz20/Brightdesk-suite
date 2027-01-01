@@ -22,6 +22,7 @@ test("language catalogue contains English plus additional installable languages"
       "en-IE",
       "en-ZA",
       "en-IN",
+      "en-SG",
       "fr-FR",
       "de-DE",
       "es-ES",

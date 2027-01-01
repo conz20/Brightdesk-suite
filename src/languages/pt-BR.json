@@ -109,6 +109,15 @@
     "result.unreleased": "{name} ainda não foi lançado, então não há nada para baixar.",
     "result.latest": "A versão {version} é a mais recente.",
     "result.opened": "A versão {version} está aberta no navegador. Baixe e execute o instalador.",
+    "action.openInstaller": "Abrir instalador",
+    "action.tryAgain": "Tentar de novo",
+    "download.progress": "Baixando {percent}%",
+    "download.ready": "Verificado e pronto",
+    "result.stopped": "O download parou. Nada foi instalado.",
+    "result.offline": "O Brightdesk não conseguiu se conectar à internet. Os aplicativos deste computador continuam funcionando. Tente de novo quando tiver conexão.",
+    "result.refused": "O Brightdesk não conseguiu confirmar que este download é seguro, então nada foi instalado. Tente de novo mais tarde.",
+    "result.busy": "Outro download ainda está em andamento. Tente de novo quando ele terminar.",
+    "result.installerOpen": "O instalador está aberto. Siga as etapas dele para concluir.",
     "footer.independent": "Software independente · Sem vínculo com a Microsoft"
   }
 }
