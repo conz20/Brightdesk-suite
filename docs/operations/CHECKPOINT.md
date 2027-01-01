@@ -11,8 +11,8 @@
 - **Owner decision, still open:** `chore/node-26.15.1` (Suite #280 and every app) changes the Node pin.
 
 ### Next tasks (in order)
-1. Merge Decks #215 and Forms #171 once every check on their newest commit passes; record Decks and Forms OF-004 in `docs/architecture/OFFLINE_FIRST_IMPLEMENTATION_TRACKER.md`. Close nothing of another chat's.
-2. After 1 January 2027: Lists #142 (Save and Open windows; merge when green, then record Lists OF-004 in the tracker), then Voice #61; Lists #141 (seed copy) belongs to another chat.
+1. Done: Decks #215 merged and is in the tracker. Forms #171 was closed unmerged; the same Save and Open window checks came in through Forms #170, which is in the tracker.
+2. Done: Lists #142 merged and is in the tracker; Voice #61 merged. Lists #141 (seed copy) belongs to another chat.
 3. Done on 1 January 2027: [Planner #185](https://github.com/conz20/Brightdesk-Planner/pull/185), merged as `26b3afd1`, adds "OF-004 export PDF" (File > Export > PDF document through the Save window). It passed on the Linux program built from the branch (Linux x64, `xvfb-run`), and it failed as it should when Planner was made to write an empty PDF. Still owed: the Windows and Linux installer jobs on GitHub. A push to `main` only runs the tests; the installers and the installed-program check are built by the nightly scheduled run (cron `37 15 * * *`, 15:37 UTC), which never publishes. Record Planner OF-004 export in the tracker when that run passes.
 4. Then failing checks on `main`, and the other open items in the tracker.
 
