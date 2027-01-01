@@ -1,5 +1,15 @@
 # Brightdesk agent checkpoint
 
+## 1 January 2027, early morning Sydney (chat with the owner)
+
+- **Merged by the owner's account, before its checks ran:** Suite #295 (try out the Suite's installers). It still needs its first passing run on Windows, Linux and both kinds of Mac.
+- **Branches pushed, pull requests not opened yet** (the connector may not open them, and the owner's Chrome was offline):
+  - Sheets and Decks `feat/open-from-computer-2027-01-01`: files open by double-click, plus the items of the next line. Decks builds on Decks #237, so #237 goes in first.
+  - The other eight products `feat/installer-looks-2027-01-01`, and the Suite `feat/suite-installer-looks-2027-01-01`: Mac install window with the product's own icon (the owner approved the background), and details for Linux software centres. Lists is now linked to its own Linux menu entry, as the others were.
+- **Tests here (Linux x64, Node 26.15.1):** full suites without failures in every repository except Pages, where `tests/english-variants.test.js` also fails on `main`; Pages #497 fixes that. The finished Sheets installers, with the voice engine, passed `scripts/verify-installer.js linux`.
+- **Not switched on:** opening files by double-click in To Do, Lists, Planner, Forms, Workspace and Notes. `importProject` replaces all open work there, so a stray double-click could lose it. It needs a safe design first. Database and Pages have not been checked for this.
+- **Still open:** the look of the Mac window on a real Mac, one download page for all products, and everything on Windows and macOS.
+
 ## Latest run: 30 December 2026, late night Sydney (scheduled cloud run, from 11:17 UTC)
 
 **Result: one new draft pull request; nothing merged.** GitHub Actions had started almost nothing for over an hour: every check on `main` of all ten apps and the Suite was still queued (Decks had 45 runs waiting).

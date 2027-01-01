@@ -92,4 +92,4 @@ Pictures of the screen help a lot. Check first that they show nothing private.
 
 The documents you saved yourself stay on your computer.
 
-More about the warnings is in [Installing Brightdesk Office Suite](INSTALLATION.md).
+More about installing is in [Installing Brightdesk Office Suite](INSTALLATION.md).

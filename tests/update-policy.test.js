@@ -56,7 +56,7 @@ test('only automatic mode keeps looking while the Suite stays open', async () =>
 
 test('the updater never downloads or installs before the saved choice has been compared', () => {
   const main = read('src/main.js');
-  assert.ok(main.includes('Object.assign(autoUpdater, { autoDownload: false, autoInstallOnAppQuit: false });'));
+  assert.ok(main.includes('Object.assign(autoUpdater, { autoDownload: false, autoInstallOnAppQuit: false, requestHeaders: UPDATE_REQUEST_HEADERS });'));
   assert.doesNotMatch(main, /autoUpdater\.auto(Download|InstallOnAppQuit) = true/);
   assert.match(main, /const installsOnClose = mayUpdateByItself\([^\n]*\n\s+autoUpdater\.autoInstallOnAppQuit = installsOnClose;/);
 });
