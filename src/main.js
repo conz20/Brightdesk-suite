@@ -601,7 +601,7 @@ ipcMain.handle('languages:set-proofing', async (event, code) => {
   if (process.platform === 'darwin') return { ok: true, usesNativeMacSpellChecker: true, supported: true };
   const session = event.sender.session;
   const proofingCode = pack.proofingCode || pack.code;
-  // Arabic, Filipino and Hungarian are checked by src/own-spelling.js.
+  // Some languages are checked by src/own-spelling.js.
   const chosen = (await useOwnSpelling(event.sender, proofingCode)) || setSpellingLanguage({ session, proofingCode, userData: app.getPath('userData') });
   if (!chosen) return { ok: false, supported: false, available: session.availableSpellCheckerLanguages || [] };
   return { ok: true, supported: true, code: chosen };
