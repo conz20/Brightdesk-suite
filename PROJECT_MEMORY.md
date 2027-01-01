@@ -42,3 +42,4 @@ This does **not** remove or narrow any existing MIT grants. The current Suite an
 - Brightdesk is never published in the Microsoft Store or the Apple App Store. Do not propose either again.
 - It is a normal program: the customer downloads the installer, installs it and uses it. Do not publish instructions for getting past a security warning, and do not ask a customer to change a security setting.
 - The owner does not want to pay for signing. Nothing has been bought.
+- The free route for Windows is SignPath Foundation. It needs Brightdesk to stay open source, which the freeware licence above would end. The owner has not chosen between them yet, so nothing has been applied for. What is still needed is in `docs/CODE_SIGNING_POLICY.md`.

@@ -196,3 +196,11 @@ test("the visitor's computer is recognised, and a phone is not taken for one", (
     null,
   );
 });
+
+test("the page links to the privacy page and the code signing policy, and both are there", () => {
+  const page = buildDownloadPage();
+  for (const name of ["PRIVACY.md", "CODE_SIGNING_POLICY.md"]) {
+    assert.ok(page.includes(`/Brightdesk-suite/blob/main/docs/${name}"`), name);
+    assert.ok(fs.existsSync(path.join(root, "docs", name)), name);
+  }
+});

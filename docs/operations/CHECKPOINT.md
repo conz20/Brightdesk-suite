@@ -9,6 +9,9 @@
 - **Tests here (Linux x64, Node 26.15.1):** full suites without failures in every repository except Pages, where `tests/english-variants.test.js` also fails on `main`; Pages #497 fixes that. The finished Sheets installers, with the voice engine, passed `scripts/verify-installer.js linux`.
 - **Double-click in the other eight:** To Do, Lists, Planner, Forms and Workspace have no Open command, so there is nothing to switch on. Pages and Database put open work aside first. Pages already opens its own files by double-click. Database and Notes do not have it.
 - **Still open:** the look of the Mac window on a real Mac, and everything on Windows and macOS.
+- **Found and fixed in the same pull requests (afternoon):** the update library sent a lasting number for each computer with every update check, in all eleven programs. Every computer now sends the same word. The steps for getting past a security warning are gone from the Mac windows, the installers' last screens and the customer guides; only the testers' guide keeps them.
+- **Decks #255:** PowerPoint sections and some slide titles were lost in installed copies, because of the Rust helper the source tests run without.
+- **Signing:** `docs/CODE_SIGNING_POLICY.md` and `docs/PRIVACY.md` are ready for SignPath Foundation. Nothing has been applied for.
 
 ## Latest run: 30 December 2026, late night Sydney (scheduled cloud run, from 11:17 UTC)
 
