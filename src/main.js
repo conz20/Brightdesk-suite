@@ -36,7 +36,7 @@ const { createPresentationManager } = require('./presentation-manager');
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
 const { createVoiceManagerHost } = require('@brightdesk/voice/electron/voice-manager');
-const { DEFAULT_UPDATE_SETTINGS, normalizeUpdateSettings, mayUpdateByItself } = require('./update-policy');
+const { DEFAULT_UPDATE_SETTINGS, UPDATE_REQUEST_HEADERS, normalizeUpdateSettings, mayUpdateByItself } = require('./update-policy');
 const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 const { launchProduct, PRODUCT_MANIFEST } = require('./product-launcher');
 const { readRecentWork } = require('./recent-work-store');
@@ -677,7 +677,7 @@ async function initUpdater() {
   try {
     ({ autoUpdater } = require('electron-updater'));
     // Nothing is downloaded or installed until the version has been compared with the saved choice.
-    Object.assign(autoUpdater, { autoDownload: false, autoInstallOnAppQuit: false });
+    Object.assign(autoUpdater, { autoDownload: false, autoInstallOnAppQuit: false, requestHeaders: UPDATE_REQUEST_HEADERS });
     autoUpdater.allowUnverifiedLinuxPackages = false;
     autoUpdater.on('checking-for-update', () => sendUpdateState({ status: 'checking', message: 'Checking for updates…' }));
     autoUpdater.on('update-available', async info => {
