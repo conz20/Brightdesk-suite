@@ -60,30 +60,30 @@ The **cogwheel** opens Settings: the appearance, the display language, the spell
 
 ### Languages
 
-The Suite's own screens are in 59 languages. The eight kinds of English differ only in spelling.
+The Suite's own screens are in 60 languages. The nine kinds of English differ only in spelling.
 
 | No. | Language | No. | Language | No. | Language |
 | ---: | --- | ---: | --- | ---: | --- |
-| 1 | English (Australia) | 21 | German (Germany): Deutsch (Deutschland) | 41 | Polish: Polski |
-| 2 | English (United States) | 22 | Greek: Ελληνικά | 42 | Portuguese (Brazil): Português (Brasil) |
-| 3 | English (United Kingdom) | 23 | Gujarati: ગુજરાતી | 43 | Punjabi: ਪੰਜਾਬੀ |
-| 4 | English (Canada) | 24 | Hausa | 44 | Romanian: Română |
-| 5 | English (New Zealand) | 25 | Hebrew: עברית | 45 | Russian: Русский |
-| 6 | English (Ireland) | 26 | Hindi: हिन्दी | 46 | Sinhala: සිංහල |
-| 7 | English (South Africa) | 27 | Hungarian: Magyar | 47 | Slovak: Slovenčina |
-| 8 | English (India) | 28 | Igbo: Asụsụ Igbo | 48 | Spanish (Spain): Español (España) |
-| 9 | Amharic: አማርኛ | 29 | Indonesian: Bahasa Indonesia | 49 | Swahili: Kiswahili |
-| 10 | Arabic: العربية | 30 | Italian: Italiano | 50 | Swedish: Svenska |
-| 11 | Bengali: বাংলা | 31 | Japanese: 日本語 | 51 | Tamil: தமிழ் |
-| 12 | Burmese: မြန်မာ | 32 | Kannada: ಕನ್ನಡ | 52 | Telugu: తెలుగు |
-| 13 | Chinese (Simplified): 简体中文 | 33 | Khmer: ខ្មែរ | 53 | Thai: ไทย |
-| 14 | Chinese (Traditional): 繁體中文 | 34 | Korean: 한국어 | 54 | Turkish: Türkçe |
-| 15 | Czech: Čeština | 35 | Malay: Bahasa Melayu | 55 | Ukrainian: Українська |
-| 16 | Danish: Dansk | 36 | Malayalam: മലയാളം | 56 | Urdu: اردو |
-| 17 | Dutch: Nederlands | 37 | Marathi: मराठी | 57 | Vietnamese: Tiếng Việt |
-| 18 | Filipino | 38 | Nepali: नेपाली | 58 | Yoruba: Yorùbá |
-| 19 | Finnish: Suomi | 39 | Norwegian: Norsk bokmål | 59 | Zulu: isiZulu |
-| 20 | French (France): Français (France) | 40 | Persian: فارسی |  |  |
+| 1 | English (Australia) | 21 | French (France): Français (France) | 41 | Persian: فارسی |
+| 2 | English (United States) | 22 | German (Germany): Deutsch (Deutschland) | 42 | Polish: Polski |
+| 3 | English (United Kingdom) | 23 | Greek: Ελληνικά | 43 | Portuguese (Brazil): Português (Brasil) |
+| 4 | English (Canada) | 24 | Gujarati: ગુજરાતી | 44 | Punjabi: ਪੰਜਾਬੀ |
+| 5 | English (New Zealand) | 25 | Hausa | 45 | Romanian: Română |
+| 6 | English (Ireland) | 26 | Hebrew: עברית | 46 | Russian: Русский |
+| 7 | English (South Africa) | 27 | Hindi: हिन्दी | 47 | Sinhala: සිංහල |
+| 8 | English (India) | 28 | Hungarian: Magyar | 48 | Slovak: Slovenčina |
+| 9 | English (Singapore) | 29 | Igbo: Asụsụ Igbo | 49 | Spanish (Spain): Español (España) |
+| 10 | Amharic: አማርኛ | 30 | Indonesian: Bahasa Indonesia | 50 | Swahili: Kiswahili |
+| 11 | Arabic: العربية | 31 | Italian: Italiano | 51 | Swedish: Svenska |
+| 12 | Bengali: বাংলা | 32 | Japanese: 日本語 | 52 | Tamil: தமிழ் |
+| 13 | Burmese: မြန်မာ | 33 | Kannada: ಕನ್ನಡ | 53 | Telugu: తెలుగు |
+| 14 | Chinese (Simplified): 简体中文 | 34 | Khmer: ខ្មែរ | 54 | Thai: ไทย |
+| 15 | Chinese (Traditional): 繁體中文 | 35 | Korean: 한국어 | 55 | Turkish: Türkçe |
+| 16 | Czech: Čeština | 36 | Malay: Bahasa Melayu | 56 | Ukrainian: Українська |
+| 17 | Danish: Dansk | 37 | Malayalam: മലയാളം | 57 | Urdu: اردو |
+| 18 | Dutch: Nederlands | 38 | Marathi: मराठी | 58 | Vietnamese: Tiếng Việt |
+| 19 | Filipino | 39 | Nepali: नेपाली | 59 | Yoruba: Yorùbá |
+| 20 | Finnish: Suomi | 40 | Norwegian: Norsk bokmål | 60 | Zulu: isiZulu |
 
 The first time it opens, the Suite uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen in Settings, works at once and needs no internet. Arabic, Hebrew, Persian and Urdu turn the whole window around to read from right to left.
 
