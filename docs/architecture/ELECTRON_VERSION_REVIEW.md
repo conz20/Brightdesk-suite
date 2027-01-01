@@ -4,6 +4,15 @@
 
 The owner's approved baseline is Electron 45.6.0. Pages uses it. The Suite and the other nine products already pin 45.6.1, which the owner has not approved.
 
+## Update, 1 January 2027: 45.8.3
+
+All eleven programs move to Electron 45.8.3, and to Rust 1.101.0, so that they share one version of each.
+
+- npm published Electron 45.8.3 on 30 December 2026 (29 December in its [release notes](https://releases.electronjs.org/release/v45.8.3)). It is a stable release of the same Electron 45 line: Chromium stays at 156.0.8078.159 and Node.js at 24.24.0, with Chromium fixes backported.
+- Its notes list no breaking changes. `protocol.registerSource()` no longer follows `asar` links that point outside the served root, and Linux packages leave out `libvulkan.so.1` and `ffmpeg.zip`.
+- Rust 1.101.0 was released on 24 December 2026 ([release list](https://blog.rust-lang.org/releases/)).
+- Each repository's own tests and installer builds check the move on Windows, macOS and Linux.
+
 ## Update, 23 December 2026: 45.8.2
 
 All eleven programs move to Electron 45.8.2, so that they share one version. Pages and Notes went first.
