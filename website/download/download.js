@@ -1,20 +1,21 @@
 "use strict";
-// The Brightdesk download page. It only offers a download that opens normally, with no warning to get past:
-// Windows from the Microsoft Store, which signs it; Mac once Apple has checked it; Linux from GitHub.
-// Anything else says "Coming soon".
+// The Brightdesk download page. It offers each product's own installer from its official release on GitHub, and only
+// one that opens normally, with no warning to get past. Anything else says "Coming soon". Brightdesk is never in an
+// app store (owner, 1 January 2027).
 ((root) => {
   const OWNER = "https://github.com/conz20/";
-  // Turn this on only when the Mac installers are signed and notarised by Apple and open cleanly on a real Mac.
-  const MAC_IS_SIGNED = false;
+  // Turn one on only when its installers are signed and one has opened with no warning on a real computer.
+  // For the Mac that also means notarised by Apple. Linux shows no such warning.
+  const OPENS_CLEANLY = { windows: false, mac: false, linux: true };
   // The first kind is the one most people want. The rest are offered beside it.
   const KINDS = {
+    windows: [[".exe", "Download"]],
     mac: [[".dmg", "Download"]],
     linux: [
       [".deb", "Download"],
       [".AppImage", "AppImage"],
     ],
   };
-  const STORE = "https://apps.microsoft.com/detail/";
 
   function computerOf({
     userAgent = "",
@@ -53,18 +54,12 @@
   }
 
   // Everything a customer can be offered for one product on one kind of computer.
-  function offersFor(
-    { store = "", repository, release },
+  const offersFor = (
+    { repository, release },
     computer,
-    macIsSigned = MAC_IS_SIGNED,
-  ) {
-    if (computer === "windows")
-      return /^[A-Z0-9]{12}$/i.test(store)
-        ? [{ words: "Download", url: STORE + store }]
-        : [];
-    if (computer === "mac" && !macIsSigned) return [];
-    return installersIn(release, repository, computer);
-  }
+    opensCleanly = OPENS_CLEANLY,
+  ) =>
+    opensCleanly[computer] ? installersIn(release, repository, computer) : [];
 
   const versionOf = (release) =>
     /^v?(\d+\.\d+\.\d+)$/.exec(release?.tag_name || "")?.[1] || null;
@@ -97,7 +92,6 @@
       latestRelease,
       offersFor,
       versionOf,
-      MAC_IS_SIGNED,
     };
     return;
   }
@@ -123,10 +117,10 @@
   // Shows what one product offers, and answers whether there is anything to download.
   function showProduct(product) {
     const place = product.querySelector(".get");
-    const { repository, name, store } = product.dataset;
+    const { repository, name } = product.dataset;
     const answer = answers.get(repository);
     const offers = offersFor(
-      { store, repository, release: answer?.release },
+      { repository, release: answer?.release },
       computer,
     );
     if (offers.length)
@@ -141,8 +135,8 @@
           return made;
         }),
       );
-    else if (computer === "linux" && !answer) place.replaceChildren();
-    else if (computer === "linux" && answer.state === "unknown")
+    else if (OPENS_CLEANLY[computer] && !answer) place.replaceChildren();
+    else if (OPENS_CLEANLY[computer] && answer.state === "unknown")
       place.replaceChildren(
         link(`${OWNER}${repository}/releases`, "See on GitHub", "other"),
       );
@@ -160,9 +154,9 @@
     // The steps are only useful when there is something to install.
     for (const part of document.querySelectorAll("[data-for]"))
       part.hidden = !ready || part.dataset.for !== computer;
-    const waiting = computer === "linux" && answers.size < products.length;
+    const waiting = OPENS_CLEANLY[computer] && answers.size < products.length;
     const lost =
-      computer === "linux" &&
+      OPENS_CLEANLY[computer] &&
       [...answers.values()].some((answer) => answer.state === "unknown");
     const note = document.getElementById("note");
     if (lost)

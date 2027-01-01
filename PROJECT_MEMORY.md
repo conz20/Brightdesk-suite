@@ -36,3 +36,9 @@ Do not use a copyright mark as a substitute for the original Brightdesk Suite id
 The owner has directed a **non-MIT Brightdesk Freeware Licence** as the future target for eligible Brightdesk-owned customer software: free of charge, personal and internal-business use, no subscriptions/trials/accounts/activation, and no resale, sublicensing, redistribution or modified proprietary copies without permission. This direction supersedes the previous recommendation to retain MIT as the future target.
 
 This does **not** remove or narrow any existing MIT grants. The current Suite and ten customer-product repositories still contain MIT notices/package declarations, and third-party rights remain separate. Do not replace existing LICENSE files or claim the new licence is active until contributor/rights-holder clearance, written permissions where needed, file-level third-party review, clear version/file boundaries and qualified legal review are complete. The detailed decision and non-operative draft are held in the private Brightdesk-Archives repository.
+
+## Where customers get Brightdesk — owner decision, 1 January 2027
+
+- Brightdesk is never published in the Microsoft Store or the Apple App Store. Do not propose either again.
+- It is a normal program: the customer downloads the installer, installs it and uses it. Do not publish instructions for getting past a security warning, and do not ask a customer to change a security setting.
+- The owner does not want to pay for signing. Nothing has been bought.

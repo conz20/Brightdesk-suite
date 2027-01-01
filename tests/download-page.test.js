@@ -52,7 +52,7 @@ test("the page has the Suite and exactly the ten products, each with its own unc
   }
 });
 
-test("the built page is one file and names only GitHub and the Microsoft Store", () => {
+test("the built page is one file and asks only GitHub", () => {
   const page = buildDownloadPage();
   assert.doesNotMatch(
     page,
@@ -61,7 +61,7 @@ test("the built page is one file and names only GitHub and the Microsoft Store",
   const addresses = new Set(
     [...page.matchAll(/https?:\/\/([a-z0-9.-]+)/g)].map((found) => found[1]),
   );
-  assert.deepEqual([...addresses].sort(), ["api.github.com", "apps.microsoft.com", "github.com"]);
+  assert.deepEqual([...addresses].sort(), ["api.github.com", "github.com"]);
 });
 
 const release = {
@@ -74,28 +74,29 @@ const release = {
     "SHA256SUMS.txt",
   ].map((name) => file(name)),
 };
-const offered = (computer, more = {}, signed) =>
+const offered = (computer, opensCleanly) =>
   offersFor(
-    { repository: "Brightdesk-Sheets", release, ...more },
+    { repository: "Brightdesk-Sheets", release },
     computer,
-    signed,
+    opensCleanly,
   ).map((offer) => offer.url.split("/").pop());
 
-test("Windows is offered from the Microsoft Store only, never as an unsigned file", () => {
+test("Windows and Mac installers are offered only once they open with no warning", () => {
+  // These stay off until signed installers have been tried on real computers.
   assert.deepEqual(offered("windows"), []);
-  assert.deepEqual(offered("windows", { store: "9NBLGGH4NNS1" }), [
-    "9NBLGGH4NNS1",
+  assert.deepEqual(offered("mac"), []);
+  const signed = { windows: true, mac: true };
+  assert.deepEqual(offered("windows", signed), [
+    "Brightdesk-Setup-0.1.0-x64.exe",
   ]);
-  assert.deepEqual(offered("windows", { store: "../elsewhere" }), []);
+  assert.deepEqual(offered("mac", signed), ["Brightdesk-0.1.0-universal.dmg"]);
 });
 
-test("the Mac installer is offered only when it is signed", () => {
-  assert.deepEqual(offered("mac", {}, false), []);
-  // Until the owner has an Apple membership this must stay off.
-  assert.deepEqual(offered("mac"), []);
-  assert.deepEqual(offered("mac", {}, true), [
-    "Brightdesk-0.1.0-universal.dmg",
-  ]);
+test("the page sends nobody to an app store", () => {
+  assert.doesNotMatch(
+    buildDownloadPage(),
+    /microsoft store|apps\.microsoft|apps\.apple|mac app store/i,
+  );
 });
 
 test("Linux is offered the release's own files", () => {
