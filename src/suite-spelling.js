@@ -13,9 +13,10 @@ const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const ENGLISH = Object.keys(files).map(name => name.slice(0, 5));
 
 // Gives the English that has a list, or null for another language. "en" is the English of the United States, and a
-// kind of English without a list of its own, such as that of South Africa, uses the British one.
+// kind of English without a list of its own, such as that of South Africa, uses the British one. Chinese and Japanese
+// have no words a list can check, so English words in such a text are checked instead.
 function englishFor(proofingCode) {
-  if (proofingCode === 'en') return 'en-US';
+  if (/^(en$|ja\b|zh\b)/i.test(proofingCode)) return 'en-US';
   if (!/^en-/i.test(proofingCode)) return null;
   return ENGLISH.includes(proofingCode) ? proofingCode : 'en-GB';
 }

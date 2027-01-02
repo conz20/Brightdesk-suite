@@ -21,8 +21,8 @@ const choose = (t, proofingCode, platform, available = []) => {
   return { code, set, placed: fs.existsSync(folder) ? fs.readdirSync(folder) : [], folder };
 };
 
-test('each kind of English uses its own list, and the list is the recorded file', t => {
-  for (const [asked, used] of [['en', 'en-US'], ['en-AU', 'en-AU'], ['en-GB', 'en-GB'], ['en-CA', 'en-CA'], ['en-ZA', 'en-GB']]) {
+test('each kind of English uses its own list, Chinese and Japanese check their English words, and the list is the recorded file', t => {
+  for (const [asked, used] of [['en', 'en-US'], ['en-AU', 'en-AU'], ['en-GB', 'en-GB'], ['en-CA', 'en-CA'], ['en-ZA', 'en-GB'], ['zh-CN', 'en-US'], ['zh-TW', 'en-US'], ['ja', 'en-US']]) {
     const seen = choose(t, asked, 'linux');
     assert.equal(seen.code, used);
     assert.deepEqual(seen.set, [used]);
@@ -42,8 +42,11 @@ test('a language without a list is not checked with the list of another one', t 
   assert.equal(choose(t, 'fi', 'win32', []).code, null);
 });
 
-test('31 of the 60 languages of the menus have a list', t => {
+test('34 of the 60 languages of the menus use the built-in checker, and src/own-spelling.js has the other 26', t => {
   const withList = BUILTIN_LANGUAGES.filter(language => choose(t, language.proofingCode, 'linux').code);
   assert.equal(BUILTIN_LANGUAGES.length, 60);
-  assert.equal(withList.length, 31);
+  assert.equal(withList.length, 34);
+  const { languages } = require('../src/own-spelling/lists.json');
+  const without = BUILTIN_LANGUAGES.filter(language => !withList.includes(language)).map(({ proofingCode }) => proofingCode);
+  assert.deepEqual(without.sort(), Object.keys(languages).sort());
 });
