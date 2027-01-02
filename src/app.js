@@ -470,8 +470,24 @@ function renderGenericWorkspace() {
   editor.oninput = () => { doc.html = editor.innerHTML; persist(); };
 }
 
+// Grid or List, for Home and for Apps. Without a saved choice it is the grid.
+const PRODUCT_VIEW_KEY = 'brightdesk-product-view-v1';
+const productView = () => localStorage.getItem(PRODUCT_VIEW_KEY) === 'list' ? 'list' : 'grid';
+const productViewButtons = [...document.querySelectorAll('[data-product-view]')];
+function showProductView() {
+  const view = productView();
+  $('app-manager-grid').classList.toggle('list-view', view === 'list');
+  productViewButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.productView === view)));
+}
+productViewButtons.forEach(button => button.addEventListener('click', () => {
+  localStorage.setItem(PRODUCT_VIEW_KEY, button.dataset.productView);
+  showProductView();
+}));
+
 function renderAppManager() {
   const grid = $('app-manager-grid'); grid.innerHTML = '';
+  showProductView();
+  $('suite-version').textContent = state.suiteVersion ? `${updateName('suite')} · ${t('card.version', { version: state.suiteVersion })}` : '';
   const homeView = state.view === 'home';
   const checking = !state.products;
   const inUse = item => Boolean(state.products?.[item.id]?.running);
