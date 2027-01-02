@@ -30,6 +30,8 @@ const LISTS =
   "https://github.com/conz20/Brightdesk-Resource-Delivery/releases";
 const STORAGE = "https://release-assets.githubusercontent.com";
 const PIECE = 200_000;
+// The Suite's name of an app: its name in the list.
+const APPS = { pages: "pages", sheets: "sheets", slides: "decks", notes: "notes" };
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const practice = crypto.generateKeyPairSync("ed25519");
@@ -55,7 +57,12 @@ async function prepareRelease() {
   const { appPackageFileName } = await import(
     "../../src/resource-delivery/app-packages.mjs"
   );
-  const name = appPackageFileName("pages", FORMAT, VERSION);
+  const names = Object.fromEntries(
+    Object.entries(APPS).map(([id, target]) => [
+      id,
+      appPackageFileName(target, FORMAT, VERSION),
+    ]),
+  );
   const list = Buffer.from(
     JSON.stringify({
       schemaVersion: 1,
@@ -63,16 +70,14 @@ async function prepareRelease() {
       sequence: 1,
       issuedAt: new Date(Date.now() - 1000).toISOString(),
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-      resources: [
-        {
-          id: `app/pages/${FORMAT}`,
-          version: VERSION,
-          path: name,
-          size: installer.length,
-          sha256: crypto.createHash("sha256").update(installer).digest("hex"),
-          url: `https://github.com/conz20/Brightdesk-Pages/releases/download/v${VERSION}/${name}`,
-        },
-      ],
+      resources: Object.entries(APPS).map(([id, target]) => ({
+        id: `app/${target}/${FORMAT}`,
+        version: VERSION,
+        path: names[id],
+        size: installer.length,
+        sha256: crypto.createHash("sha256").update(installer).digest("hex"),
+        url: `https://github.com/conz20/Brightdesk-${target[0].toUpperCase()}${target.slice(1)}/releases/download/v${VERSION}/${names[id]}`,
+      })),
     }),
   );
   internet.files = {
@@ -80,7 +85,7 @@ async function prepareRelease() {
     "brightdesk-list.json.sig": () =>
       crypto.sign(null, list, internet.signer).toString("base64"),
   };
-  return name;
+  return names;
 }
 
 // Sends the installer a piece at a time, so there is time to see the progress and press Cancel.
@@ -101,7 +106,7 @@ function slowly(data, signal) {
   });
 }
 
-function standInInternet(installerName) {
+function standInInternet(names) {
   globalThis.fetch = async (address, init) => {
     const url = String(address);
     const name = url.split("/").at(-1);
@@ -115,7 +120,7 @@ function standInInternet(installerName) {
       return moved(`${LISTS}/download/v1/${name}`);
     if (url.startsWith("https://github.com/conz20/"))
       return moved(`${STORAGE}/${name}`);
-    if (url === `${STORAGE}/${installerName}`) {
+    if (url.startsWith(`${STORAGE}/`) && Object.values(names).includes(name)) {
       const range = init?.headers?.Range;
       const all = internet.file;
       const from = Number(range?.match(/\d+/)[0] || 0);
@@ -159,9 +164,9 @@ delivery.createProductDelivery = (options) =>
 
 let window;
 const inWindow = (code) => window.webContents.executeJavaScript(code);
-const readCard = () =>
+const readCard = (id) =>
   inWindow(`(() => {
-    const card = document.querySelector('#app-manager-grid [data-app-id="pages"]');
+    const card = document.querySelector('#app-manager-grid [data-app-id="${id}"]');
     if (!card) return null;
     const box = card.getBoundingClientRect();
     const track = card.querySelector('.app-download-track');
@@ -182,11 +187,11 @@ const readCard = () =>
 const filesLeft = () =>
   fs.existsSync(installers) ? fs.readdirSync(installers) : [];
 
-async function until(what, check, seconds = 30) {
+async function until(what, check, seconds = 30, id = "pages") {
   const end = Date.now() + seconds * 1000;
   let card;
   while (Date.now() < end) {
-    card = await readCard();
+    card = await readCard(id);
     if (card && check(card)) {
       assert.ok(card.inside, `${what}: everything fits inside the card`);
       return card;
@@ -199,14 +204,14 @@ async function until(what, check, seconds = 30) {
 }
 
 // Presses the button a person would see, and only if it is there.
-async function press(label) {
+async function press(label, id = "pages") {
   const pressed = await inWindow(`(() => {
-    const button = [...document.querySelectorAll('#app-manager-grid [data-app-id="pages"] .app-install-action')]
+    const button = [...document.querySelectorAll('#app-manager-grid [data-app-id="${id}"] .app-install-action')]
       .find(item => !item.disabled && item.textContent === ${JSON.stringify(label)});
     button?.click();
     return Boolean(button);
   })()`);
-  assert.ok(pressed, `The ${label} button is there to press`);
+  assert.ok(pressed, `The ${label} button of ${id} is there to press`);
 }
 
 // On a computer without a graphics card the first picture can fail while the drawing process is still starting.
@@ -260,7 +265,54 @@ function checkDownloadMark(file) {
     );
 }
 
-async function useTheButtons(installerName) {
+// Three apps are asked for together. One is fetched at a time, and every card keeps its own state.
+async function useSeveralApps(names, done) {
+  const card = (id, what, check) => until(`${id}: ${what}`, check, 30, id);
+  const waiting = shows("Cancel", "Waiting for its turn");
+  const ready = shows("Open installer", "Checked and ready");
+  opened.length = 0;
+
+  await press("Install", "sheets");
+  await card("sheets", "progress", (item) => item.percent >= 5);
+  // The download waits, so a slow computer cannot finish it before the others are asked for.
+  internet.waiting = true;
+  for (const id of ["slides", "notes"]) {
+    await press("Install", id);
+    await card(id, "waiting", waiting);
+  }
+  await picture("6-waiting");
+  done("Several apps can be asked for, and the others wait for their turn");
+
+  await press("Cancel", "slides");
+  await card("slides", "taken out", shows("Install", ""));
+  await card("notes", "still waiting", waiting);
+  await card("sheets", "still going", shows("Cancel"));
+  internet.waiting = false;
+  done("Cancel takes out only its own app");
+
+  await card("sheets", "ready", ready);
+  await card("notes", "its turn", (item) => item.percent >= 5);
+  await press("Open installer", "sheets");
+  await card("sheets", "opened", shows("Install", MESSAGES.installerOpen));
+  await card("notes", "ready", ready);
+  assert.ok(
+    fs.existsSync(path.join(installers, names.sheets)),
+    "an installer that was opened may still be running, so its file stays",
+  );
+  assert.ok(!fs.existsSync(path.join(installers, names.slides)));
+  checkDownloadMark(path.join(installers, names.notes));
+  await picture("7-next-ready");
+  await press("Open installer", "notes");
+  await card("notes", "opened", shows("Install", MESSAGES.installerOpen));
+  assert.deepEqual(
+    opened,
+    [names.sheets, names.notes].map((name) => path.join(installers, name)),
+  );
+  done("The next app starts by itself, and each finished installer opens");
+}
+
+async function useTheButtons(names) {
+  const installerName = names.pages;
   const done = (text) => console.log(`PASS ${text}`);
 
   await until("the Install button", shows("Install"), 60);
@@ -341,6 +393,8 @@ async function useTheButtons(installerName) {
   await picture("5-opened");
   done("Open installer opens the checked file");
 
+  await useSeveralApps(names, done);
+
   assert.deepEqual(internet.unexpected, [], "nothing else was asked for");
   done("No other address and no browser was used");
 }
@@ -378,13 +432,13 @@ function finish(error) {
 
 async function run() {
   fs.mkdirSync(pictures, { recursive: true });
-  const installerName = await prepareRelease();
-  standInInternet(installerName);
+  const names = await prepareRelease();
+  standInInternet(names);
   require("../../src/main.js");
   await app.whenReady();
   window = await openSuite();
   try {
-    await useTheButtons(installerName);
+    await useTheButtons(names);
   } catch (error) {
     await picture("failed").catch(() => {});
     throw error;
