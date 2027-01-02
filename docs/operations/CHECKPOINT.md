@@ -1,5 +1,25 @@
 # Brightdesk agent checkpoint
 
+## 3 January 2027, just after midnight Sydney (chat with the owner)
+
+**Result: 27 pull requests open in the ten products, none failed.** They wait for macOS runners; about 185 runs were queued across the ten. The owner allows this chat to merge its own pull requests once every check on them has passed. Pull requests of other chats stay untouched.
+
+- **In `main` of all ten:** the old Suite copy inside each product is gone.
+- **In `main` of nine:** the message that offers a restart when the window stops. Pages waits: [Pages #490](https://github.com/conz20/Brightdesk-Pages/pull/490).
+- **In `main` of six** (Forms, Workspace, Database, To Do, Planner, Lists): each product holds only its own screens. Waiting: [Notes #259](https://github.com/conz20/Brightdesk-Notes/pull/259), [Sheets #254](https://github.com/conz20/Brightdesk-Sheets/pull/254), [Decks #267](https://github.com/conz20/Brightdesk-Decks/pull/267), [Pages #527](https://github.com/conz20/Brightdesk-Pages/pull/527).
+- **Waiting, all ten: saved work that does not load is never written over, and the customer is told.** [Workspace #204](https://github.com/conz20/Brightdesk-Workspace/pull/204), [Forms #205](https://github.com/conz20/Brightdesk-Forms/pull/205), [To Do #197](https://github.com/conz20/Brightdesk-To-Do/pull/197), [Lists #179](https://github.com/conz20/Brightdesk-Lists/pull/179), [Planner #201](https://github.com/conz20/Brightdesk-Planner/pull/201), [Notes #257](https://github.com/conz20/Brightdesk-Notes/pull/257), [Database #217](https://github.com/conz20/Brightdesk-Database/pull/217), [Sheets #252](https://github.com/conz20/Brightdesk-Sheets/pull/252), [Decks #264](https://github.com/conz20/Brightdesk-Decks/pull/264), [Pages #529](https://github.com/conz20/Brightdesk-Pages/pull/529). Pages #529 includes #490, so merge #490 first.
+- **Waiting, all ten: the installer check records which saved files were on disk.** [Workspace #206](https://github.com/conz20/Brightdesk-Workspace/pull/206), [Forms #206](https://github.com/conz20/Brightdesk-Forms/pull/206), [To Do #199](https://github.com/conz20/Brightdesk-To-Do/pull/199), [Lists #180](https://github.com/conz20/Brightdesk-Lists/pull/180), [Planner #202](https://github.com/conz20/Brightdesk-Planner/pull/202), [Notes #258](https://github.com/conz20/Brightdesk-Notes/pull/258), [Database #218](https://github.com/conz20/Brightdesk-Database/pull/218), [Sheets #253](https://github.com/conz20/Brightdesk-Sheets/pull/253), [Decks #265](https://github.com/conz20/Brightdesk-Decks/pull/265), [Pages #526](https://github.com/conz20/Brightdesk-Pages/pull/526).
+- **Waiting:** [Workspace #205](https://github.com/conz20/Brightdesk-Workspace/pull/205) (the first letters typed in a new window were lost) and [Pages #528](https://github.com/conz20/Brightdesk-Pages/pull/528) (long documents open quickly).
+- **Tests here (Linux x64):** each of these passes its product's full suite and its real-window tests.
+- **Open problem:** in two Intel Mac installer checks (Workspace #201, and a Notes branch of another chat) saved work did not show at the third opening. Cause unknown; 28 of 28 rounds on Linux kept the work. When it next fails, read the new record of saved files in that check.
+- **Pages, "Project #4 event forwarding":** only one run may wait at a time, and a newer one cancels it. Restart one run only, just before merging. Restarting several cancels them in turn.
+- **Not proven:** macOS by hand, Windows beyond GitHub's checks, and the translations by people who speak them.
+
+### Next tasks (in order)
+1. Merge the pull requests above as their checks pass, each retested with the newest `main` first.
+2. Find the cause of the Mac problem from the new record.
+3. Look at the supporting repositories (Stage 1 of the owner's road map). SQLite in Database comes after 0.1.0.
+
 ## 1 January 2027, early morning Sydney (chat with the owner)
 
 - **Merged by the owner's account, before its checks ran:** Suite #295 (try out the Suite's installers). Its checks have since passed on Windows and Linux. The Mac is not proven: the Intel job was skipped.
