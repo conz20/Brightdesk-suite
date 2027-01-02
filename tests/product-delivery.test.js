@@ -45,6 +45,8 @@ async function github({
   apps = ["pages", "sheets"],
   format = "deb",
   contents = (name) => `installer ${name}`,
+  keyId = "practice-main",
+  signer = privateKey,
 } = {}) {
   const { appPackageFileName } = await resourceDelivery;
   const files = new Map();
@@ -65,7 +67,7 @@ async function github({
   const list = Buffer.from(
     JSON.stringify({
       schemaVersion: 1,
-      keyId: "practice-main",
+      keyId,
       sequence,
       resources,
       issuedAt: new Date(Date.now() - 1000).toISOString(),
@@ -75,7 +77,7 @@ async function github({
   files.set("brightdesk-list.json", list);
   files.set(
     "brightdesk-list.json.sig",
-    Buffer.from(crypto.sign(null, list, privateKey).toString("base64")),
+    Buffer.from(crypto.sign(null, list, signer).toString("base64")),
   );
   const site = { files, asked: [], online: true, answer: null };
   site.fetch = async (url, init) => {
@@ -568,6 +570,24 @@ test("Cancel after a lost connection leaves nothing behind", async (t) => {
   });
   assert.deepEqual(again, { cancelled: true, message: "" });
   assert.deepEqual(saved(), []);
+});
+
+test("a list from the spare key is accepted as well, and a key that is taken out is refused", async (t) => {
+  const spare = crypto.generateKeyPairSync("ed25519");
+  const sealedWithSpare = await github({ signer: spare.privateKey, keyId: "practice-spare" });
+  const both = {
+    ...trustedKeys,
+    "practice-spare": spare.publicKey.export({ type: "spki", format: "pem" }),
+  };
+  const accepts = computer(t, sealedWithSpare, { trustedKeys: both });
+  assert.equal((await accepts.press(accepts.start())).opened, true);
+
+  const withMain = computer(t, await github(), { trustedKeys: both });
+  assert.equal((await withMain.press(withMain.start())).opened, true);
+
+  const takenOut = computer(t, sealedWithSpare);
+  assert.deepEqual(await takenOut.press(takenOut.start()), problem("refused"));
+  assert.equal(takenOut.opened(), 0);
 });
 
 test("a changed installer or a changed list is never opened", async (t) => {
