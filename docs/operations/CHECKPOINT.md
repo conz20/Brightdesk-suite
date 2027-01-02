@@ -18,7 +18,7 @@
 ### Next tasks (in order)
 1. Merge the pull requests above as their checks pass, each retested with the newest `main` first.
 2. Find the cause of the Mac problem from the new record.
-3. Look at the supporting repositories (Stage 1 of the owner's road map). SQLite in Database comes after 0.1.0.
+3. The supporting repositories (Stage 1 of the owner's road map) are already listed in the draft [Suite #284](https://github.com/conz20/Brightdesk-suite/pull/284), so do not list them again. It was made from their files; their tests were not run. SQLite in Database comes after 0.1.0.
 
 ## 1 January 2027, early morning Sydney (chat with the owner)
 
