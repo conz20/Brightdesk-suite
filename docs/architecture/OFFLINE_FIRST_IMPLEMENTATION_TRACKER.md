@@ -69,19 +69,20 @@ The nightly installer build also installs each product on a Mac, from the disk i
 
 | Product | Tested commit | Apple silicon | Intel |
 | --- | --- | --- | --- |
-| Brightdesk Sheets | `675ab8df` | [Passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/53040242285/job/164348084881) | Not finished |
-| Brightdesk Decks | `c295f9cf` | [Passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/53040568280/job/164348092860) | Not finished |
-| Brightdesk Notes | `aa050326` | [Passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/53040902914/job/164348102668) | Not finished |
+| Brightdesk Sheets | `675ab8df` | [Passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/53040242285/job/164348084881) | [Passed](https://github.com/conz20/Brightdesk-Sheets/actions/runs/53040242285/job/164371086823) |
+| Brightdesk Decks | `c295f9cf` | [Passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/53040568280/job/164406272831) | [Passed](https://github.com/conz20/Brightdesk-Decks/actions/runs/53040568280/job/164406239847) |
+| Brightdesk Notes | `aa050326` | [Passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/53040902914/job/164348102668) | [Passed](https://github.com/conz20/Brightdesk-Notes/actions/runs/53040902914/job/164388558721) |
 | Brightdesk Database | `b7feab57` | [Passed](https://github.com/conz20/Brightdesk-Database/actions/runs/53040964636/job/164291063369) | [Passed](https://github.com/conz20/Brightdesk-Database/actions/runs/53040964636/job/164342430195) |
 | Brightdesk Forms | `54a9483a` | [Passed](https://github.com/conz20/Brightdesk-Forms/actions/runs/53041097715/job/164348108481) | [Passed](https://github.com/conz20/Brightdesk-Forms/actions/runs/53041097715/job/164348107274) |
 | Brightdesk Lists | `f972b332` | [Passed](https://github.com/conz20/Brightdesk-Lists/actions/runs/53041214452/job/164293769788) | [Passed](https://github.com/conz20/Brightdesk-Lists/actions/runs/53041214452/job/164343096489) |
-| Brightdesk Planner | `cd53fb20` | [Passed](https://github.com/conz20/Brightdesk-Planner/actions/runs/53041396933/job/164348110830) | Not finished |
+| Brightdesk Planner | `cd53fb20` | [Passed](https://github.com/conz20/Brightdesk-Planner/actions/runs/53041396933/job/164348110830) | [Passed](https://github.com/conz20/Brightdesk-Planner/actions/runs/53041396933/job/164376478330) |
 | Brightdesk To Do | `92377ec7` | [Passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/53041715893/job/164348123912) | [Passed](https://github.com/conz20/Brightdesk-To-Do/actions/runs/53041715893/job/164348122399) |
 | Brightdesk Workspace | `d98d97be` | [Passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/53041769763/job/164277514378) | [Passed](https://github.com/conz20/Brightdesk-Workspace/actions/runs/53041769763/job/164325968215) |
 
-- **Not finished** when this was written: Pages on Apple silicon; Pages, Sheets, Decks, Notes and Planner on Intel. The Pages build stopped at its source tests, before any installer was made.
+- **Not finished** when this was written: Pages on Apple silicon; Pages on Intel. The Pages build stopped at its source tests, before any installer was made.
 - Recorded as **not run**, because there is no earlier storage format to move from: Database: OF-012; Forms: OF-012 migration.
 - **To Do, spelling on Intel:** the first try of this commit failed, because a right click on a misspelled word offered no corrections for the whole session. The repeat in the table passed. The same happened with `35e559cd` the night before. The cause is not known; [To Do #186](https://github.com/conz20/Brightdesk-To-Do/pull/186) makes the check record more when it happens.
+- **Decks on Intel:** the first try of this commit failed in "OF-004 Save and Open windows", most likely because the check read the status line after AutoSave had replaced Find's answer. The repeat in the table passed, and [Decks #244](https://github.com/conz20/Brightdesk-Decks/pull/244) has since fixed the check.
 
 Still outstanding for every product:
 

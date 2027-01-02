@@ -115,10 +115,12 @@
     "action.openInstaller": "Buksan ang installer",
     "action.tryAgain": "Subukang muli",
     "download.progress": "Dina-download {percent}%",
+    "download.waiting": "Naghihintay ng turno",
     "download.ready": "Nasuri at handa na",
     "result.stopped": "Huminto ang pag-download. Walang na-install.",
     "result.offline": "Hindi makakonekta ang Brightdesk sa internet. Gumagana pa rin ang mga app sa computer na ito. Subukang muli kapag nakakonekta ka na.",
     "result.refused": "Hindi makumpirma ng Brightdesk na ligtas ang download na ito, kaya walang na-install. Subukang muli mamaya.",
+    "result.noSpace": "Walang sapat na libreng espasyo sa computer na ito para sa download. Walang na-install. Magbakante ng espasyo, pagkatapos ay subukan ulit.",
     "result.busy": "May iba pang dina-download. Subukang muli kapag tapos na ito.",
     "result.installerOpen": "Nakabukas ang installer. Sundin ang mga hakbang nito para matapos.",
     "footer.independent": "Independiyenteng software · Hindi kaugnay ng Microsoft"

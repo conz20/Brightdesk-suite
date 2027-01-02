@@ -508,7 +508,7 @@ function renderAppManager() {
     const canInstall = item.availability === 'available';
     const selected = state.firstRunSelection.has(item.id);
     const isInstalled = !checking && installedApp(item.id);
-    const download = state.productDownload?.id === item.id ? state.productDownload : null;
+    const download = productDownloads[item.id] || null;
     const card = document.createElement('article'); card.className = 'app-card'; card.dataset.appId = item.id;
     const header = document.createElement('div'); header.className = 'app-card-header';
     const icon = document.createElement('img'); icon.className = 'app-icon-image app-card-app-icon'; icon.src = appIconPath(item); icon.alt = `${item.name} icon`; icon.width = 48; icon.height = 48;
@@ -582,7 +582,7 @@ function renderAppManager() {
         button.textContent = label; button.setAttribute('aria-label', `${label} ${item.name}`);
         button.addEventListener('click', press); footer.append(button);
       };
-      if (download?.stage === 'downloading') addAction(t('uninstall.cancel'), 'secondary app-download-action', null, event => { event.currentTarget.disabled = true; window.brightdesk.cancelProduct(item.id); });
+      if (isFetching(item.id)) addAction(t('uninstall.cancel'), 'secondary app-download-action', null, event => { event.currentTarget.disabled = true; window.brightdesk.cancelProduct(item.id); });
       else if (download?.stage === 'ready') addAction(t('action.openInstaller'), 'primary', openProductInstaller);
       else if (download) addAction(t('action.tryAgain'), 'primary', fetchProduct);
       else if (!isInstalled) addAction(t('action.install'), 'primary', fetchProduct);
@@ -593,10 +593,18 @@ function renderAppManager() {
     message.classList.toggle('alert', download?.stage === 'stopped');
     card.append(header, description, footer, message); grid.append(card);
     // The progress takes the place of the message, so every card keeps its four parts.
-    if (['downloading', 'ready'].includes(download?.stage)) card.append(downloadStatus(item, download, message));
+    if (['waiting', 'downloading', 'ready'].includes(download?.stage)) card.append(downloadStatus(item, download, message));
   });
 }
-// One app is fetched at a time: { id, stage: 'downloading' | 'ready' | 'stopped', percent, received, total }.
+// One app is fetched at a time and the others wait for their turn. Kept by app:
+// { stage: 'waiting' | 'downloading' | 'ready' | 'stopped', percent, received, total }.
+const productDownloads = {};
+const isFetching = id => ['waiting', 'downloading'].includes(productDownloads[id]?.stage);
+// A new message replaces the older ones, except where an app is still being worked on or can be tried again.
+function setProductMessage(id, message) {
+  const keep = ([other, text]) => productDownloads[other]?.stage === 'stopped' || text === t('card.working');
+  state.productMessages = { ...Object.fromEntries(Object.entries(state.productMessages || {}).filter(keep)), [id]: message };
+}
 function downloadStatus(item, download, message) {
   const status = document.createElement('div'); status.className = `app-card-message app-download ${download.stage}`;
   const track = document.createElement('div'); track.className = 'app-download-track';
@@ -609,7 +617,7 @@ function downloadStatus(item, download, message) {
     line.append(words, size); status.append(line);
     message.remove(); paintDownload(status, download);
   } else {
-    message.textContent = message.textContent || t('download.ready'); message.hidden = false; status.append(message);
+    message.textContent = download.stage === 'waiting' ? t('download.waiting') : (message.textContent || t('download.ready')); message.hidden = false; status.append(message);
   }
   return status;
 }
@@ -625,41 +633,48 @@ function paintDownload(status, { percent, received, total }) {
 // Drawing the cards again replaces the button that was pressed, so the keyboard goes to the one in its place.
 function renderCard(id) {
   const focused = document.activeElement;
-  const keepPlace = focused === document.body || Boolean(focused?.closest(`#app-manager-grid [data-app-id="${id}"]`));
+  // Several apps can be going at once, so the card in use may be another one than the card that changed.
+  const place = focused === document.body ? id : focused?.closest('#app-manager-grid [data-app-id]')?.dataset.appId;
+  const words = focused?.textContent;
   render();
-  if (keepPlace) $('app-manager-grid').querySelector(`[data-app-id="${id}"] .app-install-action:last-of-type`)?.focus({ preventScroll: true });
+  if (!place) return;
+  const buttons = [...$('app-manager-grid').querySelectorAll(`[data-app-id="${place}"] .app-install-action`)];
+  (buttons.find(button => button.textContent === words) || buttons.at(-1))?.focus({ preventScroll: true });
 }
-window.brightdesk.onProductProgress?.(({ id, percent, received, total }) => {
-  const known = state.productDownload;
-  state.productDownload = { id, stage: 'downloading', percent, received, total };
-  const status = known?.id === id && known.stage === 'downloading' && $('app-manager-grid').querySelector(`[data-app-id="${id}"] .app-download`);
-  if (status) { paintDownload(status, state.productDownload); return; }
+window.brightdesk.onProductProgress?.(({ id, waiting, percent, received, total }) => {
+  const known = productDownloads[id];
+  productDownloads[id] = waiting ? { stage: 'waiting' } : { stage: 'downloading', percent, received, total };
+  const status = known?.stage === 'downloading' && $('app-manager-grid').querySelector(`[data-app-id="${id}"] .app-download`);
+  if (status) { paintDownload(status, productDownloads[id]); return; }
   // An update can start in the bell. Its progress and Cancel are on the card of the app.
-  closeNotifications();
-  if (!['home', 'manager'].includes(state.view)) state.view = 'manager';
-  state.productMessages = {};
+  // A download whose turn has come starts by itself, so it must not take the person to another page.
+  if (known?.stage !== 'waiting') {
+    closeNotifications();
+    if (!['home', 'manager'].includes(state.view)) state.view = 'manager';
+  }
+  setProductMessage(id, '');
   renderCard(id);
 });
 async function fetchProduct(id) {
-  if (state.productDownload?.stage !== 'downloading') state.productDownload = null;
+  if (!isFetching(id)) delete productDownloads[id];
   let result = null;
   try { result = await window.brightdesk.getProduct(id); return result; }
   finally {
-    // "Busy" is about the other app, whose download goes on.
+    // "Busy" means that this app was asked for twice. Its first download goes on.
     if (result?.reason !== 'busy') {
-      const before = state.productDownload;
-      const stage = result?.ready ? 'ready' : (['stopped', 'offline', 'refused'].includes(result?.reason) ? 'stopped' : null);
-      state.productDownload = stage && { id, stage };
-      if (before || stage) { state.productMessages = stage === 'stopped' ? { [id]: t(`result.${result.reason}`) } : {}; renderCard(id); }
+      const before = productDownloads[id];
+      const stage = result?.ready ? 'ready' : (['stopped', 'offline', 'refused', 'noSpace'].includes(result?.reason) ? 'stopped' : null);
+      if (stage) productDownloads[id] = { stage }; else delete productDownloads[id];
+      if (before || stage) { setProductMessage(id, stage === 'stopped' ? t(`result.${result.reason}`) : ''); renderCard(id); }
     }
   }
 }
 async function openProductInstaller(id) {
-  const waiting = state.productDownload;
-  state.productDownload = { id, stage: 'stopped' };
+  const before = productDownloads[id];
+  productDownloads[id] = { stage: 'stopped' };
   const result = await window.brightdesk.openInstaller(id);
-  if (result?.opened) state.productDownload = null;
-  else if (result?.reason === 'busy') state.productDownload = waiting;
+  if (result?.opened) delete productDownloads[id];
+  else if (result?.reason === 'busy') productDownloads[id] = before;
   return result;
 }
 // What is installed comes from the computer, never from a saved list in the Suite.
@@ -768,8 +783,8 @@ function reportUpdateCheck(error) {
 }
 window.addEventListener('brightdesk-check-updates', () => { checkUpdates('requested').catch(reportUpdateCheck); });
 async function manageProduct(id, action) {
-  if (state.productDownload?.stage === 'stopped') state.productDownload = null;
-  state.productMessages = { [id]: t('card.working') };
+  if (productDownloads[id]?.stage === 'stopped') delete productDownloads[id];
+  setProductMessage(id, t('card.working'));
   renderAppManager();
   let message = '';
   try {
@@ -777,7 +792,7 @@ async function manageProduct(id, action) {
     message = result?.reason ? t(`result.${result.reason}`, { name: appLabel(id), version: result.version }) : (result?.message || '');
   }
   catch (error) { message = error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); }
-  state.productMessages = { [id]: message };
+  setProductMessage(id, message);
   try { await refreshProducts(); } catch (error) { console.error('Installed products could not be read.', error); }
   renderCard(id);
   // A program needs a moment to start before the computer lists it as running.

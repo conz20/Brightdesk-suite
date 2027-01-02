@@ -115,10 +115,12 @@
     "action.openInstaller": "インストーラーを開く",
     "action.tryAgain": "もう一度試す",
     "download.progress": "ダウンロード中 {percent}%",
+    "download.waiting": "順番を待っています",
     "download.ready": "確認済み、準備完了",
     "result.stopped": "ダウンロードが停止しました。何もインストールされていません。",
     "result.offline": "Brightdesk はインターネットに接続できませんでした。このパソコンのアプリは引き続き使えます。接続してから、もう一度お試しください。",
     "result.refused": "このダウンロードが安全であることを Brightdesk が確認できなかったため、何もインストールされていません。後でもう一度お試しください。",
+    "result.noSpace": "このコンピューターには、ダウンロードに必要な空き容量がありません。何もインストールされていません。空き容量を増やしてから、もう一度お試しください。",
     "result.busy": "別のダウンロードが進行中です。完了してから、もう一度お試しください。",
     "result.installerOpen": "インストーラーを開きました。画面の手順に従って完了してください。",
     "footer.independent": "独立したソフトウェア · Microsoft とは関係ありません"

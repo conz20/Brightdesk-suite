@@ -115,10 +115,12 @@
     "action.openInstaller": "Ṣí olùfisórí",
     "action.tryAgain": "Tún gbìyànjú",
     "download.progress": "Ó ń gbà á sílẹ̀ {percent}%",
+    "download.waiting": "Ó ń dúró de àyè rẹ̀",
     "download.ready": "A ti yẹ̀ ẹ́ wò, ó ti ṣetán",
     "result.stopped": "Ìgbàsílẹ̀ náà ti dúró. A kò fi nǹkan kan sórí ẹ̀rọ.",
     "result.offline": "Brightdesk kò lè sopọ̀ mọ́ íńtánẹ́ẹ̀tì. Àwọn áàpù tó wà lórí kọ̀ǹpútà yìí ṣì ń ṣiṣẹ́. Ẹ tún gbìyànjú nígbà tí ẹ bá ti sopọ̀.",
     "result.refused": "Brightdesk kò lè fìdí rẹ̀ múlẹ̀ pé ìgbàsílẹ̀ yìí wà láìléwu, nítorí náà a kò fi nǹkan kan sórí ẹ̀rọ. Ẹ tún gbìyànjú nígbà tó bá yá.",
+    "result.noSpace": "Kò sí àyè tó tó lórí kọ̀ǹpútà yìí fún ìgbàsílẹ̀ náà. A kò fi ohunkóhun sórí rẹ̀. Yọ àyè díẹ̀ sílẹ̀, lẹ́yìn náà gbìyànjú lẹ́ẹ̀kan sí i.",
     "result.busy": "Ìgbàsílẹ̀ mìíràn ṣì ń lọ lọ́wọ́. Ẹ tún gbìyànjú nígbà tó bá parí.",
     "result.installerOpen": "Olùfisórí ti ṣí sílẹ̀. Ẹ tẹ̀lé àwọn ìgbésẹ̀ rẹ̀ láti parí.",
     "footer.independent": "Sọ́fítíwọ̀ olómìnira · Kò ní àjọṣe pẹ̀lú Microsoft"

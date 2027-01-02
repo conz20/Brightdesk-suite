@@ -115,10 +115,12 @@
     "action.openInstaller": "Yükleyiciyi aç",
     "action.tryAgain": "Yeniden dene",
     "download.progress": "İndiriliyor: %{percent}",
+    "download.waiting": "Sırasını bekliyor",
     "download.ready": "Denetlendi ve hazır",
     "result.stopped": "İndirme durdu. Hiçbir şey yüklenmedi.",
     "result.offline": "Brightdesk internete bağlanamadı. Bu bilgisayardaki uygulamalar çalışmaya devam ediyor. Bağlandığınızda yeniden deneyin.",
     "result.refused": "Brightdesk bu indirmenin güvenli olduğunu doğrulayamadı, bu yüzden hiçbir şey yüklenmedi. Daha sonra yeniden deneyin.",
+    "result.noSpace": "Bu bilgisayarda indirme için yeterli boş alan yok. Hiçbir şey yüklenmedi. Biraz yer açın, ardından yeniden deneyin.",
     "result.busy": "Başka bir indirme hâlâ sürüyor. Bittiğinde yeniden deneyin.",
     "result.installerOpen": "Yükleyici açıldı. Tamamlamak için adımlarını izleyin.",
     "footer.independent": "Bağımsız yazılım · Microsoft ile bağlantısı yoktur"

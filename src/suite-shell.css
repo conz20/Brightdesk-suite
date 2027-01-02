@@ -211,7 +211,8 @@ body.suite-navigation #app-manager .list-view .app-install-action { flex: 0 1 au
 body.suite-navigation #app-manager .list-view .app-card-menu-wrap { grid-area: menu; position: relative; inset: auto; }
 /* An open menu lies over the rows below it. */
 body.suite-navigation #app-manager .list-view .app-card-menu-wrap:has([aria-expanded="true"]) { z-index: 30; }
-body.suite-navigation #app-manager .list-view .app-card-message { grid-area: note; margin-top: 6px; }
+/* Only the row itself: the words of a download that waits or is ready carry the same name inside it. */
+body.suite-navigation #app-manager .list-view .app-card > .app-card-message { grid-area: note; margin-top: 6px; }
 
 /* ---------- Files ---------- */
 body.suite-navigation .recent-list { border-color: var(--shell-line); background: var(--shell-surface); box-shadow: var(--shell-shadow); }

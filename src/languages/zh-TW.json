@@ -115,10 +115,12 @@
     "action.openInstaller": "開啟安裝程式",
     "action.tryAgain": "再試一次",
     "download.progress": "正在下載 {percent}%",
+    "download.waiting": "正在排隊等候",
     "download.ready": "已檢查，可以安裝",
     "result.stopped": "下載已停止。未安裝任何內容。",
     "result.offline": "Brightdesk 無法連上網際網路。這部電腦上的應用程式仍可使用。請在連線後再試一次。",
     "result.refused": "Brightdesk 無法確認這項下載是否安全，因此未安裝任何內容。請稍後再試一次。",
+    "result.noSpace": "這部電腦的可用空間不足，無法下載。未安裝任何內容。請釋出一些空間，然後再試一次。",
     "result.busy": "另一項下載仍在進行。請在完成後再試一次。",
     "result.installerOpen": "安裝程式已開啟。請依照其步驟完成安裝。",
     "footer.independent": "獨立軟體 · 與 Microsoft 無關聯"

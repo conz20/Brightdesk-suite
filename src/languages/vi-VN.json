@@ -115,10 +115,12 @@
     "action.openInstaller": "Mở bộ cài đặt",
     "action.tryAgain": "Thử lại",
     "download.progress": "Đang tải về {percent}%",
+    "download.waiting": "Đang chờ đến lượt",
     "download.ready": "Đã kiểm tra và sẵn sàng",
     "result.stopped": "Quá trình tải về đã dừng. Chưa cài đặt gì.",
     "result.offline": "Brightdesk không thể kết nối internet. Các ứng dụng trên máy tính này vẫn hoạt động. Hãy thử lại khi có kết nối.",
     "result.refused": "Brightdesk không thể xác nhận bản tải về này là an toàn nên chưa cài đặt gì. Hãy thử lại sau.",
+    "result.noSpace": "Máy tính này không đủ dung lượng trống để tải xuống. Chưa có gì được cài đặt. Hãy giải phóng dung lượng rồi thử lại.",
     "result.busy": "Một bản tải khác vẫn đang chạy. Hãy thử lại khi bản đó xong.",
     "result.installerOpen": "Bộ cài đặt đã mở. Hãy làm theo các bước để hoàn tất.",
     "footer.independent": "Phần mềm độc lập · Không liên kết với Microsoft"

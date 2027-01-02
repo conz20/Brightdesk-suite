@@ -3,6 +3,7 @@
 // Home and Apps show the products as a grid or as a list. The grid is the normal one.
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { JSDOM, VirtualConsole } = require("jsdom");
@@ -171,4 +172,11 @@ test("Home says which version of the Suite this is", async () => {
   } finally {
     dom.window.close();
   }
+});
+
+test("in the list, only the message row is placed, not the words inside a download", () => {
+  const css = fs.readFileSync(path.join(__dirname, "..", "src", "suite-shell.css"), "utf8");
+  const placed = css.split("\n").filter((line) => /\.list-view .*grid-area: note/.test(line));
+  assert.equal(placed.length, 1);
+  assert.match(placed[0], /\.app-card > \.app-card-message \{/);
 });

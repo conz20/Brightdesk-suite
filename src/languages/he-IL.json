@@ -115,10 +115,12 @@
     "action.openInstaller": "פתיחת המתקין",
     "action.tryAgain": "ניסיון נוסף",
     "download.progress": "מתבצעת הורדה {percent}%",
+    "download.waiting": "ממתין לתורו",
     "download.ready": "נבדק ומוכן",
     "result.stopped": "ההורדה נעצרה. שום דבר לא הותקן.",
     "result.offline": "Brightdesk לא הצליחה להתחבר לאינטרנט. היישומים במחשב הזה עדיין פועלים. נסו שוב כשתהיו מחוברים.",
     "result.refused": "Brightdesk לא הצליחה לוודא שההורדה הזו בטוחה, ולכן שום דבר לא הותקן. נסו שוב מאוחר יותר.",
+    "result.noSpace": "אין במחשב הזה מספיק מקום פנוי להורדה. לא הותקן דבר. פנו מקום ונסו שוב.",
     "result.busy": "הורדה אחרת עדיין מתבצעת. נסו שוב כשהיא תסתיים.",
     "result.installerOpen": "המתקין פתוח. פעלו לפי השלבים שלו כדי לסיים.",
     "footer.independent": "תוכנה עצמאית · ללא קשר ל-Microsoft"

@@ -115,10 +115,12 @@
     "action.openInstaller": "Fungua kisakinishi",
     "action.tryAgain": "Jaribu tena",
     "download.progress": "Inapakua {percent}%",
+    "download.waiting": "Inasubiri zamu yake",
     "download.ready": "Imekaguliwa na iko tayari",
     "result.stopped": "Upakuaji umesimama. Hakuna kilichosakinishwa.",
     "result.offline": "Brightdesk haikuweza kufikia intaneti. Programu zilizo kwenye kompyuta hii bado zinafanya kazi. Jaribu tena ukiwa umeunganishwa.",
     "result.refused": "Brightdesk haikuweza kuthibitisha kuwa upakuaji huu ni salama, kwa hiyo hakuna kilichosakinishwa. Jaribu tena baadaye.",
+    "result.noSpace": "Hakuna nafasi ya kutosha kwenye kompyuta hii kwa upakuaji. Hakuna kilichosakinishwa. Ongeza nafasi, kisha ujaribu tena.",
     "result.busy": "Upakuaji mwingine bado unaendelea. Jaribu tena utakapokamilika.",
     "result.installerOpen": "Kisakinishi kimefunguliwa. Fuata hatua zake ili kumaliza.",
     "footer.independent": "Programu huru · Haihusiani na Microsoft"

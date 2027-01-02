@@ -115,10 +115,12 @@
     "action.openInstaller": "Otvoriť inštalátor",
     "action.tryAgain": "Skúsiť znova",
     "download.progress": "Sťahuje sa {percent} %",
+    "download.waiting": "Čaká, kým príde na rad",
     "download.ready": "Skontrolované a pripravené",
     "result.stopped": "Sťahovanie sa zastavilo. Nič sa nenainštalovalo.",
     "result.offline": "Brightdesk sa nemohol pripojiť na internet. Aplikácie v tomto počítači stále fungujú. Skúste to znova, keď budete pripojení.",
     "result.refused": "Brightdesk nemohol potvrdiť, že je tento stiahnutý súbor bezpečný, preto sa nič nenainštalovalo. Skúste to znova neskôr.",
+    "result.noSpace": "V tomto počítači nie je dosť voľného miesta na stiahnutie. Nič sa nenainštalovalo. Uvoľnite miesto a skúste to znova.",
     "result.busy": "Ešte prebieha iné sťahovanie. Skúste to znova, keď sa skončí.",
     "result.installerOpen": "Inštalátor je otvorený. Dokončite inštaláciu podľa jeho krokov.",
     "footer.independent": "Nezávislý softvér · Bez prepojenia so spoločnosťou Microsoft"
