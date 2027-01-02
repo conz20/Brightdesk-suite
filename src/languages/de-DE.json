@@ -245,10 +245,12 @@
     "action.openInstaller": "Installer öffnen",
     "action.tryAgain": "Erneut versuchen",
     "download.progress": "Wird heruntergeladen: {percent} %",
+    "download.waiting": "Wartet, bis es an der Reihe ist",
     "download.ready": "Geprüft und bereit",
     "result.stopped": "Der Download wurde abgebrochen. Es wurde nichts installiert.",
     "result.offline": "Brightdesk konnte keine Internetverbindung herstellen. Die Apps auf diesem Computer funktionieren weiterhin. Versuchen Sie es erneut, wenn Sie verbunden sind.",
     "result.refused": "Brightdesk konnte nicht bestätigen, dass dieser Download sicher ist. Deshalb wurde nichts installiert. Versuchen Sie es später erneut.",
+    "result.noSpace": "Auf diesem Computer ist nicht genug Speicherplatz für den Download frei. Es wurde nichts installiert. Geben Sie Speicherplatz frei und versuchen Sie es erneut.",
     "result.busy": "Ein anderer Download läuft noch. Versuchen Sie es erneut, wenn er fertig ist.",
     "result.installerOpen": "Der Installer ist geöffnet. Folgen Sie den Schritten, um die Installation abzuschließen.",
     "footer.independent": "Unabhängige Software · Keine Verbindung zu Microsoft"

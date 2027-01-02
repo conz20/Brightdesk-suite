@@ -112,10 +112,12 @@
     "action.openInstaller": "Telepítő megnyitása",
     "action.tryAgain": "Újra",
     "download.progress": "Letöltés: {percent}%",
+    "download.waiting": "Várakozik a sorára",
     "download.ready": "Ellenőrizve, kész",
     "result.stopped": "A letöltés leállt. Semmi sem lett telepítve.",
     "result.offline": "A Brightdesk nem tudott csatlakozni az internethez. A számítógépen lévő alkalmazások továbbra is működnek. Próbálja újra, ha van kapcsolat.",
     "result.refused": "A Brightdesk nem tudta megerősíteni, hogy ez a letöltés biztonságos, ezért semmi sem lett telepítve. Próbálja újra később.",
+    "result.noSpace": "Nincs elég szabad hely ezen a számítógépen a letöltéshez. Semmi sem lett telepítve. Szabadítson fel helyet, majd próbálja újra.",
     "result.busy": "Egy másik letöltés még folyamatban van. Próbálja újra, ha befejeződött.",
     "result.installerOpen": "A telepítő meg van nyitva. A befejezéshez kövesse a lépéseit.",
     "footer.independent": "Független szoftver · Nem kapcsolódik a Microsofthoz"

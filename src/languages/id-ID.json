@@ -112,10 +112,12 @@
     "action.openInstaller": "Buka pemasang",
     "action.tryAgain": "Coba lagi",
     "download.progress": "Mengunduh {percent}%",
+    "download.waiting": "Menunggu giliran",
     "download.ready": "Sudah diperiksa dan siap",
     "result.stopped": "Unduhan berhenti. Tidak ada yang dipasang.",
     "result.offline": "Brightdesk tidak dapat terhubung ke internet. Aplikasi di komputer ini tetap berfungsi. Coba lagi saat Anda terhubung.",
     "result.refused": "Brightdesk tidak dapat memastikan bahwa unduhan ini aman, jadi tidak ada yang dipasang. Coba lagi nanti.",
+    "result.noSpace": "Ruang kosong di komputer ini tidak cukup untuk unduhan. Tidak ada yang dipasang. Kosongkan sebagian ruang, lalu coba lagi.",
     "result.busy": "Unduhan lain masih berjalan. Coba lagi setelah selesai.",
     "result.installerOpen": "Pemasang sudah terbuka. Ikuti langkah-langkahnya untuk menyelesaikan.",
     "footer.independent": "Perangkat lunak independen · Tidak berafiliasi dengan Microsoft"

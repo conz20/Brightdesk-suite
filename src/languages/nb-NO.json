@@ -112,10 +112,12 @@
     "action.openInstaller": "Åpne installasjonsprogrammet",
     "action.tryAgain": "Prøv igjen",
     "download.progress": "Laster ned {percent} %",
+    "download.waiting": "Venter på tur",
     "download.ready": "Kontrollert og klar",
     "result.stopped": "Nedlastingen stoppet. Ingenting ble installert.",
     "result.offline": "Brightdesk fikk ikke kontakt med internett. Appene på denne datamaskinen virker fortsatt. Prøv igjen når du er tilkoblet.",
     "result.refused": "Brightdesk kunne ikke bekrefte at denne nedlastingen er trygg, så ingenting ble installert. Prøv igjen senere.",
+    "result.noSpace": "Det er ikke nok ledig plass på denne datamaskinen til nedlastingen. Ingenting ble installert. Frigjør litt plass, og prøv igjen.",
     "result.busy": "En annen nedlasting pågår fortsatt. Prøv igjen når den er ferdig.",
     "result.installerOpen": "Installasjonsprogrammet er åpent. Følg trinnene for å fullføre.",
     "footer.independent": "Uavhengig programvare · Ikke tilknyttet Microsoft"

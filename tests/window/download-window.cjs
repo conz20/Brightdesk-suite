@@ -47,6 +47,7 @@ const internet = {
   waiting: false,
   files: {},
   unexpected: [],
+  ranges: [],
   sent: 0,
 };
 
@@ -114,8 +115,18 @@ function standInInternet(installerName) {
       return moved(`${LISTS}/download/v1/${name}`);
     if (url.startsWith("https://github.com/conz20/"))
       return moved(`${STORAGE}/${name}`);
-    if (url === `${STORAGE}/${installerName}`)
-      return new Response(slowly(internet.file, init?.signal));
+    if (url === `${STORAGE}/${installerName}`) {
+      const range = init?.headers?.Range;
+      const all = internet.file;
+      const from = Number(range?.match(/\d+/)[0] || 0);
+      internet.ranges.push(range);
+      return new Response(slowly(all.subarray(from), init?.signal), {
+        status: from ? 206 : 200,
+        headers: from
+          ? { "content-range": `bytes ${from}-${all.length - 1}/${all.length}` }
+          : {},
+      });
+    }
     if (url.startsWith(`${STORAGE}/`) && internet.files[name])
       return new Response(internet.files[name]());
     internet.unexpected.push(url);
@@ -277,7 +288,9 @@ async function useTheButtons(installerName) {
   internet.breakAt = 6_000_000;
   await press("Install");
   await until("a lost connection", shows("Try again", MESSAGES.stopped));
-  assert.deepEqual(filesLeft(), [], "a lost connection leaves no file behind");
+  const firstPart = filesLeft();
+  assert.equal(firstPart.length, 1, "only the first part is kept");
+  assert.match(firstPart[0], /^\.[0-9a-f]{64}\.partial$/);
   await picture("3-stopped");
   done("A lost connection is explained, with a Try again button");
   internet.breakAt = Infinity;
@@ -291,7 +304,7 @@ async function useTheButtons(installerName) {
   internet.signer = stranger.privateKey;
   await press("Try again");
   await until("the wrong seal", shows("Try again", MESSAGES.refused));
-  assert.deepEqual(filesLeft(), [], "nothing is fetched for a wrong seal");
+  assert.deepEqual(filesLeft(), firstPart, "nothing is fetched for a wrong seal");
   done("A list sealed by someone else is refused");
   internet.signer = practice.privateKey;
 
@@ -302,6 +315,12 @@ async function useTheButtons(installerName) {
   done("A damaged installer is refused and removed");
   internet.file = installer;
 
+  internet.breakAt = 6_000_000;
+  await press("Try again");
+  await until("progress again", (card) => card.percent >= 5);
+  await until("another lost connection", shows("Try again", MESSAGES.stopped));
+  assert.equal(internet.ranges.at(-1), undefined, "it started again");
+  internet.breakAt = Infinity;
   await press("Try again");
   await until("Open installer", shows("Open installer", "Checked and ready"));
   const saved = path.join(installers, installerName);
@@ -310,7 +329,8 @@ async function useTheButtons(installerName) {
   checkDownloadMark(saved);
   assert.deepEqual(opened, [], "nothing opens before the person chooses it");
   await picture("4-ready");
-  done("Try again finishes, and the checked installer waits for the person");
+  assert.equal(internet.ranges.at(-1), "bytes=6000000-");
+  done("Try again goes on where it stopped, and the checked installer waits");
 
   await press("Open installer");
   await until(

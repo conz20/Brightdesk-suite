@@ -112,10 +112,12 @@
     "action.openInstaller": "Buɗe mai shigarwa",
     "action.tryAgain": "Sake gwadawa",
     "download.progress": "Ana saukewa {percent}%",
+    "download.waiting": "Yana jiran lokacinsa",
     "download.ready": "An duba kuma a shirye yake",
     "result.stopped": "Saukewa ta tsaya. Ba a shigar da komai ba.",
     "result.offline": "Brightdesk ba ta iya haɗuwa da intanet ba. Manhajojin da ke wannan kwamfuta har yanzu suna aiki. Sake gwadawa idan kun haɗu.",
     "result.refused": "Brightdesk ba ta iya tabbatar da cewa wannan saukewar tana da aminci ba, don haka ba a shigar da komai ba. Sake gwadawa daga baya.",
+    "result.noSpace": "Babu isasshen wuri a wannan kwamfuta don saukewar. Ba a shigar da komai ba. Ka share wuri, sannan ka sake gwadawa.",
     "result.busy": "Har yanzu ana wata saukewar. Sake gwadawa idan ta gama.",
     "result.installerOpen": "Mai shigarwa a buɗe yake. Bi matakansa don kammalawa.",
     "footer.independent": "Manhaja mai zaman kanta · Ba ta da alaƙa da Microsoft"

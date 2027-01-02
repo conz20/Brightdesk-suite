@@ -112,10 +112,12 @@
     "action.openInstaller": "Abrir instalador",
     "action.tryAgain": "Tentar de novo",
     "download.progress": "Baixando {percent}%",
+    "download.waiting": "Aguardando a vez",
     "download.ready": "Verificado e pronto",
     "result.stopped": "O download parou. Nada foi instalado.",
     "result.offline": "O Brightdesk não conseguiu se conectar à internet. Os aplicativos deste computador continuam funcionando. Tente de novo quando tiver conexão.",
     "result.refused": "O Brightdesk não conseguiu confirmar que este download é seguro, então nada foi instalado. Tente de novo mais tarde.",
+    "result.noSpace": "Não há espaço livre suficiente neste computador para o download. Nada foi instalado. Libere espaço e tente novamente.",
     "result.busy": "Outro download ainda está em andamento. Tente de novo quando ele terminar.",
     "result.installerOpen": "O instalador está aberto. Siga as etapas dele para concluir.",
     "footer.independent": "Software independente · Sem vínculo com a Microsoft"
